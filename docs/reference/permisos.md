@@ -1,6 +1,7 @@
 # Permisos y autorización
 
-> **Estado:** criterios generales aprobados; los roles y alcances concretos están por definir.
+> **Estado:** modelo aprobado (roles por capacidades y alcance por usuario). La implementación
+> todavía no existe; el esqueleto solo tiene la cuenta administradora inicial y sesiones.
 
 ## Criterios
 
@@ -10,17 +11,45 @@
   los repositorios aplican el alcance en SQL antes de devolver resultados.
 - **Un recurso fuera de alcance no se revela.** Si un actor no puede ver un recurso, la
   respuesta es 404; si lo ve pero no puede modificarlo, 403.
-- **Actos en nombre de otro** (si el dominio los aprueba) conservarán actor y sujeto por
-  separado.
 - Toda capacidad nueva lleva pruebas positivas y negativas de autorización.
 - La propia cuenta y el último administrador están protegidos frente a cambios que dejen la
   instancia sin acceso.
 
+## Modelo
+
+- **Capacidades:** catálogo fijo que define la aplicación para sus vistas y acciones. No se
+  crean capacidades desde la interfaz; cada módulo nuevo agrega las suyas.
+- **Roles:** subconjuntos configurables de capacidades. Se pueden crear, modificar, eliminar y
+  asignar a cuentas. Un rol no incluye alcance.
+- **Alcance:** configuración por usuario, independiente del rol. Referencia nodos físicos y/o
+  unidades organizacionales; asignar un nodo cubre su subárbol para la gestión.
+- **Permisos de acceso de un medio:** son otra cosa, viven en el medio y son explícitos por
+  nodo con control de acceso, sin herencia. El alcance de gestión no otorga permisos de acceso
+  a medios.
+- Los roles administrativos reciben las capacidades de administración de cuentas y roles, la
+  consulta de auditoría y el control del inventario. Una cuenta debe conservar al menos una
+  capacidad administrativa efectiva (protección del último administrador).
+- Las cuentas se crean solo con la capacidad correspondiente; no hay registro público,
+  invitaciones ni integraciones.
+
+## Casos
+
+- **Cambios directos o por tiquete:** un usuario con la capacidad de la acción sobre el
+  inventario puede ejecutarla directo; sin ella puede crear un tiquete para que lo atienda
+  quien tenga la capacidad y el alcance.
+- **Atención de tiquetes:** requiere la capacidad de atender el tipo de tiquete y alcance
+  sobre el recurso; no hay aprobación en cadena.
+- **Auditoría:** solo visible con la capacidad de consulta de auditoría; la purga por periodo
+  es una acción administrativa explícita y queda registrada.
+- **Notificaciones:** cada cuenta solo ve las suyas.
+- **Responsivas y adjuntos:** descarga y registro requieren sesión, capacidad y alcance sobre
+  el recurso.
+
 ## Estado actual del esqueleto
 
 - Existe una cuenta administradora inicial (la primera cuenta creada); todavía no hay un modelo
-  de roles tipado ni permisos granulares.
+  de roles ni permisos granulares.
 - Cualquier cuenta activa puede consultar su propia sesión y cerrarla; las rutas protegidas
   exigen sesión válida.
-- Los roles funcionales (por ejemplo, solicitante, operador, aprobador, administrador) se
-  definirán en [negocio](../concepts/negocio.md) antes de implementarse.
+- El catálogo de capacidades se definirá junto con cada incremento de
+  [negocio](../concepts/negocio.md).

@@ -18,6 +18,8 @@ secretos, `.env` ni datos reales.
 
 ## Límites de negocio
 
-El dominio de Nexa está en definición. No inventes roles, permisos, estados ni flujos: si una
-regla no está documentada en [`docs/concepts/negocio.md`](docs/concepts/negocio.md), pregunta o
-regístrala en [`docs/reference/limitaciones.md`](docs/reference/limitaciones.md).
+El dominio de Nexa está definido en [`docs/concepts/negocio.md`](docs/concepts/negocio.md). No
+inventes reglas fuera de la documentación aprobada: si una regla no está documentada, pregunta o
+regístrala en [`docs/reference/limitaciones.md`](docs/reference/limitaciones.md). Si una regla
+cambia, actualiza la documentación y, si es estructural, el ADR correspondiente antes de
+implementar.

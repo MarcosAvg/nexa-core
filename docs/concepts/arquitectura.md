@@ -1,17 +1,17 @@
 # Arquitectura
 
 Nexa Core es una PWA autoalojable: un servidor Fastify sirve la API y el SPA, PostgreSQL conserva
-los registros y un volumen privado conservará archivos cuando el dominio lo requiera. Una base
-corresponde a una instancia.
+los registros y un volumen privado conservará responsivas y adjuntos cuando se implementen. Una
+base corresponde a una instancia.
 
 ## Componentes y límites
 
-| Componente    | Responsabilidad                                                                  |
-| ------------- | -------------------------------------------------------------------------------- |
-| `apps/web`    | SPA/PWA con Vite, React y TypeScript. Habla solo con `/api` del mismo origen.    |
-| `apps/server` | Fastify 5: API, sesiones, autorización, salud y ejecución de migraciones SQL.    |
-| PostgreSQL 17 | Datos, sesiones, identidades y (más adelante) dominio, bitácora y restricciones. |
-| Compose       | Base y app; la app aplica las migraciones pendientes al arrancar.                |
+| Componente    | Responsabilidad                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| `apps/web`    | SPA/PWA con Vite, React y TypeScript. Habla solo con `/api` del mismo origen.                    |
+| `apps/server` | Fastify 5: API, sesiones, autorización, salud y ejecución de migraciones SQL.                    |
+| PostgreSQL 17 | Datos, sesiones, identidades y dominio (documentado, por implementar), bitácora y restricciones. |
+| Compose       | Base y app; la app aplica las migraciones pendientes al arrancar.                                |
 
 La web no necesita SSR ni SEO detrás del acceso. Los componentes usan `features/*/api`; cada
 feature expone su `index.ts` a los demás. Router organiza rutas y Query coordina datos del
@@ -35,8 +35,9 @@ React Hook Form y Zod. La lógica propia mantiene los límites de las
    autenticación en `localStorage`.
 7. Los límites de intentos de acceso se aplican por cuenta e IP.
 
-En esta fase solo existe la tabla de cuentas y sesiones de plataforma; los roles, permisos y
-alcances concretos se definirán con el dominio.
+El modelo de roles, capacidades y alcance está definido en
+[permisos](../reference/permisos.md); la base todavía solo tiene las tablas de cuentas, sesiones
+e intentos de acceso de plataforma.
 
 ## Persistencia y migraciones
 
@@ -51,8 +52,9 @@ bajo advisory lock; los SQL ya integrados no se editan. El runner verifica hashe
 ## Tiempo real y archivos
 
 SSE y almacenamiento privado en volumen están previstos en la arquitectura, pero **no
-implementados** en esta base. No agregues infraestructura de sincronización offline ni almacenamiento
-hasta que el dominio lo requiera.
+implementados** en esta base. El dominio ya define responsivas y adjuntos de tiquetes que usarán
+el volumen privado cuando se implementen. La operación offline queda fuera por ahora; no agregues
+infraestructura de sincronización offline sin una decisión aprobada.
 
 ## Pruebas
 

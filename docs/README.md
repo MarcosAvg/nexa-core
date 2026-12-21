@@ -13,14 +13,14 @@ las variables y las reglas no se repiten en varios manuales.
 
 ## Entender el sistema
 
-| Tema                                             | Fuente principal                          |
-| ------------------------------------------------ | ----------------------------------------- |
-| Alcance funcional y reglas de negocio (borrador) | [Negocio](concepts/negocio.md)            |
-| Vocabulario del dominio                          | [Dominio](concepts/dominio.md)            |
-| Componentes y decisiones técnicas                | [Arquitectura](concepts/arquitectura.md)  |
-| Principios del modelo de datos                   | [Datos](concepts/datos.md)                |
-| Autorización y alcance                           | [Permisos](reference/permisos.md)         |
-| Límites conocidos y decisiones abiertas          | [Limitaciones](reference/limitaciones.md) |
+| Tema                                    | Fuente principal                          |
+| --------------------------------------- | ----------------------------------------- |
+| Alcance funcional y reglas de negocio   | [Negocio](concepts/negocio.md)            |
+| Vocabulario del dominio                 | [Dominio](concepts/dominio.md)            |
+| Componentes y decisiones técnicas       | [Arquitectura](concepts/arquitectura.md)  |
+| Principios del modelo de datos          | [Datos](concepts/datos.md)                |
+| Autorización y alcance                  | [Permisos](reference/permisos.md)         |
+| Límites conocidos y decisiones abiertas | [Limitaciones](reference/limitaciones.md) |
 
 ## Desarrollar y contribuir
 

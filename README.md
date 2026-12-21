@@ -4,9 +4,8 @@ Plataforma self-hosted para la **gestión general de accesos, personal operativo
 acceso, solicitudes internas, auditoría y reportes**. Multiusuario, con roles y alcances, PWA y
 open source.
 
-> **Estado:** esqueleto técnico inicial (fundamentos de plataforma y entorno profesional).
-> Los flujos y reglas de negocio están por definir; consulta
-> [`docs/concepts/negocio.md`](docs/concepts/negocio.md) y
+> **Estado:** esqueleto técnico inicial con dominio y flujos definidos; la implementación de
+> dominio está pendiente. Consulta [`docs/concepts/negocio.md`](docs/concepts/negocio.md) y
 > [`docs/reference/limitaciones.md`](docs/reference/limitaciones.md).
 
 ## Stack
