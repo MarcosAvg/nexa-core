@@ -15,32 +15,37 @@ implementarse.
 
 ## Detalles de diseño por definir
 
-- Si una cuenta puede tener uno o varios roles y qué comportamiento tiene eliminar un rol con
-  cuentas asignadas.
-- Comportamiento de eliminación de catálogos o nodos en uso (bloquear o desactivar).
-- Catálogo final de capacidades por módulo.
+- Catálogo final de capacidades por módulo (hay una siembra inicial en la migración `0005`).
 - Estructura exacta del alcance por usuario y cómo se combina entre nodos físicos y unidades
   organizacionales según el módulo.
-- Horarios con varios rangos o turnos partidos por persona; el modelo aprobado considera un
+- Horarios con varios rangos o turnos partidos por persona; el esquema actual considera un
   rango diario con días seleccionados.
-- Si el número de empleado debe ser único o solo opcional; unicidad del folio cuando existe.
+- Si el número de empleado debe ser único (hoy es opcional y no único) y si el folio de medio
+  debe ser obligatorio para ciertos tipos.
 - Límites y validación de archivos adjuntos y responsivas (tamaño máximo, tipos permitidos,
   resguardo en respaldo del volumen).
-- Administración y versionado detallado de plantillas de responsiva.
+- Administración y versionado detallado de plantillas de responsiva (el esquema guarda versión
+  y snapshot legal).
 - Entrega de notificaciones en tiempo real (SSE) frente a consulta periódica; las
   notificaciones internas ya están definidas como evento, pero SSE no está implementado.
 - Reglas finas de transición de tiquetes (quién puede pausar, rechazar o cancelar en cada
   estado) y formato de los comentarios/respuestas.
-- Política detallada de purga de auditoría (periodo, confirmación y alcance).
+- Política detallada de purga de auditoría (periodo, confirmación y alcance); el rol de
+  aplicación no tiene DELETE sobre la bitácora y falta la función/acción administrativa.
+- Asignación del rol administrador inicial al crear la primera cuenta (el esquema ya tiene
+  `users.role_id`; el servidor actual aún no lo asigna).
 
 ## Límites técnicos del esqueleto actual
 
-- Sin tablas de dominio, sin flujo de tiquetes y sin pantallas funcionales de negocio.
-- Sin roles ni permisos granulares: solo existe la primera cuenta administradora.
-- Sin SSE, adjuntos, almacenamiento de archivos, reportes, importaciones ni QR.
+- El esquema de dominio existe en migraciones `0003`–`0011`, pero no hay servicios, rutas ni
+  pantallas funcionales de negocio.
+- Sin enforcement de roles/permisos en el servidor todavía: solo existe la primera cuenta
+  administradora y el esquema de autorización.
+- Sin SSE, adjuntos operativos, almacenamiento de archivos, reportes, importaciones ni QR.
 - Sin sincronización offline; solo shell PWA.
 - Sin recuperación de contraseña por correo ni envío de correos.
 - Sin verificación de correo electrónico.
-- La migración de arranque usa el rol dueño; el rol de aplicación tiene permisos limitados
-  pero la separación de privilegios todavía no cubre objetos de dominio.
+- El rol de aplicación tiene permisos limitados en el esquema de dominio (bitácora y documentos
+  firmados solo INSERT/SELECT, sin DELETE en varias tablas); falta implementar las acciones del
+  servidor que los usan y la función de purga de auditoría.
 - Registro de intentos de acceso básico; no hay bloqueo de cuenta configurable todavía.

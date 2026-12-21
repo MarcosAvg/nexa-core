@@ -22,7 +22,7 @@ export type TestContext = {
   close: () => Promise<void>
 }
 
-export async function prepareTestDatabase(): Promise<TestContext> {
+export async function resetTestDatabase(): Promise<void> {
   const ownerUrl = process.env.MIGRATION_DATABASE_URL
   if (!ownerUrl) throw new Error('MIGRATION_DATABASE_URL is required')
 
@@ -37,6 +37,10 @@ export async function prepareTestDatabase(): Promise<TestContext> {
   } finally {
     await owner.end()
   }
+}
+
+export async function prepareTestDatabase(): Promise<TestContext> {
+  await resetTestDatabase()
 
   const config = parseConfig(process.env)
   const { pool, db } = createDb(config.DATABASE_URL)

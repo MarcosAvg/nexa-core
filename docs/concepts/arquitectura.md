@@ -6,12 +6,12 @@ base corresponde a una instancia.
 
 ## Componentes y límites
 
-| Componente    | Responsabilidad                                                                                  |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| `apps/web`    | SPA/PWA con Vite, React y TypeScript. Habla solo con `/api` del mismo origen.                    |
-| `apps/server` | Fastify 5: API, sesiones, autorización, salud y ejecución de migraciones SQL.                    |
-| PostgreSQL 17 | Datos, sesiones, identidades y dominio (documentado, por implementar), bitácora y restricciones. |
-| Compose       | Base y app; la app aplica las migraciones pendientes al arrancar.                                |
+| Componente    | Responsabilidad                                                               |
+| ------------- | ----------------------------------------------------------------------------- |
+| `apps/web`    | SPA/PWA con Vite, React y TypeScript. Habla solo con `/api` del mismo origen. |
+| `apps/server` | Fastify 5: API, sesiones, autorización, salud y ejecución de migraciones SQL. |
+| PostgreSQL 17 | Datos, sesiones, identidades, esquema de dominio, bitácora y restricciones.   |
+| Compose       | Base y app; la app aplica las migraciones pendientes al arrancar.             |
 
 La web no necesita SSR ni SEO detrás del acceso. Los componentes usan `features/*/api`; cada
 feature expone su `index.ts` a los demás. Router organiza rutas y Query coordina datos del
@@ -36,8 +36,8 @@ React Hook Form y Zod. La lógica propia mantiene los límites de las
 7. Los límites de intentos de acceso se aplican por cuenta e IP.
 
 El modelo de roles, capacidades y alcance está definido en
-[permisos](../reference/permisos.md); la base todavía solo tiene las tablas de cuentas, sesiones
-e intentos de acceso de plataforma.
+[permisos](../reference/permisos.md). La base ya incluye el esquema de dominio en las
+migraciones `0003`–`0011`; los servicios, rutas y pantallas de dominio todavía no existen.
 
 ## Persistencia y migraciones
 
