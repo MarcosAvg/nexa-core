@@ -1,0 +1,45 @@
+{
+  "name": "nexa-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Nexa — plataforma self-hosted de gestión de accesos, personal y solicitudes.",
+  "license": "MIT",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "pnpm --filter @nexa/server build && pnpm --filter @nexa/web build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test:unit": "pnpm --filter @nexa/server test:unit && pnpm --filter @nexa/web test:unit",
+    "test:db": "pnpm --filter @nexa/server test:db",
+    "test:e2e": "pnpm --filter @nexa/web exec playwright test",
+    "test:e2e:smoke": "pnpm --filter @nexa/web exec playwright test --grep @smoke",
+    "check:static": "pnpm check:docs && pnpm check:boundaries && pnpm knip",
+    "check:fast": "pnpm lint && pnpm typecheck && pnpm test:unit",
+    "check": "pnpm lint && pnpm typecheck && pnpm check:static && pnpm test:unit && pnpm test:db && pnpm build",
+    "check:boundaries": "depcruise apps/web/src --config .dependency-cruiser.cjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "knip": "knip",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:start": "docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait db",
+    "db:stop": "docker compose --env-file .env.dev -f compose.dev.yaml stop db",
+    "db:reset": "pnpm --filter @nexa/server db:reset",
+    "test:db:start": "docker compose --env-file /dev/null -f compose.test.yaml up -d --wait db",
+    "test:db:stop": "docker compose --env-file /dev/null -f compose.test.yaml down",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.3",
+    "@commitlint/config-conventional": "^21.2.3",
+    "dependency-cruiser": "^18.5.0",
+    "husky": "^9.1.7",
+    "knip": "^6.40.0",
+    "lint-staged": "^17.6.0",
+    "prettier": "^3.9.9",
+    "typescript": "~6.0.3"
+  }
+}

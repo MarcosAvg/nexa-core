@@ -1,0 +1,94 @@
+name: nexa
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging: *default-logging
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${POSTGRES_SHARED_BUFFERS:-256MB}
+      - -c
+      - effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-1GB}
+      - -c
+      - work_mem=${POSTGRES_WORK_MEM:-8MB}
+      - -c
+      - maintenance_work_mem=${POSTGRES_MAINTENANCE_WORK_MEM:-128MB}
+      - -c
+      - max_connections=${POSTGRES_MAX_CONNECTIONS:-50}
+    shm_size: 128mb
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nexa}
+      POSTGRES_USER: ${POSTGRES_OWNER_USER:-nexa_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?set POSTGRES_OWNER_PASSWORD}
+    volumes:
+      - nexa_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  app:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    image: ${NEXA_IMAGE:-nexa-app:latest}
+    restart: unless-stopped
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      [
+        'sh',
+        '-c',
+        'node dist/db/migrate.js && unset MIGRATION_DATABASE_URL NEXA_APP_PASSWORD && exec node dist/server.js',
+      ]
+    environment:
+      MIGRATION_DATABASE_URL: postgres://${POSTGRES_OWNER_USER:-nexa_owner}:${POSTGRES_OWNER_PASSWORD:?set POSTGRES_OWNER_PASSWORD}@db:5432/${POSTGRES_DB:-nexa}
+      NEXA_APP_PASSWORD: ${NEXA_APP_PASSWORD:?set NEXA_APP_PASSWORD}
+      DATABASE_URL: postgres://nexa_app:${NEXA_APP_PASSWORD:?set NEXA_APP_PASSWORD}@db:5432/${POSTGRES_DB:-nexa}
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3100
+      STATIC_DIR: /app/web
+      TRUST_PROXY: 'true'
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-nexa_session}
+      BODY_LIMIT_BYTES: ${BODY_LIMIT_BYTES:-1048576}
+    ports:
+      - '127.0.0.1:${APP_PORT:-3100}:3100'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3100/api/health/ready').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 15s
+
+volumes:
+  nexa_db_data:

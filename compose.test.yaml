@@ -1,0 +1,19 @@
+# Entorno desechable e independiente para pruebas de integración.
+name: nexa-test
+
+services:
+  db:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_DB: nexa_test
+      POSTGRES_USER: nexa_test_owner
+      POSTGRES_PASSWORD: test-owner-password
+    ports:
+      - '127.0.0.1:${TEST_DB_PORT:-55433}:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nexa_test_owner -d nexa_test']
+      interval: 2s
+      timeout: 3s
+      retries: 30

@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/geist';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: oklch(0.973 0.003 250);
+  --foreground: oklch(0.21 0.03 257);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.03 257);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.03 257);
+  --primary: oklch(0.54 0.17 256);
+  --primary-foreground: oklch(0.985 0.005 250);
+  --secondary: oklch(0.968 0.008 250);
+  --secondary-foreground: oklch(0.28 0.04 257);
+  --muted: oklch(0.968 0.008 250);
+  --muted-foreground: oklch(0.55 0.02 257);
+  --accent: oklch(0.955 0.02 256);
+  --accent-foreground: oklch(0.33 0.1 256);
+  --destructive: oklch(0.48 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.89 0.012 255);
+  --input: oklch(0.64 0.01 255);
+  --ring: oklch(0.54 0.17 256);
+  --success: oklch(0.48 0.14 155);
+  --success-foreground: oklch(0.985 0 0);
+  --radius: 0.625rem;
+}
+
+.dark {
+  --background: oklch(0.17 0.02 257);
+  --foreground: oklch(0.97 0.005 250);
+  --card: oklch(0.205 0.025 257);
+  --card-foreground: oklch(0.97 0.005 250);
+  --popover: oklch(0.205 0.025 257);
+  --popover-foreground: oklch(0.97 0.005 250);
+  --primary: oklch(0.67 0.15 256);
+  --primary-foreground: oklch(0.17 0.02 257);
+  --secondary: oklch(0.27 0.02 257);
+  --secondary-foreground: oklch(0.97 0.005 250);
+  --muted: oklch(0.27 0.02 257);
+  --muted-foreground: oklch(0.72 0.02 257);
+  --accent: oklch(0.3 0.045 256);
+  --accent-foreground: oklch(0.95 0.02 256);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.17 0.02 257);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.67 0.15 256);
+  --success: oklch(0.7 0.14 155);
+  --success-foreground: oklch(0.17 0.02 257);
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
