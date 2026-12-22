@@ -1,12 +1,16 @@
-import { Link } from '@tanstack/react-router'
-
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import { mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import type { Media } from '../schemas'
 
-function MediaCard({ media }: { media: Media }) {
+function MediaCard({
+  media,
+  onOpen,
+}: {
+  media: Media
+  onOpen: (id: string) => void
+}) {
   return (
     <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
@@ -24,20 +28,29 @@ function MediaCard({ media }: { media: Media }) {
           : 'Sin persona asignada'}{' '}
         · tipo aplica en {media.typeBuildingIds.length} edificios
       </p>
-      <Button asChild variant="outline" className="min-h-11 w-full">
-        <Link to="/medios/$id" params={{ id: media.id }}>
-          Ver
-        </Link>
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11 w-full"
+        onClick={() => onOpen(media.id)}
+      >
+        Ver
       </Button>
     </article>
   )
 }
 
-export function MediaCards({ items }: { items: Media[] }) {
+export function MediaCards({
+  items,
+  onOpen,
+}: {
+  items: Media[]
+  onOpen: (id: string) => void
+}) {
   return (
     <div className="flex flex-col gap-3">
       {items.map((media) => (
-        <MediaCard key={media.id} media={media} />
+        <MediaCard key={media.id} media={media} onOpen={onOpen} />
       ))}
     </div>
   )

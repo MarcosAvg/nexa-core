@@ -64,6 +64,7 @@ export const mediaSearchSchema = z.object({
     .default(''),
   mediaTypeId: z.string().catch('').default(''),
   buildingId: z.string().catch('').default(''),
+  detailId: z.string().catch('').default(''),
 })
 
 export type MediaType = z.infer<typeof mediaTypeSchema>

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
+import { DetailPanel } from '@/components/shared/detail-panel'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
 import {
@@ -20,7 +21,9 @@ import {
 } from '../api/personnel-api'
 import type { PersonMedia, Personnel } from '../schemas'
 import { PersonAccessCard } from './person-access-card'
+import { PersonnelBadges } from './personnel-badges'
 import {
+  DetailActions,
   DetailDataCard,
   DetailHeader,
   DetailMediaCard,
@@ -103,12 +106,145 @@ function MediaSection({
   return <DetailMediaCard media={media} />
 }
 
+type DetailActionProps = {
+  person: Personnel
+  pending: boolean
+  onEdit: () => void
+  onBlock: () => void
+  onUnblock: () => void
+  onTerminate: () => void
+  onReactivate: () => void
+}
+
+type DetailDialogsProps = {
+  person: Personnel
+  showForm: boolean
+  showTerminate: boolean
+  mutation: ReturnType<typeof useStatusMutation>
+  onCloseForm: () => void
+  onCloseTerminate: () => void
+}
+
+function DetailDialogs({
+  person,
+  showForm,
+  showTerminate,
+  mutation,
+  onCloseForm,
+  onCloseTerminate,
+}: DetailDialogsProps) {
+  return (
+    <>
+      {showForm ? <PersonnelForm item={person} onClose={onCloseForm} /> : null}
+      <TerminateDialog
+        open={showTerminate}
+        isPending={mutation.isPending}
+        error={mutation.error}
+        onClose={onCloseTerminate}
+        onConfirm={(mediaAction) =>
+          mutation.mutate({ kind: 'terminate', mediaAction })
+        }
+      />
+    </>
+  )
+}
+
+function PanelView({
+  person,
+  media,
+  nodes,
+  units,
+  actionProps,
+  onClose,
+  renderMediaSection,
+}: {
+  person: Personnel
+  media: PersonMedia[]
+  nodes: LocationNode[]
+  units: Parameters<typeof DetailDataCard>[0]['units']
+  actionProps: DetailActionProps
+  onClose: () => void
+  renderMediaSection?: MediaSectionRender
+}) {
+  return (
+    <DetailPanel
+      open
+      title={`${person.firstName} ${person.lastName}`}
+      subtitle={`${person.employeeNumber ?? 'Sin número'} · ${person.position}`}
+      badges={<PersonnelBadges person={person} />}
+      actions={<DetailActions {...actionProps} />}
+      onClose={onClose}
+    >
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="flex flex-col gap-4">
+          <PersonAccessCard person={person} />
+          <MediaSection
+            person={person}
+            media={media}
+            nodes={nodes}
+            render={renderMediaSection}
+          />
+        </div>
+        <div className="flex flex-col gap-4">
+          <DetailDataCard person={person} units={units} nodes={nodes} />
+          <DetailScheduleCard person={person} />
+        </div>
+      </div>
+    </DetailPanel>
+  )
+}
+
+function PageView({
+  person,
+  media,
+  nodes,
+  units,
+  actionProps,
+  mutation,
+  showTerminate,
+  renderMediaSection,
+}: {
+  person: Personnel
+  media: PersonMedia[]
+  nodes: LocationNode[]
+  units: Parameters<typeof DetailDataCard>[0]['units']
+  actionProps: DetailActionProps
+  mutation: ReturnType<typeof useStatusMutation>
+  showTerminate: boolean
+  renderMediaSection?: MediaSectionRender
+}) {
+  return (
+    <>
+      <DetailHeader {...actionProps} />
+      <PersonnelMobileActions {...actionProps} />
+      {mutation.error && !showTerminate ? (
+        <ErrorAlert error={mutation.error} />
+      ) : null}
+      <DetailDataCard person={person} units={units} nodes={nodes} />
+      <PersonAccessCard person={person} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <DetailScheduleCard person={person} />
+        <MediaSection
+          person={person}
+          media={media}
+          nodes={nodes}
+          render={renderMediaSection}
+        />
+      </div>
+    </>
+  )
+}
+
 export function PersonnelDetailPage({
   id,
   renderMediaSection,
+  panel = false,
+  onClose = () => {},
 }: {
   id: string
   renderMediaSection?: MediaSectionRender
+  panel?: boolean
+  onClose?: () => void
 }) {
   const [showForm, setShowForm] = useState(false)
   const [showTerminate, setShowTerminate] = useState(false)
@@ -129,35 +265,32 @@ export function PersonnelDetailPage({
     onReactivate: () => mutation.mutate({ kind: 'reactivate' }),
     onTerminate: () => setShowTerminate(true),
   }
+  const shared = {
+    person: data,
+    media: media.data ?? [],
+    nodes: nodeList,
+    units: unitList,
+    actionProps,
+    renderMediaSection,
+  }
   return (
     <>
-      <DetailHeader {...actionProps} />
-      <PersonnelMobileActions {...actionProps} />
-      {mutation.error && !showTerminate ? (
-        <ErrorAlert error={mutation.error} />
-      ) : null}
-      <DetailDataCard person={data} units={unitList} nodes={nodeList} />
-      <PersonAccessCard person={data} />
-      <div className="grid gap-4 md:grid-cols-2">
-        <DetailScheduleCard person={data} />
-        <MediaSection
-          person={data}
-          media={media.data ?? []}
-          nodes={nodeList}
-          render={renderMediaSection}
+      {panel ? (
+        <PanelView {...shared} onClose={onClose} />
+      ) : (
+        <PageView
+          {...shared}
+          mutation={mutation}
+          showTerminate={showTerminate}
         />
-      </div>
-      {showForm ? (
-        <PersonnelForm item={data} onClose={() => setShowForm(false)} />
-      ) : null}
-      <TerminateDialog
-        open={showTerminate}
-        isPending={mutation.isPending}
-        error={mutation.error}
-        onClose={() => setShowTerminate(false)}
-        onConfirm={(mediaAction) =>
-          mutation.mutate({ kind: 'terminate', mediaAction })
-        }
+      )}
+      <DetailDialogs
+        person={data}
+        showForm={showForm}
+        showTerminate={showTerminate}
+        mutation={mutation}
+        onCloseForm={() => setShowForm(false)}
+        onCloseTerminate={() => setShowTerminate(false)}
       />
     </>
   )

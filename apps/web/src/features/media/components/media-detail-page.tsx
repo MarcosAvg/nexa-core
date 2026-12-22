@@ -20,14 +20,8 @@ import {
 } from '../api/media-api'
 import type { AssignmentHistory, Media, MediaType } from '../schemas'
 import { AssignDialog } from './assign-dialog'
-import {
-  AssignmentsTable,
-  DocumentsList,
-  MediaDetailHeader,
-  MediaInfoCard,
-} from './media-detail-sections'
+import { MediaPageView, MediaPanelView } from './media-detail-views'
 import { MediaForm } from './media-form'
-import { MediaMobileActions } from './media-mobile-actions'
 import { ResponsivaDialog } from './responsiva-dialog'
 
 function useMediaDetail(id: string) {
@@ -178,10 +172,21 @@ type ViewProps = {
   buildings: Building[]
   types: MediaType[]
   canManage: boolean
+  panel?: boolean
+  onClose?: () => void
 }
 
 function MediaDetailView(props: ViewProps) {
-  const { media, assignments, documents, buildings, types, canManage } = props
+  const {
+    media,
+    assignments,
+    documents,
+    buildings,
+    types,
+    canManage,
+    panel = false,
+    onClose,
+  } = props
   const activeAssignment =
     assignments.find((item) => item.endedAt === null) ?? null
   const actions = useMediaActions(media.id)
@@ -207,28 +212,40 @@ function MediaDetailView(props: ViewProps) {
     onReturn: () => assignmentId && actions.returnMutation.mutate(assignmentId),
     onRetire: () => dialogs.setShowRetire(true),
   }
-  return (
-    <>
-      <MediaDetailHeader {...actionProps} />
-      <MediaMobileActions {...actionProps} />
-      {actions.returnMutation.error && !dialogs.showRetire ? (
-        <ErrorAlert error={actions.returnMutation.error} />
-      ) : null}
-      <MediaInfoCard media={media} buildings={buildings} />
-      <AssignmentsTable items={assignments} />
-      <DocumentsList documents={documents} />
-      <MediaDetailOverlays
-        media={media}
-        types={types}
-        activeAssignment={activeAssignment}
-        dialogs={dialogs}
-        actions={actions}
-      />
-    </>
+  const overlays = (
+    <MediaDetailOverlays
+      media={media}
+      types={types}
+      activeAssignment={activeAssignment}
+      dialogs={dialogs}
+      actions={actions}
+    />
+  )
+  const view = {
+    media,
+    assignments,
+    documents,
+    buildings,
+    actionProps,
+    overlays,
+    error: actions.returnMutation.error,
+  }
+  return panel ? (
+    <MediaPanelView {...view} onClose={onClose} />
+  ) : (
+    <MediaPageView {...view} />
   )
 }
 
-export function MediaDetailPage({ id }: { id: string }) {
+export function MediaDetailPage({
+  id,
+  panel = false,
+  onClose,
+}: {
+  id: string
+  panel?: boolean
+  onClose?: () => void
+}) {
   const canManage = useAuth().can('media.manage')
   const data = useMediaDetail(id)
   if (data.error) return <ErrorAlert error={data.error} />
@@ -241,6 +258,8 @@ export function MediaDetailPage({ id }: { id: string }) {
       buildings={data.buildings}
       types={data.types}
       canManage={canManage}
+      panel={panel}
+      onClose={onClose}
     />
   )
 }

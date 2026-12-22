@@ -3,8 +3,8 @@ import { Plus, Users } from 'lucide-react'
 import { useState } from 'react'
 
 import { EmptyState } from '@/components/shared/empty-state'
-import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
+import { RetryAlert } from '@/components/shared/retry-alert'
 import { PageHeader } from '@/components/shared/page-header'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
@@ -84,12 +84,14 @@ function PersonnelResults({
   units,
   nodes,
   onUpdate,
+  onOpen,
 }: {
   data: PersonnelPageData
   query: PersonnelSearch
   units: OrganizationalUnit[]
   nodes: LocationNode[]
   onUpdate: (patch: Partial<PersonnelSearch>) => void
+  onOpen: (id: string) => void
 }) {
   if (data.items.length === 0) {
     return (
@@ -114,7 +116,12 @@ function PersonnelResults({
   }
   return (
     <>
-      <PersonnelTable people={data.items} units={units} nodes={nodes} />
+      <PersonnelTable
+        people={data.items}
+        units={units}
+        nodes={nodes}
+        onOpen={onOpen}
+      />
       <PaginationControls
         page={query.page}
         pageSize={data.pageSize}
@@ -128,13 +135,18 @@ function PersonnelResults({
 export function PersonnelPage({
   query,
   onUpdate,
+  onOpen,
 }: {
   query: PersonnelSearch
   onUpdate: (patch: Partial<PersonnelSearch>) => void
+  onOpen: (id: string) => void
 }) {
   const canManage = useAuth().can('personnel.manage')
   const [form, setForm] = useState<{ item: Personnel | null } | null>(null)
-  const { peopleQuery, units, nodes, error, refetch } = usePersonnelData(query)
+  const { peopleQuery, units, nodes, error, refetch } = usePersonnelData({
+    ...query,
+    detailId: '',
+  })
   const data = peopleQuery.data
 
   return (
@@ -149,22 +161,7 @@ export function PersonnelPage({
         nodes={nodes}
         onUpdate={onUpdate}
       />
-      {error ? (
-        <ErrorAlert
-          error={error}
-          action={
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="min-h-11"
-              onClick={refetch}
-            >
-              Reintentar
-            </Button>
-          }
-        />
-      ) : null}
+      <RetryAlert error={error} onRetry={refetch} />
       {peopleQuery.isLoading ? <LoadingList /> : null}
       {data ? (
         <PersonnelResults
@@ -173,6 +170,7 @@ export function PersonnelPage({
           units={units}
           nodes={nodes}
           onUpdate={onUpdate}
+          onOpen={onOpen}
         />
       ) : null}
       {form ? (

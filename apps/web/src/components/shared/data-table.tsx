@@ -67,11 +67,13 @@ export function DataTable<T>({
   rows,
   getRowId,
   empty,
+  onRowClick,
 }: {
   columns: Array<DataTableColumn<T>>
   rows: T[]
   getRowId: (row: T) => string
   empty?: ReactNode
+  onRowClick?: (row: T) => void
 }) {
   if (rows.length === 0 && empty) return <>{empty}</>
 
@@ -87,7 +89,20 @@ export function DataTable<T>({
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
-            <TableRow key={getRowId(row)}>
+            <TableRow
+              key={getRowId(row)}
+              onClick={
+                onRowClick
+                  ? (event) => {
+                      if ((event.target as HTMLElement).closest('button,a')) {
+                        return
+                      }
+                      onRowClick(row)
+                    }
+                  : undefined
+              }
+              className={onRowClick ? 'cursor-pointer' : undefined}
+            >
               {columns.map((column) => (
                 <TableCell key={column.id} className={columnClass(column)}>
                   {column.cell(row)}

@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { RequireCapability } from '@/features/auth'
-import { MediaPage, mediaSearchSchema } from '@/features/media'
+import { MediaDetailPage, MediaPage, mediaSearchSchema } from '@/features/media'
 
 export const Route = createFileRoute('/_authenticated/medios/')({
   validateSearch: (search) => mediaSearchSchema.parse(search),
@@ -15,6 +15,9 @@ function MediosRoute() {
     <RequireCapability capability="media.view">
       <MediaPage
         query={search}
+        onOpen={(detailId) => {
+          void navigate({ search: (prev) => ({ ...prev, detailId }) })
+        }}
         onUpdate={(patch) => {
           void navigate({
             search: (prev) => ({ ...prev, ...patch }),
@@ -22,6 +25,18 @@ function MediosRoute() {
           })
         }}
       />
+      {search.detailId ? (
+        <MediaDetailPage
+          id={search.detailId}
+          panel
+          onClose={() => {
+            void navigate({
+              search: (prev) => ({ ...prev, detailId: '' }),
+              replace: true,
+            })
+          }}
+        />
+      ) : null}
     </RequireCapability>
   )
 }

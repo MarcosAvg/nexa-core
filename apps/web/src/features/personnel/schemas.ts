@@ -84,6 +84,7 @@ export const personnelSearchSchema = z.object({
   inProcess: z.enum(['', 'true', 'false']).catch('').default(''),
   organizationalUnitId: z.string().catch('').default(''),
   buildingId: z.string().catch('').default(''),
+  detailId: z.string().catch('').default(''),
 })
 
 export const personnelFormSchema = z

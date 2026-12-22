@@ -1,5 +1,3 @@
-import { Link } from '@tanstack/react-router'
-
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { Button } from '@/components/ui/button'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
@@ -55,6 +53,7 @@ function LocationCell({
 function personnelColumns(
   unitNames: Map<string, string>,
   nodeNames: Map<string, string>,
+  onOpen: (id: string) => void,
 ): Array<DataTableColumn<Personnel>> {
   return [
     {
@@ -91,10 +90,13 @@ function personnelColumns(
       header: 'Acciones',
       align: 'right',
       cell: (person) => (
-        <Button asChild variant="outline" size="sm">
-          <Link to="/personal/$id" params={{ id: person.id }}>
-            Ver
-          </Link>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onOpen(person.id)}
+        >
+          Ver
         </Button>
       ),
     },
@@ -105,10 +107,12 @@ export function PersonnelTable({
   people,
   units,
   nodes,
+  onOpen,
 }: {
   people: Personnel[]
   units: OrganizationalUnit[]
   nodes: LocationNode[]
+  onOpen: (id: string) => void
 }) {
   const unitNames = new Map(units.map((unit) => [unit.id, unit.name]))
   const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
@@ -118,11 +122,17 @@ export function PersonnelTable({
         <DataTable
           rows={people}
           getRowId={(person) => person.id}
-          columns={personnelColumns(unitNames, nodeNames)}
+          columns={personnelColumns(unitNames, nodeNames, onOpen)}
+          onRowClick={(person) => onOpen(person.id)}
         />
       </div>
       <div className="lg:hidden">
-        <PersonnelCards people={people} units={units} nodes={nodes} />
+        <PersonnelCards
+          people={people}
+          units={units}
+          nodes={nodes}
+          onOpen={onOpen}
+        />
       </div>
     </>
   )

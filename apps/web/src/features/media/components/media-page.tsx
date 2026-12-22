@@ -3,8 +3,8 @@ import { CreditCard, Plus } from 'lucide-react'
 import { useState } from 'react'
 
 import { EmptyState } from '@/components/shared/empty-state'
-import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
+import { RetryAlert } from '@/components/shared/retry-alert'
 import { PageHeader } from '@/components/shared/page-header'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
@@ -69,7 +69,7 @@ function MediaHeader({
   return (
     <PageHeader
       title="Medios de acceso"
-      description="Inventario, permisos por nodo, asignaciones y responsivas."
+      description="Inventario, asignaciones, programación, entrega y responsivas."
       actions={
         canManage ? (
           <Button type="button" className="min-h-11" onClick={onNew}>
@@ -97,10 +97,12 @@ function MediaResults({
   data,
   query,
   onUpdate,
+  onOpen,
 }: {
   data: MediaPageData
   query: MediaSearch
   onUpdate: (patch: Partial<MediaSearch>) => void
+  onOpen: (id: string) => void
 }) {
   if (data.items.length === 0) {
     return (
@@ -125,7 +127,7 @@ function MediaResults({
   }
   return (
     <>
-      <MediaTable items={data.items} />
+      <MediaTable items={data.items} onOpen={onOpen} />
       <PaginationControls
         page={query.page}
         pageSize={data.pageSize}
@@ -139,13 +141,18 @@ function MediaResults({
 export function MediaPage({
   query,
   onUpdate,
+  onOpen,
 }: {
   query: MediaSearch
   onUpdate: (patch: Partial<MediaSearch>) => void
+  onOpen: (id: string) => void
 }) {
   const canManage = useAuth().can('media.manage')
   const [form, setForm] = useState<{ item: Media | null } | null>(null)
-  const { mediaQuery, types, nodes, error, refetch } = useMediaListData(query)
+  const { mediaQuery, types, nodes, error, refetch } = useMediaListData({
+    ...query,
+    detailId: '',
+  })
   const data = mediaQuery.data
   return (
     <>
@@ -159,25 +166,15 @@ export function MediaPage({
         nodes={nodes}
         onUpdate={onUpdate}
       />
-      {error ? (
-        <ErrorAlert
-          error={error}
-          action={
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="min-h-11"
-              onClick={refetch}
-            >
-              Reintentar
-            </Button>
-          }
-        />
-      ) : null}
+      <RetryAlert error={error} onRetry={refetch} />
       {mediaQuery.isLoading ? <LoadingList /> : null}
       {data ? (
-        <MediaResults data={data} query={query} onUpdate={onUpdate} />
+        <MediaResults
+          data={data}
+          query={query}
+          onUpdate={onUpdate}
+          onOpen={onOpen}
+        />
       ) : null}
       {form && types ? (
         <MediaForm

@@ -1,5 +1,3 @@
-import { Link } from '@tanstack/react-router'
-
 import { Button } from '@/components/ui/button'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
 import type { Personnel } from '../schemas'
@@ -9,10 +7,12 @@ function PersonnelCard({
   person,
   unitNames,
   nodeNames,
+  onOpen,
 }: {
   person: Personnel
   unitNames: Map<string, string>
   nodeNames: Map<string, string>
+  onOpen: (id: string) => void
 }) {
   return (
     <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
@@ -34,10 +34,13 @@ function PersonnelCard({
           {nodeNames.get(person.baseFloorId) ?? '—'}
         </p>
       </div>
-      <Button asChild variant="outline" className="min-h-11 w-full">
-        <Link to="/personal/$id" params={{ id: person.id }}>
-          Ver
-        </Link>
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11 w-full"
+        onClick={() => onOpen(person.id)}
+      >
+        Ver
       </Button>
     </article>
   )
@@ -47,10 +50,12 @@ export function PersonnelCards({
   people,
   units,
   nodes,
+  onOpen,
 }: {
   people: Personnel[]
   units: OrganizationalUnit[]
   nodes: LocationNode[]
+  onOpen: (id: string) => void
 }) {
   const unitNames = new Map(units.map((unit) => [unit.id, unit.name]))
   const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
@@ -62,6 +67,7 @@ export function PersonnelCards({
           person={person}
           unitNames={unitNames}
           nodeNames={nodeNames}
+          onOpen={onOpen}
         />
       ))}
     </div>
