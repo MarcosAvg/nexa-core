@@ -14,4 +14,36 @@ export const templatesResponseSchema = z.object({
   items: z.array(templateSchema),
 })
 
+export const responsivaResultSchema = z.object({
+  id: z.string(),
+  personId: z.string(),
+  accessMediaId: z.string(),
+  assignmentId: z.string(),
+  kind: z.string(),
+  signedAt: z.string(),
+  createdAt: z.string(),
+})
+
+const signedDocumentSchema = z.object({
+  id: z.string(),
+  personId: z.string(),
+  accessMediaId: z.string(),
+  assignmentId: z.string(),
+  kind: z.string(),
+  templateId: z.string().nullable(),
+  templateVersion: z.number().nullable(),
+  content: z.record(z.string(), z.unknown()),
+  signedAt: z.string(),
+  recordedBy: z.string(),
+  createdAt: z.string(),
+})
+
+export const signedDocumentsPageSchema = z.object({
+  items: z.array(signedDocumentSchema),
+  total: z.number(),
+  page: z.number(),
+  pageSize: z.number(),
+})
+
 export type Template = z.infer<typeof templateSchema>
+export type SignedDocument = z.infer<typeof signedDocumentSchema>

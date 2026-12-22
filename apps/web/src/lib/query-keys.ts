@@ -21,10 +21,14 @@ export const structureKeys = {
 
 export const mediaKeys = {
   types: ['media', 'types'] as const,
+  list: (key: string) => ['media', 'list', key] as const,
+  detail: (id: string) => ['media', 'detail', id] as const,
+  assignments: (id: string) => ['media', 'assignments', id] as const,
 }
 
 export const documentKeys = {
   templates: ['documents', 'templates'] as const,
+  signed: (mediaId: string) => ['documents', 'signed', mediaId] as const,
 }
 
 export const personnelKeys = {

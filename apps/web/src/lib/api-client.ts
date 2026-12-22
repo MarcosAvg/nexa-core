@@ -82,3 +82,9 @@ export async function apiFetch<T>(
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }
+
+export async function apiFetchBlob(path: string): Promise<Blob> {
+  const response = await fetch(path, { credentials: 'same-origin' })
+  if (!response.ok) return throwApiError(response, path)
+  return response.blob()
+}

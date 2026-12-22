@@ -1,3 +1,5 @@
+export { fetchPersonnelOptions } from './api/personnel-api'
 export { PersonnelDetailPage } from './components/personnel-detail-page'
 export { PersonnelPage } from './components/personnel-page'
+export { buildingOptions } from './domain/personnel-form'
 export { personnelSearchSchema } from './schemas'

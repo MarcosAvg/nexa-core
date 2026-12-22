@@ -33,6 +33,17 @@ export async function fetchPersonnel(
   return personnelPageSchema.parse(data)
 }
 
+export async function fetchPersonnelOptions(): Promise<
+  Array<{ id: string; fullName: string; administrativeStatus: string }>
+> {
+  const data = await apiFetch<unknown>('/api/personnel?page=1&pageSize=100')
+  return personnelPageSchema.parse(data).items.map((person) => ({
+    id: person.id,
+    fullName: `${person.firstName} ${person.lastName}`,
+    administrativeStatus: person.administrativeStatus,
+  }))
+}
+
 export async function fetchPerson(id: string): Promise<Personnel> {
   const data = await apiFetch<unknown>(`/api/personnel/${id}`)
   return personnelSchema.parse(data)
