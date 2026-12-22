@@ -1,0 +1,133 @@
+import type { PersonAccessOptions, Personnel } from '../schemas'
+
+export type FloorSelection = Record<string, string[]>
+export type AccessBuilding = PersonAccessOptions['buildings'][number]
+export type AccessMediaType = PersonAccessOptions['mediaTypes'][number]
+
+export function initialFloorSelection(
+  accesses: Personnel['floorAccess'],
+): FloorSelection {
+  const selection: FloorSelection = {}
+  for (const item of accesses) {
+    selection[item.mediaTypeId] = [
+      ...new Set([...(selection[item.mediaTypeId] ?? []), item.floorId]),
+    ]
+  }
+  return selection
+}
+
+export function initialSpecialSelection(
+  accesses: Personnel['specialAccesses'],
+): string[] {
+  return [...new Set(accesses.map((item) => item.specialAccessId))]
+}
+
+export function setSelectedIds(
+  current: string[],
+  ids: string[],
+  selected: boolean,
+): string[] {
+  if (selected) return [...new Set([...current, ...ids])]
+  const removed = new Set(ids)
+  return current.filter((id) => !removed.has(id))
+}
+
+export function setTypeFloors(
+  selection: FloorSelection,
+  mediaTypeId: string,
+  floorIds: string[],
+  selected: boolean,
+): FloorSelection {
+  return {
+    ...selection,
+    [mediaTypeId]: setSelectedIds(
+      selection[mediaTypeId] ?? [],
+      floorIds,
+      selected,
+    ),
+  }
+}
+
+export function mediaTypesForBuilding(
+  options: PersonAccessOptions,
+  building: AccessBuilding,
+): AccessMediaType[] {
+  if (building.floors.length === 0) return []
+  return options.mediaTypes.filter(
+    (type) => type.hasFloors && type.buildingIds.includes(building.id),
+  )
+}
+
+export function accessBuildings(
+  options: PersonAccessOptions,
+): AccessBuilding[] {
+  return options.buildings.filter(
+    (building) =>
+      building.specialAccesses.length > 0 ||
+      mediaTypesForBuilding(options, building).length > 0,
+  )
+}
+
+export function selectedCountForBuilding(
+  building: AccessBuilding,
+  mediaTypes: AccessMediaType[],
+  floors: FloorSelection,
+  specials: string[],
+): number {
+  const floorIds = new Set(building.floors.map((floor) => floor.id))
+  const typeIds = new Set(mediaTypes.map((type) => type.id))
+  const selectedFloors = new Set<string>()
+  for (const [typeId, ids] of Object.entries(floors)) {
+    if (!typeIds.has(typeId)) continue
+    for (const id of ids) {
+      if (floorIds.has(id)) selectedFloors.add(id)
+    }
+  }
+  const specialCount = building.specialAccesses.filter((special) =>
+    specials.includes(special.id),
+  ).length
+  return selectedFloors.size + specialCount
+}
+
+export function initialExpandedBuildingIds(
+  options: PersonAccessOptions,
+  floors: FloorSelection,
+  specials: string[],
+): string[] {
+  const buildings = accessBuildings(options)
+  const withSelection = buildings
+    .filter(
+      (building) =>
+        selectedCountForBuilding(
+          building,
+          mediaTypesForBuilding(options, building),
+          floors,
+          specials,
+        ) > 0,
+    )
+    .map((building) => building.id)
+  if (withSelection.length > 0) return withSelection
+  return buildings[0] ? [buildings[0].id] : []
+}
+
+export function accessSummary(
+  options: PersonAccessOptions,
+  floors: FloorSelection,
+  specials: string[],
+) {
+  return accessBuildings(options).reduce(
+    (summary, building) => {
+      const count = selectedCountForBuilding(
+        building,
+        mediaTypesForBuilding(options, building),
+        floors,
+        specials,
+      )
+      return {
+        total: summary.total + count,
+        buildings: summary.buildings + (count > 0 ? 1 : 0),
+      }
+    },
+    { total: 0, buildings: 0 },
+  )
+}

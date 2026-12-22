@@ -3,156 +3,23 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
-import { FormSection } from '@/components/shared/form-section'
 import { LoadingList } from '@/components/shared/loading-list'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   fetchPersonAccessOptions,
   replacePersonAccess,
 } from '../api/personnel-api'
+import {
+  accessBuildings,
+  accessSummary,
+  initialExpandedBuildingIds,
+  initialFloorSelection,
+  initialSpecialSelection,
+  type FloorSelection,
+} from '../domain/person-access'
 import type { PersonAccessOptions, Personnel } from '../schemas'
-
-type FloorSelection = Record<string, string[]>
-
-function initialFloors(person: Personnel): FloorSelection {
-  const selection: FloorSelection = {}
-  for (const item of person.floorAccess) {
-    selection[item.mediaTypeId] = [
-      ...(selection[item.mediaTypeId] ?? []),
-      item.floorId,
-    ]
-  }
-  return selection
-}
-
-function toggleValue(values: string[], id: string, checked: boolean) {
-  return checked
-    ? [...new Set([...values, id])]
-    : values.filter((value) => value !== id)
-}
-
-function FloorTypeGroup({
-  type,
-  options,
-  selection,
-  onChange,
-}: {
-  type: PersonAccessOptions['mediaTypes'][number]
-  options: PersonAccessOptions
-  selection: FloorSelection
-  onChange: (next: FloorSelection) => void
-}) {
-  return (
-    <div className="flex flex-col gap-2 rounded-lg border p-3">
-      <p className="text-sm font-medium">{type.name}</p>
-      {options.buildings
-        .filter((building) => type.buildingIds.includes(building.id))
-        .map((building) => (
-          <div key={building.id} className="flex flex-col gap-1">
-            <p className="text-xs font-medium text-muted-foreground">
-              {building.name}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {building.floors.map((floor) => (
-                <label
-                  key={floor.id}
-                  className="flex min-h-11 items-center gap-2 rounded-md border px-2 text-sm"
-                >
-                  <Checkbox
-                    checked={(selection[type.id] ?? []).includes(floor.id)}
-                    onChange={(event) =>
-                      onChange({
-                        ...selection,
-                        [type.id]: toggleValue(
-                          selection[type.id] ?? [],
-                          floor.id,
-                          event.target.checked,
-                        ),
-                      })
-                    }
-                  />
-                  {floor.name}
-                </label>
-              ))}
-            </div>
-          </div>
-        ))}
-    </div>
-  )
-}
-
-function FloorAccessEditor({
-  options,
-  selection,
-  onChange,
-}: {
-  options: PersonAccessOptions
-  selection: FloorSelection
-  onChange: (next: FloorSelection) => void
-}) {
-  return (
-    <FormSection
-      title="Pisos por tipo de medio"
-      description="Los pisos se habilitan con un medio entregado de su tipo."
-    >
-      {options.mediaTypes
-        .filter((type) => type.hasFloors && type.buildingIds.length > 0)
-        .map((type) => (
-          <FloorTypeGroup
-            key={type.id}
-            type={type}
-            options={options}
-            selection={selection}
-            onChange={onChange}
-          />
-        ))}
-    </FormSection>
-  )
-}
-
-function SpecialAccessEditor({
-  options,
-  selected,
-  onChange,
-}: {
-  options: PersonAccessOptions
-  selected: string[]
-  onChange: (ids: string[]) => void
-}) {
-  return (
-    <FormSection title="Accesos especiales">
-      {options.buildings.map((building) =>
-        building.specialAccesses.length === 0 ? null : (
-          <div key={building.id} className="flex flex-col gap-1">
-            <p className="text-xs font-medium text-muted-foreground">
-              {building.name}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {building.specialAccesses.map((special) => (
-                <label
-                  key={special.id}
-                  className="flex min-h-11 items-center gap-2 rounded-md border px-2 text-sm"
-                >
-                  <Checkbox
-                    checked={selected.includes(special.id)}
-                    onChange={(event) =>
-                      onChange(
-                        toggleValue(selected, special.id, event.target.checked),
-                      )
-                    }
-                  />
-                  {special.name}
-                </label>
-              ))}
-            </div>
-          </div>
-        ),
-      )}
-    </FormSection>
-  )
-}
+import { AccessBuildingSection } from './person-access-building'
 
 function useSaveAccess(
   person: Personnel,
@@ -180,25 +47,152 @@ function useSaveAccess(
   })
 }
 
+function summaryLabel(summary: { total: number; buildings: number }) {
+  if (summary.total === 0) return 'Sin accesos seleccionados'
+  const buildingText =
+    summary.buildings === 1 ? '1 edificio' : `${summary.buildings} edificios`
+  const locationText =
+    summary.total === 1 ? '1 ubicación' : `${summary.total} ubicaciones`
+  return `${locationText} en ${buildingText}`
+}
+
 function AccessDialogFooter({
+  summary,
   pending,
-  disabled,
   onCancel,
   onSave,
 }: {
+  summary: { total: number; buildings: number }
   pending: boolean
-  disabled: boolean
   onCancel: () => void
   onSave: () => void
 }) {
   return (
-    <div className="flex justify-end gap-2">
-      <Button type="button" variant="outline" onClick={onCancel}>
-        Cancelar
-      </Button>
-      <Button type="button" disabled={pending || disabled} onClick={onSave}>
-        {pending ? 'Guardando…' : 'Guardar accesos'}
-      </Button>
+    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 flex flex-col gap-3 rounded-b-xl border-t bg-card/95 p-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+      <p aria-live="polite" className="text-sm text-muted-foreground">
+        {summaryLabel(summary)}
+      </p>
+      <div className="flex justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          onClick={onCancel}
+        >
+          Cancelar
+        </Button>
+        <Button
+          type="button"
+          className="min-h-11"
+          disabled={pending}
+          onClick={onSave}
+        >
+          {pending ? 'Guardando…' : 'Guardar accesos'}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function BuildingList({
+  options,
+  person,
+  floors,
+  specials,
+  expanded,
+  onToggle,
+  onFloorsChange,
+  onSpecialsChange,
+}: {
+  options: PersonAccessOptions
+  person: Personnel
+  floors: FloorSelection
+  specials: string[]
+  expanded: string[]
+  onToggle: (buildingId: string) => void
+  onFloorsChange: (next: FloorSelection) => void
+  onSpecialsChange: (next: string[]) => void
+}) {
+  const buildings = accessBuildings(options)
+  if (buildings.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        No hay edificios con ubicaciones configurables.
+      </p>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      {buildings.map((building) => (
+        <AccessBuildingSection
+          key={building.id}
+          options={options}
+          building={building}
+          floors={floors}
+          specials={specials}
+          isBase={building.id === person.buildingId}
+          isExpanded={expanded.includes(building.id)}
+          onToggleExpanded={() => onToggle(building.id)}
+          onFloorsChange={onFloorsChange}
+          onSpecialsChange={onSpecialsChange}
+        />
+      ))}
+    </div>
+  )
+}
+
+function AccessDialogContent({
+  options,
+  person,
+  onClose,
+}: {
+  options: PersonAccessOptions
+  person: Personnel
+  onClose: () => void
+}) {
+  const [floors, setFloors] = useState<FloorSelection>(() =>
+    initialFloorSelection(person.floorAccess),
+  )
+  const [specials, setSpecials] = useState(() =>
+    initialSpecialSelection(person.specialAccesses),
+  )
+  const [expanded, setExpanded] = useState<string[]>(() =>
+    initialExpandedBuildingIds(options, floors, specials),
+  )
+  const mutation = useSaveAccess(person, floors, specials, onClose)
+  const summary = accessSummary(options, floors, specials)
+
+  const toggleExpanded = (buildingId: string) => {
+    setExpanded((current) =>
+      current.includes(buildingId)
+        ? current.filter((id) => id !== buildingId)
+        : [...current, buildingId],
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted-foreground">
+        Elige las ubicaciones autorizadas por edificio. Los pisos se habilitan
+        con un medio entregado de su tipo.
+      </p>
+      <BuildingList
+        options={options}
+        person={person}
+        floors={floors}
+        specials={specials}
+        expanded={expanded}
+        onToggle={toggleExpanded}
+        onFloorsChange={setFloors}
+        onSpecialsChange={setSpecials}
+      />
+      {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
+      <AccessDialogFooter
+        summary={summary}
+        pending={mutation.isPending}
+        onCancel={onClose}
+        onSave={() => mutation.mutate()}
+      />
     </div>
   )
 }
@@ -214,40 +208,22 @@ export function PersonAccessDialog({
     queryKey: ['personnel', 'access-options'],
     queryFn: fetchPersonAccessOptions,
   })
-  const [floors, setFloors] = useState<FloorSelection>(() =>
-    initialFloors(person),
-  )
-  const [specials, setSpecials] = useState(
-    person.specialAccesses.map((item) => item.specialAccessId),
-  )
-  const mutation = useSaveAccess(person, floors, specials, onClose)
   return (
-    <Modal open onClose={onClose} title="Accesos autorizados">
-      <div className="flex max-h-[70dvh] flex-col gap-4 overflow-y-auto pr-1">
-        {query.error ? <ErrorAlert error={query.error} /> : null}
-        {query.isLoading ? <LoadingList rows={3} /> : null}
-        {query.data ? (
-          <>
-            <FloorAccessEditor
-              options={query.data}
-              selection={floors}
-              onChange={setFloors}
-            />
-            <SpecialAccessEditor
-              options={query.data}
-              selected={specials}
-              onChange={setSpecials}
-            />
-          </>
-        ) : null}
-        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
-        <AccessDialogFooter
-          pending={mutation.isPending}
-          disabled={!query.data}
-          onCancel={onClose}
-          onSave={() => mutation.mutate()}
+    <Modal
+      open
+      onClose={onClose}
+      title="Accesos autorizados"
+      className="max-w-3xl"
+    >
+      {query.error ? <ErrorAlert error={query.error} /> : null}
+      {query.isLoading ? <LoadingList rows={3} /> : null}
+      {query.data ? (
+        <AccessDialogContent
+          options={query.data}
+          person={person}
+          onClose={onClose}
         />
-      </div>
+      ) : null}
     </Modal>
   )
 }
