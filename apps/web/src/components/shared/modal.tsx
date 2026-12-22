@@ -1,7 +1,13 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { XIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 export function Modal({
   open,
@@ -14,40 +20,34 @@ export function Modal({
   title: string
   children: ReactNode
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const titleId = useId()
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
-    if (!open && dialog.open) dialog.close()
-  }, [open])
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      onClose={onClose}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/50"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose()
+      }}
     >
-      <div className="flex max-h-[85svh] flex-col">
-        <div className="flex items-center justify-between gap-4 border-b px-4 py-3">
-          <h2 id={titleId} className="text-base font-semibold">
-            {title}
-          </h2>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Cerrar"
-            onClick={onClose}
-          >
-            <X aria-hidden="true" />
-          </Button>
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="flex max-h-[85svh] w-[calc(100%-2rem)] max-w-lg flex-col gap-0 overflow-hidden p-0"
+      >
+        <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
+          <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
+          <DialogClose asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Cerrar"
+              className="size-11"
+            >
+              <XIcon aria-hidden="true" />
+            </Button>
+          </DialogClose>
         </div>
-        <div className="overflow-y-auto p-4">{children}</div>
-      </div>
-    </dialog>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+      </DialogContent>
+    </Dialog>
   )
 }

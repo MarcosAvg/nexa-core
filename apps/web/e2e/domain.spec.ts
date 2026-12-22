@@ -124,7 +124,7 @@ test('@smoke tiquetes, notificaciones y auditoría', async ({ page }) => {
     page.getByText('En atención', { exact: true }).first(),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Resolver' }).click()
-  const dialog = page.locator('dialog[open]')
+  const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Resolver' }).click()
   await expect(
