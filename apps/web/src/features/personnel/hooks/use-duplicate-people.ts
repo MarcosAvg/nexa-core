@@ -1,18 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 
 import { useAuth } from '@/features/auth'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { fetchDuplicateCandidates } from '../api/personnel-api'
 import { findPossibleDuplicates } from '../domain/duplicates'
-
-function useDebouncedValue(value: string, delay: number) {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const timeout = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(timeout)
-  }, [value, delay])
-  return debounced
-}
 
 export function useDuplicatePeople(
   firstName: string,

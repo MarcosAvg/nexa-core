@@ -15,7 +15,13 @@ import {
 } from '@/features/structure'
 import { mediaKeys, structureKeys } from '@/lib/query-keys'
 import { fetchMediaList, fetchMediaTypes } from '../api/media-api'
-import type { Media, MediaPage as MediaPageData, MediaSearch } from '../schemas'
+import type {
+  Media,
+  MediaPage as MediaPageData,
+  MediaSearch,
+  MediaType,
+} from '../schemas'
+import { AssignDialog } from './assign-dialog'
 import { MediaFilters } from './media-filters'
 import { MediaForm } from './media-form'
 import { MediaTable } from './media-table'
@@ -50,6 +56,7 @@ function useMediaListData(query: MediaSearch) {
     mediaQuery,
     types: typesQuery.data ?? [],
     nodes: nodesQuery.data ?? [],
+    units: unitsQuery.data ?? [],
     error:
       mediaQuery.error ??
       typesQuery.error ??
@@ -86,11 +93,19 @@ const emptyFilters: Partial<MediaSearch> = {
   status: '',
   mediaTypeId: '',
   buildingId: '',
+  search: '',
+  organizationalUnitId: '',
   page: 1,
 }
 
 function hasFilters(query: MediaSearch): boolean {
-  return Boolean(query.status || query.mediaTypeId || query.buildingId)
+  return Boolean(
+    query.status ||
+    query.mediaTypeId ||
+    query.buildingId ||
+    query.search ||
+    query.organizationalUnitId,
+  )
 }
 
 function MediaResults({
@@ -98,11 +113,15 @@ function MediaResults({
   query,
   onUpdate,
   onOpen,
+  onAssign,
+  onEdit,
 }: {
   data: MediaPageData
   query: MediaSearch
   onUpdate: (patch: Partial<MediaSearch>) => void
   onOpen: (id: string) => void
+  onAssign?: (id: string) => void
+  onEdit?: (media: Media) => void
 }) {
   if (data.items.length === 0) {
     return (
@@ -127,13 +146,61 @@ function MediaResults({
   }
   return (
     <>
-      <MediaTable items={data.items} onOpen={onOpen} />
+      <MediaTable
+        items={data.items}
+        onOpen={onOpen}
+        onAssign={onAssign}
+        onEdit={onEdit}
+      />
       <PaginationControls
         page={query.page}
         pageSize={data.pageSize}
         total={data.total}
         onPageChange={(page) => onUpdate({ page })}
       />
+    </>
+  )
+}
+
+function useMediaPageActions(canManage: boolean) {
+  const [form, setForm] = useState<{ item: Media | null } | null>(null)
+  const [assignId, setAssignId] = useState<string | null>(null)
+  return {
+    form,
+    setForm,
+    assignId,
+    setAssignId,
+    onAssign: canManage ? setAssignId : undefined,
+    onEdit: canManage ? (media: Media) => setForm({ item: media }) : undefined,
+  }
+}
+
+function MediaDialogs({
+  canManage,
+  actions,
+  types,
+}: {
+  canManage: boolean
+  actions: ReturnType<typeof useMediaPageActions>
+  types: MediaType[]
+}) {
+  return (
+    <>
+      {actions.form && types.length > 0 ? (
+        <MediaForm
+          key={actions.form.item?.id ?? 'new'}
+          item={actions.form.item}
+          types={types}
+          onClose={() => actions.setForm(null)}
+        />
+      ) : null}
+      {canManage && actions.assignId ? (
+        <AssignDialog
+          open
+          mediaId={actions.assignId}
+          onClose={() => actions.setAssignId(null)}
+        />
+      ) : null}
     </>
   )
 }
@@ -148,8 +215,8 @@ export function MediaPage({
   onOpen: (id: string) => void
 }) {
   const canManage = useAuth().can('media.manage')
-  const [form, setForm] = useState<{ item: Media | null } | null>(null)
-  const { mediaQuery, types, nodes, error, refetch } = useMediaListData({
+  const actions = useMediaPageActions(canManage)
+  const { mediaQuery, types, nodes, units, error, refetch } = useMediaListData({
     ...query,
     detailId: '',
   })
@@ -158,12 +225,13 @@ export function MediaPage({
     <>
       <MediaHeader
         canManage={canManage}
-        onNew={() => setForm({ item: null })}
+        onNew={() => actions.setForm({ item: null })}
       />
       <MediaFilters
         query={query}
         types={types}
         nodes={nodes}
+        units={units}
         onUpdate={onUpdate}
       />
       <RetryAlert error={error} onRetry={refetch} />
@@ -174,16 +242,11 @@ export function MediaPage({
           query={query}
           onUpdate={onUpdate}
           onOpen={onOpen}
+          onAssign={actions.onAssign}
+          onEdit={actions.onEdit}
         />
       ) : null}
-      {form && types ? (
-        <MediaForm
-          key={form.item?.id ?? 'new'}
-          item={form.item}
-          types={types}
-          onClose={() => setForm(null)}
-        />
-      ) : null}
+      <MediaDialogs canManage={canManage} actions={actions} types={types} />
     </>
   )
 }

@@ -6,13 +6,14 @@ import { ErrorAlert } from '@/components/shared/error-alert'
 import { ButtonGrid } from '@/components/shared/button-grid'
 import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
+import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
 import type { Personnel } from '@/features/personnel'
-import { mediaKeys } from '@/lib/query-keys'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 import {
   assignMedia,
-  fetchAvailableMediaOptions,
+  fetchAvailableMediaPage,
   type AvailableMediaOption,
 } from '../api/media-api'
 
@@ -44,69 +45,96 @@ function AccessPreview({
   )
 }
 
-function MediaSelect({
-  items,
-  value,
-  onChange,
-}: {
-  items: AvailableMediaOption[]
-  value: string
-  onChange: (value: string) => void
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor="assign-media" className="text-sm font-medium">
-        Medio
-      </label>
-      <Select
-        id="assign-media"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">Selecciona un medio disponible</option>
-        {items.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.label}
-          </option>
-        ))}
-      </Select>
-    </div>
-  )
-}
-
-function AvailableMediaField({
+function MediaOptionsList({
   items,
   isLoading,
   error,
   value,
-  personName,
-  person,
   onChange,
 }: {
   items: AvailableMediaOption[]
   isLoading: boolean
   error: unknown
   value: string
-  personName: string
-  person: Personnel
-  onChange: (value: string) => void
+  onChange: (option: AvailableMediaOption) => void
 }) {
-  const selected = items.find((item) => item.id === value)
+  if (error) return <ErrorAlert error={error} />
+  if (isLoading && items.length === 0) {
+    return <p className="text-sm text-muted-foreground">Buscando medios…</p>
+  }
+  if (items.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        No hay medios disponibles con esa búsqueda.
+      </p>
+    )
+  }
+  return (
+    <div className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
+      {items.map((item) => (
+        <Button
+          key={item.id}
+          type="button"
+          variant={value === item.id ? 'default' : 'outline'}
+          aria-pressed={value === item.id}
+          className="min-h-11 justify-start"
+          onClick={() => onChange(item)}
+        >
+          {item.label}
+        </Button>
+      ))}
+    </div>
+  )
+}
+
+function MediaPicker({
+  value,
+  onChange,
+  person,
+}: {
+  value: AvailableMediaOption | null
+  onChange: (option: AvailableMediaOption | null) => void
+  person: Personnel
+}) {
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const debouncedSearch = useDebouncedValue(search, 300)
+  const query = useQuery({
+    queryKey: ['media', 'available-page', debouncedSearch, page],
+    queryFn: () => fetchAvailableMediaPage({ search: debouncedSearch, page }),
+  })
+  const data = query.data
   return (
     <FormSection title="Medio disponible">
       <p className="text-sm text-muted-foreground">
-        Se asignará a {personName}. La entrega se registra después con la
-        responsiva.
+        La entrega se registra después con la responsiva.
       </p>
-      {error ? <ErrorAlert error={error} /> : null}
-      {!isLoading && items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No hay medios disponibles para asignar.
-        </p>
-      ) : (
-        <MediaSelect items={items} value={value} onChange={onChange} />
-      )}
-      {selected ? <AccessPreview option={selected} person={person} /> : null}
+      <Input
+        type="search"
+        aria-label="Buscar medio disponible"
+        placeholder="Buscar por folio o tipo…"
+        value={search}
+        onChange={(event) => {
+          setSearch(event.target.value)
+          setPage(1)
+        }}
+      />
+      <MediaOptionsList
+        items={data?.items ?? []}
+        isLoading={query.isFetching}
+        error={query.error}
+        value={value?.id ?? ''}
+        onChange={onChange}
+      />
+      {data ? (
+        <PaginationControls
+          page={data.page}
+          pageSize={data.pageSize}
+          total={data.total}
+          onPageChange={setPage}
+        />
+      ) : null}
+      {value ? <AccessPreview option={value} person={person} /> : null}
     </FormSection>
   )
 }
@@ -146,25 +174,17 @@ function AssignFooter({
 
 export function AssignToPersonDialog({
   personId,
-  personName,
   person,
   onClose,
 }: {
   personId: string
-  personName: string
   person: Personnel
   onClose: () => void
 }) {
-  const open = true
   const queryClient = useQueryClient()
-  const [mediaId, setMediaId] = useState('')
-  const options = useQuery({
-    queryKey: mediaKeys.availableOptions,
-    queryFn: fetchAvailableMediaOptions,
-    enabled: open,
-  })
+  const [selected, setSelected] = useState<AvailableMediaOption | null>(null)
   const mutation = useMutation({
-    mutationFn: () => assignMedia(mediaId, personId),
+    mutationFn: () => assignMedia(selected?.id ?? '', personId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['media'] })
       await queryClient.invalidateQueries({ queryKey: ['personnel'] })
@@ -173,20 +193,12 @@ export function AssignToPersonDialog({
     },
   })
   return (
-    <Modal open={open} onClose={onClose} title="Asignar medio">
+    <Modal open onClose={onClose} title="Asignar medio">
       <div className="flex flex-col gap-4">
-        <AvailableMediaField
-          items={options.data ?? []}
-          isLoading={options.isLoading}
-          error={options.error}
-          value={mediaId}
-          personName={personName}
-          person={person}
-          onChange={setMediaId}
-        />
+        <MediaPicker value={selected} onChange={setSelected} person={person} />
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
         <AssignFooter
-          disabled={!mediaId}
+          disabled={!selected}
           pending={mutation.isPending}
           onCancel={onClose}
           onConfirm={() => mutation.mutate()}

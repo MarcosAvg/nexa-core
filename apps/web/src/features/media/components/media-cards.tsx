@@ -7,9 +7,13 @@ import type { Media } from '../schemas'
 function MediaCard({
   media,
   onOpen,
+  onAssign,
+  onEdit,
 }: {
   media: Media
   onOpen: (id: string) => void
+  onAssign?: (id: string) => void
+  onEdit?: (media: Media) => void
 }) {
   return (
     <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
@@ -28,14 +32,35 @@ function MediaCard({
           : 'Sin persona asignada'}{' '}
         · tipo aplica en {media.typeBuildingIds.length} edificios
       </p>
-      <Button
-        type="button"
-        variant="outline"
-        className="min-h-11 w-full"
-        onClick={() => onOpen(media.id)}
-      >
-        Ver
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 flex-1"
+          onClick={() => onOpen(media.id)}
+        >
+          Ver
+        </Button>
+        {media.status === 'available' && onAssign ? (
+          <Button
+            type="button"
+            className="min-h-11 flex-1"
+            onClick={() => onAssign(media.id)}
+          >
+            Asignar
+          </Button>
+        ) : null}
+        {media.status !== 'retired' && onEdit ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 flex-1"
+            onClick={() => onEdit(media)}
+          >
+            Editar
+          </Button>
+        ) : null}
+      </div>
     </article>
   )
 }
@@ -43,14 +68,24 @@ function MediaCard({
 export function MediaCards({
   items,
   onOpen,
+  onAssign,
+  onEdit,
 }: {
   items: Media[]
   onOpen: (id: string) => void
+  onAssign?: (id: string) => void
+  onEdit?: (media: Media) => void
 }) {
   return (
     <div className="flex flex-col gap-3">
       {items.map((media) => (
-        <MediaCard key={media.id} media={media} onOpen={onOpen} />
+        <MediaCard
+          key={media.id}
+          media={media}
+          onOpen={onOpen}
+          onAssign={onAssign}
+          onEdit={onEdit}
+        />
       ))}
     </div>
   )

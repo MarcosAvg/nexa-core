@@ -1,33 +1,66 @@
+import { EllipsisIcon } from 'lucide-react'
+
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import type { Media } from '../schemas'
 import { MediaCards } from './media-cards'
 
-function OpenButton({
-  id,
-  onOpen,
-}: {
-  id: string
+type MediaActions = {
   onOpen: (id: string) => void
+  onAssign?: (id: string) => void
+  onEdit?: (media: Media) => void
+}
+
+function RowActions({
+  media,
+  actions,
+}: {
+  media: Media
+  actions: MediaActions
 }) {
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      onClick={() => onOpen(id)}
-    >
-      Ver
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Acciones del medio"
+          className="size-11"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <EllipsisIcon aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => actions.onOpen(media.id)}>
+          Ver detalle
+        </DropdownMenuItem>
+        {media.status === 'available' && actions.onAssign ? (
+          <DropdownMenuItem onSelect={() => actions.onAssign?.(media.id)}>
+            Asignar
+          </DropdownMenuItem>
+        ) : null}
+        {media.status !== 'retired' && actions.onEdit ? (
+          <DropdownMenuItem onSelect={() => actions.onEdit?.(media)}>
+            Editar
+          </DropdownMenuItem>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
-function mediaColumns(
-  onOpen: (id: string) => void,
-): Array<DataTableColumn<Media>> {
+function mediaColumns(actions: MediaActions): Array<DataTableColumn<Media>> {
   return [
     {
       id: 'identifier',
@@ -73,7 +106,7 @@ function mediaColumns(
       id: 'actions',
       header: 'Acciones',
       align: 'right',
-      cell: (media) => <OpenButton id={media.id} onOpen={onOpen} />,
+      cell: (media) => <RowActions media={media} actions={actions} />,
     },
   ]
 }
@@ -81,22 +114,32 @@ function mediaColumns(
 export function MediaTable({
   items,
   onOpen,
+  onAssign,
+  onEdit,
 }: {
   items: Media[]
   onOpen: (id: string) => void
+  onAssign?: (id: string) => void
+  onEdit?: (media: Media) => void
 }) {
+  const actions = { onOpen, onAssign, onEdit }
   return (
     <>
       <div className="hidden lg:block">
         <DataTable
           rows={items}
           getRowId={(media) => media.id}
-          columns={mediaColumns(onOpen)}
+          columns={mediaColumns(actions)}
           onRowClick={(media) => onOpen(media.id)}
         />
       </div>
       <div className="lg:hidden">
-        <MediaCards items={items} onOpen={onOpen} />
+        <MediaCards
+          items={items}
+          onOpen={onOpen}
+          onAssign={onAssign}
+          onEdit={onEdit}
+        />
       </div>
     </>
   )

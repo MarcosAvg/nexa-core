@@ -180,7 +180,6 @@ function PersonMediaDialogs({
       {actions.showAssign ? (
         <AssignToPersonDialog
           personId={person.id}
-          personName={`${person.firstName} ${person.lastName}`}
           person={person}
           onClose={() => actions.setShowAssign(false)}
         />

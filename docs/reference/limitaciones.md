@@ -39,7 +39,6 @@ implementarse.
 - Sin SSE ni notificaciones en tiempo real; las notificaciones se consultan por API y el
   contador de no leídas se refresca cada 60 segundos.
 - Sin reportes, exportaciones, importaciones ni QR.
-- El selector para asignar un medio desde el detalle de personal muestra hasta 100 medios disponibles y no tiene búsqueda paginada.
 - Sin sincronización offline; solo shell PWA.
 - Sin recuperación de contraseña por correo ni envío de correos.
 - Sin verificación de correo electrónico.

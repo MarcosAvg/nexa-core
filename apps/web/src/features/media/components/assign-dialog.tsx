@@ -6,30 +6,143 @@ import { ErrorAlert } from '@/components/shared/error-alert'
 import { ButtonGrid } from '@/components/shared/button-grid'
 import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
+import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/select'
-import { fetchPersonnelOptions } from '@/features/personnel'
+import { Input } from '@/components/ui/input'
+import { fetchPersonnel, personnelSearchSchema } from '@/features/personnel'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { assignMedia } from '../api/media-api'
 
-function useAssign(mediaId: string, personId: string, onClose: () => void) {
-  const queryClient = useQueryClient()
-  const peopleQuery = useQuery({
-    queryKey: ['personnel', 'options'],
-    queryFn: fetchPersonnelOptions,
-  })
-  const mutation = useMutation({
-    mutationFn: () => assignMedia(mediaId, personId),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['media'] })
-      await queryClient.invalidateQueries({ queryKey: ['personnel'] })
-      toast.success('Medio asignado')
-      onClose()
-    },
-  })
-  const activePeople = (peopleQuery.data ?? []).filter(
-    (person) => person.administrativeStatus === 'active',
+type PersonOption = {
+  id: string
+  label: string
+}
+
+function PersonOptionsList({
+  items,
+  isLoading,
+  error,
+  value,
+  onChange,
+}: {
+  items: PersonOption[]
+  isLoading: boolean
+  error: unknown
+  value: string
+  onChange: (person: PersonOption) => void
+}) {
+  if (error) return <ErrorAlert error={error} />
+  if (isLoading && items.length === 0) {
+    return <p className="text-sm text-muted-foreground">Buscando personas…</p>
+  }
+  if (items.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        No hay personas activas con esa búsqueda.
+      </p>
+    )
+  }
+  return (
+    <div className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
+      {items.map((person) => (
+        <Button
+          key={person.id}
+          type="button"
+          variant={value === person.id ? 'default' : 'outline'}
+          aria-pressed={value === person.id}
+          className="min-h-11 justify-start"
+          onClick={() => onChange(person)}
+        >
+          {person.label}
+        </Button>
+      ))}
+    </div>
   )
-  return { activePeople, error: peopleQuery.error, mutation }
+}
+
+async function fetchActivePersonPage(search: string, page: number) {
+  const data = await fetchPersonnel(
+    personnelSearchSchema.parse({
+      page,
+      search,
+      administrativeStatus: 'active',
+    }),
+  )
+  return {
+    items: data.items.map((person) => ({
+      id: person.id,
+      label: `${person.firstName} ${person.lastName}${
+        person.employeeNumber ? ` · ${person.employeeNumber}` : ''
+      }`,
+    })),
+    total: data.total,
+    page: data.page,
+    pageSize: data.pageSize,
+  }
+}
+
+function PersonSearchInput({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <Input
+      type="search"
+      aria-label="Buscar persona activa"
+      placeholder="Buscar nombre, apellido o empleado…"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  )
+}
+
+function PersonPicker({
+  enabled,
+  value,
+  onChange,
+}: {
+  enabled: boolean
+  value: PersonOption | null
+  onChange: (person: PersonOption) => void
+}) {
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const debouncedSearch = useDebouncedValue(search, 300)
+  const query = useQuery({
+    queryKey: ['personnel', 'active-page', debouncedSearch, page],
+    queryFn: () => fetchActivePersonPage(debouncedSearch, page),
+    enabled,
+  })
+  const data = query.data
+  return (
+    <FormSection title="Persona">
+      <PersonSearchInput
+        value={search}
+        onChange={(value) => {
+          setSearch(value)
+          setPage(1)
+        }}
+      />
+      <PersonOptionsList
+        items={data?.items ?? []}
+        isLoading={query.isFetching}
+        error={query.error}
+        value={value?.id ?? ''}
+        onChange={onChange}
+      />
+      {data ? (
+        <PaginationControls
+          page={data.page}
+          pageSize={data.pageSize}
+          total={data.total}
+          onPageChange={setPage}
+        />
+      ) : null}
+    </FormSection>
+  )
 }
 
 function AssignFooter({
@@ -74,38 +187,24 @@ export function AssignDialog({
   mediaId: string
   onClose: () => void
 }) {
-  const [personId, setPersonId] = useState('')
-  const { activePeople, error, mutation } = useAssign(
-    mediaId,
-    personId,
-    onClose,
-  )
+  const queryClient = useQueryClient()
+  const [selected, setSelected] = useState<PersonOption | null>(null)
+  const mutation = useMutation({
+    mutationFn: () => assignMedia(mediaId, selected?.id ?? ''),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['media'] })
+      await queryClient.invalidateQueries({ queryKey: ['personnel'] })
+      toast.success('Medio asignado')
+      onClose()
+    },
+  })
   return (
     <Modal open={open} onClose={onClose} title="Asignar medio">
       <div className="flex flex-col gap-4">
-        <FormSection title="Asignación">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="assign-person" className="text-sm font-medium">
-              Persona
-            </label>
-            <Select
-              id="assign-person"
-              value={personId}
-              onChange={(event) => setPersonId(event.target.value)}
-            >
-              <option value="">Selecciona una persona activa</option>
-              {activePeople.map((person) => (
-                <option key={person.id} value={person.id}>
-                  {person.fullName}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </FormSection>
-        {error ? <ErrorAlert error={error} /> : null}
+        <PersonPicker enabled={open} value={selected} onChange={setSelected} />
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
         <AssignFooter
-          disabled={!personId}
+          disabled={!selected}
           pending={mutation.isPending}
           onCancel={onClose}
           onConfirm={() => mutation.mutate()}

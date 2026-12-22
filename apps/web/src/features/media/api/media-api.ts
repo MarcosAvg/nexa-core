@@ -67,6 +67,10 @@ export async function fetchMediaList(query: MediaSearch): Promise<MediaPage> {
   if (query.status) params.set('status', query.status)
   if (query.mediaTypeId) params.set('mediaTypeId', query.mediaTypeId)
   if (query.buildingId) params.set('buildingId', query.buildingId)
+  if (query.search) params.set('search', query.search)
+  if (query.organizationalUnitId) {
+    params.set('organizationalUnitId', query.organizationalUnitId)
+  }
   const data = await apiFetch<unknown>(`/api/access-media?${params.toString()}`)
   return mediaPageSchema.parse(data)
 }
@@ -81,22 +85,39 @@ export type AvailableMediaOption = {
   requiresResponsiva: boolean
 }
 
-export async function fetchAvailableMediaOptions(): Promise<
-  AvailableMediaOption[]
-> {
-  // shortcut: hasta 100 medios disponibles; agregar búsqueda paginada si crece el inventario.
-  const data = await apiFetch<unknown>(
-    '/api/access-media?status=available&page=1&pageSize=100',
-  )
-  return mediaPageSchema.parse(data).items.map((media) => ({
-    id: media.id,
-    label: `${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`,
-    mediaTypeId: media.mediaTypeId,
-    mediaTypeName: media.mediaTypeName,
-    typeBuildingIds: media.typeBuildingIds,
-    requiresProgramming: media.requiresProgramming,
-    requiresResponsiva: media.requiresResponsiva,
-  }))
+export type AvailableMediaPage = {
+  items: AvailableMediaOption[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+export async function fetchAvailableMediaPage(input: {
+  search: string
+  page: number
+}): Promise<AvailableMediaPage> {
+  const params = new URLSearchParams({
+    status: 'available',
+    page: String(input.page),
+    pageSize: '10',
+  })
+  if (input.search.trim()) params.set('search', input.search.trim())
+  const data = await apiFetch<unknown>(`/api/access-media?${params.toString()}`)
+  const page = mediaPageSchema.parse(data)
+  return {
+    items: page.items.map((media) => ({
+      id: media.id,
+      label: `${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`,
+      mediaTypeId: media.mediaTypeId,
+      mediaTypeName: media.mediaTypeName,
+      typeBuildingIds: media.typeBuildingIds,
+      requiresProgramming: media.requiresProgramming,
+      requiresResponsiva: media.requiresResponsiva,
+    })),
+    total: page.total,
+    page: page.page,
+    pageSize: page.pageSize,
+  }
 }
 
 export async function fetchMedia(id: string): Promise<Media> {

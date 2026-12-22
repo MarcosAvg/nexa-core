@@ -39,6 +39,34 @@ function listConditions(
       )
     `)
   }
+  if (query.search) {
+    const pattern = `%${query.search}%`
+    conditions.push(sql`
+      (
+        coalesce(m.identifier, '') ilike ${pattern}
+        or exists (
+          select 1 from public.media_assignments sma
+          join public.personnel sp on sp.id = sma.person_id
+          where sma.media_id = m.id and sma.ended_at is null
+            and (
+              sp.first_name ilike ${pattern}
+              or sp.last_name ilike ${pattern}
+              or (sp.first_name || ' ' || sp.last_name) ilike ${pattern}
+            )
+        )
+      )
+    `)
+  }
+  if (query.organizationalUnitId) {
+    conditions.push(sql`
+      exists (
+        select 1 from public.media_assignments uma
+        join public.personnel up on up.id = uma.person_id
+        where uma.media_id = m.id and uma.ended_at is null
+          and up.organizational_unit_id = ${query.organizationalUnitId}
+      )
+    `)
+  }
   return sql.join(conditions, sql` and `)
 }
 
