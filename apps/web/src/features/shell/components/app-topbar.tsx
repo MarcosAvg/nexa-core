@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouter } from '@tanstack/react-router'
-import { ArrowLeftIcon, BellIcon } from 'lucide-react'
+import { ArrowLeftIcon, BellIcon, SearchIcon } from 'lucide-react'
 import { ThemeToggle } from '@/components/shared/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -11,6 +11,30 @@ import {
 import { AppBreadcrumbs } from './breadcrumbs'
 import { unreadCountLabel, unreadCountText } from './unread-badge'
 import { UserMenu } from './user-menu'
+
+function SearchButton({ onOpenSearch }: { onOpenSearch: () => void }) {
+  const shortcut =
+    typeof navigator !== 'undefined' &&
+    /Mac|iPhone|iPad/.test(navigator.userAgent)
+      ? '⌘K'
+      : 'Ctrl K'
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      className="size-11 gap-2 px-0 text-muted-foreground lg:h-9 lg:w-auto lg:px-2.5"
+      aria-label="Buscar módulos"
+      onClick={onOpenSearch}
+    >
+      <SearchIcon aria-hidden="true" />
+      <span className="hidden lg:inline">Buscar</span>
+      <kbd className="hidden items-center rounded border bg-muted px-1.5 font-mono text-[10px] text-foreground/70 lg:inline-flex">
+        {shortcut}
+      </kbd>
+    </Button>
+  )
+}
 
 function NotificationBell({ unreadCount }: { unreadCount: number }) {
   return (
@@ -76,9 +100,11 @@ function MobileContext({ pathname }: { pathname: string }) {
 export function AppTopbar({
   pathname,
   unreadCount,
+  onOpenSearch,
 }: {
   pathname: string
   unreadCount: number
+  onOpenSearch: () => void
 }) {
   return (
     <header
@@ -90,6 +116,7 @@ export function AppTopbar({
       <MobileContext pathname={pathname} />
       <AppBreadcrumbs pathname={pathname} />
       <div className="ml-auto flex items-center gap-1 lg:gap-1.5">
+        <SearchButton onOpenSearch={onOpenSearch} />
         <div className="hidden lg:block">
           <ThemeToggle />
         </div>

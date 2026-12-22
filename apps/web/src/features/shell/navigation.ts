@@ -150,6 +150,18 @@ export function visibleNavItems(
 }
 
 /** Tres destinos primarios de la barra móvil, en orden de preferencia. */
+export function searchNavItems(
+  can: (capability: Capability) => boolean,
+  term: string,
+): NavItem[] {
+  const items = visibleNavItems(can)
+  const needle = term.trim().toLocaleLowerCase('es-MX')
+  if (!needle) return items
+  return items.filter((item) =>
+    item.label.toLocaleLowerCase('es-MX').includes(needle),
+  )
+}
+
 export function mobileTabs(
   can: (capability: Capability) => boolean,
 ): NavItem[] {

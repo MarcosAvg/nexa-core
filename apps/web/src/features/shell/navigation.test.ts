@@ -5,6 +5,7 @@ import {
   isDetailRoute,
   mobileHeaderTitle,
   mobileTabs,
+  searchNavItems,
   visibleNavItems,
   visibleNavSections,
 } from './navigation'
@@ -88,5 +89,25 @@ describe('rutas del armazón', () => {
     expect(breadcrumbTrail('/notificaciones')).toEqual([
       { label: 'Notificaciones' },
     ])
+  })
+})
+
+describe('búsqueda de navegación', () => {
+  it('filtra los módulos visibles por etiqueta y término vacío', () => {
+    const can = (capability: string) =>
+      capability === 'personnel.view' || capability === 'tickets.view'
+    expect(searchNavItems(can, '').map((item) => item.label)).toEqual([
+      'Inicio',
+      'Tiquetes',
+      'Personal',
+      'Notificaciones',
+    ])
+    expect(searchNavItems(can, 'pers').map((item) => item.label)).toEqual([
+      'Personal',
+    ])
+    expect(searchNavItems(can, 'TIQUETE').map((item) => item.label)).toEqual([
+      'Tiquetes',
+    ])
+    expect(searchNavItems(can, 'roles')).toEqual([])
   })
 })

@@ -1,5 +1,5 @@
 import { useRouterState } from '@tanstack/react-router'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { useUnreadNotifications } from '@/features/notifications'
 import { cn } from '@/lib/utils'
@@ -7,6 +7,7 @@ import { isDetailRoute } from '../navigation'
 import { AppSidebar } from './app-sidebar'
 import { AppTabbar } from './app-tabbar'
 import { AppTopbar } from './app-topbar'
+import { GlobalSearch } from './global-search'
 
 function SkipLink() {
   return (
@@ -19,9 +20,33 @@ function SkipLink() {
   )
 }
 
+function useSearchShortcut() {
+  const [searchOpen, setSearchOpen] = useState(false)
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey)) return
+      if (event.key.toLowerCase() !== 'k') return
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      ) {
+        return
+      }
+      event.preventDefault()
+      setSearchOpen((open) => !open)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+  return { searchOpen, setSearchOpen }
+}
+
 /** Armazón de la aplicación autenticada: navegación lateral o inferior y contenido. */
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false)
+  const { searchOpen, setSearchOpen } = useSearchShortcut()
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
@@ -44,7 +69,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppTopbar pathname={pathname} unreadCount={unreadCount} />
+        <AppTopbar
+          pathname={pathname}
+          unreadCount={unreadCount}
+          onOpenSearch={() => setSearchOpen(true)}
+        />
         <main
           id="main-content"
           className={cn(
@@ -57,6 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {showTabbar ? <AppTabbar unreadCount={unreadCount} /> : null}
+      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   )
 }

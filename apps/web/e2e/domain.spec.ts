@@ -179,4 +179,10 @@ test('@smoke interfaz móvil responsiva', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Roles' })).toBeVisible()
   await page.goto('/auditoria')
   await expect(page.getByRole('button', { name: /^Filtros/ })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Buscar módulos' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Buscar módulos').fill('pers')
+  await dialog.getByRole('link', { name: 'Personal' }).click()
+  await expect(page).toHaveURL(/\/personal$/)
 })
