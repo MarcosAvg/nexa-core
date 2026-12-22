@@ -10,7 +10,7 @@ import {
 import type { ReactNode } from 'react'
 
 import {
-  DetailCard,
+  PanelSection,
   QuickAction,
   QuickActionGrid,
 } from '@/components/shared/panel-kit'
@@ -94,7 +94,7 @@ export function MediaQuickActions({
   ]
   if (keys.length === 0) return null
   return (
-    <DetailCard title="Acciones rápidas">
+    <PanelSection title="Acciones rápidas" framed={false}>
       <QuickActionGrid>
         {keys.map((key) => {
           const action = mediaActionConfig(key, actionProps)
@@ -110,6 +110,6 @@ export function MediaQuickActions({
           )
         })}
       </QuickActionGrid>
-    </DetailCard>
+    </PanelSection>
   )
 }
