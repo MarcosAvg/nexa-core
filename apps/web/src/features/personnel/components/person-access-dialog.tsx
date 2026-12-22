@@ -73,22 +73,22 @@ function AccessDialogFooter({
   onSave: () => void
 }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 flex flex-col gap-3 rounded-b-xl border-t bg-card/95 p-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-      <p aria-live="polite" className="text-sm text-muted-foreground">
+    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 flex flex-col gap-2 rounded-b-xl border-t bg-card/95 p-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+      <p aria-live="polite" className="text-xs text-muted-foreground">
         {summaryLabel(summary)}
       </p>
       <div className="flex justify-end gap-2">
         <Button
           type="button"
           variant="outline"
-          className="min-h-11"
+          className="[@media(pointer:coarse)]:min-h-11"
           onClick={onCancel}
         >
           Cancelar
         </Button>
         <Button
           type="button"
-          className="min-h-11"
+          className="[@media(pointer:coarse)]:min-h-11"
           disabled={pending}
           onClick={onSave}
         >
@@ -164,12 +164,9 @@ function BuildingList({
   return (
     <div className="flex flex-col gap-3">
       <AccessBuildingSelector
-        options={options}
         buildings={buildings}
         baseBuildingId={person.buildingId}
         active={active}
-        floors={floors}
-        specials={specials}
         onToggle={onToggle}
       />
       {activeBuildings.length === 0 ? (
@@ -225,10 +222,7 @@ function AccessDialogContent({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted-foreground">
-        Marca los edificios con acceso y elige sus ubicaciones.
-      </p>
+    <div className="flex flex-col gap-2.5">
       <BuildingList
         options={options}
         person={person}

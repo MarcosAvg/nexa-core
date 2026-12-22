@@ -1,4 +1,3 @@
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   mediaTypesForBuilding,
@@ -34,7 +33,7 @@ function GroupToggle({
           ? `Quitar todas las ubicaciones en ${label}`
           : `Seleccionar todas las ubicaciones en ${label}`
       }
-      className="h-11 px-1.5 text-xs text-primary"
+      className="h-7 px-1 text-xs font-semibold text-primary [@media(pointer:coarse)]:min-h-11"
       onClick={onToggle}
     >
       {allSelected ? 'Ninguno' : 'Todos'}
@@ -57,7 +56,7 @@ function AccessChip({
       variant="outline"
       size="sm"
       aria-pressed={selected}
-      className="min-h-11 rounded-lg px-2.5 text-xs aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+      className="rounded-lg px-2.5 text-xs font-semibold aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground [@media(pointer:coarse)]:min-h-11"
       onClick={onToggle}
     >
       {label}
@@ -82,7 +81,7 @@ function FloorGroup({
   const allSelected = selectedInBuilding.length === floorIds.length
   const label = `${type.name} en ${building.name}`
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {type.name}
@@ -130,7 +129,7 @@ function SpecialGroup({
   const allSelected = selected.length === ids.length
   const label = `accesos especiales de ${building.name}`
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Accesos especiales
@@ -164,72 +163,52 @@ export function AccessBuildingChip({
   building,
   isBase,
   isActive,
-  count,
   onToggle,
 }: {
   building: AccessBuilding
   isBase: boolean
   isActive: boolean
-  count: number
   onToggle: () => void
 }) {
-  const label = `${building.name}${isBase ? ', edificio base' : ''}${
-    count > 0 ? `, ${countLabel(count)}` : ''
-  }`
   return (
     <Button
       type="button"
       variant={isActive ? 'default' : 'outline'}
       size="sm"
       aria-pressed={isActive}
-      aria-label={label}
-      className="min-h-11 rounded-lg px-3 text-xs"
+      aria-label={`${building.name}${isBase ? ', edificio base' : ''}`}
+      className="rounded-lg px-3 text-xs font-semibold [@media(pointer:coarse)]:min-h-11"
       onClick={onToggle}
     >
-      <span>
-        {building.name}
-        {isBase ? ' ★' : ''}
-      </span>
-      {count > 0 ? <span className="opacity-80">· {count}</span> : null}
+      {building.name}
+      {isBase ? ' ★' : ''}
     </Button>
   )
 }
 
 export function AccessBuildingSelector({
-  options,
   buildings,
   baseBuildingId,
   active,
-  floors,
-  specials,
   onToggle,
 }: {
-  options: PersonAccessOptions
   buildings: AccessBuilding[]
   baseBuildingId: string
   active: string[]
-  floors: FloorSelection
-  specials: string[]
   onToggle: (building: AccessBuilding) => void
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-xs font-medium text-muted-foreground">
+    <div className="flex flex-col gap-1.5">
+      <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
         Edificios con acceso
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {buildings.map((building) => (
           <AccessBuildingChip
             key={building.id}
             building={building}
             isBase={building.id === baseBuildingId}
             isActive={active.includes(building.id)}
-            count={selectedCountForBuilding(
-              building,
-              mediaTypesForBuilding(options, building),
-              floors,
-              specials,
-            )}
             onToggle={() => onToggle(building)}
           />
         ))}
@@ -260,17 +239,23 @@ export function AccessBuildingSection({
   const mediaTypes = mediaTypesForBuilding(options, building)
   const count = selectedCountForBuilding(building, mediaTypes, floors, specials)
   return (
-    <section className="rounded-xl border bg-card p-3">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <h3 className="truncate text-sm font-semibold">{building.name}</h3>
-          {isBase ? <Badge variant="info">Edificio base</Badge> : null}
+    <section className="rounded-lg border bg-card p-3">
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <div className="flex min-w-0 items-baseline gap-1.5">
+          <h3 className="truncate text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {building.name}
+          </h3>
+          {isBase ? (
+            <span className="shrink-0 text-[10px] font-medium text-info">
+              (Edificio base)
+            </span>
+          ) : null}
         </div>
-        <span className="shrink-0 text-xs text-muted-foreground">
+        <span className="shrink-0 text-[11px] text-muted-foreground">
           {countLabel(count)}
         </span>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5">
         {mediaTypes.map((type) => (
           <FloorGroup
             key={type.id}
