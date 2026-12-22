@@ -98,6 +98,18 @@ it('devuelve historial de asignaciones y oculta medios fuera de alcance', async 
   expect(items[0]?.endedAt).toBeNull()
   expect(items[0]?.personName).toContain('Ana')
 
+  const personMedia = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/personnel/${personId}/media`,
+    headers: cookieHeaders(adminCookie),
+  })
+  assertStatus(personMedia, 200, 'person media')
+  expect(
+    personMedia
+      .json<{ items: Array<{ id: string; status: string }> }>()
+      .items.some((item) => item.id === mediaId && item.status === 'assigned'),
+  ).toBe(true)
+
   const scopedCookie = await otherBuildingUser(
     'Lector medio externo',
     ['media.view'],

@@ -67,6 +67,17 @@ export async function fetchUsers(input: {
   return usersResponseSchema.parse(data)
 }
 
+export async function fetchUserOptions(): Promise<
+  Array<{ id: string; fullName: string; email: string }>
+> {
+  const page = await fetchUsers({ page: 1, pageSize: 100 })
+  return page.items.map((user) => ({
+    id: user.id,
+    fullName: user.fullName,
+    email: user.email,
+  }))
+}
+
 export type UserCreatePayload = {
   email: string
   fullName: string

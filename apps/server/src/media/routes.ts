@@ -12,6 +12,7 @@ import {
   returnAssignment,
 } from './assignments.js'
 import { listMediaAssignments } from './history.js'
+import { listPersonMedia } from './person-media.js'
 import {
   createMedia,
   getMedia,
@@ -98,6 +99,12 @@ async function registerMediaInventoryRoutes(
     const actor = await requireActor(auth, request, config, 'media.manage')
     const input = mediaCreateSchema.parse(request.body)
     return reply.status(201).send(await createMedia(db, actor, input))
+  })
+
+  app.get('/api/personnel/:id/media', async (request) => {
+    const actor = await requireActor(auth, request, config, 'personnel.view')
+    const { id } = uuidParamSchema.parse(request.params)
+    return { items: await listPersonMedia(db, actor, id) }
   })
 
   app.patch('/api/access-media/:id', async (request) => {

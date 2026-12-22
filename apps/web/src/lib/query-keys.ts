@@ -26,3 +26,9 @@ export const mediaKeys = {
 export const documentKeys = {
   templates: ['documents', 'templates'] as const,
 }
+
+export const personnelKeys = {
+  list: (key: string) => ['personnel', 'list', key] as const,
+  detail: (id: string) => ['personnel', 'detail', id] as const,
+  media: (id: string) => ['personnel', 'media', id] as const,
+}

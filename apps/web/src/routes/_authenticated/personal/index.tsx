@@ -1,18 +1,26 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { ModulePlaceholder } from '@/components/shared/module-placeholder'
 import { RequireCapability } from '@/features/auth'
+import { PersonnelPage, personnelSearchSchema } from '@/features/personnel'
 
 export const Route = createFileRoute('/_authenticated/personal/')({
+  validateSearch: (search) => personnelSearchSchema.parse(search),
   component: PersonalPage,
 })
 
 function PersonalPage() {
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
   return (
     <RequireCapability capability="personnel.view">
-      <ModulePlaceholder
-        title="Personal"
-        description="Inventario de personas, horarios, situación de acceso y estados administrativos."
+      <PersonnelPage
+        query={search}
+        onUpdate={(patch) => {
+          void navigate({
+            search: (prev) => ({ ...prev, ...patch }),
+            replace: true,
+          })
+        }}
       />
     </RequireCapability>
   )
