@@ -1,4 +1,5 @@
 import type { LocationNode } from '@/features/structure'
+import type { Personnel, PersonnelFormValues } from '../schemas'
 
 function isDescendant(
   node: LocationNode,
@@ -33,4 +34,41 @@ export function buildingOptions(nodes: LocationNode[]): LocationNode[] {
   return nodes
     .filter((node) => node.semanticKind === 'building' && node.isActive)
     .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+}
+
+export function emptyPersonnelFormValues(): PersonnelFormValues {
+  return {
+    firstName: '',
+    lastName: '',
+    employeeNumber: '',
+    organizationalUnitId: '',
+    areaTeam: '',
+    position: '',
+    buildingNodeId: '',
+    baseFloorNodeId: '',
+    scheduleStartTime: '08:00',
+    scheduleEndTime: '17:00',
+    scheduleDays: [1, 2, 3, 4, 5],
+    userId: '',
+  }
+}
+
+export function personnelInitialValues(
+  item: Personnel | null,
+): PersonnelFormValues {
+  if (!item) return emptyPersonnelFormValues()
+  return {
+    firstName: item.firstName,
+    lastName: item.lastName,
+    employeeNumber: item.employeeNumber ?? '',
+    organizationalUnitId: item.organizationalUnitId,
+    areaTeam: item.areaTeam,
+    position: item.position,
+    buildingNodeId: item.buildingNodeId,
+    baseFloorNodeId: item.baseFloorNodeId,
+    scheduleStartTime: item.scheduleStartTime,
+    scheduleEndTime: item.scheduleEndTime,
+    scheduleDays: item.scheduleDays,
+    userId: item.userId ?? '',
+  }
 }

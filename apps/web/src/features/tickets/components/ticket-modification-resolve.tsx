@@ -1,0 +1,167 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { toast } from 'sonner'
+
+import { ErrorAlert } from '@/components/shared/error-alert'
+import { FormActions } from '@/components/shared/form-actions'
+import { FormField } from '@/components/shared/form-field'
+import {
+  buildingOptions,
+  fetchPerson,
+  floorsForBuilding,
+  formValuesToPayload,
+  PersonnelFields,
+  personnelFormSchema,
+  personnelInitialValues,
+  usePersonnelFormOptions,
+  type Personnel,
+  type PersonnelFormValues,
+} from '@/features/personnel'
+import { personnelKeys } from '@/lib/query-keys'
+import { resolveTicket } from '../api/tickets-api'
+import { defaultOutcome } from '../domain/ticket-rules'
+import type { TicketDetail } from '../schemas'
+
+function useModificationForm(
+  ticket: TicketDetail,
+  person: Personnel,
+  onClose: () => void,
+) {
+  const queryClient = useQueryClient()
+  const options = usePersonnelFormOptions()
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm<PersonnelFormValues>({
+    resolver: zodResolver(personnelFormSchema),
+    defaultValues: personnelInitialValues(person),
+  })
+  const buildingId = useWatch({ control, name: 'buildingNodeId' })
+  const buildings = useMemo(
+    () => buildingOptions(options.nodes),
+    [options.nodes],
+  )
+  const floors = useMemo(
+    () => floorsForBuilding(options.nodes, buildingId),
+    [options.nodes, buildingId],
+  )
+  const mutation = useMutation({
+    mutationFn: (input: { values: PersonnelFormValues; outcome: string }) =>
+      resolveTicket(ticket.id, {
+        outcome: input.outcome.trim(),
+        changes: { ...formValuesToPayload(input.values) },
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['tickets'] })
+      await queryClient.invalidateQueries({ queryKey: ['personnel'] })
+      toast.success('Tiquete resuelto')
+      onClose()
+    },
+  })
+  return {
+    options,
+    register,
+    handleSubmit,
+    control,
+    errors,
+    buildings,
+    floors,
+    mutation,
+  }
+}
+
+function ModificationFieldsForm({
+  ticket,
+  person,
+  onClose,
+}: {
+  ticket: TicketDetail
+  person: Personnel
+  onClose: () => void
+}) {
+  const form = useModificationForm(ticket, person, onClose)
+  const [outcome, setOutcome] = useState(defaultOutcome('modification'))
+  const [outcomeError, setOutcomeError] = useState('')
+  const submit = form.handleSubmit((values) => {
+    if (!outcome.trim()) {
+      setOutcomeError('Indica el resultado')
+      return
+    }
+    setOutcomeError('')
+    form.mutation.mutate({ values, outcome })
+  })
+  return (
+    <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
+      {form.options.error ? <ErrorAlert error={form.options.error} /> : null}
+      <FormField
+        id="ticket-resolve-outcome"
+        label="Resultado"
+        maxLength={200}
+        value={outcome}
+        error={outcomeError || undefined}
+        onChange={(event) => {
+          setOutcome(event.target.value)
+          setOutcomeError('')
+        }}
+      />
+      <PersonnelFields
+        register={form.register}
+        errors={form.errors}
+        control={form.control}
+        units={form.options.units}
+        buildings={form.buildings}
+        floors={form.floors}
+        accounts={form.options.accounts}
+      />
+      <FormActions
+        error={form.mutation.error}
+        isPending={form.mutation.isPending}
+        submitLabel="Resolver"
+        onCancel={onClose}
+      />
+    </form>
+  )
+}
+
+export function TicketModificationResolve({
+  ticket,
+  onClose,
+}: {
+  ticket: TicketDetail
+  onClose: () => void
+}) {
+  const personId = ticket.targetPersonId ?? ''
+  const person = useQuery({
+    queryKey: personnelKeys.detail(personId),
+    queryFn: () => fetchPerson(personId),
+    enabled: Boolean(personId),
+  })
+  if (!personId) {
+    return (
+      <ErrorAlert
+        error={new Error('missing target')}
+        fallback="La persona objetivo no está disponible."
+      />
+    )
+  }
+  if (person.error) return <ErrorAlert error={person.error} />
+  if (!person.data) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        Cargando persona…
+      </p>
+    )
+  }
+  return (
+    <ModificationFieldsForm
+      key={person.data.id}
+      ticket={ticket}
+      person={person.data}
+      onClose={onClose}
+    />
+  )
+}

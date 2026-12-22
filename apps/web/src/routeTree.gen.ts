@@ -22,6 +22,7 @@ import { Route as AuthenticatedNotificacionesIndexRouteImport } from './routes/_
 import { Route as AuthenticatedPersonalIndexRouteImport } from './routes/_authenticated/personal/index'
 import { Route as AuthenticatedPersonalIdRouteImport } from './routes/_authenticated/personal/$id'
 import { Route as AuthenticatedTiquetesIndexRouteImport } from './routes/_authenticated/tiquetes/index'
+import { Route as AuthenticatedTiquetesIdRouteImport } from './routes/_authenticated/tiquetes/$id'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -95,6 +96,11 @@ const AuthenticatedTiquetesIndexRoute =
     path: '/tiquetes/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedTiquetesIdRoute = AuthenticatedTiquetesIdRouteImport.update({
+  id: '/tiquetes/$id',
+  path: '/tiquetes/$id',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
   '/medios/$id': typeof AuthenticatedMediosIdRoute
   '/personal/$id': typeof AuthenticatedPersonalIdRoute
+  '/tiquetes/$id': typeof AuthenticatedTiquetesIdRoute
   '/auditoria/': typeof AuthenticatedAuditoriaIndexRoute
   '/estructura/': typeof AuthenticatedEstructuraIndexRoute
   '/medios/': typeof AuthenticatedMediosIndexRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
   '/medios/$id': typeof AuthenticatedMediosIdRoute
   '/personal/$id': typeof AuthenticatedPersonalIdRoute
+  '/tiquetes/$id': typeof AuthenticatedTiquetesIdRoute
   '/auditoria': typeof AuthenticatedAuditoriaIndexRoute
   '/estructura': typeof AuthenticatedEstructuraIndexRoute
   '/medios': typeof AuthenticatedMediosIndexRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/_authenticated/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
   '/_authenticated/medios/$id': typeof AuthenticatedMediosIdRoute
   '/_authenticated/personal/$id': typeof AuthenticatedPersonalIdRoute
+  '/_authenticated/tiquetes/$id': typeof AuthenticatedTiquetesIdRoute
   '/_authenticated/auditoria/': typeof AuthenticatedAuditoriaIndexRoute
   '/_authenticated/estructura/': typeof AuthenticatedEstructuraIndexRoute
   '/_authenticated/medios/': typeof AuthenticatedMediosIndexRoute
@@ -149,6 +158,7 @@ export interface FileRouteTypes {
     | '/administracion/usuarios'
     | '/medios/$id'
     | '/personal/$id'
+    | '/tiquetes/$id'
     | '/auditoria/'
     | '/estructura/'
     | '/medios/'
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/administracion/usuarios'
     | '/medios/$id'
     | '/personal/$id'
+    | '/tiquetes/$id'
     | '/auditoria'
     | '/estructura'
     | '/medios'
@@ -178,6 +189,7 @@ export interface FileRouteTypes {
     | '/_authenticated/administracion/usuarios'
     | '/_authenticated/medios/$id'
     | '/_authenticated/personal/$id'
+    | '/_authenticated/tiquetes/$id'
     | '/_authenticated/auditoria/'
     | '/_authenticated/estructura/'
     | '/_authenticated/medios/'
@@ -284,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTiquetesIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/tiquetes/$id': {
+      id: '/_authenticated/tiquetes/$id'
+      path: '/tiquetes/$id'
+      fullPath: '/tiquetes/$id'
+      preLoaderRoute: typeof AuthenticatedTiquetesIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -293,6 +312,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdministracionUsuariosRoute: typeof AuthenticatedAdministracionUsuariosRoute
   AuthenticatedMediosIdRoute: typeof AuthenticatedMediosIdRoute
   AuthenticatedPersonalIdRoute: typeof AuthenticatedPersonalIdRoute
+  AuthenticatedTiquetesIdRoute: typeof AuthenticatedTiquetesIdRoute
   AuthenticatedAuditoriaIndexRoute: typeof AuthenticatedAuditoriaIndexRoute
   AuthenticatedEstructuraIndexRoute: typeof AuthenticatedEstructuraIndexRoute
   AuthenticatedMediosIndexRoute: typeof AuthenticatedMediosIndexRoute
@@ -308,6 +328,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatedAdministracionUsuariosRoute,
   AuthenticatedMediosIdRoute: AuthenticatedMediosIdRoute,
   AuthenticatedPersonalIdRoute: AuthenticatedPersonalIdRoute,
+  AuthenticatedTiquetesIdRoute: AuthenticatedTiquetesIdRoute,
   AuthenticatedAuditoriaIndexRoute: AuthenticatedAuditoriaIndexRoute,
   AuthenticatedEstructuraIndexRoute: AuthenticatedEstructuraIndexRoute,
   AuthenticatedMediosIndexRoute: AuthenticatedMediosIndexRoute,

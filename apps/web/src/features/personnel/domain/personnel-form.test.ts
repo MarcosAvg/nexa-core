@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  emptyPersonnelFormValues,
+  personnelInitialValues,
+} from './personnel-form'
+
+describe('valores iniciales de personal', () => {
+  it('usa un horario laboral por defecto en altas', () => {
+    const values = emptyPersonnelFormValues()
+    expect(values.scheduleStartTime).toBe('08:00')
+    expect(values.scheduleEndTime).toBe('17:00')
+    expect(values.scheduleDays).toEqual([1, 2, 3, 4, 5])
+    expect(values.employeeNumber).toBe('')
+  })
+
+  it('traslada el registro existente al formulario', () => {
+    const values = personnelInitialValues({
+      id: 'person-1',
+      firstName: 'Ana',
+      lastName: 'Pérez',
+      employeeNumber: null,
+      organizationalUnitId: 'unit-1',
+      areaTeam: 'Seguridad',
+      position: 'Guardia',
+      buildingNodeId: 'building-1',
+      baseFloorNodeId: 'floor-1',
+      scheduleStartTime: '09:00',
+      scheduleEndTime: '18:00',
+      scheduleDays: [1, 3, 5],
+      administrativeStatus: 'active',
+      userId: null,
+      accessSituation: 'without_access',
+      inProcess: false,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    })
+    expect(values.employeeNumber).toBe('')
+    expect(values.scheduleDays).toEqual([1, 3, 5])
+    expect(values.userId).toBe('')
+  })
+})

@@ -7,6 +7,7 @@ import {
   mediaTypesResponseSchema,
   type AssignmentHistory,
   type Media,
+  type MediaOption,
   type MediaPage,
   type MediaSearch,
   type MediaType,
@@ -134,4 +135,16 @@ export async function returnAssignment(assignmentId: string): Promise<void> {
   await apiFetch<unknown>(`/api/assignments/${assignmentId}/return`, {
     method: 'POST',
   })
+}
+
+export async function fetchMediaOptions(): Promise<MediaOption[]> {
+  const data = await apiFetch<unknown>('/api/access-media?page=1&pageSize=100')
+  return mediaPageSchema
+    .parse(data)
+    .items.map(({ id, identifier, mediaTypeName, status }) => ({
+      id,
+      identifier,
+      mediaTypeName,
+      status,
+    }))
 }

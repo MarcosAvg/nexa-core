@@ -1,92 +1,29 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
 import { Modal } from '@/components/shared/modal'
-import { fetchUserOptions } from '@/features/authorization'
-import { useAuth } from '@/features/auth'
-import {
-  fetchLocationNodes,
-  fetchOrganizationalUnits,
-} from '@/features/structure'
-import { structureKeys } from '@/lib/query-keys'
 import {
   createPerson,
   formValuesToPayload,
   updatePerson,
 } from '../api/personnel-api'
-import { buildingOptions, floorsForBuilding } from '../domain/personnel-form'
+import {
+  buildingOptions,
+  floorsForBuilding,
+  personnelInitialValues,
+} from '../domain/personnel-form'
 import {
   personnelFormSchema,
   type Personnel,
   type PersonnelFormValues,
 } from '../schemas'
-import {
-  PersonAccountField,
-  PersonBasicFields,
-  PersonLocationFields,
-  PersonScheduleFields,
-} from './personnel-form-fields'
-
-function initialValues(item: Personnel | null): PersonnelFormValues {
-  if (!item) {
-    return {
-      firstName: '',
-      lastName: '',
-      employeeNumber: '',
-      organizationalUnitId: '',
-      areaTeam: '',
-      position: '',
-      buildingNodeId: '',
-      baseFloorNodeId: '',
-      scheduleStartTime: '08:00',
-      scheduleEndTime: '17:00',
-      scheduleDays: [1, 2, 3, 4, 5],
-      userId: '',
-    }
-  }
-  return {
-    firstName: item.firstName,
-    lastName: item.lastName,
-    employeeNumber: item.employeeNumber ?? '',
-    organizationalUnitId: item.organizationalUnitId,
-    areaTeam: item.areaTeam,
-    position: item.position,
-    buildingNodeId: item.buildingNodeId,
-    baseFloorNodeId: item.baseFloorNodeId,
-    scheduleStartTime: item.scheduleStartTime,
-    scheduleEndTime: item.scheduleEndTime,
-    scheduleDays: item.scheduleDays,
-    userId: item.userId ?? '',
-  }
-}
-
-function usePersonnelOptions() {
-  const canUsers = useAuth().can('users.view')
-  const units = useQuery({
-    queryKey: structureKeys.organizationalUnits,
-    queryFn: fetchOrganizationalUnits,
-  })
-  const nodes = useQuery({
-    queryKey: structureKeys.locationNodes,
-    queryFn: fetchLocationNodes,
-  })
-  const accounts = useQuery({
-    queryKey: ['authorization', 'user-options'],
-    queryFn: fetchUserOptions,
-    enabled: canUsers,
-  })
-  return {
-    units: units.data ?? [],
-    nodes: nodes.data ?? [],
-    accounts: accounts.data ?? [],
-    error: units.error ?? nodes.error ?? accounts.error,
-  }
-}
+import { usePersonnelFormOptions } from '../hooks/use-personnel-form-options'
+import { PersonnelFields } from './personnel-fields'
 
 function savePerson(item: Personnel | null, values: PersonnelFormValues) {
   const payload = formValuesToPayload(values)
@@ -95,18 +32,17 @@ function savePerson(item: Personnel | null, values: PersonnelFormValues) {
 
 function usePersonnelForm(item: Personnel | null, onClose: () => void) {
   const queryClient = useQueryClient()
-  const options = usePersonnelOptions()
+  const options = usePersonnelFormOptions()
   const {
     register,
     handleSubmit,
     control,
-    watch,
     formState: { errors },
   } = useForm<PersonnelFormValues>({
     resolver: zodResolver(personnelFormSchema),
-    defaultValues: initialValues(item),
+    defaultValues: personnelInitialValues(item),
   })
-  const buildingId = watch('buildingNodeId')
+  const buildingId = useWatch({ control, name: 'buildingNodeId' })
   const buildings = useMemo(
     () => buildingOptions(options.nodes),
     [options.nodes],
@@ -155,20 +91,15 @@ export function PersonnelForm({
         onSubmit={form.handleSubmit((values) => form.mutation.mutate(values))}
       >
         {form.error ? <ErrorAlert error={form.error} /> : null}
-        <PersonBasicFields register={form.register} errors={form.errors} />
-        <PersonLocationFields
-          register={form.register}
-          errors={form.errors}
-          units={form.units}
-          buildings={form.buildings}
-          floors={form.floors}
-        />
-        <PersonScheduleFields
+        <PersonnelFields
           register={form.register}
           errors={form.errors}
           control={form.control}
+          units={form.units}
+          buildings={form.buildings}
+          floors={form.floors}
+          accounts={form.accounts}
         />
-        <PersonAccountField register={form.register} accounts={form.accounts} />
         <FormActions
           error={form.mutation.error}
           isPending={form.mutation.isPending}

@@ -1,0 +1,121 @@
+import { apiFetch, apiFetchBlob } from '@/lib/api-client'
+import {
+  ticketAttachmentSchema,
+  ticketCommentSchema,
+  ticketDetailSchema,
+  ticketPageSchema,
+  type TicketAttachment,
+  type TicketComment,
+  type TicketDetail,
+  type TicketPage,
+  type TicketSearch,
+} from '../schemas'
+
+export async function fetchTickets(query: TicketSearch): Promise<TicketPage> {
+  const params = new URLSearchParams({
+    page: String(query.page),
+    pageSize: '20',
+  })
+  if (query.status) params.set('status', query.status)
+  if (query.type) params.set('type', query.type)
+  const data = await apiFetch<unknown>(`/api/tickets?${params.toString()}`)
+  return ticketPageSchema.parse(data)
+}
+
+export async function fetchTicket(id: string): Promise<TicketDetail> {
+  const data = await apiFetch<unknown>(`/api/tickets/${id}`)
+  return ticketDetailSchema.parse(data)
+}
+
+export type TicketCreatePayload = {
+  type: string
+  targetPersonId?: string | null
+  targetMediaId?: string | null
+  description?: string | null
+  requestData?: Record<string, unknown>
+}
+
+export async function createTicket(
+  input: TicketCreatePayload,
+): Promise<TicketDetail> {
+  const data = await apiFetch<unknown>('/api/tickets', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+  return ticketDetailSchema.parse(data)
+}
+
+async function postTransition(
+  id: string,
+  action: string,
+  body?: unknown,
+): Promise<TicketDetail> {
+  const data = await apiFetch<unknown>(`/api/tickets/${id}/${action}`, {
+    method: 'POST',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  return ticketDetailSchema.parse(data)
+}
+
+export function startTicket(id: string): Promise<TicketDetail> {
+  return postTransition(id, 'start')
+}
+
+export function resumeTicket(id: string): Promise<TicketDetail> {
+  return postTransition(id, 'resume')
+}
+
+export function cancelTicket(id: string): Promise<TicketDetail> {
+  return postTransition(id, 'cancel')
+}
+
+export function pauseTicket(id: string, reason: string): Promise<TicketDetail> {
+  return postTransition(id, 'pause', { reason })
+}
+
+export function rejectTicket(
+  id: string,
+  reason: string,
+): Promise<TicketDetail> {
+  return postTransition(id, 'reject', { reason })
+}
+
+export type ResolveTicketPayload = {
+  outcome: string
+  mediaAction?: 'return' | 'retire'
+  replacementMediaId?: string
+  changes?: Record<string, unknown>
+}
+
+export function resolveTicket(
+  id: string,
+  input: ResolveTicketPayload,
+): Promise<TicketDetail> {
+  return postTransition(id, 'resolve', input)
+}
+
+export async function addTicketComment(
+  id: string,
+  body: string,
+): Promise<TicketComment> {
+  const data = await apiFetch<unknown>(`/api/tickets/${id}/comments`, {
+    method: 'POST',
+    body: JSON.stringify({ body }),
+  })
+  return ticketCommentSchema.parse(data)
+}
+
+export async function addTicketAttachment(
+  id: string,
+  input: { fileName: string; mimeType: string; contentBase64: string },
+): Promise<TicketAttachment> {
+  const data = await apiFetch<unknown>(`/api/tickets/${id}/attachments`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+  return ticketAttachmentSchema.parse(data)
+}
+
+export function downloadTicketAttachment(id: string): Promise<Blob> {
+  return apiFetchBlob(`/api/ticket-attachments/${id}/file`)
+}

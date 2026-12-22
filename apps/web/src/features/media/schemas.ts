@@ -60,3 +60,10 @@ export type Media = z.infer<typeof mediaSchema>
 export type MediaPage = z.infer<typeof mediaPageSchema>
 export type AssignmentHistory = z.infer<typeof assignmentHistorySchema>
 export type MediaSearch = z.infer<typeof mediaSearchSchema>
+
+export type MediaOption = {
+  id: string
+  identifier: string | null
+  mediaTypeName: string
+  status: string
+}

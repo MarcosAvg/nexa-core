@@ -1,18 +1,26 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { ModulePlaceholder } from '@/components/shared/module-placeholder'
 import { RequireCapability } from '@/features/auth'
+import { ticketSearchSchema, TicketsPage } from '@/features/tickets'
 
 export const Route = createFileRoute('/_authenticated/tiquetes/')({
-  component: TiquetesPage,
+  validateSearch: (search) => ticketSearchSchema.parse(search),
+  component: TiquetesRoute,
 })
 
-function TiquetesPage() {
+function TiquetesRoute() {
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
   return (
     <RequireCapability capability="tickets.view">
-      <ModulePlaceholder
-        title="Tiquetes"
-        description="Solicitudes de alta, modificación, baja, bloqueo, falla y reposición."
+      <TicketsPage
+        query={search}
+        onUpdate={(patch) => {
+          void navigate({
+            search: (prev) => ({ ...prev, ...patch }),
+            replace: true,
+          })
+        }}
       />
     </RequireCapability>
   )

@@ -1,0 +1,153 @@
+import { Link } from '@tanstack/react-router'
+import { ArrowLeft } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+import { PageHeader } from '@/components/shared/page-header'
+import { Badge } from '@/components/ui/badge'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  formatDateTime,
+  ticketStatusLabels,
+  ticketTypeLabels,
+} from '../domain/labels'
+import { ticketSearchSchema, type Ticket } from '../schemas'
+
+const emptySearch = ticketSearchSchema.parse({})
+
+export function TicketDetailHeader({
+  ticket,
+  actions,
+}: {
+  ticket: Ticket
+  actions?: ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <Link
+        to="/tiquetes"
+        search={emptySearch}
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Volver a tiquetes
+      </Link>
+      <PageHeader
+        title={`Tiquete · ${ticketTypeLabels[ticket.type] ?? ticket.type}`}
+        description={`${ticketStatusLabels[ticket.status] ?? ticket.status} · Actualizado ${formatDateTime(ticket.updatedAt)}`}
+        actions={actions}
+      />
+    </div>
+  )
+}
+
+function statusVariant(status: string) {
+  if (status === 'resolved') return 'default'
+  if (['rejected', 'cancelled'].includes(status)) return 'destructive'
+  return 'outline'
+}
+
+function RequestDataBlock({ data }: { data: Record<string, unknown> }) {
+  if (Object.keys(data).length === 0) return null
+  return (
+    <div className="sm:col-span-2">
+      <p className="mb-1 text-xs text-muted-foreground">Datos solicitados</p>
+      <pre className="overflow-x-auto rounded-lg border bg-muted/40 p-3 text-xs">
+        {JSON.stringify(data, null, 2)}
+      </pre>
+    </div>
+  )
+}
+
+function TicketIdentityFields({ ticket }: { ticket: Ticket }) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-muted-foreground">Estado:</span>
+        <Badge variant={statusVariant(ticket.status)}>
+          {ticketStatusLabels[ticket.status] ?? ticket.status}
+        </Badge>
+      </div>
+      <p>
+        <span className="text-muted-foreground">Tipo:</span>{' '}
+        {ticketTypeLabels[ticket.type] ?? ticket.type}
+      </p>
+      <p>
+        <span className="text-muted-foreground">Creado:</span>{' '}
+        {formatDateTime(ticket.createdAt)}
+      </p>
+      <p>
+        <span className="text-muted-foreground">Solicitante:</span>{' '}
+        <span className="font-mono text-xs">{ticket.requesterId}</span>
+      </p>
+      {ticket.targetPersonId ? (
+        <p>
+          <span className="text-muted-foreground">Persona objetivo:</span>{' '}
+          <span className="font-mono text-xs">{ticket.targetPersonId}</span>
+        </p>
+      ) : null}
+      {ticket.targetMediaId ? (
+        <p>
+          <span className="text-muted-foreground">Medio objetivo:</span>{' '}
+          <span className="font-mono text-xs">{ticket.targetMediaId}</span>
+        </p>
+      ) : null}
+      {ticket.description ? (
+        <p className="whitespace-pre-wrap sm:col-span-2">
+          <span className="text-muted-foreground">Descripción:</span>{' '}
+          {ticket.description}
+        </p>
+      ) : null}
+    </>
+  )
+}
+
+function TicketOutcomeFields({ ticket }: { ticket: Ticket }) {
+  return (
+    <>
+      {ticket.resolutionOutcome ? (
+        <p>
+          <span className="text-muted-foreground">Resultado:</span>{' '}
+          {ticket.resolutionOutcome}
+        </p>
+      ) : null}
+      {ticket.pauseReason ? (
+        <p>
+          <span className="text-muted-foreground">Motivo de pausa:</span>{' '}
+          {ticket.pauseReason}
+        </p>
+      ) : null}
+      {ticket.rejectionReason ? (
+        <p>
+          <span className="text-muted-foreground">Motivo de rechazo:</span>{' '}
+          {ticket.rejectionReason}
+        </p>
+      ) : null}
+      <RequestDataBlock data={ticket.requestData} />
+    </>
+  )
+}
+
+export function TicketInfoCard({ ticket }: { ticket: Ticket }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Detalle del tiquete</CardTitle>
+        <CardDescription>
+          Motivo, destino y resultado registrado.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 text-sm">
+        <div className="grid gap-2 sm:grid-cols-2">
+          <TicketIdentityFields ticket={ticket} />
+          <TicketOutcomeFields ticket={ticket} />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}

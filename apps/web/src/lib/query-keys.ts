@@ -21,6 +21,7 @@ export const structureKeys = {
 
 export const mediaKeys = {
   types: ['media', 'types'] as const,
+  options: ['media', 'options'] as const,
   list: (key: string) => ['media', 'list', key] as const,
   detail: (id: string) => ['media', 'detail', id] as const,
   assignments: (id: string) => ['media', 'assignments', id] as const,
@@ -35,4 +36,9 @@ export const personnelKeys = {
   list: (key: string) => ['personnel', 'list', key] as const,
   detail: (id: string) => ['personnel', 'detail', id] as const,
   media: (id: string) => ['personnel', 'media', id] as const,
+}
+
+export const ticketsKeys = {
+  list: (key: string) => ['tickets', 'list', key] as const,
+  detail: (id: string) => ['tickets', 'detail', id] as const,
 }

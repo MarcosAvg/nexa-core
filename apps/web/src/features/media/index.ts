@@ -1,4 +1,6 @@
 export { MediaTypesPanel } from './components/media-types-panel'
 export { MediaDetailPage } from './components/media-detail-page'
+export { fetchMediaOptions } from './api/media-api'
 export { MediaPage } from './components/media-page'
 export { mediaSearchSchema } from './schemas'
+export { mediaStatusLabels } from './domain/labels'
