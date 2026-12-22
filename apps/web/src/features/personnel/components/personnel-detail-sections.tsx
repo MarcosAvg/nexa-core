@@ -201,7 +201,7 @@ export function DetailMediaCard({ media }: { media: PersonMedia[] }) {
                   {item.identifier ?? 'Sin folio'} · {item.mediaTypeName}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {item.permissionNodeIds.length} permisos de acceso
+                  {item.accessNodeIds.length} accesos habilitables
                 </p>
               </div>
               <Badge

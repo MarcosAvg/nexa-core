@@ -140,7 +140,7 @@ export function targetMatchesScope(
   if (target.kind === 'person') {
     return personnelInScope(scope, personScopeTarget(target.row))
   }
-  return mediaInScope(scope, target.row.permission_nodes ?? [])
+  return mediaInScope(scope, target.row.type_access_nodes ?? [])
 }
 
 export async function canViewTicket(
@@ -198,8 +198,9 @@ function ticketScopeCondition(actor: Actor, scope: Scope): SQL {
   `)
   conditions.push(sql`
     exists (
-      select 1 from public.media_access_permissions sp
-      where sp.media_id = t.target_media_id
+      select 1 from public.media_type_access_nodes sp
+      join public.access_media am on am.media_type_id = sp.media_type_id
+      where am.id = t.target_media_id
         and ${locationScopeCondition(scope, sql`sp.location_node_id`)}
     )
   `)

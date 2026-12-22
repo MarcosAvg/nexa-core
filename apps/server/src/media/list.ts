@@ -20,8 +20,8 @@ function listConditions(
   if (!actorScope.hasGlobalScope) {
     conditions.push(sql`
       exists (
-        select 1 from public.media_access_permissions sp
-        where sp.media_id = m.id
+        select 1 from public.media_type_access_nodes sp
+        where sp.media_type_id = m.media_type_id
           and ${locationScopeCondition(actorScope, sql`sp.location_node_id`)}
       )
     `)
@@ -33,8 +33,8 @@ function listConditions(
   if (query.buildingNodeId) {
     conditions.push(sql`
       exists (
-        select 1 from public.media_access_permissions bp
-        where bp.media_id = m.id
+        select 1 from public.media_type_access_nodes bp
+        where bp.media_type_id = m.media_type_id
           and bp.location_node_id in (
             with recursive tree as (
               select id from public.location_nodes where id = ${query.buildingNodeId}

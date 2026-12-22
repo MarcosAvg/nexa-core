@@ -1,37 +1,127 @@
-import { CatalogPanel } from '@/components/shared/catalog-panel'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
+
+import { CatalogDeleteDialog } from '@/components/shared/catalog-delete-dialog'
+import { CatalogTable } from '@/components/shared/catalog-table'
+import { EmptyState } from '@/components/shared/empty-state'
+import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
+import { SectionHeader } from '@/components/shared/section-header'
+import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
-import { mediaKeys } from '@/lib/query-keys'
-import {
-  createMediaType,
-  deleteMediaType,
-  fetchMediaTypes,
-  updateMediaType,
-} from '../api/media-api'
+import { fetchLocationNodes } from '@/features/structure'
+import { mediaKeys, structureKeys } from '@/lib/query-keys'
+import { deleteMediaType, fetchMediaTypes } from '../api/media-api'
 import type { MediaType } from '../schemas'
+import { MediaTypeForm } from './media-type-form'
+
+type ContentProps = {
+  items: MediaType[] | undefined
+  isLoading: boolean
+  error: unknown
+  nodesError: unknown
+  canManage: boolean
+  onNew: () => void
+  onEdit: (item: MediaType) => void
+  onDelete: (item: MediaType) => void
+}
+
+function TypesContent({
+  items,
+  isLoading,
+  error,
+  nodesError,
+  canManage,
+  onNew,
+  onEdit,
+  onDelete,
+}: ContentProps) {
+  return (
+    <>
+      <SectionHeader
+        title="Tipos de medio"
+        description="Tipos configurables y las ubicaciones donde puede utilizarse cada uno."
+        actions={
+          canManage ? (
+            <Button
+              type="button"
+              size="sm"
+              className="min-h-11"
+              onClick={onNew}
+            >
+              <Plus aria-hidden="true" />
+              Nuevo
+            </Button>
+          ) : undefined
+        }
+      />
+      {error ? <ErrorAlert error={error} /> : null}
+      {nodesError ? <ErrorAlert error={nodesError} /> : null}
+      {isLoading ? <LoadingList /> : null}
+      {items?.length === 0 ? (
+        <EmptyState
+          title="Sin tipos de medio"
+          description="Aún no hay tipos configurados."
+        />
+      ) : null}
+      {items && items.length > 0 ? (
+        <CatalogTable
+          items={items}
+          canManage={canManage}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
+      ) : null}
+    </>
+  )
+}
 
 export function MediaTypesPanel() {
   const canManage = useAuth().can('catalogs.manage')
+  const queryClient = useQueryClient()
+  const [form, setForm] = useState<{ item: MediaType | null } | null>(null)
+  const [deleting, setDeleting] = useState<MediaType | null>(null)
+  const types = useQuery({
+    queryKey: mediaKeys.types,
+    queryFn: fetchMediaTypes,
+  })
+  const nodes = useQuery({
+    queryKey: structureKeys.locationNodes,
+    queryFn: fetchLocationNodes,
+  })
+  const invalidate = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['media'] })
+    await queryClient.invalidateQueries({ queryKey: ['personnel'] })
+  }
   return (
-    <CatalogPanel<MediaType>
-      title="Tipos de medio"
-      description="Tipos configurables y agnósticos a proveedores."
-      queryKey={mediaKeys.types}
-      fetchItems={fetchMediaTypes}
-      canManage={canManage}
-      createItem={(values) =>
-        createMediaType({
-          name: values.name,
-          description: values.description,
-        })
-      }
-      updateItem={(id, values) =>
-        updateMediaType(id, {
-          name: values.name,
-          description: values.description,
-          isActive: values.isActive,
-        })
-      }
-      deleteItem={deleteMediaType}
-    />
+    <section className="flex flex-col gap-4">
+      <TypesContent
+        items={types.data}
+        isLoading={types.isLoading}
+        error={types.error}
+        nodesError={nodes.error}
+        canManage={canManage}
+        onNew={() => setForm({ item: null })}
+        onEdit={(item) => setForm({ item })}
+        onDelete={setDeleting}
+      />
+      {form ? (
+        <MediaTypeForm
+          key={form.item?.id ?? 'new'}
+          item={form.item}
+          nodes={nodes.data ?? []}
+          onClose={() => setForm(null)}
+        />
+      ) : null}
+      {deleting ? (
+        <CatalogDeleteDialog
+          item={deleting}
+          deleteItem={deleteMediaType}
+          onSaved={invalidate}
+          onClose={() => setDeleting(null)}
+        />
+      ) : null}
+    </section>
   )
 }

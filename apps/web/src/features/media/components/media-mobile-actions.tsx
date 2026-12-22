@@ -19,7 +19,6 @@ import type { MediaDetailActionsProps } from './media-actions'
 
 const actionLabels: Record<MediaActionKey, string> = {
   edit: 'Editar',
-  permissions: 'Permisos',
   assign: 'Asignar',
   responsiva: 'Registrar responsiva',
   return: 'Devolver',
@@ -28,7 +27,6 @@ const actionLabels: Record<MediaActionKey, string> = {
 
 function runAction(props: MediaDetailActionsProps, key: MediaActionKey) {
   if (key === 'edit') props.onEdit()
-  else if (key === 'permissions') props.onPermissions()
   else if (key === 'assign') props.onAssign()
   else if (key === 'responsiva') props.onResponsiva()
   else if (key === 'return') props.onReturn()

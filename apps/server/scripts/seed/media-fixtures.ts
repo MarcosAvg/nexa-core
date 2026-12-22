@@ -13,15 +13,18 @@ export type MediaSpec = {
   key: string
   type: MediaTypeKey
   identifier: string | null
+}
+
+type PersonMediaSpec = MediaSpec & {
+  personKey: string
   permissions: PermissionKey[]
 }
 
-export type DeliveredSpec = MediaSpec & {
-  personKey: string
+export type DeliveredSpec = PersonMediaSpec & {
   method: 'generated' | 'uploaded'
 }
 
-export type AssignedSpec = MediaSpec & { personKey: string }
+export type AssignedSpec = PersonMediaSpec
 
 export const DELIVERED: DeliveredSpec[] = [
   {
@@ -132,34 +135,13 @@ export const ASSIGNED: AssignedSpec[] = [
 ]
 
 export const AVAILABLE: MediaSpec[] = [
-  {
-    key: 'availableQr',
-    type: 'qr',
-    identifier: 'MED-014',
-    permissions: ['north', 'north1', 'north2'],
-  },
-  {
-    key: 'availableRfid',
-    type: 'rfid',
-    identifier: 'MED-015',
-    permissions: ['central', 'central1'],
-  },
+  { key: 'availableQr', type: 'qr', identifier: 'MED-014' },
+  { key: 'availableRfid', type: 'rfid', identifier: 'MED-015' },
   {
     key: 'availableCredential',
     type: 'credential',
     identifier: 'MED-016',
-    permissions: ['central', 'central1', 'central2', 'parking'],
   },
-  {
-    key: 'noFolioCredential',
-    type: 'credential',
-    identifier: null,
-    permissions: ['central', 'central1', 'central2'],
-  },
-  {
-    key: 'replacementRfid',
-    type: 'rfid',
-    identifier: 'MED-018',
-    permissions: ['central', 'central1', 'central2'],
-  },
+  { key: 'noFolioCredential', type: 'credential', identifier: null },
+  { key: 'replacementRfid', type: 'rfid', identifier: 'MED-018' },
 ]

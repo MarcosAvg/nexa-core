@@ -33,7 +33,7 @@ type SignedDocumentRow = {
   building_node_id: string
   base_floor_node_id: string
   organizational_unit_id: string
-  permission_nodes: string[] | null
+  type_access_nodes: string[] | null
 }
 
 export type SignedDocumentDto = {
@@ -142,7 +142,7 @@ async function notifyResponsiva(
     resourceType: 'signed_document',
     resourceId: documentId,
     matches: (scope) =>
-      mediaInScope(scope, assignment.permission_nodes ?? []) ||
+      mediaInScope(scope, assignment.type_access_nodes ?? []) ||
       personnelInScope(scope, target),
   })
 }
@@ -281,10 +281,11 @@ export async function getSignedDocumentFile(
     select sd.id, sd.file_path, sd.access_media_id, sd.person_id,
       p.building_node_id, p.base_floor_node_id, p.organizational_unit_id,
       (
-        select array_agg(location_node_id)
-        from public.media_access_permissions
-        where media_id = sd.access_media_id
-      ) as permission_nodes
+        select array_agg(a.location_node_id)
+        from public.media_type_access_nodes a
+        join public.access_media am on am.media_type_id = a.media_type_id
+        where am.id = sd.access_media_id
+      ) as type_access_nodes
     from public.signed_documents sd
     join public.personnel p on p.id = sd.person_id
     where sd.id = ${id}
@@ -294,7 +295,7 @@ export async function getSignedDocumentFile(
   if (!row) throw new AppError(404, 'not_found', 'Documento no encontrado')
   const scope = await loadScope(db, actor)
   const inScope =
-    mediaInScope(scope, row.permission_nodes ?? []) ||
+    mediaInScope(scope, row.type_access_nodes ?? []) ||
     personnelInScope(scope, {
       buildingNodeId: row.building_node_id,
       baseFloorNodeId: row.base_floor_node_id,

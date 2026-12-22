@@ -14,8 +14,8 @@ function PersonalDetailRoute() {
     <RequireCapability capability="personnel.view">
       <PersonnelDetailPage
         id={id}
-        renderMediaSection={(person, media) => (
-          <PersonMediaPanel person={person} media={media} />
+        renderMediaSection={(person, media, nodes) => (
+          <PersonMediaPanel person={person} media={media} nodes={nodes} />
         )}
       />
     </RequireCapability>

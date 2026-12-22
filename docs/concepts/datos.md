@@ -48,7 +48,7 @@
 - `location_nodes`: árbol físico (`parent_id`, `node_type_id`, `name`, `has_access_control`,
   `is_active`). Triggers validan que solo los edificios sean raíz, que los nodos no edificio
   tengan padre y que no haya ciclos. Solo los nodos con control de acceso pueden ser destino
-  de permisos de medio.
+  de accesos autorizados o formar parte del ámbito de un tipo de medio.
 
 ### Estructura organizacional (`0004_create_organizational_structure.sql`)
 
@@ -67,17 +67,24 @@
   piso sea tipo piso y que el piso base pertenezca al edificio.
 - `personnel_schedule_days`: días seleccionados (`day_of_week` 1..7, ISO: lunes = 1) con PK
   compuesta por persona y día; el horario actual tiene un rango diario de entrada y salida.
+- `person_access_nodes`: accesos autorizados del perfil (`person_id` ↔
+  `location_node_id`), solo nodos con control de acceso.
 - La **situación de acceso** (sin acceso, parcial, completo) y **en proceso** se calculan a
-  partir de medios, permisos y tiquetes; no son columnas.
+  partir de accesos autorizados, medios entregados, ámbitos de tipo y tiquetes; no son
+  columnas.
 
 ### Medios y accesos (`0007_create_access_media.sql`)
 
 - `media_types`: catálogo configurable sin proveedor ni tecnología fijos.
 - `access_media`: tipo, `identifier` opcional y único normalizado (case-insensitive cuando
   existe), estado (`available` | `assigned` | `delivered` | `blocked` | `retired`), notas.
-- `media_access_permissions`: vínculo explícito y sin herencia `media_id` ↔
-  `location_node_id`. Un trigger exige que el nodo tenga control de acceso y otro impide
-  desactivar el control de un nodo con permisos.
+- `media_type_access_nodes`: ámbito del tipo (`media_type_id` ↔ `location_node_id`). Un tipo
+  solo puede utilizarse en esos nodos; el medio individual no guarda permisos.
+- El acceso efectivo de una persona es la intersección de `person_access_nodes` con
+  `media_type_access_nodes` de sus asignaciones activas cuyo medio esté entregado. No se copia
+  a una tabla.
+- Triggers exigen nodos con control de acceso e impiden desactivarlo mientras estén
+  referenciados por un perfil o un ámbito de tipo.
 - `media_assignments`: historial de asignaciones (`media_id`, `person_id`, `assigned_at`,
   `delivered_at`, `ended_at`, `end_reason`). Índice único parcial garantiza como máximo una
   asignación activa por medio; checks validan consistencia del cierre y que la entrega no sea
@@ -124,6 +131,8 @@
   restricciones, triggers y permisos positivos/negativos del rol `nexa_app`.
 - `0012`: alcance global en cuentas, datos de solicitud en tiquetes y función de purga de
   auditoría.
+- `0013`: accesos autorizados por persona, ámbito de tipos de medio y retiro de los permisos
+  por medio; incluye la migración de datos existentes.
 
 ## Invariantes
 
@@ -131,8 +140,8 @@
 - Una cuenta tiene un solo rol y no se elimina un rol asignado.
 - Cada persona tiene una unidad organizacional, un edificio y un piso base válidos; el piso
   pertenece al edificio.
-- Solo los nodos con control de acceso reciben permisos de medio; los permisos no heredan y no
-  se puede quitar el control a un nodo con permisos.
+- Solo los nodos con control de acceso reciben accesos de perfil o ámbito de tipo; no heredan
+  y no se puede quitar el control a un nodo referenciado por alguno.
 - Un medio tiene como máximo una asignación activa y no se marca entregado sin responsiva.
 - Los tiquetes son individuales; los estados terminales exigen el motivo o resultado acordado.
 - La bitácora y los documentos firmados no se editan ni se borran desde la aplicación; los

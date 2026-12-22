@@ -23,9 +23,11 @@
   asignar a cuentas. Un rol no incluye alcance.
 - **Alcance:** configuración por usuario, independiente del rol. Referencia nodos físicos y/o
   unidades organizacionales; asignar un nodo cubre su subárbol para la gestión.
-- **Permisos de acceso de un medio:** son otra cosa, viven en el medio y son explícitos por
-  nodo con control de acceso, sin herencia. El alcance de gestión no otorga permisos de acceso
-  a medios.
+- **Accesos autorizados de la persona:** son otra cosa, viven en el perfil y los administra
+  `personnel.manage`; solo aceptan nodos con control de acceso dentro del alcance del actor.
+  El alcance de gestión no otorga accesos por sí mismo.
+- **Ámbito del tipo de medio:** se configura en el catálogo con `catalogs.manage` y limita
+  dónde puede habilitar accesos un tipo; no es un permiso por medio ni sustituye al perfil.
 - Los roles administrativos reciben las capacidades de administración de cuentas y roles, la
   consulta de auditoría y el control del inventario. Una cuenta debe conservar al menos una
   capacidad administrativa efectiva (protección del último administrador).

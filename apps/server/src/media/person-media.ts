@@ -16,7 +16,7 @@ export type PersonMediaDto = {
   status: string
   assignedAt: string
   deliveredAt: string | null
-  permissionNodeIds: string[]
+  accessNodeIds: string[]
 }
 
 type Row = {
@@ -28,7 +28,7 @@ type Row = {
   status: string
   assigned_at: Date
   delivered_at: Date | null
-  permission_nodes: string[] | null
+  access_nodes: string[] | null
 }
 
 export async function listPersonMedia(
@@ -46,10 +46,13 @@ export async function listPersonMedia(
       m.media_type_id, t.name as media_type_name, m.identifier,
       m.status, ma.assigned_at, ma.delivered_at,
       coalesce((
-        select array_agg(p.location_node_id order by p.location_node_id)
-        from public.media_access_permissions p
-        where p.media_id = m.id
-      ), '{}') as permission_nodes
+        select array_agg(pa.location_node_id order by pa.location_node_id)
+        from public.person_access_nodes pa
+        join public.media_type_access_nodes mta
+          on mta.media_type_id = m.media_type_id
+          and mta.location_node_id = pa.location_node_id
+        where pa.person_id = ma.person_id
+      ), '{}') as access_nodes
     from public.media_assignments ma
     join public.access_media m on m.id = ma.media_id
     join public.media_types t on t.id = m.media_type_id
@@ -65,6 +68,6 @@ export async function listPersonMedia(
     status: row.status,
     assignedAt: toIsoTimestamp(row.assigned_at),
     deliveredAt: toIsoTimestampOrNull(row.delivered_at),
-    permissionNodeIds: row.permission_nodes ?? [],
+    accessNodeIds: row.access_nodes ?? [],
   }))
 }

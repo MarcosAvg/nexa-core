@@ -21,7 +21,7 @@ export type AssignmentRow = {
   organizational_unit_id: string
   building_node_id: string
   base_floor_node_id: string
-  permission_nodes: string[] | null
+  type_access_nodes: string[] | null
   already_signed: boolean
 }
 
@@ -44,10 +44,10 @@ async function loadAssignment(
       p.building_node_id,
       p.base_floor_node_id,
       (
-        select array_agg(location_node_id)
-        from public.media_access_permissions
-        where media_id = ma.media_id
-      ) as permission_nodes,
+        select array_agg(a.location_node_id)
+        from public.media_type_access_nodes a
+        where a.media_type_id = am.media_type_id
+      ) as type_access_nodes,
       exists (
         select 1 from public.signed_documents sd
         where sd.assignment_id = ma.id
@@ -65,7 +65,7 @@ async function loadAssignment(
 
 function assignmentInScope(scope: Scope, row: AssignmentRow): boolean {
   return (
-    mediaInScope(scope, row.permission_nodes ?? []) ||
+    mediaInScope(scope, row.type_access_nodes ?? []) ||
     personnelInScope(scope, {
       buildingNodeId: row.building_node_id,
       baseFloorNodeId: row.base_floor_node_id,

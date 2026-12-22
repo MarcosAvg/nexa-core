@@ -26,7 +26,6 @@ import {
 } from './media-detail-sections'
 import { MediaForm } from './media-form'
 import { MediaMobileActions } from './media-mobile-actions'
-import { PermissionsDialog } from './permissions-dialog'
 import { ResponsivaDialog } from './responsiva-dialog'
 
 function useMediaDetail(id: string) {
@@ -87,15 +86,12 @@ function useMediaActions(id: string) {
 
 function useDetailDialogs() {
   const [showForm, setShowForm] = useState(false)
-  const [showPermissions, setShowPermissions] = useState(false)
   const [showAssign, setShowAssign] = useState(false)
   const [showResponsiva, setShowResponsiva] = useState(false)
   const [showRetire, setShowRetire] = useState(false)
   return {
     showForm,
     setShowForm,
-    showPermissions,
-    setShowPermissions,
     showAssign,
     setShowAssign,
     showResponsiva,
@@ -107,7 +103,6 @@ function useDetailDialogs() {
 
 type OverlaysProps = {
   media: Media
-  nodes: LocationNode[]
   types: MediaType[]
   activeAssignment: AssignmentHistory | null
   dialogs: ReturnType<typeof useDetailDialogs>
@@ -116,7 +111,6 @@ type OverlaysProps = {
 
 function MediaDetailOverlays({
   media,
-  nodes,
   types,
   activeAssignment,
   dialogs,
@@ -128,15 +122,7 @@ function MediaDetailOverlays({
         <MediaForm
           item={media}
           types={types}
-          nodes={nodes}
           onClose={() => dialogs.setShowForm(false)}
-        />
-      ) : null}
-      {dialogs.showPermissions ? (
-        <PermissionsDialog
-          media={media}
-          nodes={nodes}
-          onClose={() => dialogs.setShowPermissions(false)}
         />
       ) : null}
       <AssignDialog
@@ -188,7 +174,6 @@ function MediaDetailView(props: ViewProps) {
         canManage={canManage}
         pending={pending}
         onEdit={() => dialogs.setShowForm(true)}
-        onPermissions={() => dialogs.setShowPermissions(true)}
         onAssign={() => dialogs.setShowAssign(true)}
         onResponsiva={() => dialogs.setShowResponsiva(true)}
         onReturn={() =>
@@ -202,7 +187,6 @@ function MediaDetailView(props: ViewProps) {
         canManage={canManage}
         pending={pending}
         onEdit={() => dialogs.setShowForm(true)}
-        onPermissions={() => dialogs.setShowPermissions(true)}
         onAssign={() => dialogs.setShowAssign(true)}
         onResponsiva={() => dialogs.setShowResponsiva(true)}
         onReturn={() =>
@@ -218,7 +202,6 @@ function MediaDetailView(props: ViewProps) {
       <DocumentsList documents={documents} />
       <MediaDetailOverlays
         media={media}
-        nodes={nodes}
         types={types}
         activeAssignment={activeAssignment}
         dialogs={dialogs}

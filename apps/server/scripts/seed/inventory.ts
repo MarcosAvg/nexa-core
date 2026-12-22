@@ -52,7 +52,17 @@ function createMedia(
   return postId(client, '/api/access-media', {
     mediaTypeId: structure.mediaTypes[spec.type],
     identifier: spec.identifier,
-    permissionNodeIds: permissionIds(structure, spec.permissions),
+  })
+}
+
+async function setPersonAccess(
+  client: SeedClient,
+  structure: SeedStructure,
+  personId: string,
+  permissions: PermissionKey[],
+): Promise<void> {
+  await client.put(`/api/personnel/${personId}/access`, {
+    accessNodeIds: permissionIds(structure, permissions),
   })
 }
 
@@ -111,6 +121,7 @@ async function createDeliveredMedia(
   for (const spec of DELIVERED) {
     const person = people[spec.personKey]
     if (!person) throw new Error(`Persona desconocida: ${spec.personKey}`)
+    await setPersonAccess(client, structure, person.id, spec.permissions)
     const mediaId = await createMedia(client, structure, spec)
     const assignmentId = await postId(
       client,
@@ -137,6 +148,7 @@ async function createAssignedMedia(
   for (const spec of ASSIGNED) {
     const person = people[spec.personKey]
     if (!person) throw new Error(`Persona desconocida: ${spec.personKey}`)
+    await setPersonAccess(client, structure, person.id, spec.permissions)
     const mediaId = await createMedia(client, structure, spec)
     const assignmentId = await postId(
       client,
@@ -161,7 +173,6 @@ async function createAvailableMedia(
     key: 'retiredRfid',
     type: 'rfid',
     identifier: 'MED-017',
-    permissions: ['central', 'central1'],
   })
   await client.post(`/api/access-media/${retired}/retire`)
   media.retiredRfid = retired

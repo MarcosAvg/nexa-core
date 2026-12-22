@@ -63,7 +63,7 @@ async function recordMediaOutcome(input: {
     eventType: 'media.changed',
     resourceType: 'access_media',
     resourceId: input.mediaId,
-    matches: (scope) => mediaInScope(scope, media.permission_nodes ?? []),
+    matches: (scope) => mediaInScope(scope, media.type_access_nodes ?? []),
   })
 }
 

@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import type { LocationNode } from '@/features/structure'
 import { filterTreeOptions, flattenTree } from '@/lib/tree'
+import type { LocationNode } from '../schemas'
 
-export function MediaNodeSelector({
+export function AccessNodeSelector({
   nodes,
   selected,
   onChange,
@@ -40,7 +40,7 @@ export function MediaNodeSelector({
           </p>
         ) : (
           visible.map((node) => {
-            const id = `media-node-${node.id}`
+            const id = `access-node-${node.id}`
             return (
               <div
                 key={node.id}

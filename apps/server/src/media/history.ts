@@ -37,7 +37,7 @@ export async function listMediaAssignments(
 ): Promise<AssignmentHistoryItem[]> {
   const scope = await loadScope(db, actor)
   const media = await loadMediaRow(db, mediaId)
-  if (!mediaInScope(scope, media.permission_nodes ?? [])) {
+  if (!mediaInScope(scope, media.type_access_nodes ?? [])) {
     throw new AppError(404, 'not_found', 'Medio no encontrado')
   }
   const result = await db.execute(sql`

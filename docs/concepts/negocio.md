@@ -80,13 +80,16 @@ de un administrador desde la vista de la persona:
 
 ### 4.3 Situación de acceso (derivada)
 
-No es un estado almacenado; se calcula con los medios entregados y activos de la persona:
+No es un estado almacenado. Cada persona tiene **accesos autorizados** a nodos físicos con
+control de acceso. Su **acceso efectivo** es la unión de los nodos autorizados que quedan
+cubiertos por sus medios activos, entregados y cuyo tipo permite ese nodo.
 
-- **Sin acceso**: no tiene ningún medio entregado activo con permisos.
-- **Parcial**: tiene al menos un medio entregado activo, pero le falta cubrir algún acceso
-  requerido de su edificio base. Los requeridos son todos los pisos con control de acceso del
-  edificio donde radica; los accesos especiales son opcionales.
-- **Completo**: cubre todos los accesos requeridos. Los accesos extra no afectan.
+- **Sin acceso**: no tiene accesos autorizados o ninguno queda cubierto por sus medios.
+- **Parcial**: tiene al menos un acceso efectivo, pero le falta cubrir algún acceso autorizado.
+- **Completo**: tiene accesos autorizados y todos quedan cubiertos.
+
+El edificio y el piso base de la persona son datos de ubicación administrativa; no definen por
+sí mismos los accesos requeridos ni se agregan automáticamente al perfil.
 
 Una persona activa puede tener situación parcial o sin acceso; el estado administrativo y la
 situación de acceso son dimensiones independientes. Un medio bloqueado no cuenta como acceso
@@ -100,17 +103,20 @@ distinto de activo.
 
 - El **tipo de medio** es un catálogo configurable y agnóstico a proveedores o tecnologías
   (por ejemplo tarjeta RFID, credencial, QR); no hay tipos fijos en código.
-- Un medio tiene identificador/folio opcional y único cuando existe, estado y notas.
-- **Permisos de acceso**: vínculos explícitos y sin herencia entre el medio y nodos físicos con
-  control de acceso. Un vínculo al edificio es acceso general de entrada y no cubre
-  automáticamente sus áreas. Un medio puede estar ligado a uno o varios edificios y a áreas
-  específicas o al catálogo completo si así se requiere.
+- Cada tipo de medio define su **ámbito de ubicaciones**: nodos físicos con control de acceso
+  donde ese tipo puede utilizarse. El ámbito es del tipo, no de cada medio.
+- Un medio tiene identificador/folio opcional y único cuando existe, estado y notas. El medio
+  no tiene permisos de acceso propios: al asignarse y entregarse habilita los accesos
+  autorizados de la persona que su tipo permite.
+- **Acceso efectivo**: intersección entre los accesos autorizados de la persona y el ámbito de
+  los tipos de sus medios activos entregados. Un medio bloqueado no otorga acceso.
 - **Ciclo de vida**: disponible → asignado → entregado (cuando existe responsiva firmada) →
   disponible por devolución o baja definitiva; un medio bloqueado conserva la asignación pero
   no otorga acceso. Una baja definitiva es terminal. Un medio puede devolverse y reasignarse
   conservando su historial. Solo existe una asignación activa por medio.
 - Una persona puede tener **varios medios activos** a la vez, incluso de edificios donde no
-  radica. Su acceso efectivo es la unión de los permisos de sus medios entregados y activos.
+  radica. Su acceso efectivo es la unión de lo que habilitan sus medios entregados y activos.
+  Cambiar o reemplazar un medio no altera los accesos autorizados del perfil.
 
 ## 6. Responsivas
 
@@ -201,13 +207,15 @@ Sin implementar todavía; orden propuesto para los incrementos:
    de acceso solo sobre nodos con control de acceso; borrado/desactivación preserva
    referencias.
 3. **Personal.** Alta y mantenimiento de los datos base, horario estructurado, vínculo
-   opcional a cuenta, estados administrativos y situación de acceso calculada. Aceptación:
-   transiciones válidas con evento; bloqueo/desbloqueo y baja/reactivación con el efecto
-   acordado sobre medios; filtros por estado, situación y "en proceso".
-4. **Medios, asignaciones y permisos.** Inventario por tipo, folio, permisos explícitos por
-   nodo, ciclo disponible/asignado/entregado/bloqueado/baja, devolución y reasignación con
-   historial. Aceptación: una asignación activa por medio; solo se entrega con responsiva; la
-   situación de acceso de la persona refleja la unión de sus medios entregados activos.
+   opcional a cuenta, accesos autorizados, estados administrativos y situación de acceso
+   calculada. Aceptación: transiciones válidas con evento; bloqueo/desbloqueo y
+   baja/reactivación con el efecto acordado sobre medios; filtros por estado, situación y
+   "en proceso".
+4. **Medios y asignaciones.** Inventario por tipo, folio, ámbito de ubicaciones por tipo,
+   ciclo disponible/asignado/entregado/bloqueado/baja, devolución y reasignación con
+   historial. Aceptación: una asignación activa por medio; solo se entrega con responsiva; el
+   acceso efectivo de la persona refleja la intersección de sus accesos autorizados con los
+   tipos de sus medios entregados activos.
 5. **Responsivas.** Generación de PDF en servidor y adjunto de PDF firmado, almacenamiento
    privado inmutable, plantilla versionada y snapshot legal. Aceptación: fallo de archivo o
    registro no marca entregado; no hay edición/borrado; descarga autorizada; `file_sha256`

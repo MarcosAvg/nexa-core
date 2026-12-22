@@ -32,7 +32,7 @@ it('oculta acciones de administración sin capacidad', () => {
   expect(secondaryMediaActions(state, null)).toEqual([])
 })
 
-it('no ofrece permisos ni baja sobre un medio retirado', () => {
+it('no ofrece baja sobre un medio retirado', () => {
   const state = {
     status: 'retired',
     hasActiveAssignment: false,
@@ -49,9 +49,5 @@ it('ofrece devolución y baja cuando hay una asignación activa', () => {
     isDelivered: true,
     canManage: true,
   }
-  expect(secondaryMediaActions(state, 'edit')).toEqual([
-    'permissions',
-    'return',
-    'retire',
-  ])
+  expect(secondaryMediaActions(state, 'edit')).toEqual(['return', 'retire'])
 })

@@ -78,7 +78,8 @@ export function MediaInfoCard({
       <CardHeader>
         <CardTitle>Información del medio</CardTitle>
         <CardDescription>
-          Permisos explícitos por nodo con control de acceso.
+          El medio no tiene permisos propios; su tipo define dónde puede usarse
+          y la persona aporta sus accesos autorizados.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-2 text-sm">
@@ -91,10 +92,10 @@ export function MediaInfoCard({
           ) : null}
         </div>
         <p className="text-muted-foreground">
-          Permisos:{' '}
-          {media.permissionNodeIds.length === 0
-            ? 'Sin permisos configurados'
-            : media.permissionNodeIds
+          Ámbito del tipo:{' '}
+          {media.typeAccessNodeIds.length === 0
+            ? 'Sin ubicaciones configuradas'
+            : media.typeAccessNodeIds
                 .map((id) => nodeNames.get(id) ?? id)
                 .join(', ')}
         </p>

@@ -60,6 +60,10 @@ export const terminateSchema = z.object({
   mediaAction: z.enum(['return', 'retire']),
 })
 
+export const personAccessUpdateSchema = z.object({
+  accessNodeIds: z.array(z.string().uuid()).max(200),
+})
+
 export type PersonnelCreateInput = z.infer<typeof personnelCreateSchema>
 export type PersonnelUpdateInput = z.infer<typeof personnelUpdateSchema>
 export type PersonnelListQuery = z.infer<typeof personnelListQuerySchema>

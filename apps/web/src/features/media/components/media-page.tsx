@@ -184,7 +184,6 @@ export function MediaPage({
           key={form.item?.id ?? 'new'}
           item={form.item}
           types={types}
-          nodes={nodes}
           onClose={() => setForm(null)}
         />
       ) : null}

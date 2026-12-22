@@ -78,8 +78,13 @@ async function seedOtherTicketsData(): Promise<void> {
     firstName: 'Bruno',
     lastName: 'Fuera',
   })
+  const otherTypeId = await postId(adminCookie, '/api/media-types', {
+    name: 'Tipo fuera',
+    accessNodeIds: [otherBuildingId, otherFloorId],
+  })
   otherMediaId = await createMedia(ctx, adminCookie, otherBase, {
     identifier: 'MED-OTHER',
+    mediaTypeId: otherTypeId,
   })
 }
 

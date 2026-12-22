@@ -5,6 +5,7 @@ export const mediaTypeSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   isActive: z.boolean(),
+  accessNodeIds: z.array(z.string()),
 })
 
 export const mediaTypesResponseSchema = z.object({
@@ -18,7 +19,7 @@ export const mediaSchema = z.object({
   identifier: z.string().nullable(),
   status: z.string(),
   notes: z.string().nullable(),
-  permissionNodeIds: z.array(z.string()),
+  typeAccessNodeIds: z.array(z.string()),
   assignedPersonId: z.string().nullable(),
   assignedPersonName: z.string().nullable(),
   createdAt: z.string(),

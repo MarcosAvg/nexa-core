@@ -13,18 +13,12 @@ import {
 } from './assignments.js'
 import { listMediaAssignments } from './history.js'
 import { listPersonMedia } from './person-media.js'
-import {
-  createMedia,
-  getMedia,
-  replaceMediaPermissions,
-  updateMedia,
-} from './inventory.js'
+import { createMedia, getMedia, updateMedia } from './inventory.js'
 import { listMedia } from './list.js'
 import {
   assignSchema,
   mediaCreateSchema,
   mediaListQuerySchema,
-  mediaPermissionsSchema,
   mediaTypeCreateSchema,
   mediaTypeUpdateSchema,
   mediaUpdateSchema,
@@ -112,13 +106,6 @@ async function registerMediaInventoryRoutes(
     const { id } = uuidParamSchema.parse(request.params)
     const input = mediaUpdateSchema.parse(request.body)
     return updateMedia(db, actor, id, input)
-  })
-
-  app.put('/api/access-media/:id/permissions', async (request) => {
-    const actor = await requireActor(auth, request, config, 'media.manage')
-    const { id } = uuidParamSchema.parse(request.params)
-    const { permissionNodeIds } = mediaPermissionsSchema.parse(request.body)
-    return replaceMediaPermissions(db, actor, id, permissionNodeIds)
   })
 
   app.post('/api/access-media/:id/retire', async (request) => {

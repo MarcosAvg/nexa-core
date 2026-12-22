@@ -7,6 +7,7 @@ import { LoadingList } from '@/components/shared/loading-list'
 import {
   fetchLocationNodes,
   fetchOrganizationalUnits,
+  type LocationNode,
 } from '@/features/structure'
 import { personnelKeys, structureKeys } from '@/lib/query-keys'
 import {
@@ -18,6 +19,7 @@ import {
   unblockPerson,
 } from '../api/personnel-api'
 import type { PersonMedia, Personnel } from '../schemas'
+import { PersonAccessCard } from './person-access-card'
 import {
   DetailDataCard,
   DetailHeader,
@@ -67,7 +69,11 @@ function useDetailData(id: string) {
   }
 }
 
-type MediaSectionRender = (person: Personnel, media: PersonMedia[]) => ReactNode
+type MediaSectionRender = (
+  person: Personnel,
+  media: PersonMedia[],
+  nodes: LocationNode[],
+) => ReactNode
 
 function useStatusMutation(id: string, onSuccess: () => void) {
   const queryClient = useQueryClient()
@@ -85,13 +91,15 @@ function useStatusMutation(id: string, onSuccess: () => void) {
 function MediaSection({
   person,
   media,
+  nodes,
   render,
 }: {
   person: Personnel
   media: PersonMedia[]
+  nodes: LocationNode[]
   render?: MediaSectionRender
 }) {
-  if (render) return render(person, media)
+  if (render) return render(person, media, nodes)
   return <DetailMediaCard media={media} />
 }
 
@@ -110,6 +118,8 @@ export function PersonnelDetailPage({
   if (error) return <ErrorAlert error={error} />
   if (!person.data) return <LoadingList rows={4} />
   const data = person.data
+  const nodeList = nodes.data ?? []
+  const unitList = units.data ?? []
   const actionProps = {
     person: data,
     pending: mutation.isPending,
@@ -126,16 +136,14 @@ export function PersonnelDetailPage({
       {mutation.error && !showTerminate ? (
         <ErrorAlert error={mutation.error} />
       ) : null}
-      <DetailDataCard
-        person={data}
-        units={units.data ?? []}
-        nodes={nodes.data ?? []}
-      />
+      <DetailDataCard person={data} units={unitList} nodes={nodeList} />
+      <PersonAccessCard person={data} nodes={nodeList} />
       <div className="grid gap-4 md:grid-cols-2">
         <DetailScheduleCard person={data} />
         <MediaSection
           person={data}
           media={media.data ?? []}
+          nodes={nodeList}
           render={renderMediaSection}
         />
       </div>

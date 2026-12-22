@@ -1,5 +1,5 @@
 export type MediaActionKey =
-  'edit' | 'permissions' | 'assign' | 'responsiva' | 'return' | 'retire'
+  'edit' | 'assign' | 'responsiva' | 'return' | 'retire'
 
 export type MediaActionState = {
   status: string
@@ -24,7 +24,6 @@ export function secondaryMediaActions(
   if (!state.canManage) return []
   const actions: MediaActionKey[] = []
   if (primary !== 'edit') actions.push('edit')
-  if (state.status !== 'retired') actions.push('permissions')
   if (state.hasActiveAssignment) actions.push('return')
   if (state.status !== 'retired') actions.push('retire')
   return actions

@@ -18,11 +18,11 @@ export async function fetchMediaTypes(): Promise<MediaType[]> {
 }
 
 type DescriptionInput = { description?: string }
+type AccessScopeInput = { accessNodeIds: string[] }
 
-export async function createMediaType(input: {
-  name: string
-  description?: string
-}): Promise<MediaType> {
+export async function createMediaType(
+  input: { name: string; description?: string } & AccessScopeInput,
+): Promise<MediaType> {
   const data = await apiFetch<unknown>('/api/media-types', {
     method: 'POST',
     body: JSON.stringify({
@@ -35,7 +35,10 @@ export async function createMediaType(input: {
 
 export async function updateMediaType(
   id: string,
-  input: DescriptionInput & { name: string; isActive: boolean },
+  input: DescriptionInput & {
+    name: string
+    isActive: boolean
+  } & AccessScopeInput,
 ): Promise<MediaType> {
   const data = await apiFetch<unknown>(`/api/media-types/${id}`, {
     method: 'PATCH',
@@ -63,7 +66,11 @@ export async function fetchMediaList(query: MediaSearch): Promise<MediaPage> {
   return mediaPageSchema.parse(data)
 }
 
-export type AvailableMediaOption = { id: string; label: string }
+export type AvailableMediaOption = {
+  id: string
+  label: string
+  typeAccessNodeIds: string[]
+}
 
 export async function fetchAvailableMediaOptions(): Promise<
   AvailableMediaOption[]
@@ -75,6 +82,7 @@ export async function fetchAvailableMediaOptions(): Promise<
   return mediaPageSchema.parse(data).items.map((media) => ({
     id: media.id,
     label: `${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`,
+    typeAccessNodeIds: media.typeAccessNodeIds,
   }))
 }
 
@@ -96,9 +104,7 @@ export type MediaPayload = {
   notes: string | null
 }
 
-export async function createMedia(
-  input: MediaPayload & { permissionNodeIds: string[] },
-): Promise<Media> {
+export async function createMedia(input: MediaPayload): Promise<Media> {
   const data = await apiFetch<unknown>('/api/access-media', {
     method: 'POST',
     body: JSON.stringify(input),
@@ -108,22 +114,11 @@ export async function createMedia(
 
 export async function updateMedia(
   id: string,
-  input: MediaPayload & { permissionNodeIds: string[] },
+  input: MediaPayload,
 ): Promise<Media> {
   const data = await apiFetch<unknown>(`/api/access-media/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(input),
-  })
-  return mediaSchema.parse(data)
-}
-
-export async function replaceMediaPermissions(
-  id: string,
-  permissionNodeIds: string[],
-): Promise<Media> {
-  const data = await apiFetch<unknown>(`/api/access-media/${id}/permissions`, {
-    method: 'PUT',
-    body: JSON.stringify({ permissionNodeIds }),
   })
   return mediaSchema.parse(data)
 }

@@ -34,10 +34,10 @@ const columns: Array<DataTableColumn<Media>> = [
     ),
   },
   {
-    id: 'permissions',
-    header: 'Permisos',
+    id: 'scope',
+    header: 'Ámbito del tipo',
     hideBelow: 'xl',
-    cell: (media) => `${media.permissionNodeIds.length} nodos`,
+    cell: (media) => `${media.typeAccessNodeIds.length} ubicaciones`,
   },
   {
     id: 'status',

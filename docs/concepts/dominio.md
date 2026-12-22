@@ -18,7 +18,7 @@ interfaz y documentación, en español es-MX.
 | **Piso**                     | Nodo tipo piso dentro de un edificio; puede o no tener control de acceso.                                                      |
 | **Área**                     | Nodo físico distinto de un piso, con tipo configurable; puede o no tener control de acceso.                                    |
 | **Acceso especial**          | Nodo físico tipo acceso especial (por ejemplo puerta especial o pluma de estacionamiento); opcional para las personas.         |
-| **Control de acceso**        | Atributo de un nodo físico que lo hace destino válido de permisos de medio.                                                    |
+| **Control de acceso**        | Atributo de un nodo físico que lo hace destino válido de accesos autorizados y ámbitos de tipo de medio.                       |
 | **Unidad organizacional**    | Nodo de la estructura organizacional del personal (por ejemplo dependencia, dirección, secretaría), separado del árbol físico. |
 | **Dependencia**              | Nombre usual de una unidad organizacional en algunas instancias; el tipo y su etiqueta son configurables.                      |
 | **Persona / personal**       | Registro del inventario de personal operativo, con o sin cuenta vinculada.                                                     |
@@ -30,7 +30,9 @@ interfaz y documentación, en español es-MX.
 | **Medio de acceso**          | Soporte inventariable que habilita accesos (tarjeta RFID, credencial, QR u otro).                                              |
 | **Tipo de medio**            | Catálogo configurable y agnóstico a proveedores que clasifica los medios de acceso.                                            |
 | **Folio / identificador**    | Identificador opcional y único de un medio cuando existe.                                                                      |
-| **Permiso de acceso**        | Vínculo explícito y sin herencia entre un medio y un nodo físico con control de acceso.                                        |
+| **Acceso autorizado**        | Nodo físico con control de acceso incluido en el perfil de una persona, independiente del medio.                               |
+| **Acceso efectivo**          | Acceso autorizado que queda habilitado por un medio activo entregado cuyo tipo permite ese nodo.                               |
+| **Ámbito del tipo de medio** | Nodos físicos con control de acceso donde un tipo de medio puede utilizarse.                                                   |
 | **Asignación**               | Vínculo activo o histórico entre un medio y una persona.                                                                       |
 | **Entrega**                  | Paso de un medio asignado a entregado, respaldado por una responsiva firmada.                                                  |
 | **Devolución**               | Retiro de un medio asignado que lo regresa a disponible y lo desasigna de la persona.                                          |
@@ -55,8 +57,9 @@ interfaz y documentación, en español es-MX.
 - Un rol agrupa capacidades; el alcance se configura por usuario y no por rol.
 - El vocabulario del núcleo es genérico y los conceptos visibles son catálogos configurables por
   instancia.
-- La estructura física y la organizacional están separadas: los permisos de acceso son
-  explícitos por nodo físico; la adscripción organizacional es obligatoria para el personal.
+- La estructura física y la organizacional están separadas: los accesos autorizados son
+  explícitos por nodo físico en el perfil de la persona y los tipos de medio delimitan dónde
+  pueden utilizarse; la adscripción organizacional es obligatoria para el personal.
 - Los estados cambian mediante acciones del servidor, con bitácora de eventos en la misma
   transacción; la situación de acceso y el indicador de proceso son derivados y no se
   almacenan.

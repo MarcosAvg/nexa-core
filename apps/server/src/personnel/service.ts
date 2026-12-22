@@ -1,5 +1,6 @@
 import { sql, type SQL } from 'drizzle-orm'
 
+import { validateAccessNodes } from '../access/nodes.js'
 import type { Actor } from '../auth/authorization.js'
 import {
   loadScope,
@@ -16,7 +17,11 @@ import {
   type AccessSummary,
   type PersonMediaSummary,
 } from './access-situation.js'
-import { translatePersonnelError } from './action-support.js'
+import {
+  recordPersonnelAction,
+  requireScopedPerson,
+  translatePersonnelError,
+} from './action-support.js'
 import { createPersonnelRecord, updatePersonnelRecord } from './actions.js'
 import {
   blockPersonnelRecord,
@@ -55,12 +60,33 @@ export type PersonnelDto = {
   accessSituation: string
   inProcess: boolean
   media: PersonMediaSummary[]
+  authorizedAccessNodeIds: string[]
+  effectiveAccessNodeIds: string[]
   createdAt: string
   updatedAt: string
 }
 
+const EMPTY_SUMMARY: AccessSummary = {
+  accessSituation: 'without_access',
+  inProcess: false,
+  media: [],
+  authorizedAccessNodeIds: [],
+  effectiveAccessNodeIds: [],
+}
+
+function summaryFields(summary: AccessSummary = EMPTY_SUMMARY) {
+  return {
+    accessSituation: summary.accessSituation,
+    inProcess: summary.inProcess,
+    media: summary.media,
+    authorizedAccessNodeIds: summary.authorizedAccessNodeIds,
+    effectiveAccessNodeIds: summary.effectiveAccessNodeIds,
+  }
+}
+
 function toDto(row: PersonnelRow, summary?: AccessSummary): PersonnelDto {
   return {
+    ...summaryFields(summary),
     id: row.id,
     firstName: row.first_name,
     lastName: row.last_name,
@@ -75,9 +101,6 @@ function toDto(row: PersonnelRow, summary?: AccessSummary): PersonnelDto {
     scheduleDays: row.schedule_days ?? [],
     administrativeStatus: row.administrative_status,
     userId: row.user_id,
-    accessSituation: summary?.accessSituation ?? 'without_access',
-    inProcess: summary?.inProcess ?? false,
-    media: summary?.media ?? [],
     createdAt: toIsoTimestamp(row.created_at),
     updatedAt: toIsoTimestamp(row.updated_at),
   }
@@ -260,4 +283,31 @@ export function terminatePersonnel(
   mediaAction: 'return' | 'retire',
 ): Promise<PersonnelDto> {
   return runMutation(db, actor, { kind: 'terminate', id, mediaAction })
+}
+
+export function replacePersonAccess(
+  db: Database,
+  actor: Actor,
+  id: string,
+  nodeIds: string[],
+): Promise<PersonnelDto> {
+  return db.transaction(async (tx) => {
+    const { scope, row } = await requireScopedPerson(tx, actor, id)
+    const nodes = await validateAccessNodes(tx, scope, nodeIds)
+    await tx.execute(
+      sql`delete from public.person_access_nodes where person_id = ${id}`,
+    )
+    await tx.execute(sql`
+      insert into public.person_access_nodes (person_id, location_node_id)
+      select ${id}, jsonb_array_elements_text(${JSON.stringify(nodes)}::jsonb)::uuid
+    `)
+    await recordPersonnelAction({
+      tx,
+      actor,
+      row,
+      actionType: 'access_updated',
+      payload: { accessNodeIds: nodes },
+    })
+    return dtoForRow(tx, row)
+  })
 }

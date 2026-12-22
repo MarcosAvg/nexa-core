@@ -162,19 +162,44 @@ async function createOrganization(client: SeedClient) {
   return { general, operations, security, administration, hr }
 }
 
-async function createCatalogs(client: SeedClient) {
+type LocationTree = Awaited<ReturnType<typeof createLocationTree>>
+
+async function createCatalogs(client: SeedClient, location: LocationTree) {
   const mediaTypes = {
     rfid: await postId(client, '/api/media-types', {
       name: 'Tarjeta RFID',
       description: 'Tarjeta de proximidad para controles de acceso.',
+      accessNodeIds: [
+        location.buildings.central,
+        location.floors.central1,
+        location.floors.central2,
+        location.buildings.north,
+        location.floors.north1,
+      ],
     }),
     credential: await postId(client, '/api/media-types', {
       name: 'Credencial',
       description: 'Credencial física con foto y folio.',
+      accessNodeIds: [
+        location.buildings.central,
+        location.floors.central1,
+        location.floors.central2,
+        location.parking,
+        location.buildings.north,
+        location.floors.north1,
+        location.floors.north2,
+      ],
     }),
     qr: await postId(client, '/api/media-types', {
       name: 'Código QR',
       description: 'Código temporal impreso para visitas.',
+      accessNodeIds: [
+        location.buildings.central,
+        location.floors.central1,
+        location.buildings.north,
+        location.floors.north1,
+        location.floors.north2,
+      ],
     }),
   }
   const templates = {
@@ -197,7 +222,7 @@ export async function createSeedStructure(
 ): Promise<SeedStructure> {
   const location = await createLocationTree(client)
   const organization = await createOrganization(client)
-  const catalogs = await createCatalogs(client)
+  const catalogs = await createCatalogs(client, location)
   return {
     buildings: location.buildings,
     floors: location.floors,

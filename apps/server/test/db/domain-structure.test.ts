@@ -141,19 +141,24 @@ it('exige un solo destino por asignación de alcance', async () => {
   await owner.query(insertScope, [base.userId, null, base.orgUnitId])
 })
 
-it('rechaza permisos en nodos sin control y protege el control existente', async () => {
-  const insertPermission =
-    'insert into public.media_access_permissions (media_id, location_node_id) values ($1, $2)'
+it('rechaza accesos en nodos sin control y protege el control existente', async () => {
+  const insertTypeScope =
+    'insert into public.media_type_access_nodes (media_type_id, location_node_id) values ($1, $2)'
+  const insertPersonAccess =
+    'insert into public.person_access_nodes (person_id, location_node_id) values ($1, $2)'
 
   await expect(
-    owner.query(insertPermission, [base.mediaId, base.floorId]),
-  ).rejects.toThrow(/require a node with access control/)
-
-  await owner.query(insertPermission, [base.mediaId, base.buildingId])
+    owner.query(insertTypeScope, [base.mediaTypeId, base.floorId]),
+  ).rejects.toThrow(/Access requires a node with access control/)
   await expect(
-    owner.query(insertPermission, [base.mediaId, base.buildingId]),
+    owner.query(insertPersonAccess, [base.personId, base.floorId]),
+  ).rejects.toThrow(/Access requires a node with access control/)
+
+  await owner.query(insertTypeScope, [base.mediaTypeId, base.buildingId])
+  await expect(
+    owner.query(insertTypeScope, [base.mediaTypeId, base.buildingId]),
   ).rejects.toThrow(/duplicate key/)
-
+  await owner.query(insertPersonAccess, [base.personId, base.buildingId])
   await expect(
     owner.query(
       'update public.location_nodes set has_access_control = false where id = $1',

@@ -1,5 +1,9 @@
 # 0006 — Estructura física y organizacional con catálogos configurables
 
+> La propiedad de los permisos por nodo fue reemplazada por
+> [0009](0009-accesos-por-perfil-y-ambito-de-tipo.md): el acceso pertenece al perfil de la
+> persona y el tipo de medio define su ámbito.
+
 ## Contexto
 
 Los edificios tienen pisos, áreas y accesos especiales, no todos con control de acceso. El

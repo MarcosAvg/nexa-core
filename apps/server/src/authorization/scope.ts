@@ -139,10 +139,7 @@ export function personnelInScope(
   )
 }
 
-export function mediaInScope(
-  scope: Scope,
-  permissionNodeIds: string[],
-): boolean {
+export function mediaInScope(scope: Scope, accessNodeIds: string[]): boolean {
   if (scope.hasGlobalScope) return true
-  return matchesLocation(scope, permissionNodeIds)
+  return matchesLocation(scope, accessNodeIds)
 }

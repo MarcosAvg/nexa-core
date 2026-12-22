@@ -135,3 +135,14 @@ export function terminatePerson(
 ): Promise<Personnel> {
   return postAction(id, 'terminate', { mediaAction })
 }
+
+export async function replacePersonAccess(
+  id: string,
+  accessNodeIds: string[],
+): Promise<Personnel> {
+  const data = await apiFetch<unknown>(`/api/personnel/${id}/access`, {
+    method: 'PUT',
+    body: JSON.stringify({ accessNodeIds }),
+  })
+  return personnelSchema.parse(data)
+}

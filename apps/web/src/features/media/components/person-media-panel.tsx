@@ -16,19 +16,49 @@ import {
 } from '@/components/ui/card'
 import { useAuth } from '@/features/auth'
 import type { PersonMedia, Personnel } from '@/features/personnel'
+import type { LocationNode } from '@/features/structure'
 import { returnAssignment } from '../api/media-api'
 import { mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import { AssignToPersonDialog } from './assign-to-person-dialog'
 import { ResponsivaDialog } from './responsiva-dialog'
 
+function MediaAccess({
+  item,
+  nodeNames,
+}: {
+  item: PersonMedia
+  nodeNames: Map<string, string>
+}) {
+  if (item.accessNodeIds.length === 0) {
+    return (
+      <p className="text-xs text-warning-foreground">
+        No otorga accesos con el perfil y tipo actuales.
+      </p>
+    )
+  }
+  let label = 'Al entregar habilitará'
+  if (item.status === 'delivered') label = 'Accesos efectivos'
+  else if (item.status === 'blocked') label = 'Al desbloquear habilitará'
+  return (
+    <p className="text-xs text-muted-foreground">
+      {label}:{' '}
+      {item.accessNodeIds
+        .map((id) => nodeNames.get(id) ?? 'Ubicación')
+        .join(', ')}
+    </p>
+  )
+}
+
 function PersonMediaItem({
   item,
+  nodeNames,
   canManage,
   onResponsiva,
   onReturn,
 }: {
   item: PersonMedia
+  nodeNames: Map<string, string>
   canManage: boolean
   onResponsiva: () => void
   onReturn: () => void
@@ -40,9 +70,7 @@ function PersonMediaItem({
           <p className="font-medium">
             {item.identifier ?? 'Sin folio'} · {item.mediaTypeName}
           </p>
-          <p className="text-xs text-muted-foreground">
-            {item.permissionNodeIds.length} permisos de acceso
-          </p>
+          <MediaAccess item={item} nodeNames={nodeNames} />
         </div>
         <StatusBadge tone={mediaStatusTone(item.status)}>
           {mediaStatusLabels[item.status] ?? item.status}
@@ -102,6 +130,7 @@ function usePersonMediaActions() {
 function PersonMediaCard({
   person,
   media,
+  nodes,
   canManage,
   onAssign,
   onResponsiva,
@@ -109,12 +138,14 @@ function PersonMediaCard({
 }: {
   person: Personnel
   media: PersonMedia[]
+  nodes: LocationNode[]
   canManage: boolean
   onAssign: () => void
   onResponsiva: (assignmentId: string) => void
   onReturn: (assignmentId: string) => void
 }) {
   const canAssign = canManage && person.administrativeStatus === 'active'
+  const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
@@ -144,6 +175,7 @@ function PersonMediaCard({
             <PersonMediaItem
               key={item.id}
               item={item}
+              nodeNames={nodeNames}
               canManage={canManage}
               onResponsiva={() => onResponsiva(item.assignmentId)}
               onReturn={() => onReturn(item.assignmentId)}
@@ -158,9 +190,11 @@ function PersonMediaCard({
 export function PersonMediaPanel({
   person,
   media,
+  nodes,
 }: {
   person: Personnel
   media: PersonMedia[]
+  nodes: LocationNode[]
 }) {
   const canManage = useAuth().can('media.manage')
   const {
@@ -177,6 +211,7 @@ export function PersonMediaPanel({
       <PersonMediaCard
         person={person}
         media={media}
+        nodes={nodes}
         canManage={canManage}
         onAssign={() => setShowAssign(true)}
         onResponsiva={setResponsivaId}
@@ -187,6 +222,8 @@ export function PersonMediaPanel({
           open
           personId={person.id}
           personName={`${person.firstName} ${person.lastName}`}
+          nodes={nodes}
+          authorizedAccessNodeIds={person.authorizedAccessNodeIds}
           onClose={() => setShowAssign(false)}
         />
       ) : null}

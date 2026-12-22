@@ -79,6 +79,7 @@ type CatalogBase = {
 async function createCatalogBase(
   ctx: TestContext,
   cookie: string,
+  location: LocationBase,
 ): Promise<CatalogBase> {
   const orgTypeId = await postId(
     ctx,
@@ -94,6 +95,7 @@ async function createCatalogBase(
   })
   const mediaTypeId = await postId(ctx, cookie, '/api/media-types', {
     name: 'Tarjeta RFID',
+    accessNodeIds: [location.buildingId, location.floorId],
   })
   const templateId = await postId(ctx, cookie, '/api/document-templates', {
     name: 'Responsiva general',
@@ -109,7 +111,7 @@ export async function createBaseStructure(
   cookie: string,
 ): Promise<BaseStructure> {
   const location = await createLocationBase(ctx, cookie)
-  const catalogs = await createCatalogBase(ctx, cookie)
+  const catalogs = await createCatalogBase(ctx, cookie, location)
   return { ...location, ...catalogs }
 }
 
@@ -150,7 +152,7 @@ export async function createPerson(
 
 type MediaInput = {
   identifier: string
-  permissionNodeIds?: string[]
+  mediaTypeId?: string
 }
 
 export async function createMedia(
@@ -164,13 +166,27 @@ export async function createMedia(
     url: '/api/access-media',
     headers: cookieHeaders(cookie),
     payload: {
-      mediaTypeId: base.mediaTypeId,
+      mediaTypeId: input.mediaTypeId ?? base.mediaTypeId,
       identifier: input.identifier,
-      permissionNodeIds: input.permissionNodeIds ?? [base.buildingId],
     },
   })
   assertStatus(response, 201, 'create media')
   return response.json<{ id: string }>().id
+}
+
+export async function setPersonAccess(
+  ctx: TestContext,
+  cookie: string,
+  personId: string,
+  accessNodeIds: string[],
+): Promise<void> {
+  const response = await ctx.app.inject({
+    method: 'PUT',
+    url: `/api/personnel/${personId}/access`,
+    headers: cookieHeaders(cookie),
+    payload: { accessNodeIds },
+  })
+  assertStatus(response, 200, 'set person access')
 }
 
 export async function assignMedia(

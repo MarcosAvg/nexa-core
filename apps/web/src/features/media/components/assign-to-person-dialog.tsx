@@ -8,6 +8,7 @@ import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
+import type { LocationNode } from '@/features/structure'
 import { mediaKeys } from '@/lib/query-keys'
 import {
   assignMedia,
@@ -15,12 +16,71 @@ import {
   type AvailableMediaOption,
 } from '../api/media-api'
 
+function AccessPreview({
+  option,
+  authorized,
+  nodeNames,
+}: {
+  option: AvailableMediaOption
+  authorized: string[]
+  nodeNames: Map<string, string>
+}) {
+  const allowed = new Set(authorized)
+  const nodes = option.typeAccessNodeIds.filter((id) => allowed.has(id))
+  if (nodes.length === 0) {
+    return (
+      <p className="text-sm text-warning-foreground">
+        Este medio no otorgará accesos: el perfil y el ámbito del tipo no
+        coinciden.
+      </p>
+    )
+  }
+  return (
+    <p className="text-sm text-muted-foreground">
+      Al entregarse habilitará:{' '}
+      {nodes.map((id) => nodeNames.get(id) ?? id).join(', ')}.
+    </p>
+  )
+}
+
+function MediaSelect({
+  items,
+  value,
+  onChange,
+}: {
+  items: AvailableMediaOption[]
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor="assign-media" className="text-sm font-medium">
+        Medio
+      </label>
+      <Select
+        id="assign-media"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="">Selecciona un medio disponible</option>
+        {items.map((item) => (
+          <option key={item.id} value={item.id}>
+            {item.label}
+          </option>
+        ))}
+      </Select>
+    </div>
+  )
+}
+
 function AvailableMediaField({
   items,
   isLoading,
   error,
   value,
   personName,
+  nodes,
+  authorized,
   onChange,
 }: {
   items: AvailableMediaOption[]
@@ -28,8 +88,12 @@ function AvailableMediaField({
   error: unknown
   value: string
   personName: string
+  nodes: LocationNode[]
+  authorized: string[]
   onChange: (value: string) => void
 }) {
+  const selected = items.find((item) => item.id === value)
+  const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
   return (
     <FormSection title="Medio disponible">
       <p className="text-sm text-muted-foreground">
@@ -42,24 +106,15 @@ function AvailableMediaField({
           No hay medios disponibles para asignar.
         </p>
       ) : (
-        <div className="flex flex-col gap-2">
-          <label htmlFor="assign-media" className="text-sm font-medium">
-            Medio
-          </label>
-          <Select
-            id="assign-media"
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-          >
-            <option value="">Selecciona un medio disponible</option>
-            {items.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-          </Select>
-        </div>
+        <MediaSelect items={items} value={value} onChange={onChange} />
       )}
+      {selected ? (
+        <AccessPreview
+          option={selected}
+          authorized={authorized}
+          nodeNames={nodeNames}
+        />
+      ) : null}
     </FormSection>
   )
 }
@@ -101,11 +156,15 @@ export function AssignToPersonDialog({
   open,
   personId,
   personName,
+  nodes,
+  authorizedAccessNodeIds,
   onClose,
 }: {
   open: boolean
   personId: string
   personName: string
+  nodes: LocationNode[]
+  authorizedAccessNodeIds: string[]
   onClose: () => void
 }) {
   const queryClient = useQueryClient()
@@ -133,6 +192,8 @@ export function AssignToPersonDialog({
           error={options.error}
           value={mediaId}
           personName={personName}
+          nodes={nodes}
+          authorized={authorizedAccessNodeIds}
           onChange={setMediaId}
         />
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}

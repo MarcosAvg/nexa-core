@@ -22,6 +22,8 @@ export const personnelSchema = z.object({
   accessSituation: z.string(),
   inProcess: z.boolean(),
   media: z.array(z.object({ mediaTypeName: z.string(), status: z.string() })),
+  authorizedAccessNodeIds: z.array(z.string()),
+  effectiveAccessNodeIds: z.array(z.string()),
   createdAt: z.string(),
   updatedAt: z.string(),
 })
@@ -42,7 +44,7 @@ const personMediaSchema = z.object({
   status: z.string(),
   assignedAt: z.string(),
   deliveredAt: z.string().nullable(),
-  permissionNodeIds: z.array(z.string()),
+  accessNodeIds: z.array(z.string()),
 })
 
 export const personMediaResponseSchema = z.object({

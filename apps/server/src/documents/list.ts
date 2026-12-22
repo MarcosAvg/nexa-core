@@ -62,8 +62,9 @@ function scopeCondition(scope: Scope): SQL {
     or ${locationScopeCondition(scope, sql`p.base_floor_node_id`)}
     or ${organizationalScopeCondition(scope, sql`p.organizational_unit_id`)}
     or exists (
-      select 1 from public.media_access_permissions mp
-      where mp.media_id = sd.access_media_id
+      select 1 from public.media_type_access_nodes mp
+      join public.access_media am on am.media_type_id = mp.media_type_id
+      where am.id = sd.access_media_id
         and ${locationScopeCondition(scope, sql`mp.location_node_id`)}
     )
   )`

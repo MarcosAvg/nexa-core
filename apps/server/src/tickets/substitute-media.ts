@@ -42,8 +42,8 @@ async function loadReplacementMedia(
   const oldMedia = await loadMediaRow(tx, oldMediaId)
   const newMedia = await loadMediaRow(tx, replacementMediaId)
   const canAccess =
-    mediaInScope(scope, oldMedia.permission_nodes ?? []) &&
-    mediaInScope(scope, newMedia.permission_nodes ?? [])
+    mediaInScope(scope, oldMedia.type_access_nodes ?? []) &&
+    mediaInScope(scope, newMedia.type_access_nodes ?? [])
   if (!canAccess) throw new AppError(404, 'not_found', 'Medio no encontrado')
   if (oldMedia.status === 'retired') {
     throw new AppError(409, 'invalid_state', 'El medio ya está dado de baja')
@@ -81,22 +81,6 @@ async function scopedPerson(
     throw new AppError(404, 'not_found', 'Persona no encontrada')
   }
   return person
-}
-
-async function copyPermissions(
-  tx: Executor,
-  oldMediaId: string,
-  replacementMediaId: string,
-): Promise<void> {
-  await tx.execute(
-    sql`delete from public.media_access_permissions where media_id = ${replacementMediaId}`,
-  )
-  await tx.execute(sql`
-    insert into public.media_access_permissions (media_id, location_node_id)
-    select ${replacementMediaId}, location_node_id
-    from public.media_access_permissions
-    where media_id = ${oldMediaId}
-  `)
 }
 
 async function createReplacementAssignment(
@@ -156,7 +140,7 @@ async function recordReplacement(input: RecordReplacementInput): Promise<void> {
     resourceType: 'access_media',
     resourceId: input.replacementMediaId,
     matches: (candidate) =>
-      mediaInScope(candidate, input.oldMedia.permission_nodes ?? []) ||
+      mediaInScope(candidate, input.oldMedia.type_access_nodes ?? []) ||
       (input.person
         ? personnelInScope(candidate, personScopeTarget(input.person))
         : false),
@@ -180,7 +164,6 @@ export async function substituteMedia(input: ReplacementInput): Promise<void> {
   )
   const active = await activeAssignment(tx, oldMediaId)
   const person = active ? await scopedPerson(tx, scope, active.person_id) : null
-  await copyPermissions(tx, oldMediaId, replacementMediaId)
   if (active) {
     await tx.execute(sql`
       update public.media_assignments

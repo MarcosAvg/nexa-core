@@ -96,7 +96,7 @@ async function loadAssignment(
 
 function mediaMatches(scope: Scope, media: MediaRow, person: PersonRow) {
   return (
-    mediaInScope(scope, media.permission_nodes ?? []) ||
+    mediaInScope(scope, media.type_access_nodes ?? []) ||
     personnelInScope(scope, personTarget(person))
   )
 }
@@ -148,7 +148,7 @@ async function requireMediaForActor(
 ): Promise<{ scope: Scope; media: MediaRow }> {
   const scope = await loadScope(db, actor)
   const media = await loadMediaRow(db, mediaId)
-  if (!mediaInScope(scope, media.permission_nodes ?? [])) {
+  if (!mediaInScope(scope, media.type_access_nodes ?? [])) {
     throw new AppError(404, 'not_found', 'Medio no encontrado')
   }
   return { scope, media }
@@ -205,7 +205,7 @@ async function closeAssignment(
     const { media } = await requireMediaForActor(tx, actor, assignment.media_id)
     const person = await loadPersonForScope(tx, assignment.person_id)
     if (
-      !mediaInScope(await loadScope(tx, actor), media.permission_nodes ?? [])
+      !mediaInScope(await loadScope(tx, actor), media.type_access_nodes ?? [])
     ) {
       throw new AppError(404, 'not_found', 'Asignación no encontrada')
     }

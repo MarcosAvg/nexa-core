@@ -9,7 +9,6 @@ export type MediaFormValues = {
   mediaTypeId: string
   identifier: string
   notes: string
-  permissionNodeIds: string[]
 }
 
 export function MediaBasicFields({

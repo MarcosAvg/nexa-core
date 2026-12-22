@@ -11,11 +11,13 @@ import {
   getPersonnel,
   listPersonnel,
   reactivatePersonnel,
+  replacePersonAccess,
   terminatePersonnel,
   unblockPersonnel,
   updatePersonnel,
 } from './service.js'
 import {
+  personAccessUpdateSchema,
   personnelCreateSchema,
   personnelListQuerySchema,
   personnelUpdateSchema,
@@ -57,6 +59,13 @@ async function registerPersonnelCrud(app: FastifyInstance, deps: RouteDeps) {
     const { id } = uuidParamSchema.parse(request.params)
     const input = personnelUpdateSchema.parse(request.body)
     return updatePersonnel(db, actor, id, input)
+  })
+
+  app.put('/api/personnel/:id/access', async (request) => {
+    const actor = await requireActor(auth, request, config, 'personnel.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    const { accessNodeIds } = personAccessUpdateSchema.parse(request.body)
+    return replacePersonAccess(db, actor, id, accessNodeIds)
   })
 }
 
