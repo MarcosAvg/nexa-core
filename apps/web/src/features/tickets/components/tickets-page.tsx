@@ -1,18 +1,67 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { Plus, Ticket } from 'lucide-react'
 import { useState } from 'react'
 
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import { PageHeader } from '@/components/shared/page-header'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
 import { ticketsKeys } from '@/lib/query-keys'
 import { fetchTickets } from '../api/tickets-api'
-import type { TicketSearch } from '../schemas'
+import type { TicketPage, TicketSearch } from '../schemas'
 import { TicketCreateDialog } from './ticket-create-dialog'
-import { TicketsFilters } from './tickets-filters'
+import { emptyTicketFilters, TicketsFilters } from './tickets-filters'
 import { TicketsTable } from './tickets-table'
+
+function hasTicketFilters(query: TicketSearch): boolean {
+  return Boolean(query.status || query.type)
+}
+
+function TicketResults({
+  data,
+  query,
+  onUpdate,
+}: {
+  data: TicketPage
+  query: TicketSearch
+  onUpdate: (patch: Partial<TicketSearch>) => void
+}) {
+  if (data.items.length === 0) {
+    return (
+      <EmptyState
+        icon={Ticket}
+        title="Sin tiquetes"
+        description="No hay tiquetes que coincidan con los filtros."
+        action={
+          hasTicketFilters(query) ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => onUpdate(emptyTicketFilters)}
+            >
+              Limpiar filtros
+            </Button>
+          ) : undefined
+        }
+      />
+    )
+  }
+  return (
+    <>
+      <TicketsTable items={data.items} />
+      <PaginationControls
+        page={query.page}
+        pageSize={data.pageSize}
+        total={data.total}
+        onPageChange={(page) => onUpdate({ page })}
+      />
+    </>
+  )
+}
 
 export function TicketsPage({
   query,
@@ -36,7 +85,11 @@ export function TicketsPage({
         description="Solicitudes de alta, modificación, baja, bloqueo, falla y reposición."
         actions={
           canCreate ? (
-            <Button type="button" onClick={() => setShowCreate(true)}>
+            <Button
+              type="button"
+              className="min-h-11"
+              onClick={() => setShowCreate(true)}
+            >
               <Plus aria-hidden="true" />
               Nuevo tiquete
             </Button>
@@ -44,28 +97,25 @@ export function TicketsPage({
         }
       />
       <TicketsFilters query={query} onUpdate={onUpdate} />
-      {ticketsQuery.error ? <ErrorAlert error={ticketsQuery.error} /> : null}
-      {ticketsQuery.isLoading ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando tiquetes…
-        </p>
+      {ticketsQuery.error ? (
+        <ErrorAlert
+          error={ticketsQuery.error}
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              onClick={() => void ticketsQuery.refetch()}
+            >
+              Reintentar
+            </Button>
+          }
+        />
       ) : null}
+      {ticketsQuery.isLoading ? <LoadingList /> : null}
       {data ? (
-        <>
-          {data.items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No hay tiquetes que coincidan con los filtros.
-            </p>
-          ) : (
-            <TicketsTable items={data.items} />
-          )}
-          <PaginationControls
-            page={query.page}
-            pageSize={data.pageSize}
-            total={data.total}
-            onPageChange={(page) => onUpdate({ page })}
-          />
-        </>
+        <TicketResults data={data} query={query} onUpdate={onUpdate} />
       ) : null}
       {showCreate ? (
         <TicketCreateDialog onClose={() => setShowCreate(false)} />

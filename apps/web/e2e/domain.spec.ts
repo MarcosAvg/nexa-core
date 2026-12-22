@@ -155,4 +155,10 @@ test('@smoke tiquetes, notificaciones y auditoría', async ({ page }) => {
   await page.getByRole('button', { name: /^Filtros/ }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('button', { name: 'Cerrar' }).click()
+  await page.goto('/medios')
+  await expect(
+    page.getByRole('heading', { name: 'Medios de acceso' }),
+  ).toBeVisible()
+  await page.goto('/tiquetes')
+  await expect(page.getByText('Cambio E2E').first()).toBeVisible()
 })

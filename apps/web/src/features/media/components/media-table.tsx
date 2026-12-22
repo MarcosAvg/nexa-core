@@ -1,53 +1,71 @@
 import { Link } from '@tanstack/react-router'
 
-import { Badge } from '@/components/ui/badge'
+import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
+import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import { mediaStatusLabels } from '../domain/labels'
+import { mediaStatusTone } from '../domain/tone'
 import type { Media } from '../schemas'
+import { MediaCards } from './media-cards'
 
-function MediaRow({ media }: { media: Media }) {
-  return (
-    <tr className="border-t">
-      <td className="px-3 py-2 font-medium">
-        {media.identifier ?? 'Sin folio'}
-      </td>
-      <td className="px-3 py-2 text-muted-foreground">{media.mediaTypeName}</td>
-      <td className="px-3 py-2">{media.permissionNodeIds.length} nodos</td>
-      <td className="px-3 py-2">
-        <Badge variant={media.status === 'delivered' ? 'default' : 'outline'}>
-          {mediaStatusLabels[media.status] ?? media.status}
-        </Badge>
-      </td>
-      <td className="px-3 py-2">
-        <Button asChild variant="outline" size="sm">
-          <Link to="/medios/$id" params={{ id: media.id }}>
-            Ver
-          </Link>
-        </Button>
-      </td>
-    </tr>
-  )
-}
+const columns: Array<DataTableColumn<Media>> = [
+  {
+    id: 'identifier',
+    header: 'Folio',
+    cell: (media) => (
+      <span className="font-medium">{media.identifier ?? 'Sin folio'}</span>
+    ),
+  },
+  {
+    id: 'type',
+    header: 'Tipo',
+    cell: (media) => (
+      <span className="text-muted-foreground">{media.mediaTypeName}</span>
+    ),
+  },
+  {
+    id: 'permissions',
+    header: 'Permisos',
+    hideBelow: 'xl',
+    cell: (media) => `${media.permissionNodeIds.length} nodos`,
+  },
+  {
+    id: 'status',
+    header: 'Estado',
+    hint: 'Estado actual en el ciclo de vida del medio.',
+    cell: (media) => (
+      <StatusBadge tone={mediaStatusTone(media.status)}>
+        {mediaStatusLabels[media.status] ?? media.status}
+      </StatusBadge>
+    ),
+  },
+  {
+    id: 'actions',
+    header: 'Acciones',
+    align: 'right',
+    cell: (media) => (
+      <Button asChild variant="outline" size="sm">
+        <Link to="/medios/$id" params={{ id: media.id }}>
+          Ver
+        </Link>
+      </Button>
+    ),
+  },
+]
 
 export function MediaTable({ items }: { items: Media[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-          <tr>
-            <th className="px-3 py-2 font-medium">Folio</th>
-            <th className="px-3 py-2 font-medium">Tipo</th>
-            <th className="px-3 py-2 font-medium">Permisos</th>
-            <th className="px-3 py-2 font-medium">Estado</th>
-            <th className="px-3 py-2 font-medium">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((media) => (
-            <MediaRow key={media.id} media={media} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="hidden lg:block">
+        <DataTable
+          rows={items}
+          getRowId={(media) => media.id}
+          columns={columns}
+        />
+      </div>
+      <div className="lg:hidden">
+        <MediaCards items={items} />
+      </div>
+    </>
   )
 }

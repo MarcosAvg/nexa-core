@@ -1,76 +1,95 @@
 import { Link } from '@tanstack/react-router'
 
-import { Badge } from '@/components/ui/badge'
+import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
+import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import {
   formatDateTime,
   ticketStatusLabels,
   ticketTypeLabels,
 } from '../domain/labels'
+import { ticketStatusTone } from '../domain/tone'
 import type { Ticket } from '../schemas'
-
-function statusVariant(status: string) {
-  if (status === 'resolved') return 'default'
-  if (['rejected', 'cancelled'].includes(status)) return 'destructive'
-  return 'outline'
-}
+import { TicketsCards } from './tickets-cards'
 
 function targetLabel(ticket: Ticket): string {
   if (ticket.type === 'creation') return 'Nuevo registro'
   return ticket.targetName ?? '—'
 }
 
-function TicketRow({ ticket }: { ticket: Ticket }) {
-  return (
-    <tr className="border-t">
-      <td className="px-3 py-2 font-medium">
+const columns: Array<DataTableColumn<Ticket>> = [
+  {
+    id: 'type',
+    header: 'Tipo',
+    cell: (ticket) => (
+      <span className="font-medium">
         {ticketTypeLabels[ticket.type] ?? ticket.type}
-      </td>
-      <td className="px-3 py-2">
-        <Badge variant={statusVariant(ticket.status)}>
-          {ticketStatusLabels[ticket.status] ?? ticket.status}
-        </Badge>
-      </td>
-      <td className="px-3 py-2">{targetLabel(ticket)}</td>
-      <td className="max-w-md px-3 py-2 text-muted-foreground">
-        <span className="line-clamp-1">
-          {ticket.description || 'Sin descripción'}
-        </span>
-      </td>
-      <td className="px-3 py-2 text-xs text-muted-foreground">
+      </span>
+    ),
+  },
+  {
+    id: 'status',
+    header: 'Estado',
+    hint: 'Estado actual del flujo del tiquete.',
+    cell: (ticket) => (
+      <StatusBadge tone={ticketStatusTone(ticket.status)}>
+        {ticketStatusLabels[ticket.status] ?? ticket.status}
+      </StatusBadge>
+    ),
+  },
+  {
+    id: 'target',
+    header: 'Destino',
+    hideBelow: 'xl',
+    cell: targetLabel,
+  },
+  {
+    id: 'description',
+    header: 'Descripción',
+    hideBelow: '2xl',
+    cell: (ticket) => (
+      <span className="line-clamp-1 text-muted-foreground">
+        {ticket.description || 'Sin descripción'}
+      </span>
+    ),
+  },
+  {
+    id: 'updated',
+    header: 'Actualizado',
+    hideBelow: 'xl',
+    cell: (ticket) => (
+      <span className="text-xs text-muted-foreground">
         {formatDateTime(ticket.updatedAt)}
-      </td>
-      <td className="px-3 py-2">
-        <Button asChild variant="outline" size="sm">
-          <Link to="/tiquetes/$id" params={{ id: ticket.id }}>
-            Ver
-          </Link>
-        </Button>
-      </td>
-    </tr>
-  )
-}
+      </span>
+    ),
+  },
+  {
+    id: 'actions',
+    header: 'Acciones',
+    align: 'right',
+    cell: (ticket) => (
+      <Button asChild variant="outline" size="sm">
+        <Link to="/tiquetes/$id" params={{ id: ticket.id }}>
+          Ver
+        </Link>
+      </Button>
+    ),
+  },
+]
 
 export function TicketsTable({ items }: { items: Ticket[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-          <tr>
-            <th className="px-3 py-2 font-medium">Tipo</th>
-            <th className="px-3 py-2 font-medium">Estado</th>
-            <th className="px-3 py-2 font-medium">Destino</th>
-            <th className="px-3 py-2 font-medium">Descripción</th>
-            <th className="px-3 py-2 font-medium">Actualizado</th>
-            <th className="px-3 py-2 font-medium">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((ticket) => (
-            <TicketRow key={ticket.id} ticket={ticket} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="hidden lg:block">
+        <DataTable
+          rows={items}
+          getRowId={(ticket) => ticket.id}
+          columns={columns}
+        />
+      </div>
+      <div className="lg:hidden">
+        <TicketsCards items={items} />
+      </div>
+    </>
   )
 }
