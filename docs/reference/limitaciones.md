@@ -44,6 +44,8 @@ implementarse.
 - Sin sincronización offline; solo shell PWA.
 - Sin recuperación de contraseña por correo ni envío de correos.
 - Sin verificación de correo electrónico.
+- La búsqueda global (`Ctrl/Cmd+K`) solo navega entre módulos; no busca tiquetes ni otros
+  registros.
 - La purga de auditoría usa una función `security definer`; el rol de aplicación no tiene
   DELETE sobre la bitácora y conserva permisos limitados en tablas de solo agregar.
 - Registro de intentos de acceso básico; no hay bloqueo de cuenta configurable todavía.

@@ -23,11 +23,17 @@ React Hook Form y Zod. La lógica propia mantiene los límites de las
 [convenciones](../reference/convenciones-codigo.md).
 
 La interfaz usa un armazón responsive: en escritorio (`lg+`) una barra lateral flotante y
-colapsable con navegación agrupada, y una barra superior con ruta, notificaciones y cuenta; por
-debajo de `lg`, una barra superior compacta y una barra inferior con tres destinos primarios y
-una hoja «Más» con el resto. Los detalles de persona, medio y tiquete ocultan la barra inferior.
+colapsable con navegación agrupada, y una barra superior con ruta, búsqueda de módulos,
+notificaciones, tema y cuenta; por debajo de `lg`, una barra superior compacta y una barra
+inferior con tres destinos primarios y una hoja «Más» con el resto. Los detalles de persona,
+medio y tiquete ocultan la barra inferior y muestran sus acciones primarias en una barra fija.
 La navegación se filtra por capacidades en el cliente y el servidor vuelve a autorizar cada
 solicitud.
+
+Las listas de dominio usan una tabla densa en escritorio y tarjetas en móvil, con filtros en
+popover o hoja inferior y chips activos. El panel de inicio resume conteos reales de los módulos
+permitidos. El modo de color (claro, oscuro o sistema) se guarda en el navegador y aplica los
+tokens semánticos compartidos.
 
 ## Solicitud, sesión y autorización
 
