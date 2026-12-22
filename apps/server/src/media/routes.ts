@@ -11,6 +11,7 @@ import {
   retireMedia,
   returnAssignment,
 } from './assignments.js'
+import { listMediaAssignments } from './history.js'
 import {
   createMedia,
   getMedia,
@@ -82,9 +83,15 @@ async function registerMediaInventoryRoutes(
   })
 
   app.get('/api/access-media/:id', async (request) => {
-    await requireActor(auth, request, config, 'media.view')
+    const actor = await requireActor(auth, request, config, 'media.view')
     const { id } = uuidParamSchema.parse(request.params)
-    return getMedia(db, id)
+    return getMedia(db, actor, id)
+  })
+
+  app.get('/api/access-media/:id/assignments', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.view')
+    const { id } = uuidParamSchema.parse(request.params)
+    return { items: await listMediaAssignments(db, actor, id) }
   })
 
   app.post('/api/access-media', async (request, reply) => {

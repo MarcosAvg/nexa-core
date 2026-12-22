@@ -96,6 +96,14 @@ function listConditions(
       or ${organizationalScopeCondition(scope, sql`p.organizational_unit_id`)}
     )`,
   ]
+  if (query.search) {
+    const pattern = `%${query.search}%`
+    conditions.push(sql`(
+      p.first_name ilike ${pattern}
+      or p.last_name ilike ${pattern}
+      or coalesce(p.employee_number, '') ilike ${pattern}
+    )`)
+  }
   if (query.administrativeStatus) {
     conditions.push(
       sql`p.administrative_status = ${query.administrativeStatus}`,

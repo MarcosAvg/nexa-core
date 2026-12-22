@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { paginationSchema } from '../http/pagination.js'
+
 const isoDate = z
   .string()
   .refine((value) => !Number.isNaN(Date.parse(value)), 'Fecha inválida')
@@ -28,6 +30,13 @@ export const uploadedResponsivaSchema = z.object({
   signedAt: isoDate.optional(),
 })
 
+export const signedDocumentsQuerySchema = paginationSchema.extend({
+  personId: z.string().uuid().optional(),
+  mediaId: z.string().uuid().optional(),
+  assignmentId: z.string().uuid().optional(),
+})
+
+export type SignedDocumentsQuery = z.infer<typeof signedDocumentsQuerySchema>
 export type TemplateCreateInput = z.infer<typeof templateCreateSchema>
 export type TemplateUpdateInput = z.infer<typeof templateUpdateSchema>
 export type GeneratedResponsivaInput = z.infer<typeof generatedResponsivaSchema>

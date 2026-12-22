@@ -6,6 +6,7 @@ import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import type { FileStore } from '../files/store.js'
 import { uuidParamSchema } from '../http/pagination.js'
+import { listSignedDocuments } from './list.js'
 import {
   createGeneratedResponsiva,
   createUploadedResponsiva,
@@ -13,6 +14,7 @@ import {
 } from './responsivas.js'
 import {
   generatedResponsivaSchema,
+  signedDocumentsQuerySchema,
   templateCreateSchema,
   templateUpdateSchema,
   uploadedResponsivaSchema,
@@ -68,6 +70,19 @@ async function registerTemplateRoutes(
     const { id } = uuidParamSchema.parse(request.params)
     await deleteTemplate(db, actor, id)
     return reply.status(204).send()
+  })
+}
+
+async function registerDocumentListRoute(
+  app: FastifyInstance,
+  deps: ResponsivaDeps,
+) {
+  const { db, auth, config } = deps
+
+  app.get('/api/signed-documents', async (request) => {
+    const actor = await requireActor(auth, request, config, 'responsives.view')
+    const query = signedDocumentsQuerySchema.parse(request.query)
+    return listSignedDocuments(db, actor, query)
   })
 }
 
@@ -139,5 +154,6 @@ export async function registerDocumentRoutes(
   deps: ResponsivaDeps,
 ): Promise<void> {
   await registerTemplateRoutes(app, deps)
+  await registerDocumentListRoute(app, deps)
   await registerResponsivaRoutes(app, deps)
 }

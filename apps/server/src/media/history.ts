@@ -1,0 +1,61 @@
+import { sql } from 'drizzle-orm'
+
+import type { Actor } from '../auth/authorization.js'
+import { loadScope, mediaInScope } from '../authorization/scope.js'
+import type { Database } from '../db/client.js'
+import { AppError } from '../http/errors.js'
+import { toIsoTimestamp, toIsoTimestampOrNull } from '../http/time.js'
+import { loadMediaRow } from './inventory.js'
+
+export type AssignmentHistoryItem = {
+  id: string
+  mediaId: string
+  personId: string
+  personName: string
+  assignedAt: string
+  deliveredAt: string | null
+  endedAt: string | null
+  endReason: string | null
+}
+
+type HistoryRow = {
+  id: string
+  media_id: string
+  person_id: string
+  first_name: string
+  last_name: string
+  assigned_at: Date
+  delivered_at: Date | null
+  ended_at: Date | null
+  end_reason: string | null
+}
+
+export async function listMediaAssignments(
+  db: Database,
+  actor: Actor,
+  mediaId: string,
+): Promise<AssignmentHistoryItem[]> {
+  const scope = await loadScope(db, actor)
+  const media = await loadMediaRow(db, mediaId)
+  if (!mediaInScope(scope, media.permission_nodes ?? [])) {
+    throw new AppError(404, 'not_found', 'Medio no encontrado')
+  }
+  const result = await db.execute(sql`
+    select ma.id, ma.media_id, ma.person_id, p.first_name, p.last_name,
+      ma.assigned_at, ma.delivered_at, ma.ended_at, ma.end_reason
+    from public.media_assignments ma
+    join public.personnel p on p.id = ma.person_id
+    where ma.media_id = ${mediaId}
+    order by ma.assigned_at desc, ma.id desc
+  `)
+  return (result.rows as HistoryRow[]).map((row) => ({
+    id: row.id,
+    mediaId: row.media_id,
+    personId: row.person_id,
+    personName: `${row.first_name} ${row.last_name}`,
+    assignedAt: toIsoTimestamp(row.assigned_at),
+    deliveredAt: toIsoTimestampOrNull(row.delivered_at),
+    endedAt: toIsoTimestampOrNull(row.ended_at),
+    endReason: row.end_reason,
+  }))
+}

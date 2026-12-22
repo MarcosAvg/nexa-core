@@ -45,6 +45,7 @@ export const personnelUpdateSchema = z.object({
 })
 
 export const personnelListQuerySchema = paginationSchema.extend({
+  search: z.string().trim().max(120).optional(),
   administrativeStatus: z.enum(['active', 'blocked', 'terminated']).optional(),
   accessSituation: z.enum(['without_access', 'partial', 'complete']).optional(),
   inProcess: z

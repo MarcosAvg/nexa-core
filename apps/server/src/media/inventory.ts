@@ -124,8 +124,17 @@ async function validatePermissionNodes(
   return unique
 }
 
-export async function getMedia(db: Database, id: string): Promise<MediaDto> {
-  return toMediaDto(await loadMediaRow(db, id))
+export async function getMedia(
+  db: Database,
+  actor: Actor,
+  id: string,
+): Promise<MediaDto> {
+  const scope = await loadScope(db, actor)
+  const row = await loadMediaRow(db, id)
+  if (!mediaInScope(scope, row.permission_nodes ?? [])) {
+    throw new AppError(404, 'not_found', 'Medio no encontrado')
+  }
+  return toMediaDto(row)
 }
 
 export async function createMedia(
