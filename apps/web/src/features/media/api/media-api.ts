@@ -63,6 +63,21 @@ export async function fetchMediaList(query: MediaSearch): Promise<MediaPage> {
   return mediaPageSchema.parse(data)
 }
 
+export type AvailableMediaOption = { id: string; label: string }
+
+export async function fetchAvailableMediaOptions(): Promise<
+  AvailableMediaOption[]
+> {
+  // shortcut: hasta 100 medios disponibles; agregar búsqueda paginada si crece el inventario.
+  const data = await apiFetch<unknown>(
+    '/api/access-media?status=available&page=1&pageSize=100',
+  )
+  return mediaPageSchema.parse(data).items.map((media) => ({
+    id: media.id,
+    label: `${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`,
+  }))
+}
+
 export async function fetchMedia(id: string): Promise<Media> {
   const data = await apiFetch<unknown>(`/api/access-media/${id}`)
   return mediaSchema.parse(data)
@@ -93,7 +108,7 @@ export async function createMedia(
 
 export async function updateMedia(
   id: string,
-  input: MediaPayload,
+  input: MediaPayload & { permissionNodeIds: string[] },
 ): Promise<Media> {
   const data = await apiFetch<unknown>(`/api/access-media/${id}`, {
     method: 'PATCH',

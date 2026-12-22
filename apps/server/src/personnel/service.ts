@@ -11,7 +11,11 @@ import type { Database, Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
-import { loadAccessSummaries, type AccessSummary } from './access-situation.js'
+import {
+  loadAccessSummaries,
+  type AccessSummary,
+  type PersonMediaSummary,
+} from './access-situation.js'
 import { translatePersonnelError } from './action-support.js'
 import { createPersonnelRecord, updatePersonnelRecord } from './actions.js'
 import {
@@ -50,6 +54,7 @@ export type PersonnelDto = {
   userId: string | null
   accessSituation: string
   inProcess: boolean
+  media: PersonMediaSummary[]
   createdAt: string
   updatedAt: string
 }
@@ -72,6 +77,7 @@ function toDto(row: PersonnelRow, summary?: AccessSummary): PersonnelDto {
     userId: row.user_id,
     accessSituation: summary?.accessSituation ?? 'without_access',
     inProcess: summary?.inProcess ?? false,
+    media: summary?.media ?? [],
     createdAt: toIsoTimestamp(row.created_at),
     updatedAt: toIsoTimestamp(row.updated_at),
   }

@@ -9,6 +9,7 @@ import { loadPersonnelRow, personScopeTarget } from '../personnel/repository.js'
 
 export type PersonMediaDto = {
   id: string
+  assignmentId: string
   mediaTypeId: string
   mediaTypeName: string
   identifier: string | null
@@ -20,6 +21,7 @@ export type PersonMediaDto = {
 
 type Row = {
   id: string
+  assignment_id: string
   media_type_id: string
   media_type_name: string
   identifier: string | null
@@ -40,7 +42,8 @@ export async function listPersonMedia(
     throw new AppError(404, 'not_found', 'Persona no encontrada')
   }
   const result = await db.execute(sql`
-    select m.id, m.media_type_id, t.name as media_type_name, m.identifier,
+    select m.id, ma.id as assignment_id,
+      m.media_type_id, t.name as media_type_name, m.identifier,
       m.status, ma.assigned_at, ma.delivered_at,
       coalesce((
         select array_agg(p.location_node_id order by p.location_node_id)
@@ -55,6 +58,7 @@ export async function listPersonMedia(
   `)
   return (result.rows as Row[]).map((row) => ({
     id: row.id,
+    assignmentId: row.assignment_id,
     mediaTypeId: row.media_type_id,
     mediaTypeName: row.media_type_name,
     identifier: row.identifier,

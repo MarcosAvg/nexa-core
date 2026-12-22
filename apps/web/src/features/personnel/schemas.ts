@@ -21,6 +21,7 @@ export const personnelSchema = z.object({
   userId: z.string().nullable(),
   accessSituation: z.string(),
   inProcess: z.boolean(),
+  media: z.array(z.object({ mediaTypeName: z.string(), status: z.string() })),
   createdAt: z.string(),
   updatedAt: z.string(),
 })
@@ -34,6 +35,7 @@ export const personnelPageSchema = z.object({
 
 const personMediaSchema = z.object({
   id: z.string(),
+  assignmentId: z.string(),
   mediaTypeId: z.string(),
   mediaTypeName: z.string(),
   identifier: z.string().nullable(),

@@ -1,10 +1,30 @@
 import { StatusBadge } from '@/components/shared/status-badge'
+import { Badge } from '@/components/ui/badge'
 import {
   accessSituationLabels,
   administrativeStatusLabels,
+  mediaStatusLabels,
 } from '../domain/labels'
 import { accessSituationTone, personnelStatusTone } from '../domain/tone'
 import type { Personnel } from '../schemas'
+
+export function PersonnelMediaSummary({ person }: { person: Personnel }) {
+  if (person.media.length === 0) {
+    return <span className="text-xs text-muted-foreground">Sin medios</span>
+  }
+  return (
+    <div className="flex flex-wrap gap-1">
+      {person.media.map((item, index) => (
+        <Badge
+          key={`${item.mediaTypeName}-${item.status}-${index}`}
+          variant="outline"
+        >
+          {item.mediaTypeName} · {mediaStatusLabels[item.status] ?? item.status}
+        </Badge>
+      ))}
+    </div>
+  )
+}
 
 export function PersonnelBadges({ person }: { person: Personnel }) {
   return (

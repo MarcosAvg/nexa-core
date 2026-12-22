@@ -28,6 +28,7 @@ export const mediaUpdateSchema = z.object({
   mediaTypeId: z.string().uuid().optional(),
   identifier,
   notes,
+  permissionNodeIds: z.array(z.string().uuid()).min(1).max(200).optional(),
 })
 
 export const mediaPermissionsSchema = z.object({

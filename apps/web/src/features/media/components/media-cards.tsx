@@ -19,7 +19,10 @@ function MediaCard({ media }: { media: Media }) {
         </StatusBadge>
       </div>
       <p className="text-xs text-muted-foreground">
-        {media.permissionNodeIds.length} permisos de acceso
+        {media.assignedPersonName
+          ? `Asignado a ${media.assignedPersonName}`
+          : 'Sin persona asignada'}{' '}
+        · {media.permissionNodeIds.length} permisos
       </p>
       <Button asChild variant="outline" className="min-h-11 w-full">
         <Link to="/medios/$id" params={{ id: media.id }}>

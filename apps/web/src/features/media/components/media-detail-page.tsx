@@ -66,6 +66,7 @@ function useMediaActions(id: string) {
   const queryClient = useQueryClient()
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: ['media'] })
+    await queryClient.invalidateQueries({ queryKey: ['personnel'] })
   }
   const returnMutation = useMutation({
     mutationFn: (assignmentId: string) => returnAssignment(assignmentId),

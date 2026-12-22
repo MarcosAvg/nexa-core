@@ -21,6 +21,7 @@ function useAssign(mediaId: string, personId: string, onClose: () => void) {
     mutationFn: () => assignMedia(mediaId, personId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['media'] })
+      await queryClient.invalidateQueries({ queryKey: ['personnel'] })
       toast.success('Medio asignado')
       onClose()
     },

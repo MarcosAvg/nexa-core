@@ -24,6 +24,16 @@ const columns: Array<DataTableColumn<Media>> = [
     ),
   },
   {
+    id: 'assigned',
+    header: 'Asignado a',
+    hideBelow: 'xl',
+    cell: (media) => (
+      <span className="text-muted-foreground">
+        {media.assignedPersonName ?? '—'}
+      </span>
+    ),
+  },
+  {
     id: 'permissions',
     header: 'Permisos',
     hideBelow: 'xl',

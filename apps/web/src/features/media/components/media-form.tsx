@@ -47,10 +47,9 @@ function saveMedia(item: Media | null, values: MediaFormValues) {
     mediaTypeId: values.mediaTypeId,
     identifier: values.identifier || null,
     notes: values.notes || null,
+    permissionNodeIds: values.permissionNodeIds,
   }
-  return item
-    ? updateMedia(item.id, payload)
-    : createMedia({ ...payload, permissionNodeIds: values.permissionNodeIds })
+  return item ? updateMedia(item.id, payload) : createMedia(payload)
 }
 
 function PermissionNodesController({
@@ -123,9 +122,9 @@ export function MediaForm({
           <MediaBasicFields register={register} errors={errors} types={types} />
         </FormSection>
         <FormSection title="Permisos de acceso">
-          {item ? (
+          {item?.status === 'retired' ? (
             <p className="text-xs text-muted-foreground">
-              Los permisos de acceso se editan desde el detalle del medio.
+              Un medio dado de baja conserva sus permisos sin cambios.
             </p>
           ) : (
             <PermissionNodesController control={control} nodes={nodes} />

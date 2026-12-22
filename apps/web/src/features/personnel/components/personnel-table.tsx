@@ -4,7 +4,7 @@ import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { Button } from '@/components/ui/button'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
 import type { Personnel } from '../schemas'
-import { PersonnelBadges } from './personnel-badges'
+import { PersonnelBadges, PersonnelMediaSummary } from './personnel-badges'
 import { PersonnelCards } from './personnel-cards'
 
 function PersonCell({ person }: { person: Personnel }) {
@@ -73,6 +73,12 @@ function personnelColumns(
       header: 'Ubicación',
       hideBelow: '2xl',
       cell: (person) => <LocationCell person={person} nodeNames={nodeNames} />,
+    },
+    {
+      id: 'media',
+      header: 'Medios',
+      hideBelow: 'lg',
+      cell: (person) => <PersonnelMediaSummary person={person} />,
     },
     {
       id: 'status',

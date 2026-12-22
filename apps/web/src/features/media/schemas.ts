@@ -19,6 +19,8 @@ export const mediaSchema = z.object({
   status: z.string(),
   notes: z.string().nullable(),
   permissionNodeIds: z.array(z.string()),
+  assignedPersonId: z.string().nullable(),
+  assignedPersonName: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 })

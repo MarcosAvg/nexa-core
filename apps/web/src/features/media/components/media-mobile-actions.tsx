@@ -10,10 +10,33 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import type { MediaDetailActionsProps } from './media-detail-sections'
+import {
+  primaryMediaAction,
+  secondaryMediaActions,
+  type MediaActionKey,
+} from '../domain/actions'
+import type { MediaDetailActionsProps } from './media-actions'
+
+const actionLabels: Record<MediaActionKey, string> = {
+  edit: 'Editar',
+  permissions: 'Permisos',
+  assign: 'Asignar',
+  responsiva: 'Registrar responsiva',
+  return: 'Devolver',
+  retire: 'Dar de baja',
+}
+
+function runAction(props: MediaDetailActionsProps, key: MediaActionKey) {
+  if (key === 'edit') props.onEdit()
+  else if (key === 'permissions') props.onPermissions()
+  else if (key === 'assign') props.onAssign()
+  else if (key === 'responsiva') props.onResponsiva()
+  else if (key === 'return') props.onReturn()
+  else props.onRetire()
+}
 
 type Action = {
-  key: string
+  key: MediaActionKey
   label: string
   destructive?: boolean
   disabled?: boolean
@@ -21,56 +44,41 @@ type Action = {
 }
 
 function primaryAction(props: MediaDetailActionsProps): Action | null {
-  const { media, activeAssignment, canManage } = props
-  if (!canManage) return null
-  if (media.status === 'available') {
-    return { key: 'assign', label: 'Asignar', run: props.onAssign }
+  const key = primaryMediaAction({
+    status: props.media.status,
+    hasActiveAssignment: props.activeAssignment !== null,
+    isDelivered: props.activeAssignment?.deliveredAt != null,
+    canManage: props.canManage,
+  })
+  if (!key) return null
+  return {
+    key,
+    label: actionLabels[key],
+    disabled: props.pending && key === 'assign',
+    run: () => runAction(props, key),
   }
-  if (activeAssignment && activeAssignment.deliveredAt === null) {
-    return {
-      key: 'responsiva',
-      label: 'Registrar responsiva',
-      run: props.onResponsiva,
-    }
-  }
-  return { key: 'edit', label: 'Editar', run: props.onEdit }
 }
 
 function secondaryActions(
   props: MediaDetailActionsProps,
   primary: Action | null,
 ): Action[] {
-  const { media, activeAssignment, canManage, pending } = props
-  if (!canManage) return []
-  const actions: Action[] = []
-  if (primary?.key !== 'edit') {
-    actions.push({ key: 'edit', label: 'Editar', run: props.onEdit })
-  }
-  if (media.status !== 'retired') {
-    actions.push({
-      key: 'permissions',
-      label: 'Permisos',
-      run: props.onPermissions,
-    })
-  }
-  if (activeAssignment) {
-    actions.push({
-      key: 'return',
-      label: 'Devolver',
-      disabled: pending,
-      run: props.onReturn,
-    })
-  }
-  if (media.status !== 'retired') {
-    actions.push({
-      key: 'retire',
-      label: 'Dar de baja',
-      destructive: true,
-      disabled: pending,
-      run: props.onRetire,
-    })
-  }
-  return actions
+  const keys = secondaryMediaActions(
+    {
+      status: props.media.status,
+      hasActiveAssignment: props.activeAssignment !== null,
+      isDelivered: props.activeAssignment?.deliveredAt != null,
+      canManage: props.canManage,
+    },
+    primary?.key ?? null,
+  )
+  return keys.map((key) => ({
+    key,
+    label: actionLabels[key],
+    destructive: key === 'retire',
+    disabled: props.pending && (key === 'return' || key === 'retire'),
+    run: () => runAction(props, key),
+  }))
 }
 
 export function MediaMobileActions(props: MediaDetailActionsProps) {

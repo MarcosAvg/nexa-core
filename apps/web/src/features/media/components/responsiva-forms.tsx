@@ -73,6 +73,7 @@ function useGeneratedResponsiva(assignmentId: string, onDone: () => void) {
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['media'] })
+      await queryClient.invalidateQueries({ queryKey: ['personnel'] })
       await queryClient.invalidateQueries({ queryKey: ['documents'] })
       toast.success('Responsiva generada y medio entregado')
       onDone()
@@ -217,6 +218,7 @@ function useUploadedResponsiva(assignmentId: string, onDone: () => void) {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['media'] })
+      await queryClient.invalidateQueries({ queryKey: ['personnel'] })
       await queryClient.invalidateQueries({ queryKey: ['documents'] })
       toast.success('Responsiva adjuntada y medio entregado')
       onDone()

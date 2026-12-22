@@ -4,9 +4,15 @@ import type { Executor } from '../db/client.js'
 
 export type AccessSituation = 'without_access' | 'partial' | 'complete'
 
+export type PersonMediaSummary = {
+  mediaTypeName: string
+  status: string
+}
+
 export type AccessSummary = {
   accessSituation: AccessSituation
   inProcess: boolean
+  media: PersonMediaSummary[]
 }
 
 export function calculateAccessSituation(
@@ -111,6 +117,36 @@ async function inProcessByPerson(
   )
 }
 
+type PersonMediaRow = {
+  person_id: string
+  media_type_name: string
+  status: string
+}
+
+async function activeMediaByPerson(
+  db: Executor,
+  personIds: string[],
+): Promise<Map<string, PersonMediaSummary[]>> {
+  const result = await db.execute(sql`
+    select ma.person_id, t.name as media_type_name, m.status
+    from public.media_assignments ma
+    join public.access_media m on m.id = ma.media_id
+    join public.media_types t on t.id = m.media_type_id
+    where ma.person_id in (
+        select jsonb_array_elements_text(${JSON.stringify(personIds)}::jsonb)::uuid
+      )
+      and ma.ended_at is null
+    order by ma.assigned_at desc, m.id
+  `)
+  const grouped = new Map<string, PersonMediaSummary[]>()
+  for (const row of result.rows as PersonMediaRow[]) {
+    const items = grouped.get(row.person_id) ?? []
+    items.push({ mediaTypeName: row.media_type_name, status: row.status })
+    grouped.set(row.person_id, items)
+  }
+  return grouped
+}
+
 export async function loadAccessSummaries(
   db: Executor,
   personIds: string[],
@@ -119,6 +155,7 @@ export async function loadAccessSummaries(
   const required = await requiredFloorsByPerson(db, personIds)
   const accessible = await accessibleNodesByPerson(db, personIds)
   const inProcess = await inProcessByPerson(db, personIds)
+  const media = await activeMediaByPerson(db, personIds)
   const summaries = new Map<string, AccessSummary>()
   for (const id of personIds) {
     const accessSituation = calculateAccessSituation(
@@ -128,6 +165,7 @@ export async function loadAccessSummaries(
     summaries.set(id, {
       accessSituation,
       inProcess: inProcess.get(id) ?? false,
+      media: media.get(id) ?? [],
     })
   }
   return summaries

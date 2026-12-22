@@ -27,68 +27,12 @@ import {
   type AssignmentHistory,
   type Media,
 } from '../schemas'
+import {
+  MediaActionButtons,
+  type MediaDetailActionsProps,
+} from './media-actions'
 
 const emptySearch = mediaSearchSchema.parse({})
-
-export type MediaDetailActionsProps = {
-  media: Media
-  activeAssignment: AssignmentHistory | null
-  canManage: boolean
-  pending: boolean
-  onEdit: () => void
-  onPermissions: () => void
-  onAssign: () => void
-  onResponsiva: () => void
-  onReturn: () => void
-  onRetire: () => void
-}
-
-function MediaActionButtons(props: MediaDetailActionsProps) {
-  const { media, activeAssignment, canManage, pending } = props
-  if (!canManage) return null
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Button type="button" variant="outline" onClick={props.onEdit}>
-        Editar
-      </Button>
-      {media.status !== 'retired' ? (
-        <Button type="button" variant="outline" onClick={props.onPermissions}>
-          Permisos
-        </Button>
-      ) : null}
-      {media.status === 'available' ? (
-        <Button type="button" onClick={props.onAssign}>
-          Asignar
-        </Button>
-      ) : null}
-      {activeAssignment && activeAssignment.deliveredAt === null ? (
-        <Button type="button" onClick={props.onResponsiva}>
-          Registrar responsiva
-        </Button>
-      ) : null}
-      {activeAssignment ? (
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={props.onReturn}
-        >
-          Devolver
-        </Button>
-      ) : null}
-      {media.status !== 'retired' ? (
-        <Button
-          type="button"
-          variant="destructive"
-          disabled={pending}
-          onClick={props.onRetire}
-        >
-          Dar de baja
-        </Button>
-      ) : null}
-    </div>
-  )
-}
 
 export function MediaDetailHeader(props: MediaDetailActionsProps) {
   const { media } = props

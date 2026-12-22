@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
 import type { Personnel } from '../schemas'
-import { PersonnelBadges } from './personnel-badges'
+import { PersonnelBadges, PersonnelMediaSummary } from './personnel-badges'
 
 function PersonnelCard({
   person,
@@ -25,6 +25,7 @@ function PersonnelCard({
         </p>
       </div>
       <PersonnelBadges person={person} />
+      <PersonnelMediaSummary person={person} />
       <div className="grid gap-1 text-sm">
         <p>{unitNames.get(person.organizationalUnitId) ?? '—'}</p>
         <p className="text-xs text-muted-foreground">{person.areaTeam}</p>

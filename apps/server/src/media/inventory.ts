@@ -8,6 +8,7 @@ import { isUniqueViolation } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import type { MediaCreateInput, MediaUpdateInput } from './schemas.js'
+import { optionalText, writePermissionNodes } from './sql.js'
 
 export type MediaDto = {
   id: string
@@ -17,6 +18,8 @@ export type MediaDto = {
   status: string
   notes: string | null
   permissionNodeIds: string[]
+  assignedPersonId: string | null
+  assignedPersonName: string | null
   createdAt: string
   updatedAt: string
 }
@@ -29,6 +32,8 @@ export type MediaRow = {
   status: string
   notes: string | null
   permission_nodes: string[] | null
+  assigned_person_id: string | null
+  assigned_person_name: string | null
   created_at: Date
   updated_at: Date
 }
@@ -46,10 +51,21 @@ export const MEDIA_SELECT = sql`
       from public.media_access_permissions p
       where p.media_id = m.id
     ), '{}') as permission_nodes,
+    a.person_id as assigned_person_id,
+    a.person_name as assigned_person_name,
     m.created_at,
     m.updated_at
   from public.access_media m
   join public.media_types t on t.id = m.media_type_id
+  left join lateral (
+    select p.id as person_id,
+      p.first_name || ' ' || p.last_name as person_name
+    from public.media_assignments ma
+    join public.personnel p on p.id = ma.person_id
+    where ma.media_id = m.id and ma.ended_at is null
+    order by ma.assigned_at desc, ma.id desc
+    limit 1
+  ) a on true
 `
 
 export function toMediaDto(row: MediaRow): MediaDto {
@@ -61,6 +77,8 @@ export function toMediaDto(row: MediaRow): MediaDto {
     status: row.status,
     notes: row.notes,
     permissionNodeIds: row.permission_nodes ?? [],
+    assignedPersonId: row.assigned_person_id,
+    assignedPersonName: row.assigned_person_name,
     createdAt: toIsoTimestamp(row.created_at),
     updatedAt: toIsoTimestamp(row.updated_at),
   }
@@ -182,6 +200,26 @@ export async function createMedia(
   }
 }
 
+async function updatePermissionsFor(
+  tx: Executor,
+  scope: Scope,
+  current: MediaRow,
+  nodeIds: string[] | undefined,
+): Promise<string[] | null> {
+  if (!nodeIds) return null
+  const next = [...new Set(nodeIds)].sort()
+  const existing = [...(current.permission_nodes ?? [])].sort()
+  const isUnchanged =
+    next.length === existing.length &&
+    next.every((id, index) => id === existing[index])
+  if (current.status === 'retired') {
+    if (isUnchanged) return null
+    throw new AppError(409, 'invalid_state', 'El medio está dado de baja')
+  }
+  if (isUnchanged) return null
+  return validatePermissionNodes(tx, scope, next)
+}
+
 export async function updateMedia(
   db: Database,
   actor: Actor,
@@ -196,31 +234,37 @@ export async function updateMedia(
         throw new AppError(404, 'not_found', 'Medio no encontrado')
       }
       if (input.mediaTypeId) await requireMediaType(tx, input.mediaTypeId)
-      const mediaTypeId = input.mediaTypeId ?? current.media_type_id
-      const identifier =
-        input.identifier === undefined
-          ? sql`identifier`
-          : input.identifier === null
-            ? sql`null`
-            : sql`${input.identifier}`
-      const notes =
-        input.notes === undefined
-          ? sql`notes`
-          : input.notes === null
-            ? sql`null`
-            : sql`${input.notes}`
+      const nodes = await updatePermissionsFor(
+        tx,
+        scope,
+        current,
+        input.permissionNodeIds,
+      )
       await tx.execute(sql`
         update public.access_media
-        set media_type_id = ${mediaTypeId}, identifier = ${identifier}, notes = ${notes}
+        set
+          media_type_id = ${input.mediaTypeId ?? current.media_type_id},
+          identifier = ${optionalText(input.identifier, sql`identifier`)},
+          notes = ${optionalText(input.notes, sql`notes`)}
         where id = ${id}
       `)
+      if (nodes) await writePermissionNodes(tx, id, nodes)
       await recordAudit(tx, {
         actorId: actor.id,
         entityType: 'access_media',
         entityId: id,
         action: 'updated',
-        data: input,
+        data: { ...input, ...(nodes ? { permissionNodeIds: nodes } : {}) },
       })
+      if (nodes) {
+        await recordAudit(tx, {
+          actorId: actor.id,
+          entityType: 'access_media',
+          entityId: id,
+          action: 'permissions_updated',
+          data: { permissionNodeIds: nodes },
+        })
+      }
       return toMediaDto(await loadMediaRow(tx, id))
     })
   } catch (error) {
@@ -251,13 +295,7 @@ export async function replaceMediaPermissions(
       throw new AppError(409, 'invalid_state', 'El medio está dado de baja')
     }
     const nodes = await validatePermissionNodes(tx, scope, nodeIds)
-    await tx.execute(
-      sql`delete from public.media_access_permissions where media_id = ${id}`,
-    )
-    await tx.execute(sql`
-      insert into public.media_access_permissions (media_id, location_node_id)
-      select ${id}, jsonb_array_elements_text(${JSON.stringify(nodes)}::jsonb)::uuid
-    `)
+    await writePermissionNodes(tx, id, nodes)
     await recordAudit(tx, {
       actorId: actor.id,
       entityType: 'access_media',

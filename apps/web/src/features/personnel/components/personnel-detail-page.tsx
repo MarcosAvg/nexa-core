@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
@@ -17,7 +17,7 @@ import {
   terminatePerson,
   unblockPerson,
 } from '../api/personnel-api'
-import type { Personnel } from '../schemas'
+import type { PersonMedia, Personnel } from '../schemas'
 import {
   DetailDataCard,
   DetailHeader,
@@ -67,19 +67,45 @@ function useDetailData(id: string) {
   }
 }
 
-export function PersonnelDetailPage({ id }: { id: string }) {
+type MediaSectionRender = (person: Personnel, media: PersonMedia[]) => ReactNode
+
+function useStatusMutation(id: string, onSuccess: () => void) {
   const queryClient = useQueryClient()
-  const [showForm, setShowForm] = useState(false)
-  const [showTerminate, setShowTerminate] = useState(false)
-  const { person, media, units, nodes, error } = useDetailData(id)
-  const mutation = useMutation({
+  return useMutation({
     mutationFn: (action: Action) => runAction(id, action),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['personnel'] })
+      await queryClient.invalidateQueries({ queryKey: ['media'] })
       toast.success('Estado actualizado')
-      setShowTerminate(false)
+      onSuccess()
     },
   })
+}
+
+function MediaSection({
+  person,
+  media,
+  render,
+}: {
+  person: Personnel
+  media: PersonMedia[]
+  render?: MediaSectionRender
+}) {
+  if (render) return render(person, media)
+  return <DetailMediaCard media={media} />
+}
+
+export function PersonnelDetailPage({
+  id,
+  renderMediaSection,
+}: {
+  id: string
+  renderMediaSection?: MediaSectionRender
+}) {
+  const [showForm, setShowForm] = useState(false)
+  const [showTerminate, setShowTerminate] = useState(false)
+  const { person, media, units, nodes, error } = useDetailData(id)
+  const mutation = useStatusMutation(id, () => setShowTerminate(false))
 
   if (error) return <ErrorAlert error={error} />
   if (!person.data) return <LoadingList rows={4} />
@@ -107,7 +133,11 @@ export function PersonnelDetailPage({ id }: { id: string }) {
       />
       <div className="grid gap-4 md:grid-cols-2">
         <DetailScheduleCard person={data} />
-        <DetailMediaCard media={media.data ?? []} />
+        <MediaSection
+          person={data}
+          media={media.data ?? []}
+          render={renderMediaSection}
+        />
       </div>
       {showForm ? (
         <PersonnelForm item={data} onClose={() => setShowForm(false)} />

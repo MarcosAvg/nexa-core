@@ -17,4 +17,4 @@ export {
   personnelSchema,
   personnelSearchSchema,
 } from './schemas'
-export type { Personnel, PersonnelFormValues } from './schemas'
+export type { PersonMedia, Personnel, PersonnelFormValues } from './schemas'
