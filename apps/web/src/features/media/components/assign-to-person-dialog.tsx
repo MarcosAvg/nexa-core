@@ -132,12 +132,18 @@ function AssignTop({
           onChange={state.changeType}
         />
       ) : null}
-      <FolioPanel
-        state={state}
-        person={person}
-        personName={personName}
-        typeName={typeName}
-      />
+      {state.typeId ? (
+        <FolioPanel
+          state={state}
+          person={person}
+          personName={personName}
+          typeName={typeName}
+        />
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          Selecciona un tipo de medio para buscar o ver los disponibles.
+        </p>
+      )}
     </>
   )
 }
@@ -162,23 +168,25 @@ function AssignBottom({
   const view = availableView(state.available)
   return (
     <>
-      <AvailableMediaResults
-        items={view.items}
-        total={view.total}
-        page={view.page}
-        pageSize={view.pageSize}
-        loading={state.available.isFetching}
-        error={state.available.error}
-        selectedId={state.selection?.id ?? ''}
-        onSelect={state.selectOption}
-        onPageChange={state.setPage}
-      />
+      {state.typeId ? (
+        <AvailableMediaResults
+          items={view.items}
+          total={view.total}
+          page={view.page}
+          pageSize={view.pageSize}
+          loading={state.available.isFetching}
+          error={state.available.error}
+          selectedId={state.selection?.id ?? ''}
+          onSelect={state.selectOption}
+          onPageChange={state.setPage}
+        />
+      ) : null}
       {state.mutation.error ? (
         <ErrorAlert error={state.mutation.error} />
       ) : null}
       <AssignFooter
         label={state.label}
-        disabled={!state.selection && !state.canCreate}
+        disabled={!state.typeId || (!state.selection && !state.canCreate)}
         pending={state.mutation.isPending}
         onCancel={onClose}
         onConfirm={state.submit}

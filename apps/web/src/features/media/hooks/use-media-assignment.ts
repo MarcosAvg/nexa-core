@@ -67,7 +67,7 @@ function useMediaAssignQueries(search: string, typeId: string, page: number) {
   const lookup = useQuery({
     queryKey: ['media', 'lookup', debounced],
     queryFn: () => lookupMediaByIdentifier({ identifier: debounced }),
-    enabled: debounced.length > 0,
+    enabled: Boolean(typeId) && debounced.length > 0,
   })
   const available = useQuery({
     queryKey: ['media', 'available-page', debounced, page, typeId],
@@ -75,8 +75,9 @@ function useMediaAssignQueries(search: string, typeId: string, page: number) {
       fetchAvailableMediaPage({
         search: debounced,
         page,
-        mediaTypeId: typeId || undefined,
+        mediaTypeId: typeId,
       }),
+    enabled: Boolean(typeId),
   })
   const exact = lookup.data ?? null
   const checking = lookupLoading || lookup.isFetching
@@ -108,6 +109,7 @@ function useAssignFormState() {
   }
   const changeType = (value: string) => {
     setTypeId(value)
+    setSearch('')
     resetSelection()
   }
   const selectOption = (option: AvailableMediaOption) => {
@@ -133,9 +135,12 @@ export function useAssignToPerson(personId: string, onClose: () => void) {
   const form = useAssignFormState()
   const queries = useMediaAssignQueries(form.search, form.typeId, form.page)
   const type = queries.types.find((item) => item.id === form.typeId)
-  const exactOption = isExactAvailable(queries.exact, form.typeId)
-    ? toAvailableMediaOption(queries.exact)
-    : null
+  const exactOption =
+    queries.trimmed &&
+    !queries.checking &&
+    isExactAvailable(queries.exact, form.typeId)
+      ? toAvailableMediaOption(queries.exact)
+      : null
   const selection = form.selected ?? exactOption
   const mutation = useAssignMutation(onClose)
 
