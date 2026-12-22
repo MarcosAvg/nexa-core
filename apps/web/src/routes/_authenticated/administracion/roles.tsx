@@ -1,19 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { ModulePlaceholder } from '@/components/shared/module-placeholder'
 import { RequireCapability } from '@/features/auth'
+import { RolesPage } from '@/features/authorization'
 
 export const Route = createFileRoute('/_authenticated/administracion/roles')({
-  component: RolesPage,
+  component: RolesRoute,
 })
 
-function RolesPage() {
+function RolesRoute() {
   return (
     <RequireCapability capability="roles.view">
-      <ModulePlaceholder
-        title="Roles"
-        description="Roles configurables compuestos por capacidades de la aplicación."
-      />
+      <RolesPage />
     </RequireCapability>
   )
 }

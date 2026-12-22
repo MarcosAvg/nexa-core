@@ -1,20 +1,32 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { ModulePlaceholder } from '@/components/shared/module-placeholder'
 import { RequireCapability } from '@/features/auth'
+import { UsersPage, usersSearchSchema } from '@/features/authorization'
 
 export const Route = createFileRoute('/_authenticated/administracion/usuarios')(
   {
-    component: UsuariosPage,
+    validateSearch: (search) => usersSearchSchema.parse(search),
+    component: UsuariosRoute,
   },
 )
 
-function UsuariosPage() {
+function UsuariosRoute() {
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
   return (
     <RequireCapability capability="users.view">
-      <ModulePlaceholder
-        title="Usuarios"
-        description="Cuentas, roles asignados y alcance por usuario."
+      <UsersPage
+        page={search.page}
+        search={search.search}
+        onSearchChange={(value) => {
+          void navigate({
+            search: (prev) => ({ ...prev, search: value, page: 1 }),
+            replace: true,
+          })
+        }}
+        onPageChange={(page) => {
+          void navigate({ search: (prev) => ({ ...prev, page }) })
+        }}
       />
     </RequireCapability>
   )

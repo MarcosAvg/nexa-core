@@ -1,0 +1,120 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { toast } from 'sonner'
+
+import { ErrorAlert } from '@/components/shared/error-alert'
+import { Modal } from '@/components/shared/modal'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { useAuth } from '@/features/auth'
+import { authorizationKeys } from '@/lib/query-keys'
+import { fetchUserScope, replaceUserScope } from '../api/authorization-api'
+import type { ScopeEntry, User } from '../schemas'
+import { ScopeSelector } from './scope-selector'
+
+function ScopeEditor({
+  userId,
+  initialEntries,
+  canManage,
+  onClose,
+}: {
+  userId: string
+  initialEntries: ScopeEntry[]
+  canManage: boolean
+  onClose: () => void
+}) {
+  const queryClient = useQueryClient()
+  const [entries, setEntries] = useState(initialEntries)
+  const mutation = useMutation({
+    mutationFn: (values: ScopeEntry[]) => replaceUserScope(userId, values),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: authorizationKeys.userScope(userId),
+      })
+      toast.success('Alcance actualizado')
+      onClose()
+    },
+  })
+  return (
+    <div className="flex flex-col gap-4">
+      {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
+      <ScopeSelector entries={entries} onChange={setEntries} />
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          {canManage ? 'Cancelar' : 'Cerrar'}
+        </Button>
+        {canManage ? (
+          <Button
+            type="button"
+            disabled={mutation.isPending}
+            onClick={() => mutation.mutate(entries)}
+          >
+            {mutation.isPending ? 'Guardando…' : 'Guardar alcance'}
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function scopeTitle(user: User | null): string {
+  return user ? `Alcance de ${user.fullName}` : 'Alcance'
+}
+
+function ScopeDialogBody({
+  user,
+  canManage,
+  onClose,
+}: {
+  user: User | null
+  canManage: boolean
+  onClose: () => void
+}) {
+  const scopeQuery = useQuery({
+    queryKey: authorizationKeys.userScope(user?.id ?? ''),
+    queryFn: () => fetchUserScope(user?.id ?? ''),
+    enabled: Boolean(user),
+  })
+  return (
+    <div className="flex flex-col gap-4">
+      {user?.hasGlobalScope ? (
+        <Alert>
+          <AlertDescription>
+            Esta cuenta tiene alcance global; las asignaciones no restringen su
+            acceso.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {scopeQuery.error ? <ErrorAlert error={scopeQuery.error} /> : null}
+      {scopeQuery.isLoading ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Cargando alcance…
+        </p>
+      ) : null}
+      {user && scopeQuery.data ? (
+        <ScopeEditor
+          key={user.id}
+          userId={user.id}
+          initialEntries={scopeQuery.data}
+          canManage={canManage}
+          onClose={onClose}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+export function ScopeDialog({
+  user,
+  onClose,
+}: {
+  user: User | null
+  onClose: () => void
+}) {
+  const canManage = useAuth().can('users.manage')
+  return (
+    <Modal open={Boolean(user)} onClose={onClose} title={scopeTitle(user)}>
+      <ScopeDialogBody user={user} canManage={canManage} onClose={onClose} />
+    </Modal>
+  )
+}
