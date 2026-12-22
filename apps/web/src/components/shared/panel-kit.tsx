@@ -65,7 +65,7 @@ export function InfoBlock({
 }) {
   return (
     <div className={cn('flex flex-col gap-2', bordered && 'border-t pt-3')}>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex min-h-8 items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-muted-foreground">
           {icon}
           <span className="text-xs font-semibold tracking-wider uppercase">
@@ -79,6 +79,9 @@ export function InfoBlock({
   )
 }
 
+const rowLayout =
+  'grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_1rem] items-start gap-x-3 gap-y-0.5 py-1.5'
+
 export function DetailRow({
   label,
   value,
@@ -88,25 +91,30 @@ export function DetailRow({
   value: ReactNode
   copyValue?: string
 }) {
-  const content = (
-    <>
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="max-w-[65%] text-right text-sm font-medium break-words">
-        {value}
-      </span>
-    </>
+  const labelNode = (
+    <span className="text-xs leading-5 text-muted-foreground">{label}</span>
+  )
+  const valueNode = (
+    <span className="text-right text-sm leading-5 font-medium break-words">
+      {value}
+    </span>
   )
   if (!copyValue) {
     return (
-      <div className="flex items-start justify-between gap-4 py-1.5">
-        {content}
+      <div className={rowLayout}>
+        {labelNode}
+        {valueNode}
+        <span aria-hidden="true" />
       </div>
     )
   }
   return (
     <button
       type="button"
-      className="group flex w-full items-start justify-between gap-4 rounded-md py-1.5 text-left transition-colors hover:text-primary"
+      className={cn(
+        rowLayout,
+        'group w-full rounded-md text-left transition-colors hover:text-primary',
+      )}
       title={`Copiar ${label}`}
       onClick={() => {
         void navigator.clipboard.writeText(copyValue).then(() => {
@@ -114,10 +122,11 @@ export function DetailRow({
         })
       }}
     >
-      {content}
+      {labelNode}
+      {valueNode}
       <Copy
         aria-hidden="true"
-        className="mt-0.5 size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-60"
+        className="mt-0.5 size-3.5 shrink-0 justify-self-end opacity-0 transition-opacity group-hover:opacity-60"
       />
     </button>
   )
@@ -125,7 +134,7 @@ export function DetailRow({
 
 export function QuickActionGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="grid grid-cols-2 gap-2 rounded-xl border bg-muted/30 p-2 sm:grid-cols-4">
+    <div className="flex flex-wrap gap-2 rounded-xl border bg-muted/30 p-2">
       {children}
     </div>
   )
@@ -151,7 +160,7 @@ export function QuickAction({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'h-auto min-h-16 flex-col gap-1.5 px-2 py-3 text-xs',
+        'h-auto min-h-16 min-w-[6.5rem] flex-1 basis-[6.5rem] flex-col gap-1.5 px-2 py-3 text-xs',
         destructive
           ? 'text-destructive hover:text-destructive'
           : 'text-muted-foreground hover:text-primary',

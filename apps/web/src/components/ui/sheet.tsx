@@ -18,8 +18,11 @@ function SheetTrigger(
 function SheetContent({
   className,
   children,
+  showClose = true,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Content>) {
+}: React.ComponentProps<typeof SheetPrimitive.Content> & {
+  showClose?: boolean
+}) {
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay
@@ -35,17 +38,19 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Cerrar"
-            className="absolute top-2 right-2 size-11"
-          >
-            <XIcon aria-hidden="true" />
-          </Button>
-        </SheetPrimitive.Close>
+        {showClose ? (
+          <SheetPrimitive.Close asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Cerrar"
+              className="absolute top-2 right-2 size-11"
+            >
+              <XIcon aria-hidden="true" />
+            </Button>
+          </SheetPrimitive.Close>
+        ) : null}
       </SheetPrimitive.Content>
     </SheetPrimitive.Portal>
   )

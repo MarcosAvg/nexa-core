@@ -14,10 +14,7 @@ import type { Building } from '@/features/structure'
 import { endReasonLabels, mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import type { AssignmentHistory, Media } from '../schemas'
-import {
-  MediaActionButtons,
-  type MediaDetailActionsProps,
-} from './media-actions'
+import type { MediaDetailActionsProps } from './media-actions'
 import {
   AssignmentsTable,
   DocumentsList,
@@ -25,6 +22,7 @@ import {
   MediaInfoCard,
 } from './media-detail-sections'
 import { MediaMobileActions } from './media-mobile-actions'
+import { MediaQuickActions } from './media-quick-actions'
 
 type BodyProps = {
   media: Media
@@ -192,11 +190,7 @@ function MediaPanelBody({
           </div>
         </InfoBlock>
       </InfoCard>
-      <PanelSection title="Acciones rápidas" framed={false}>
-        <div className="rounded-xl border bg-muted/30 p-2">
-          <MediaActionButtons {...actionProps} />
-        </div>
-      </PanelSection>
+      <MediaQuickActions actionProps={actionProps} />
       <MediaHistory items={assignments} />
       <SignedDocumentsPanel
         title="Historial de responsivas"

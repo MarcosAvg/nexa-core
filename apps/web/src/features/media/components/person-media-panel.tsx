@@ -56,12 +56,12 @@ function MediaList({
 }) {
   if (media.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <div className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">
         Sin medios asignados.
         {person.administrativeStatus !== 'active'
           ? ' La persona debe estar activa para recibir medios.'
           : ''}
-      </p>
+      </div>
     )
   }
   return (

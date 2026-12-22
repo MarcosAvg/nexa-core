@@ -138,7 +138,7 @@ export function PersonAccessCard({
       type="button"
       variant="outline"
       size="sm"
-      className="min-h-9"
+      className="h-8 min-h-8 px-2.5"
       onClick={() => setEditing(true)}
     >
       Editar accesos
