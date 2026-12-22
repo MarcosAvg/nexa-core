@@ -4,7 +4,8 @@ import type { PersonAccessOptions } from '../schemas'
 import {
   accessBuildings,
   accessSummary,
-  initialExpandedBuildingIds,
+  clearBuildingAccess,
+  initialActiveBuildingIds,
   initialFloorSelection,
   initialSpecialSelection,
   mediaTypesForBuilding,
@@ -107,11 +108,11 @@ describe('accesos autorizados de personal', () => {
     ])
   })
 
-  it('abre los edificios con selección o el primero si no hay ninguna', () => {
+  it('muestra solo los edificios que ya tienen selección', () => {
     expect(
-      initialExpandedBuildingIds(options, { card: ['floor-b1'] }, []),
+      initialActiveBuildingIds(options, { card: ['floor-b1'] }, []),
     ).toEqual(['building-b'])
-    expect(initialExpandedBuildingIds(options, {}, [])).toEqual(['building-a'])
+    expect(initialActiveBuildingIds(options, {}, [])).toEqual([])
   })
 })
 
@@ -149,6 +150,21 @@ describe('selección y resumen de accesos', () => {
         false,
       ),
     ).toEqual({ card: ['floor-b1'] })
+  })
+
+  it('limpia un edificio sin afectar el mismo tipo en otros edificios', () => {
+    const buildingA = options.buildings[0]!
+    expect(
+      clearBuildingAccess(
+        options,
+        buildingA,
+        { card: ['floor-a1', 'floor-b1'], credential: ['floor-a2'] },
+        ['special-a'],
+      ),
+    ).toEqual({
+      floors: { card: ['floor-b1'], credential: [] },
+      specials: [],
+    })
   })
 
   it('resume selecciones y edificios con acceso', () => {

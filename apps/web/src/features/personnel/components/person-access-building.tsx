@@ -1,8 +1,5 @@
-import { ChevronRight } from 'lucide-react'
-
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import {
   mediaTypesForBuilding,
   selectedCountForBuilding,
@@ -18,44 +15,30 @@ function countLabel(count: number) {
   return count === 1 ? '1 ubicación' : `${count} ubicaciones`
 }
 
-function GroupActions({
+function GroupToggle({
   label,
   allSelected,
-  noneSelected,
-  onSelectAll,
-  onClear,
+  onToggle,
 }: {
   label: string
   allSelected: boolean
-  noneSelected: boolean
-  onSelectAll: () => void
-  onClear: () => void
+  onToggle: () => void
 }) {
   return (
-    <div className="flex items-center gap-1">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        disabled={allSelected}
-        aria-label={`Seleccionar todo en ${label}`}
-        className="h-11 px-2 text-xs"
-        onClick={onSelectAll}
-      >
-        Todos
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        disabled={noneSelected}
-        aria-label={`Limpiar selección en ${label}`}
-        className="h-11 px-2 text-xs"
-        onClick={onClear}
-      >
-        Limpiar
-      </Button>
-    </div>
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      aria-label={
+        allSelected
+          ? `Quitar todas las ubicaciones en ${label}`
+          : `Seleccionar todas las ubicaciones en ${label}`
+      }
+      className="h-11 px-1.5 text-xs text-primary"
+      onClick={onToggle}
+    >
+      {allSelected ? 'Ninguno' : 'Todos'}
+    </Button>
   )
 }
 
@@ -72,8 +55,9 @@ function AccessChip({
     <Button
       type="button"
       variant="outline"
+      size="sm"
       aria-pressed={selected}
-      className="min-h-11 rounded-full px-3 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+      className="min-h-11 rounded-lg px-2.5 text-xs aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
       onClick={onToggle}
     >
       {label}
@@ -95,24 +79,23 @@ function FloorGroup({
   const floorIds = building.floors.map((floor) => floor.id)
   const selected = floors[type.id] ?? []
   const selectedInBuilding = floorIds.filter((id) => selected.includes(id))
+  const allSelected = selectedInBuilding.length === floorIds.length
   const label = `${type.name} en ${building.name}`
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">{type.name}</p>
-        <GroupActions
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          {type.name}
+        </p>
+        <GroupToggle
           label={label}
-          allSelected={selectedInBuilding.length === floorIds.length}
-          noneSelected={selectedInBuilding.length === 0}
-          onSelectAll={() =>
-            onChange(setTypeFloors(floors, type.id, floorIds, true))
-          }
-          onClear={() =>
-            onChange(setTypeFloors(floors, type.id, floorIds, false))
+          allSelected={allSelected}
+          onToggle={() =>
+            onChange(setTypeFloors(floors, type.id, floorIds, !allSelected))
           }
         />
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {building.floors.map((floor) => {
           const isSelected = selected.includes(floor.id)
           return (
@@ -144,20 +127,21 @@ function SpecialGroup({
 }) {
   const ids = building.specialAccesses.map((special) => special.id)
   const selected = ids.filter((id) => specials.includes(id))
+  const allSelected = selected.length === ids.length
   const label = `accesos especiales de ${building.name}`
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">Accesos especiales</p>
-        <GroupActions
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          Accesos especiales
+        </p>
+        <GroupToggle
           label={label}
-          allSelected={selected.length === ids.length}
-          noneSelected={selected.length === 0}
-          onSelectAll={() => onChange(setSelectedIds(specials, ids, true))}
-          onClear={() => onChange(setSelectedIds(specials, ids, false))}
+          allSelected={allSelected}
+          onToggle={() => onChange(setSelectedIds(specials, ids, !allSelected))}
         />
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {building.specialAccesses.map((special) => {
           const isSelected = specials.includes(special.id)
           return (
@@ -176,44 +160,81 @@ function SpecialGroup({
   )
 }
 
-function BuildingHeader({
+export function AccessBuildingChip({
   building,
-  count,
   isBase,
-  isExpanded,
-  bodyId,
+  isActive,
+  count,
   onToggle,
 }: {
   building: AccessBuilding
-  count: number
   isBase: boolean
-  isExpanded: boolean
-  bodyId: string
+  isActive: boolean
+  count: number
   onToggle: () => void
 }) {
+  const label = `${building.name}${isBase ? ', edificio base' : ''}${
+    count > 0 ? `, ${countLabel(count)}` : ''
+  }`
   return (
-    <button
+    <Button
       type="button"
-      aria-expanded={isExpanded}
-      aria-controls={isExpanded ? bodyId : undefined}
-      className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      variant={isActive ? 'default' : 'outline'}
+      size="sm"
+      aria-pressed={isActive}
+      aria-label={label}
+      className="min-h-11 rounded-lg px-3 text-xs"
       onClick={onToggle}
     >
-      <span className="flex min-w-0 items-center gap-2">
-        <ChevronRight
-          aria-hidden="true"
-          className={cn(
-            'size-4 shrink-0 text-muted-foreground transition-transform',
-            isExpanded && 'rotate-90',
-          )}
-        />
-        <span className="truncate font-medium">{building.name}</span>
-        {isBase ? <Badge variant="info">Edificio base</Badge> : null}
+      <span>
+        {building.name}
+        {isBase ? ' ★' : ''}
       </span>
-      <span className="shrink-0 text-xs text-muted-foreground">
-        {countLabel(count)}
-      </span>
-    </button>
+      {count > 0 ? <span className="opacity-80">· {count}</span> : null}
+    </Button>
+  )
+}
+
+export function AccessBuildingSelector({
+  options,
+  buildings,
+  baseBuildingId,
+  active,
+  floors,
+  specials,
+  onToggle,
+}: {
+  options: PersonAccessOptions
+  buildings: AccessBuilding[]
+  baseBuildingId: string
+  active: string[]
+  floors: FloorSelection
+  specials: string[]
+  onToggle: (building: AccessBuilding) => void
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-xs font-medium text-muted-foreground">
+        Edificios con acceso
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {buildings.map((building) => (
+          <AccessBuildingChip
+            key={building.id}
+            building={building}
+            isBase={building.id === baseBuildingId}
+            isActive={active.includes(building.id)}
+            count={selectedCountForBuilding(
+              building,
+              mediaTypesForBuilding(options, building),
+              floors,
+              specials,
+            )}
+            onToggle={() => onToggle(building)}
+          />
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -223,8 +244,6 @@ type BuildingSectionProps = {
   floors: FloorSelection
   specials: string[]
   isBase: boolean
-  isExpanded: boolean
-  onToggleExpanded: () => void
   onFloorsChange: (next: FloorSelection) => void
   onSpecialsChange: (next: string[]) => void
 }
@@ -235,44 +254,40 @@ export function AccessBuildingSection({
   floors,
   specials,
   isBase,
-  isExpanded,
-  onToggleExpanded,
   onFloorsChange,
   onSpecialsChange,
 }: BuildingSectionProps) {
   const mediaTypes = mediaTypesForBuilding(options, building)
   const count = selectedCountForBuilding(building, mediaTypes, floors, specials)
-  const bodyId = `access-building-${building.id}`
   return (
-    <section className="overflow-hidden rounded-xl border bg-card">
-      <BuildingHeader
-        building={building}
-        count={count}
-        isBase={isBase}
-        isExpanded={isExpanded}
-        bodyId={bodyId}
-        onToggle={onToggleExpanded}
-      />
-      {isExpanded ? (
-        <div id={bodyId} className="flex flex-col gap-4 border-t p-4">
-          {mediaTypes.map((type) => (
-            <FloorGroup
-              key={type.id}
-              building={building}
-              type={type}
-              floors={floors}
-              onChange={onFloorsChange}
-            />
-          ))}
-          {building.specialAccesses.length > 0 ? (
-            <SpecialGroup
-              building={building}
-              specials={specials}
-              onChange={onSpecialsChange}
-            />
-          ) : null}
+    <section className="rounded-xl border bg-card p-3">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <h3 className="truncate text-sm font-semibold">{building.name}</h3>
+          {isBase ? <Badge variant="info">Edificio base</Badge> : null}
         </div>
-      ) : null}
+        <span className="shrink-0 text-xs text-muted-foreground">
+          {countLabel(count)}
+        </span>
+      </div>
+      <div className="flex flex-col gap-3">
+        {mediaTypes.map((type) => (
+          <FloorGroup
+            key={type.id}
+            building={building}
+            type={type}
+            floors={floors}
+            onChange={onFloorsChange}
+          />
+        ))}
+        {building.specialAccesses.length > 0 ? (
+          <SpecialGroup
+            building={building}
+            specials={specials}
+            onChange={onSpecialsChange}
+          />
+        ) : null}
+      </div>
     </section>
   )
 }

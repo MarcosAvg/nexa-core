@@ -13,13 +13,18 @@ import {
 import {
   accessBuildings,
   accessSummary,
-  initialExpandedBuildingIds,
+  clearBuildingAccess,
+  initialActiveBuildingIds,
   initialFloorSelection,
   initialSpecialSelection,
+  type AccessBuilding,
   type FloorSelection,
 } from '../domain/person-access'
 import type { PersonAccessOptions, Personnel } from '../schemas'
-import { AccessBuildingSection } from './person-access-building'
+import {
+  AccessBuildingSection,
+  AccessBuildingSelector,
+} from './person-access-building'
 
 function useSaveAccess(
   person: Personnel,
@@ -94,33 +99,29 @@ function AccessDialogFooter({
   )
 }
 
-function BuildingList({
-  options,
-  person,
-  floors,
-  specials,
-  expanded,
-  onToggle,
-  onFloorsChange,
-  onSpecialsChange,
-}: {
+type BuildingListProps = {
   options: PersonAccessOptions
   person: Personnel
+  buildings: AccessBuilding[]
+  active: string[]
   floors: FloorSelection
   specials: string[]
-  expanded: string[]
-  onToggle: (buildingId: string) => void
+  onToggle: (building: AccessBuilding) => void
   onFloorsChange: (next: FloorSelection) => void
   onSpecialsChange: (next: string[]) => void
+}
+
+function ActiveBuildingCards({
+  options,
+  person,
+  buildings,
+  floors,
+  specials,
+  onFloorsChange,
+  onSpecialsChange,
+}: Omit<BuildingListProps, 'active' | 'onToggle' | 'buildings'> & {
+  buildings: AccessBuilding[]
 }) {
-  const buildings = accessBuildings(options)
-  if (buildings.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        No hay edificios con ubicaciones configurables.
-      </p>
-    )
-  }
   return (
     <div className="flex flex-col gap-3">
       {buildings.map((building) => (
@@ -131,12 +132,61 @@ function BuildingList({
           floors={floors}
           specials={specials}
           isBase={building.id === person.buildingId}
-          isExpanded={expanded.includes(building.id)}
-          onToggleExpanded={() => onToggle(building.id)}
           onFloorsChange={onFloorsChange}
           onSpecialsChange={onSpecialsChange}
         />
       ))}
+    </div>
+  )
+}
+
+function BuildingList({
+  options,
+  person,
+  buildings,
+  active,
+  floors,
+  specials,
+  onToggle,
+  onFloorsChange,
+  onSpecialsChange,
+}: BuildingListProps) {
+  if (buildings.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        No hay edificios con ubicaciones configurables.
+      </p>
+    )
+  }
+  const activeBuildings = buildings.filter((building) =>
+    active.includes(building.id),
+  )
+  return (
+    <div className="flex flex-col gap-3">
+      <AccessBuildingSelector
+        options={options}
+        buildings={buildings}
+        baseBuildingId={person.buildingId}
+        active={active}
+        floors={floors}
+        specials={specials}
+        onToggle={onToggle}
+      />
+      {activeBuildings.length === 0 ? (
+        <p className="text-xs text-muted-foreground">
+          Selecciona un edificio para configurar sus accesos.
+        </p>
+      ) : (
+        <ActiveBuildingCards
+          options={options}
+          person={person}
+          buildings={activeBuildings}
+          floors={floors}
+          specials={specials}
+          onFloorsChange={onFloorsChange}
+          onSpecialsChange={onSpecialsChange}
+        />
+      )}
     </div>
   )
 }
@@ -156,33 +206,37 @@ function AccessDialogContent({
   const [specials, setSpecials] = useState(() =>
     initialSpecialSelection(person.specialAccesses),
   )
-  const [expanded, setExpanded] = useState<string[]>(() =>
-    initialExpandedBuildingIds(options, floors, specials),
+  const [active, setActive] = useState<string[]>(() =>
+    initialActiveBuildingIds(options, floors, specials),
   )
   const mutation = useSaveAccess(person, floors, specials, onClose)
+  const buildings = accessBuildings(options)
   const summary = accessSummary(options, floors, specials)
 
-  const toggleExpanded = (buildingId: string) => {
-    setExpanded((current) =>
-      current.includes(buildingId)
-        ? current.filter((id) => id !== buildingId)
-        : [...current, buildingId],
-    )
+  const toggleBuilding = (building: AccessBuilding) => {
+    if (!active.includes(building.id)) {
+      setActive((current) => [...current, building.id])
+      return
+    }
+    const cleared = clearBuildingAccess(options, building, floors, specials)
+    setFloors(cleared.floors)
+    setSpecials(cleared.specials)
+    setActive((current) => current.filter((id) => id !== building.id))
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        Elige las ubicaciones autorizadas por edificio. Los pisos se habilitan
-        con un medio entregado de su tipo.
+        Marca los edificios con acceso y elige sus ubicaciones.
       </p>
       <BuildingList
         options={options}
         person={person}
+        buildings={buildings}
+        active={active}
         floors={floors}
         specials={specials}
-        expanded={expanded}
-        onToggle={toggleExpanded}
+        onToggle={toggleBuilding}
         onFloorsChange={setFloors}
         onSpecialsChange={setSpecials}
       />

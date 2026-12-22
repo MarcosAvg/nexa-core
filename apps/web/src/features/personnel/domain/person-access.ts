@@ -89,13 +89,12 @@ export function selectedCountForBuilding(
   return selectedFloors.size + specialCount
 }
 
-export function initialExpandedBuildingIds(
+export function initialActiveBuildingIds(
   options: PersonAccessOptions,
   floors: FloorSelection,
   specials: string[],
 ): string[] {
-  const buildings = accessBuildings(options)
-  const withSelection = buildings
+  return accessBuildings(options)
     .filter(
       (building) =>
         selectedCountForBuilding(
@@ -106,8 +105,24 @@ export function initialExpandedBuildingIds(
         ) > 0,
     )
     .map((building) => building.id)
-  if (withSelection.length > 0) return withSelection
-  return buildings[0] ? [buildings[0].id] : []
+}
+
+export function clearBuildingAccess(
+  options: PersonAccessOptions,
+  building: AccessBuilding,
+  floors: FloorSelection,
+  specials: string[],
+) {
+  const floorIds = building.floors.map((floor) => floor.id)
+  let nextFloors = floors
+  for (const type of mediaTypesForBuilding(options, building)) {
+    nextFloors = setTypeFloors(nextFloors, type.id, floorIds, false)
+  }
+  const specialIds = building.specialAccesses.map((special) => special.id)
+  return {
+    floors: nextFloors,
+    specials: setSelectedIds(specials, specialIds, false),
+  }
 }
 
 export function accessSummary(
