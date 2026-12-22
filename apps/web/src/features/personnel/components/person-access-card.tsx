@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { Building2, Shield } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 
-import { PanelSection } from '@/components/shared/panel-kit'
+import { InfoBlock } from '@/components/shared/panel-kit'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -97,6 +98,32 @@ function AccessContent({ person }: { person: Personnel }) {
   )
 }
 
+function EmbeddedAccess({
+  person,
+  editButton,
+}: {
+  person: Personnel
+  editButton: ReactNode
+}) {
+  return (
+    <>
+      <InfoBlock
+        title="Pisos asignados"
+        icon={<Building2 aria-hidden="true" className="size-3.5" />}
+        action={editButton}
+      >
+        <FloorGroups person={person} />
+      </InfoBlock>
+      <InfoBlock
+        title="Accesos especiales"
+        icon={<Shield aria-hidden="true" className="size-3.5" />}
+      >
+        <SpecialGroups person={person} />
+      </InfoBlock>
+    </>
+  )
+}
+
 export function PersonAccessCard({
   person,
   embedded = false,
@@ -120,9 +147,7 @@ export function PersonAccessCard({
   return (
     <>
       {embedded ? (
-        <PanelSection title="Accesos autorizados" action={editButton}>
-          <AccessContent person={person} />
-        </PanelSection>
+        <EmbeddedAccess person={person} editButton={editButton} />
       ) : (
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">

@@ -4,12 +4,13 @@ import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
+import { fetchSignedDocuments, type SignedDocument } from '@/features/documents'
 import {
   fetchLocationNodes,
   fetchOrganizationalUnits,
   type LocationNode,
 } from '@/features/structure'
-import { personnelKeys, structureKeys } from '@/lib/query-keys'
+import { documentKeys, personnelKeys, structureKeys } from '@/lib/query-keys'
 import {
   blockPerson,
   fetchPerson,
@@ -64,12 +65,22 @@ function useDetailData(id: string) {
     queryKey: structureKeys.locationNodes,
     queryFn: fetchLocationNodes,
   })
+  const documents = useQuery({
+    queryKey: documentKeys.person(id),
+    queryFn: () => fetchSignedDocuments({ personId: id }),
+  })
   return {
     person,
     media,
     units,
     nodes,
-    error: person.error ?? media.error ?? units.error ?? nodes.error,
+    documents,
+    error:
+      person.error ??
+      media.error ??
+      units.error ??
+      nodes.error ??
+      documents.error,
   }
 }
 
@@ -189,6 +200,7 @@ function PageView({
 function PanelBranch({
   person,
   media,
+  documents,
   nodes,
   units,
   actionProps,
@@ -197,6 +209,7 @@ function PanelBranch({
 }: {
   person: Personnel
   media: PersonMedia[]
+  documents: SignedDocument[]
   nodes: LocationNode[]
   units: Parameters<typeof DetailDataCard>[0]['units']
   actionProps: DetailActionProps
@@ -206,6 +219,7 @@ function PanelBranch({
   return (
     <PersonnelPanelView
       person={person}
+      documents={documents}
       mediaSection={
         <MediaSection
           person={person}
@@ -236,7 +250,7 @@ export function PersonnelDetailPage({
 }) {
   const [showForm, setShowForm] = useState(false)
   const [showTerminate, setShowTerminate] = useState(false)
-  const { person, media, units, nodes, error } = useDetailData(id)
+  const { person, media, documents, units, nodes, error } = useDetailData(id)
   const mutation = useStatusMutation(id, () => setShowTerminate(false))
 
   if (error) return <ErrorAlert error={error} />
@@ -256,6 +270,7 @@ export function PersonnelDetailPage({
   const shared = {
     person: data,
     media: media.data ?? [],
+    documents: documents.data ?? [],
     nodes: nodeList,
     units: unitList,
     actionProps,

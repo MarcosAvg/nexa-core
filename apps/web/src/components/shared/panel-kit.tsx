@@ -8,10 +8,12 @@ import { cn } from '@/lib/utils'
 export function PanelSection({
   title,
   action,
+  framed = true,
   children,
 }: {
   title: string
   action?: ReactNode
+  framed?: boolean
   children: ReactNode
 }) {
   return (
@@ -22,8 +24,58 @@ export function PanelSection({
         </h3>
         {action}
       </div>
-      <div className="rounded-xl border bg-card/60 p-4">{children}</div>
+      {framed ? (
+        <div className="rounded-xl border bg-card/60 p-4">{children}</div>
+      ) : (
+        children
+      )}
     </section>
+  )
+}
+
+export function InfoCard({
+  title,
+  children,
+}: {
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <section className="rounded-xl border bg-muted/30 p-4">
+      <h3 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+        {title}
+      </h3>
+      <div className="mt-4 flex flex-col gap-4">{children}</div>
+    </section>
+  )
+}
+
+export function InfoBlock({
+  title,
+  icon,
+  action,
+  bordered = true,
+  children,
+}: {
+  title: string
+  icon?: ReactNode
+  action?: ReactNode
+  bordered?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div className={cn('flex flex-col gap-2', bordered && 'border-t pt-3')}>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          {icon}
+          <span className="text-xs font-semibold tracking-wider uppercase">
+            {title}
+          </span>
+        </div>
+        {action}
+      </div>
+      {children}
+    </div>
   )
 }
 

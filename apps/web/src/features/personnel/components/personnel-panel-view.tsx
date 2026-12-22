@@ -1,13 +1,24 @@
-import { Lock, LockOpen, Pencil, RotateCcw, UserX } from 'lucide-react'
+import {
+  Building2,
+  Clock,
+  Lock,
+  LockOpen,
+  Pencil,
+  RotateCcw,
+  UserX,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { DetailPanel } from '@/components/shared/detail-panel'
 import {
   DetailRow,
+  InfoBlock,
+  InfoCard,
   PanelSection,
   QuickAction,
   QuickActionGrid,
 } from '@/components/shared/panel-kit'
+import { SignedDocumentsPanel, type SignedDocument } from '@/features/documents'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
 import { dayLabels } from '../domain/labels'
 import type { Personnel } from '../schemas'
@@ -74,7 +85,7 @@ function PanelQuickActions({
   )
 }
 
-function GeneralInfo({
+function GeneralRows({
   person,
   units,
 }: {
@@ -83,38 +94,46 @@ function GeneralInfo({
 }) {
   const unit = units.find((item) => item.id === person.organizationalUnitId)
   return (
-    <PanelSection title="Información general">
-      <div className="flex flex-col divide-y">
-        <DetailRow
-          label="No. Empleado"
-          value={person.employeeNumber ?? '—'}
-          copyValue={person.employeeNumber ?? undefined}
-        />
-        <DetailRow
-          label="Unidad"
-          value={unit?.name ?? '—'}
-          copyValue={unit?.name}
-        />
-        <DetailRow
-          label="Área / Equipo"
-          value={person.areaTeam}
-          copyValue={person.areaTeam}
-        />
-        <DetailRow
-          label="Puesto / Función"
-          value={person.position}
-          copyValue={person.position}
-        />
-        <DetailRow
-          label="Cuenta vinculada"
-          value={person.userId ? 'Sí' : 'Sin cuenta'}
-        />
-      </div>
-    </PanelSection>
+    <div className="flex flex-col divide-y">
+      <DetailRow
+        label="Nombres"
+        value={person.firstName}
+        copyValue={person.firstName}
+      />
+      <DetailRow
+        label="Apellidos"
+        value={person.lastName}
+        copyValue={person.lastName}
+      />
+      <DetailRow
+        label="No. Empleado"
+        value={person.employeeNumber ?? '—'}
+        copyValue={person.employeeNumber ?? undefined}
+      />
+      <DetailRow
+        label="Unidad"
+        value={unit?.name ?? '—'}
+        copyValue={unit?.name}
+      />
+      <DetailRow
+        label="Área / Equipo"
+        value={person.areaTeam}
+        copyValue={person.areaTeam}
+      />
+      <DetailRow
+        label="Puesto / Función"
+        value={person.position}
+        copyValue={person.position}
+      />
+      <DetailRow
+        label="Cuenta vinculada"
+        value={person.userId ? 'Sí' : 'Sin cuenta'}
+      />
+    </div>
   )
 }
 
-function LocationAndSchedule({
+function LocationBlock({
   person,
   nodes,
 }: {
@@ -123,33 +142,38 @@ function LocationAndSchedule({
 }) {
   const building = nodes.find((node) => node.id === person.buildingId)
   const floor = nodes.find((node) => node.id === person.baseFloorId)
+  return (
+    <InfoBlock
+      title="Ubicación"
+      icon={<Building2 aria-hidden="true" className="size-3.5" />}
+    >
+      <p className="text-sm font-medium">
+        {building?.name ?? '—'} · {floor?.name ?? '—'}
+      </p>
+    </InfoBlock>
+  )
+}
+
+function ScheduleBlock({ person }: { person: Personnel }) {
   const days = person.scheduleDays
     .map((day) => dayLabels[day] ?? day)
     .join(', ')
   return (
-    <>
-      <PanelSection title="Ubicación">
-        <div className="flex flex-col divide-y">
-          <DetailRow label="Edificio" value={building?.name ?? '—'} />
-          <DetailRow label="Piso base" value={floor?.name ?? '—'} />
-        </div>
-      </PanelSection>
-      <PanelSection title="Horario">
-        <div className="flex flex-col divide-y">
-          <DetailRow label="Días" value={days} />
-          <DetailRow
-            label="Horario"
-            value={`${person.scheduleStartTime} a ${person.scheduleEndTime}`}
-          />
-        </div>
-      </PanelSection>
-    </>
+    <InfoBlock
+      title="Horario"
+      icon={<Clock aria-hidden="true" className="size-3.5" />}
+    >
+      <p className="text-sm font-medium">
+        {days}: {person.scheduleStartTime} - {person.scheduleEndTime}
+      </p>
+    </InfoBlock>
   )
 }
 
 export function PersonnelPanelView({
   person,
   mediaSection,
+  documents,
   nodes,
   units,
   actionProps,
@@ -157,6 +181,7 @@ export function PersonnelPanelView({
 }: {
   person: Personnel
   mediaSection: ReactNode
+  documents: SignedDocument[]
   nodes: LocationNode[]
   units: OrganizationalUnit[]
   actionProps: PersonnelPanelActionProps
@@ -170,22 +195,24 @@ export function PersonnelPanelView({
       onClose={onClose}
     >
       <div className="flex flex-col gap-6">
-        <PanelSection title="Resumen">
-          <div className="flex flex-col gap-4">
+        <InfoCard title="Información general">
+          <GeneralRows person={person} units={units} />
+          <LocationBlock person={person} nodes={nodes} />
+          <PersonAccessCard person={person} embedded />
+          <ScheduleBlock person={person} />
+          <InfoBlock title="Estado">
             <PersonnelBadges person={person} />
-            <PanelQuickActions actionProps={actionProps} />
-          </div>
+          </InfoBlock>
+        </InfoCard>
+        <PanelSection title="Acciones rápidas" framed={false}>
+          <PanelQuickActions actionProps={actionProps} />
         </PanelSection>
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
-          <div className="flex flex-col gap-6">
-            <PersonAccessCard person={person} embedded />
-            {mediaSection}
-          </div>
-          <div className="flex flex-col gap-6">
-            <GeneralInfo person={person} units={units} />
-            <LocationAndSchedule person={person} nodes={nodes} />
-          </div>
-        </div>
+        {mediaSection}
+        <SignedDocumentsPanel
+          title="Historial de responsivas"
+          documents={documents}
+          emptyText="No hay responsivas firmadas registradas."
+        />
       </div>
     </DetailPanel>
   )

@@ -30,6 +30,7 @@ export const mediaKeys = {
 export const documentKeys = {
   templates: ['documents', 'templates'] as const,
   signed: (mediaId: string) => ['documents', 'signed', mediaId] as const,
+  person: (personId: string) => ['documents', 'person', personId] as const,
 }
 
 export const personnelKeys = {

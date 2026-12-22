@@ -2,9 +2,14 @@ import type { ReactNode } from 'react'
 
 import { DetailPanel } from '@/components/shared/detail-panel'
 import { ErrorAlert } from '@/components/shared/error-alert'
-import { DetailRow, PanelSection } from '@/components/shared/panel-kit'
+import {
+  DetailRow,
+  InfoBlock,
+  InfoCard,
+  PanelSection,
+} from '@/components/shared/panel-kit'
 import { StatusBadge } from '@/components/shared/status-badge'
-import type { SignedDocument } from '@/features/documents'
+import { SignedDocumentsPanel, type SignedDocument } from '@/features/documents'
 import type { Building } from '@/features/structure'
 import { endReasonLabels, mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
@@ -20,7 +25,6 @@ import {
   MediaInfoCard,
 } from './media-detail-sections'
 import { MediaMobileActions } from './media-mobile-actions'
-import { MediaPanelDocuments } from './media-panel-documents'
 
 type BodyProps = {
   media: Media
@@ -41,48 +45,46 @@ function MediaBody({ media, assignments, documents, buildings }: BodyProps) {
   )
 }
 
-function MediaPanelInfo({
+function MediaGeneralRows({
   media,
   buildings,
-}: Omit<BodyProps, 'assignments' | 'documents'>) {
+}: {
+  media: Media
+  buildings: Building[]
+}) {
   const names = new Map(buildings.map((item) => [item.id, item.name]))
   const buildingsText =
     media.typeBuildingIds.length === 0
       ? 'Sin edificios configurados'
       : media.typeBuildingIds.map((id) => names.get(id) ?? id).join(', ')
   return (
-    <PanelSection title="Información del medio">
-      <div className="flex flex-col divide-y">
-        <DetailRow label="Tipo" value={media.mediaTypeName} />
-        <DetailRow
-          label="Folio"
-          value={media.identifier ?? 'Sin folio'}
-          copyValue={media.identifier ?? undefined}
-        />
-        <DetailRow label="Edificios del tipo" value={buildingsText} />
-        <DetailRow
-          label="Habilita pisos"
-          value={media.hasFloors ? 'Sí' : 'No'}
-        />
-        <DetailRow
-          label="Requiere programación"
-          value={media.requiresProgramming ? 'Sí' : 'No'}
-        />
-        <DetailRow
-          label="Requiere responsiva"
-          value={media.requiresResponsiva ? 'Sí' : 'No'}
-        />
-        <DetailRow
-          label="Requiere folio"
-          value={media.requiresIdentifier ? 'Sí' : 'No'}
-        />
-        <DetailRow label="Notas" value={media.notes ?? '—'} />
-      </div>
-    </PanelSection>
+    <div className="flex flex-col divide-y">
+      <DetailRow label="Tipo" value={media.mediaTypeName} />
+      <DetailRow
+        label="Folio"
+        value={media.identifier ?? 'Sin folio'}
+        copyValue={media.identifier ?? undefined}
+      />
+      <DetailRow label="Edificios del tipo" value={buildingsText} />
+      <DetailRow label="Habilita pisos" value={media.hasFloors ? 'Sí' : 'No'} />
+      <DetailRow
+        label="Requiere programación"
+        value={media.requiresProgramming ? 'Sí' : 'No'}
+      />
+      <DetailRow
+        label="Requiere responsiva"
+        value={media.requiresResponsiva ? 'Sí' : 'No'}
+      />
+      <DetailRow
+        label="Requiere folio"
+        value={media.requiresIdentifier ? 'Sí' : 'No'}
+      />
+      <DetailRow label="Notas" value={media.notes ?? '—'} />
+    </div>
   )
 }
 
-function MediaPanelAssignment({
+function CurrentAssignment({
   items,
   requiresProgramming,
 }: {
@@ -91,7 +93,7 @@ function MediaPanelAssignment({
 }) {
   const active = items.find((item) => item.endedAt === null)
   return (
-    <PanelSection title="Asignación actual">
+    <InfoBlock title="Asignación actual">
       {active ? (
         <div className="flex flex-col divide-y">
           <DetailRow label="Persona" value={active.personName} />
@@ -112,17 +114,19 @@ function MediaPanelAssignment({
       ) : (
         <p className="text-sm text-muted-foreground">Sin asignación activa.</p>
       )}
-    </PanelSection>
+    </InfoBlock>
   )
 }
 
 function MediaHistory({ items }: { items: AssignmentHistory[] }) {
   return (
-    <PanelSection title="Historial de asignaciones">
+    <PanelSection title="Asignaciones" framed={false}>
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Sin asignaciones.</p>
+        <div className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">
+          Sin asignaciones registradas.
+        </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-xl border bg-card p-4">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted-foreground">
               <tr>
@@ -169,34 +173,36 @@ function MediaPanelBody({
 }: BodyProps & { actionProps: MediaDetailActionsProps }) {
   return (
     <div className="flex flex-col gap-6">
-      <PanelSection title="Resumen">
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge tone={mediaStatusTone(media.status)}>
-            {mediaStatusLabels[media.status] ?? media.status}
-          </StatusBadge>
-          {media.assignedPersonName ? (
-            <span className="text-sm text-muted-foreground">
-              Asignado a {media.assignedPersonName}
-            </span>
-          ) : null}
+      <InfoCard title="Información general">
+        <MediaGeneralRows media={media} buildings={buildings} />
+        <CurrentAssignment
+          items={assignments}
+          requiresProgramming={media.requiresProgramming}
+        />
+        <InfoBlock title="Estado">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge tone={mediaStatusTone(media.status)}>
+              {mediaStatusLabels[media.status] ?? media.status}
+            </StatusBadge>
+            {media.assignedPersonName ? (
+              <span className="text-sm text-muted-foreground">
+                Asignado a {media.assignedPersonName}
+              </span>
+            ) : null}
+          </div>
+        </InfoBlock>
+      </InfoCard>
+      <PanelSection title="Acciones rápidas" framed={false}>
+        <div className="rounded-xl border bg-muted/30 p-2">
+          <MediaActionButtons {...actionProps} />
         </div>
       </PanelSection>
-      <PanelSection title="Acciones">
-        <MediaActionButtons {...actionProps} />
-      </PanelSection>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="flex flex-col gap-6">
-          <MediaPanelInfo media={media} buildings={buildings} />
-          <MediaPanelAssignment
-            items={assignments}
-            requiresProgramming={media.requiresProgramming}
-          />
-          <MediaHistory items={assignments} />
-        </div>
-        <div className="flex flex-col gap-6">
-          <MediaPanelDocuments documents={documents} />
-        </div>
-      </div>
+      <MediaHistory items={assignments} />
+      <SignedDocumentsPanel
+        title="Historial de responsivas"
+        documents={documents}
+        emptyText="No hay responsivas firmadas registradas."
+      />
     </div>
   )
 }

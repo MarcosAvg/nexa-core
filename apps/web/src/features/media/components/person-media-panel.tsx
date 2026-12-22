@@ -97,6 +97,7 @@ function PersonMediaCardShell({
     return (
       <PanelSection
         title="Medios"
+        framed={false}
         action={<AssignButton canAssign={canAssign} onAssign={onAssign} />}
       >
         {children}
