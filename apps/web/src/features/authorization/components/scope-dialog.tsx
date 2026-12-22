@@ -3,6 +3,9 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { ButtonGrid } from '@/components/shared/button-grid'
+import { FormSection } from '@/components/shared/form-section'
+import { LoadingList } from '@/components/shared/loading-list'
 import { Modal } from '@/components/shared/modal'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -38,21 +41,32 @@ function ScopeEditor({
   return (
     <div className="flex flex-col gap-4">
       {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
-      <ScopeSelector entries={entries} onChange={setEntries} />
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onClose}>
+      <FormSection
+        title="Nodos y unidades autorizados"
+        description="El alcance delimita qué recursos puede gestionar la cuenta."
+      >
+        <ScopeSelector entries={entries} onChange={setEntries} />
+      </FormSection>
+      <ButtonGrid columns={canManage ? 2 : 1} className="lg:justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          onClick={onClose}
+        >
           {canManage ? 'Cancelar' : 'Cerrar'}
         </Button>
         {canManage ? (
           <Button
             type="button"
+            className="min-h-11"
             disabled={mutation.isPending}
             onClick={() => mutation.mutate(entries)}
           >
             {mutation.isPending ? 'Guardando…' : 'Guardar alcance'}
           </Button>
         ) : null}
-      </div>
+      </ButtonGrid>
     </div>
   )
 }
@@ -86,11 +100,7 @@ function ScopeDialogBody({
         </Alert>
       ) : null}
       {scopeQuery.error ? <ErrorAlert error={scopeQuery.error} /> : null}
-      {scopeQuery.isLoading ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando alcance…
-        </p>
-      ) : null}
+      {scopeQuery.isLoading ? <LoadingList rows={2} /> : null}
       {user && scopeQuery.data ? (
         <ScopeEditor
           key={user.id}

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { PageHeader } from '@/components/shared/page-header'
+import { StatusBadge } from '@/components/shared/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,6 +21,7 @@ import {
 } from '@/features/documents'
 import { apiErrorMessage } from '@/lib/api-error'
 import { endReasonLabels, mediaStatusLabels } from '../domain/labels'
+import { mediaStatusTone } from '../domain/tone'
 import {
   mediaSearchSchema,
   type AssignmentHistory,
@@ -102,9 +104,19 @@ export function MediaDetailHeader(props: MediaDetailActionsProps) {
       </Link>
       <PageHeader
         title={media.identifier ?? 'Medio sin folio'}
-        description={`${media.mediaTypeName} · ${mediaStatusLabels[media.status] ?? media.status}`}
-        actions={<MediaActionButtons {...props} />}
-      />
+        description={media.mediaTypeName}
+        actions={
+          <div className="hidden lg:block">
+            <MediaActionButtons {...props} />
+          </div>
+        }
+      >
+        <div className="pt-1">
+          <StatusBadge tone={mediaStatusTone(media.status)}>
+            {mediaStatusLabels[media.status] ?? media.status}
+          </StatusBadge>
+        </div>
+      </PageHeader>
     </div>
   )
 }
@@ -127,9 +139,9 @@ export function MediaInfoCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-2 text-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={media.status === 'delivered' ? 'default' : 'outline'}>
+          <StatusBadge tone={mediaStatusTone(media.status)}>
             {mediaStatusLabels[media.status] ?? media.status}
-          </Badge>
+          </StatusBadge>
           {media.notes ? (
             <span className="text-muted-foreground">{media.notes}</span>
           ) : null}

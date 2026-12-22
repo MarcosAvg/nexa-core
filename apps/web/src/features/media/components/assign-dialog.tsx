@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { ButtonGrid } from '@/components/shared/button-grid'
+import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
@@ -29,6 +31,39 @@ function useAssign(mediaId: string, personId: string, onClose: () => void) {
   return { activePeople, error: peopleQuery.error, mutation }
 }
 
+function AssignFooter({
+  disabled,
+  pending,
+  onCancel,
+  onConfirm,
+}: {
+  disabled: boolean
+  pending: boolean
+  onCancel: () => void
+  onConfirm: () => void
+}) {
+  return (
+    <ButtonGrid columns={2} className="lg:justify-end">
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11"
+        onClick={onCancel}
+      >
+        Cancelar
+      </Button>
+      <Button
+        type="button"
+        className="min-h-11"
+        disabled={disabled || pending}
+        onClick={onConfirm}
+      >
+        {pending ? 'Asignando…' : 'Asignar'}
+      </Button>
+    </ButtonGrid>
+  )
+}
+
 export function AssignDialog({
   open,
   mediaId,
@@ -47,37 +82,33 @@ export function AssignDialog({
   return (
     <Modal open={open} onClose={onClose} title="Asignar medio">
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="assign-person" className="text-sm font-medium">
-            Persona
-          </label>
-          <Select
-            id="assign-person"
-            value={personId}
-            onChange={(event) => setPersonId(event.target.value)}
-          >
-            <option value="">Selecciona una persona activa</option>
-            {activePeople.map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.fullName}
-              </option>
-            ))}
-          </Select>
-        </div>
+        <FormSection title="Asignación">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="assign-person" className="text-sm font-medium">
+              Persona
+            </label>
+            <Select
+              id="assign-person"
+              value={personId}
+              onChange={(event) => setPersonId(event.target.value)}
+            >
+              <option value="">Selecciona una persona activa</option>
+              {activePeople.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.fullName}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </FormSection>
         {error ? <ErrorAlert error={error} /> : null}
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            disabled={!personId || mutation.isPending}
-            onClick={() => mutation.mutate()}
-          >
-            {mutation.isPending ? 'Asignando…' : 'Asignar'}
-          </Button>
-        </div>
+        <AssignFooter
+          disabled={!personId}
+          pending={mutation.isPending}
+          onCancel={onClose}
+          onConfirm={() => mutation.mutate()}
+        />
       </div>
     </Modal>
   )

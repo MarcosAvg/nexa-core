@@ -7,6 +7,8 @@ import { toast } from 'sonner'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
 import { FormField } from '@/components/shared/form-field'
+import { FormSection } from '@/components/shared/form-section'
+import { LoadingList } from '@/components/shared/loading-list'
 import {
   buildingOptions,
   floorsForBuilding,
@@ -96,17 +98,19 @@ function ModificationFieldsForm({
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
       {form.options.error ? <ErrorAlert error={form.options.error} /> : null}
-      <FormField
-        id="ticket-resolve-outcome"
-        label="Resultado"
-        maxLength={200}
-        value={outcome}
-        error={outcomeError || undefined}
-        onChange={(event) => {
-          setOutcome(event.target.value)
-          setOutcomeError('')
-        }}
-      />
+      <FormSection title="Resultado">
+        <FormField
+          id="ticket-resolve-outcome"
+          label="Resultado"
+          maxLength={200}
+          value={outcome}
+          error={outcomeError || undefined}
+          onChange={(event) => {
+            setOutcome(event.target.value)
+            setOutcomeError('')
+          }}
+        />
+      </FormSection>
       <PersonnelFields
         register={form.register}
         errors={form.errors}
@@ -138,13 +142,7 @@ export function TicketModificationResolve({
     queryFn: () => fetchTicketResolveContext(ticket.id),
   })
   if (person.error) return <ErrorAlert error={person.error} />
-  if (person.data === undefined) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Cargando persona…
-      </p>
-    )
-  }
+  if (person.data === undefined) return <LoadingList rows={4} />
   if (!person.data) {
     return (
       <ErrorAlert

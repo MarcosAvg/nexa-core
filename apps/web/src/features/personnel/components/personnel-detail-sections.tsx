@@ -12,12 +12,8 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
-import {
-  accessSituationLabels,
-  administrativeStatusLabels,
-  dayLabels,
-  mediaStatusLabels,
-} from '../domain/labels'
+import { dayLabels, mediaStatusLabels } from '../domain/labels'
+import { PersonnelBadges } from './personnel-badges'
 import {
   personnelSearchSchema,
   type PersonMedia,
@@ -109,9 +105,17 @@ export function DetailHeader(props: ActionProps) {
       </Link>
       <PageHeader
         title={`${person.firstName} ${person.lastName}`}
-        description={`${administrativeStatusLabels[person.administrativeStatus] ?? person.administrativeStatus} · ${accessSituationLabels[person.accessSituation] ?? person.accessSituation}`}
-        actions={<DetailActions {...props} />}
-      />
+        description="Información de la persona, horario y medios activos."
+        actions={
+          <div className="hidden lg:block">
+            <DetailActions {...props} />
+          </div>
+        }
+      >
+        <div className="pt-1">
+          <PersonnelBadges person={person} />
+        </div>
+      </PageHeader>
     </div>
   )
 }
@@ -168,24 +172,7 @@ export function DetailScheduleCard({ person }: { person: Personnel }) {
           Horario: {days} · {person.scheduleStartTime} a{' '}
           {person.scheduleEndTime}
         </p>
-        <div className="flex flex-wrap gap-2">
-          <Badge
-            variant={
-              person.administrativeStatus === 'active' ? 'default' : 'outline'
-            }
-          >
-            {administrativeStatusLabels[person.administrativeStatus] ??
-              person.administrativeStatus}
-          </Badge>
-          <Badge variant="secondary">
-            Acceso:{' '}
-            {accessSituationLabels[person.accessSituation] ??
-              person.accessSituation}
-          </Badge>
-          {person.inProcess ? (
-            <Badge variant="outline">En proceso</Badge>
-          ) : null}
-        </div>
+        <PersonnelBadges person={person} />
       </CardContent>
     </Card>
   )

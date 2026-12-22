@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 
 import { FormActions } from '@/components/shared/form-actions'
+import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import type { LocationNode } from '@/features/structure'
 import { createMedia, updateMedia } from '../api/media-api'
@@ -118,14 +119,18 @@ export function MediaForm({
         className="flex flex-col gap-4"
         onSubmit={handleSubmit((values) => mutation.mutate(values))}
       >
-        <MediaBasicFields register={register} errors={errors} types={types} />
-        {item ? (
-          <p className="text-xs text-muted-foreground">
-            Los permisos de acceso se editan desde el detalle del medio.
-          </p>
-        ) : (
-          <PermissionNodesController control={control} nodes={nodes} />
-        )}
+        <FormSection title="Datos del medio">
+          <MediaBasicFields register={register} errors={errors} types={types} />
+        </FormSection>
+        <FormSection title="Permisos de acceso">
+          {item ? (
+            <p className="text-xs text-muted-foreground">
+              Los permisos de acceso se editan desde el detalle del medio.
+            </p>
+          ) : (
+            <PermissionNodesController control={control} nodes={nodes} />
+          )}
+        </FormSection>
         <FormActions
           error={mutation.error}
           isPending={mutation.isPending}

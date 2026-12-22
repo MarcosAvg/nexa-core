@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import { fetchSignedDocuments, type SignedDocument } from '@/features/documents'
 import { useAuth } from '@/features/auth'
 import { fetchLocationNodes, type LocationNode } from '@/features/structure'
@@ -24,6 +25,7 @@ import {
   MediaInfoCard,
 } from './media-detail-sections'
 import { MediaForm } from './media-form'
+import { MediaMobileActions } from './media-mobile-actions'
 import { PermissionsDialog } from './permissions-dialog'
 import { ResponsivaDialog } from './responsiva-dialog'
 
@@ -193,6 +195,20 @@ function MediaDetailView(props: ViewProps) {
         }
         onRetire={() => dialogs.setShowRetire(true)}
       />
+      <MediaMobileActions
+        media={media}
+        activeAssignment={activeAssignment}
+        canManage={canManage}
+        pending={pending}
+        onEdit={() => dialogs.setShowForm(true)}
+        onPermissions={() => dialogs.setShowPermissions(true)}
+        onAssign={() => dialogs.setShowAssign(true)}
+        onResponsiva={() => dialogs.setShowResponsiva(true)}
+        onReturn={() =>
+          activeAssignment && actions.returnMutation.mutate(activeAssignment.id)
+        }
+        onRetire={() => dialogs.setShowRetire(true)}
+      />
       {actions.returnMutation.error && !dialogs.showRetire ? (
         <ErrorAlert error={actions.returnMutation.error} />
       ) : null}
@@ -215,13 +231,7 @@ export function MediaDetailPage({ id }: { id: string }) {
   const canManage = useAuth().can('media.manage')
   const data = useMediaDetail(id)
   if (data.error) return <ErrorAlert error={data.error} />
-  if (!data.media.data) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Cargando medio…
-      </p>
-    )
-  }
+  if (!data.media.data) return <LoadingList rows={4} />
   return (
     <MediaDetailView
       media={data.media.data}

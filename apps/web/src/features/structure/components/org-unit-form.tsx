@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 
 import { FormActions } from '@/components/shared/form-actions'
+import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { structureKeys } from '@/lib/query-keys'
 import { flattenTree } from '@/lib/tree'
@@ -86,17 +87,21 @@ export function OrgUnitForm({ item, units, types, onClose }: Props) {
         className="flex flex-col gap-4"
         onSubmit={handleSubmit((values) => mutation.mutate(values))}
       >
-        <OrgUnitPrimaryFields
-          register={register}
-          errors={errors}
-          types={types}
-        />
-        <OrgUnitRelationFields
-          register={register}
-          parentOptions={parentOptions}
-          itemId={item?.id}
-          editing={Boolean(item)}
-        />
+        <FormSection title="Datos de la unidad">
+          <OrgUnitPrimaryFields
+            register={register}
+            errors={errors}
+            types={types}
+          />
+        </FormSection>
+        <FormSection title="Jerarquía">
+          <OrgUnitRelationFields
+            register={register}
+            parentOptions={parentOptions}
+            itemId={item?.id}
+            editing={Boolean(item)}
+          />
+        </FormSection>
         <FormActions
           error={mutation.error}
           isPending={mutation.isPending}

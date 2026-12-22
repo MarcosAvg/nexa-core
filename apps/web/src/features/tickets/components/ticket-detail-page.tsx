@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import { ticketsKeys } from '@/lib/query-keys'
 import { fetchTicket } from '../api/tickets-api'
 import { TicketAttachments } from './ticket-attachments'
 import { TicketComments } from './ticket-comments'
 import { TicketDetailHeader, TicketInfoCard } from './ticket-detail-sections'
+import { TicketMobileActionBar } from './ticket-mobile-actions'
 import { TicketTransitionControls } from './ticket-transition-controls'
 
 export function TicketDetailPage({ id }: { id: string }) {
@@ -14,13 +16,7 @@ export function TicketDetailPage({ id }: { id: string }) {
     queryFn: () => fetchTicket(id),
   })
   if (ticket.error) return <ErrorAlert error={ticket.error} />
-  if (!ticket.data) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Cargando tiquete…
-      </p>
-    )
-  }
+  if (!ticket.data) return <LoadingList rows={4} />
   const data = ticket.data
   return (
     <>
@@ -28,6 +24,7 @@ export function TicketDetailPage({ id }: { id: string }) {
         ticket={data}
         actions={<TicketTransitionControls ticket={data} />}
       />
+      <TicketMobileActionBar ticket={data} />
       <TicketInfoCard ticket={data} />
       <div className="grid gap-4 lg:grid-cols-2">
         <TicketComments ticket={data} />

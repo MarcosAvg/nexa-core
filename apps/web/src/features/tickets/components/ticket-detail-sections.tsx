@@ -3,8 +3,8 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { PageHeader } from '@/components/shared/page-header'
+import { StatusBadge } from '@/components/shared/status-badge'
 import { useAuth } from '@/features/auth'
-import { Badge } from '@/components/ui/badge'
 import {
   Card,
   CardContent,
@@ -17,6 +17,7 @@ import {
   ticketStatusLabels,
   ticketTypeLabels,
 } from '../domain/labels'
+import { ticketStatusTone } from '../domain/tone'
 import { ticketSearchSchema, type Ticket } from '../schemas'
 
 const emptySearch = ticketSearchSchema.parse({})
@@ -40,17 +41,19 @@ export function TicketDetailHeader({
       </Link>
       <PageHeader
         title={`Tiquete · ${ticketTypeLabels[ticket.type] ?? ticket.type}`}
-        description={`${ticketStatusLabels[ticket.status] ?? ticket.status} · Actualizado ${formatDateTime(ticket.updatedAt)}`}
-        actions={actions}
-      />
+        description={`Actualizado ${formatDateTime(ticket.updatedAt)}`}
+        actions={
+          actions ? <div className="hidden lg:block">{actions}</div> : undefined
+        }
+      >
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <StatusBadge tone={ticketStatusTone(ticket.status)}>
+            {ticketStatusLabels[ticket.status] ?? ticket.status}
+          </StatusBadge>
+        </div>
+      </PageHeader>
     </div>
   )
-}
-
-function statusVariant(status: string) {
-  if (status === 'resolved') return 'default'
-  if (['rejected', 'cancelled'].includes(status)) return 'destructive'
-  return 'outline'
 }
 
 function RequestDataBlock({ data }: { data: Record<string, unknown> }) {
@@ -122,9 +125,9 @@ function TicketIdentityFields({ ticket }: { ticket: Ticket }) {
     <>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-muted-foreground">Estado:</span>
-        <Badge variant={statusVariant(ticket.status)}>
+        <StatusBadge tone={ticketStatusTone(ticket.status)}>
           {ticketStatusLabels[ticket.status] ?? ticket.status}
-        </Badge>
+        </StatusBadge>
       </div>
       <p>
         <span className="text-muted-foreground">Tipo:</span>{' '}

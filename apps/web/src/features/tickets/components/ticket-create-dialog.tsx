@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { Select } from '@/components/ui/select'
 import { ticketTypeLabels } from '../domain/labels'
@@ -12,27 +13,29 @@ export function TicketCreateDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal open onClose={onClose} title="Nuevo tiquete">
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="ticket-type" className="text-sm font-medium">
-            Tipo de tiquete
-          </label>
-          <Select
-            id="ticket-type"
-            value={type}
-            onChange={(event) => {
-              const next = TICKET_TYPES.find(
-                (item) => item === event.target.value,
-              )
-              if (next) setType(next)
-            }}
-          >
-            {TICKET_TYPES.map((item) => (
-              <option key={item} value={item}>
-                {ticketTypeLabels[item] ?? item}
-              </option>
-            ))}
-          </Select>
-        </div>
+        <FormSection title="Tipo de tiquete">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="ticket-type" className="text-sm font-medium">
+              Tipo de tiquete
+            </label>
+            <Select
+              id="ticket-type"
+              value={type}
+              onChange={(event) => {
+                const next = TICKET_TYPES.find(
+                  (item) => item === event.target.value,
+                )
+                if (next) setType(next)
+              }}
+            >
+              {TICKET_TYPES.map((item) => (
+                <option key={item} value={item}>
+                  {ticketTypeLabels[item] ?? item}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </FormSection>
         {type === 'creation' ? (
           <TicketCreationForm key="creation" onClose={onClose} />
         ) : (

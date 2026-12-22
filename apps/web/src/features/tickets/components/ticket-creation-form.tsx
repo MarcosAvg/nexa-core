@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
+import { FormSection } from '@/components/shared/form-section'
 import { Textarea } from '@/components/ui/textarea'
 import {
   buildingOptions,
@@ -77,17 +78,19 @@ export function TicketCreationForm({ onClose }: { onClose: () => void }) {
       onSubmit={form.handleSubmit((values) => form.mutation.mutate(values))}
     >
       {form.options.error ? <ErrorAlert error={form.options.error} /> : null}
-      <div className="flex flex-col gap-2">
-        <label htmlFor="ticket-description" className="text-sm font-medium">
-          Descripción (opcional)
-        </label>
-        <Textarea
-          id="ticket-description"
-          maxLength={4000}
-          value={form.description}
-          onChange={(event) => form.setDescription(event.target.value)}
-        />
-      </div>
+      <FormSection title="Solicitud">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="ticket-description" className="text-sm font-medium">
+            Descripción (opcional)
+          </label>
+          <Textarea
+            id="ticket-description"
+            maxLength={4000}
+            value={form.description}
+            onChange={(event) => form.setDescription(event.target.value)}
+          />
+        </div>
+      </FormSection>
       <PersonnelFields
         register={form.register}
         errors={form.errors}

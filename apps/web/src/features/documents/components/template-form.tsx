@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 
 import { FormActions } from '@/components/shared/form-actions'
+import { FormSection } from '@/components/shared/form-section'
 import { FormField } from '@/components/shared/form-field'
 import { Modal } from '@/components/shared/modal'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -53,7 +54,10 @@ function TemplateFields({
   editing: boolean
 }) {
   return (
-    <>
+    <FormSection
+      title="Contenido de la plantilla"
+      description="Texto legal versionado que se congela en cada responsiva."
+    >
       <FormField
         id="template-name"
         label="Nombre"
@@ -80,7 +84,7 @@ function TemplateFields({
           <label htmlFor="template-active">Plantilla activa</label>
         </div>
       ) : null}
-    </>
+    </FormSection>
   )
 }
 

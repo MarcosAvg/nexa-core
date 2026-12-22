@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,7 +21,10 @@ import type { TicketDetail } from '../schemas'
 function CommentList({ ticket }: { ticket: TicketDetail }) {
   if (ticket.comments.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">Sin comentarios todavía.</p>
+      <EmptyState
+        title="Sin comentarios"
+        description="Aún no hay respuestas en este tiquete."
+      />
     )
   }
   return (
@@ -77,6 +81,7 @@ export function TicketComments({ ticket }: { ticket: TicketDetail }) {
         <div className="flex justify-end">
           <Button
             type="button"
+            className="min-h-11"
             disabled={!body.trim() || mutation.isPending}
             onClick={() => mutation.mutate()}
           >

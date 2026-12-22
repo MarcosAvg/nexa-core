@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { FormActions } from '@/components/shared/form-actions'
+import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import {
   createUser,
@@ -106,17 +107,21 @@ export function UserForm({
         className="flex flex-col gap-4"
         onSubmit={handleSubmit((values) => mutation.mutate(values))}
       >
-        <UserCredentialsFields
-          register={register}
-          errors={errors}
-          isEditing={Boolean(user)}
-        />
-        <UserAccessFields
-          register={register}
-          errors={errors}
-          roles={roles}
-          isEditing={Boolean(user)}
-        />
+        <FormSection title="Credenciales">
+          <UserCredentialsFields
+            register={register}
+            errors={errors}
+            isEditing={Boolean(user)}
+          />
+        </FormSection>
+        <FormSection title="Rol y alcance">
+          <UserAccessFields
+            register={register}
+            errors={errors}
+            roles={roles}
+            isEditing={Boolean(user)}
+          />
+        </FormSection>
         <FormActions
           error={mutation.error}
           isPending={mutation.isPending}

@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
 import { FormField } from '@/components/shared/form-field'
+import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { Select } from '@/components/ui/select'
 import { ticketsKeys } from '@/lib/query-keys'
@@ -149,26 +150,28 @@ function SimpleResolveFields({
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={form.submit}>
       {form.loadError ? <ErrorAlert error={form.loadError} /> : null}
-      <FormField
-        id="ticket-resolve-outcome"
-        label="Resultado"
-        error={form.errors.outcome?.message}
-        {...form.register('outcome')}
-      />
-      {ticket.type === 'termination' ? (
-        <TerminationField
-          register={form.register}
-          error={form.errors.mediaAction?.message}
+      <FormSection title="Resolución">
+        <FormField
+          id="ticket-resolve-outcome"
+          label="Resultado"
+          error={form.errors.outcome?.message}
+          {...form.register('outcome')}
         />
-      ) : null}
-      {form.needsMedia ? (
-        <MediaSelect
-          ticket={ticket}
-          register={form.register}
-          media={form.media}
-          error={form.errors.replacementMediaId?.message}
-        />
-      ) : null}
+        {ticket.type === 'termination' ? (
+          <TerminationField
+            register={form.register}
+            error={form.errors.mediaAction?.message}
+          />
+        ) : null}
+        {form.needsMedia ? (
+          <MediaSelect
+            ticket={ticket}
+            register={form.register}
+            media={form.media}
+            error={form.errors.replacementMediaId?.message}
+          />
+        ) : null}
+      </FormSection>
       <FormActions
         error={form.mutation.error}
         isPending={form.mutation.isPending}

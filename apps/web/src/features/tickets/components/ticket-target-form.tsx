@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
+import { FormSection } from '@/components/shared/form-section'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { mediaStatusLabels } from '@/features/media'
@@ -146,23 +147,25 @@ export function TicketTargetForm({
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={form.submit}>
       {form.options.error ? <ErrorAlert error={form.options.error} /> : null}
-      <TicketTargetSelect
-        kind={form.options.kind}
-        register={form.register}
-        error={targetError}
-        people={form.options.people}
-        media={form.options.media}
-      />
-      <div className="flex flex-col gap-2">
-        <label htmlFor="ticket-description" className="text-sm font-medium">
-          Descripción (opcional)
-        </label>
-        <Textarea
-          id="ticket-description"
-          maxLength={4000}
-          {...form.register('description')}
+      <FormSection title="Datos del tiquete">
+        <TicketTargetSelect
+          kind={form.options.kind}
+          register={form.register}
+          error={targetError}
+          people={form.options.people}
+          media={form.options.media}
         />
-      </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="ticket-description" className="text-sm font-medium">
+            Descripción (opcional)
+          </label>
+          <Textarea
+            id="ticket-description"
+            maxLength={4000}
+            {...form.register('description')}
+          />
+        </div>
+      </FormSection>
       <FormActions
         error={form.mutation.error}
         isPending={form.mutation.isPending}

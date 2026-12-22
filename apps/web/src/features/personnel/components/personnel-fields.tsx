@@ -1,5 +1,6 @@
 import type { Control, FieldErrors, UseFormRegister } from 'react-hook-form'
 
+import { FormSection } from '@/components/shared/form-section'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
 import type { PersonnelFormValues } from '../schemas'
 import {
@@ -28,20 +29,31 @@ export function PersonnelFields({
 }) {
   return (
     <>
-      <PersonBasicFields register={register} errors={errors} />
-      <PersonLocationFields
-        register={register}
-        errors={errors}
-        units={units}
-        buildings={buildings}
-        floors={floors}
-      />
-      <PersonScheduleFields
-        register={register}
-        errors={errors}
-        control={control}
-      />
-      <PersonAccountField register={register} accounts={accounts} />
+      <FormSection
+        title="Datos personales"
+        description="Identificación y puesto."
+      >
+        <PersonBasicFields register={register} errors={errors} />
+      </FormSection>
+      <FormSection title="Adscripción y ubicación">
+        <PersonLocationFields
+          register={register}
+          errors={errors}
+          units={units}
+          buildings={buildings}
+          floors={floors}
+        />
+      </FormSection>
+      <FormSection title="Horario" description="Días y rango horario laboral.">
+        <PersonScheduleFields
+          register={register}
+          errors={errors}
+          control={control}
+        />
+      </FormSection>
+      <FormSection title="Cuenta vinculada">
+        <PersonAccountField register={register} accounts={accounts} />
+      </FormSection>
     </>
   )
 }

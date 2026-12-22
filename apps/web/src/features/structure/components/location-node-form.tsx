@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 
 import { FormActions } from '@/components/shared/form-actions'
+import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { structureKeys } from '@/lib/query-keys'
 import { flattenTree } from '@/lib/tree'
@@ -89,17 +90,21 @@ export function LocationNodeForm({ item, nodes, types, onClose }: Props) {
         className="flex flex-col gap-4"
         onSubmit={handleSubmit((values) => mutation.mutate(values))}
       >
-        <LocationNodePrimaryFields
-          register={register}
-          errors={errors}
-          types={types}
-        />
-        <LocationNodeRelationFields
-          register={register}
-          parentOptions={parentOptions}
-          itemId={item?.id}
-          editing={Boolean(item)}
-        />
+        <FormSection title="Datos del nodo">
+          <LocationNodePrimaryFields
+            register={register}
+            errors={errors}
+            types={types}
+          />
+        </FormSection>
+        <FormSection title="Ubicación en el árbol">
+          <LocationNodeRelationFields
+            register={register}
+            parentOptions={parentOptions}
+            itemId={item?.id}
+            editing={Boolean(item)}
+          />
+        </FormSection>
         <FormActions
           error={mutation.error}
           isPending={mutation.isPending}

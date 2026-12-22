@@ -2,7 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { FileField } from '@/components/shared/file-field'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -51,7 +53,10 @@ function AttachmentList({
 }) {
   if (attachments.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">Sin archivos adjuntos.</p>
+      <EmptyState
+        title="Sin archivos adjuntos"
+        description="Agrega evidencia o documentos al tiquete."
+      />
     )
   }
   return (
@@ -71,7 +76,7 @@ function AttachmentList({
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            className="min-h-11"
             disabled={pending}
             onClick={() => onDownload(attachment)}
           >
@@ -86,7 +91,6 @@ function AttachmentList({
 function AttachmentUpload({ ticketId }: { ticketId: string }) {
   const queryClient = useQueryClient()
   const [file, setFile] = useState<File | null>(null)
-  const [inputKey, setInputKey] = useState(0)
   const mutation = useMutation({
     mutationFn: async (selected: File) =>
       addTicketAttachment(ticketId, {
@@ -100,28 +104,22 @@ function AttachmentUpload({ ticketId }: { ticketId: string }) {
       })
       await queryClient.invalidateQueries({ queryKey: ['tickets', 'list'] })
       setFile(null)
-      setInputKey((value) => value + 1)
       toast.success('Adjunto agregado')
     },
   })
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="ticket-attachment-file" className="text-sm font-medium">
-          Adjuntar archivo
-        </label>
-        <input
-          key={inputKey}
-          id="ticket-attachment-file"
-          type="file"
-          className="text-sm"
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-        />
-      </div>
+      <FileField
+        id="ticket-attachment-file"
+        label="Adjuntar archivo"
+        value={file}
+        onChange={setFile}
+      />
       {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
       <div className="flex justify-end">
         <Button
           type="button"
+          className="min-h-11"
           disabled={!file || mutation.isPending}
           onClick={() => file && mutation.mutate(file)}
         >

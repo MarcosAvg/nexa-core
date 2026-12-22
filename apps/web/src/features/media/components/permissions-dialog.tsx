@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { ButtonGrid } from '@/components/shared/button-grid'
+import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
 import type { LocationNode } from '@/features/structure'
@@ -32,28 +34,35 @@ export function PermissionsDialog({
   return (
     <Modal open onClose={onClose} title="Permisos de acceso del medio">
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">
-          Los permisos son explícitos por nodo con control de acceso, sin
-          herencia.
-        </p>
+        <FormSection
+          title="Permisos por nodo"
+          description="Los permisos son explícitos por nodo con control de acceso, sin herencia."
+        >
+          <MediaNodeSelector
+            nodes={nodes}
+            selected={selected}
+            onChange={setSelected}
+          />
+        </FormSection>
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
-        <MediaNodeSelector
-          nodes={nodes}
-          selected={selected}
-          onChange={setSelected}
-        />
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
+        <ButtonGrid columns={2} className="lg:justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={onClose}
+          >
             Cancelar
           </Button>
           <Button
             type="button"
+            className="min-h-11"
             disabled={selected.length === 0 || mutation.isPending}
             onClick={() => mutation.mutate()}
           >
             {mutation.isPending ? 'Guardando…' : 'Guardar permisos'}
           </Button>
-        </div>
+        </ButtonGrid>
       </div>
     </Modal>
   )

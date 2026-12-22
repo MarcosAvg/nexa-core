@@ -119,6 +119,7 @@ test('@smoke tiquetes, notificaciones y auditoría', async ({ page }) => {
   await expect(page).toHaveURL(/\/tiquetes\//)
   await expect(page.getByText('Cambio E2E')).toBeVisible()
 
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Atender' }).click()
   await expect(
     page.getByText('En atención', { exact: true }).first(),
@@ -130,6 +131,7 @@ test('@smoke tiquetes, notificaciones y auditoría', async ({ page }) => {
   await expect(
     page.getByText('Resuelto', { exact: true }).first(),
   ).toBeVisible()
+  await page.setViewportSize({ width: 1280, height: 720 })
 
   await page.goto('/auditoria')
   await expect(page.getByText('Resolvió').first()).toBeVisible()

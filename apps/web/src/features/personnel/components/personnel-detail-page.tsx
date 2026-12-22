@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import {
   fetchLocationNodes,
   fetchOrganizationalUnits,
@@ -24,6 +25,7 @@ import {
   DetailScheduleCard,
 } from './personnel-detail-sections'
 import { PersonnelForm } from './personnel-form'
+import { PersonnelMobileActions } from './personnel-mobile-actions'
 import { TerminateDialog } from './terminate-dialog'
 
 type Action =
@@ -80,25 +82,21 @@ export function PersonnelDetailPage({ id }: { id: string }) {
   })
 
   if (error) return <ErrorAlert error={error} />
-  if (!person.data) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Cargando persona…
-      </p>
-    )
-  }
+  if (!person.data) return <LoadingList rows={4} />
   const data = person.data
+  const actionProps = {
+    person: data,
+    pending: mutation.isPending,
+    onEdit: () => setShowForm(true),
+    onBlock: () => mutation.mutate({ kind: 'block' }),
+    onUnblock: () => mutation.mutate({ kind: 'unblock' }),
+    onReactivate: () => mutation.mutate({ kind: 'reactivate' }),
+    onTerminate: () => setShowTerminate(true),
+  }
   return (
     <>
-      <DetailHeader
-        person={data}
-        pending={mutation.isPending}
-        onEdit={() => setShowForm(true)}
-        onBlock={() => mutation.mutate({ kind: 'block' })}
-        onUnblock={() => mutation.mutate({ kind: 'unblock' })}
-        onReactivate={() => mutation.mutate({ kind: 'reactivate' })}
-        onTerminate={() => setShowTerminate(true)}
-      />
+      <DetailHeader {...actionProps} />
+      <PersonnelMobileActions {...actionProps} />
       {mutation.error && !showTerminate ? (
         <ErrorAlert error={mutation.error} />
       ) : null}
