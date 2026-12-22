@@ -15,7 +15,12 @@ const buttonVariants = cva(
           'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-muted hover:text-foreground',
         destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+          'bg-destructive/10 text-destructive hover:bg-destructive/15 focus-visible:border-destructive/40 focus-visible:ring-destructive dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive',
+        success:
+          'bg-success/10 text-success hover:bg-success/15 focus-visible:border-success/40 focus-visible:ring-success dark:bg-success/20 dark:hover:bg-success/30 dark:focus-visible:ring-success',
+        info: 'bg-info/10 text-info hover:bg-info/15 focus-visible:border-info/40 focus-visible:ring-info dark:bg-info/20 dark:hover:bg-info/30 dark:focus-visible:ring-info',
+        warning:
+          'bg-warning/15 text-warning-foreground hover:bg-warning/25 focus-visible:border-warning/40 focus-visible:ring-warning dark:bg-warning/20 dark:text-warning dark:hover:bg-warning/30 dark:focus-visible:ring-warning',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
