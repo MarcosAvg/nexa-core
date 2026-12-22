@@ -9,6 +9,9 @@ if (process.env.NEXA_ENV_FILE !== '/dev/null' && existsSync(envFile)) {
   process.loadEnvFile(envFile)
 }
 
+const port = process.env.PORT ?? '3100'
+process.env.NEXA_API_URL ??= `http://127.0.0.1:${port}`
+
 const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
 
 function run(command, args) {

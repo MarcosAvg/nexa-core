@@ -19,9 +19,9 @@ Los valores de `.env.dev.example` funcionan tal cual en local. Si cambias
 `POSTGRES_OWNER_PASSWORD` o `NEXA_APP_PASSWORD`, las URLs de base de desarrollo se derivan
 automáticamente de esas mismas variables y de `DB_PORT`.
 
-`pnpm dev` aplica las migraciones pendientes y levanta el API en `http://127.0.0.1:3100` y la
-web en `http://localhost:5173` (con proxy de `/api` al servidor). La web pedirá crear el primer
-administrador cuando la base no tenga cuentas.
+`pnpm dev` aplica las migraciones pendientes y levanta el API en `http://127.0.0.1:${PORT}` y
+la web en `http://localhost:5173` (con proxy de `/api` al mismo `PORT`). La web pedirá crear el
+primer administrador cuando la base no tenga cuentas.
 
 ## Base de datos local
 
