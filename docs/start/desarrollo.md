@@ -28,7 +28,22 @@ primer administrador cuando la base no tenga cuentas.
 - `pnpm db:start` inicia el PostgreSQL de `compose.dev.yaml` en `127.0.0.1:5433`.
 - El servidor aplica las migraciones pendientes al arrancar (o con `pnpm --filter @nexa/server db:migrate`).
 - `pnpm db:reset` reconstruye la base de desarrollo con las migraciones actuales.
+- `pnpm db:seed` llena una base vacía con datos ficticios de prueba (estructura, personal,
+  medios, responsivas, tiquetes, notificaciones y auditoría). Se niega si la base ya tiene
+  usuarios o si `NODE_ENV=production`; para empezar de nuevo usa
+  `pnpm db:reset && pnpm db:seed`. La seed escribe responsivas y adjuntos en `FILES_DIR`;
+  reconstruir la base no borra esos archivos.
 - `pnpm db:stop` detiene la base local.
+
+Las cuentas de la seed comparten la contraseña `NexaDemo2026!`:
+
+| Cuenta                         | Rol                  | Alcance                  |
+| ------------------------------ | -------------------- | ------------------------ |
+| `admin@nexa.example.com`       | Administrador        | Global                   |
+| `gestor@nexa.example.com`      | Gestor de accesos    | Edificio Central         |
+| `operador@nexa.example.com`    | Operador de tiquetes | Edificio Central y Norte |
+| `consulta@nexa.example.com`    | Consulta             | Global, solo lectura     |
+| `solicitante@nexa.example.com` | Solicitante          | Dirección de Operaciones |
 
 ## Pruebas
 
