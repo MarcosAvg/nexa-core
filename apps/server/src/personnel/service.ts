@@ -1,6 +1,5 @@
 import { sql, type SQL } from 'drizzle-orm'
 
-import { validateAccessNodes } from '../access/nodes.js'
 import type { Actor } from '../auth/authorization.js'
 import {
   loadScope,
@@ -15,13 +14,11 @@ import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
 import {
   loadAccessSummaries,
   type AccessSummary,
+  type FloorAccessItem,
   type PersonMediaSummary,
+  type SpecialAccessItem,
 } from './access-situation.js'
-import {
-  recordPersonnelAction,
-  requireScopedPerson,
-  translatePersonnelError,
-} from './action-support.js'
+import { translatePersonnelError } from './action-support.js'
 import { createPersonnelRecord, updatePersonnelRecord } from './actions.js'
 import {
   blockPersonnelRecord,
@@ -50,8 +47,8 @@ export type PersonnelDto = {
   organizationalUnitId: string
   areaTeam: string
   position: string
-  buildingNodeId: string
-  baseFloorNodeId: string
+  buildingId: string
+  baseFloorId: string
   scheduleStartTime: string
   scheduleEndTime: string
   scheduleDays: number[]
@@ -60,8 +57,8 @@ export type PersonnelDto = {
   accessSituation: string
   inProcess: boolean
   media: PersonMediaSummary[]
-  authorizedAccessNodeIds: string[]
-  effectiveAccessNodeIds: string[]
+  floorAccess: FloorAccessItem[]
+  specialAccesses: SpecialAccessItem[]
   createdAt: string
   updatedAt: string
 }
@@ -70,8 +67,8 @@ const EMPTY_SUMMARY: AccessSummary = {
   accessSituation: 'without_access',
   inProcess: false,
   media: [],
-  authorizedAccessNodeIds: [],
-  effectiveAccessNodeIds: [],
+  floorAccess: [],
+  specialAccesses: [],
 }
 
 function summaryFields(summary: AccessSummary = EMPTY_SUMMARY) {
@@ -79,8 +76,8 @@ function summaryFields(summary: AccessSummary = EMPTY_SUMMARY) {
     accessSituation: summary.accessSituation,
     inProcess: summary.inProcess,
     media: summary.media,
-    authorizedAccessNodeIds: summary.authorizedAccessNodeIds,
-    effectiveAccessNodeIds: summary.effectiveAccessNodeIds,
+    floorAccess: summary.floorAccess,
+    specialAccesses: summary.specialAccesses,
   }
 }
 
@@ -94,8 +91,8 @@ function toDto(row: PersonnelRow, summary?: AccessSummary): PersonnelDto {
     organizationalUnitId: row.organizational_unit_id,
     areaTeam: row.area_team,
     position: row.position,
-    buildingNodeId: row.building_node_id,
-    baseFloorNodeId: row.base_floor_node_id,
+    buildingId: row.building_id,
+    baseFloorId: row.base_floor_id,
     scheduleStartTime: shortTime(row.schedule_start_time),
     scheduleEndTime: shortTime(row.schedule_end_time),
     scheduleDays: row.schedule_days ?? [],
@@ -120,8 +117,8 @@ function listConditions(
 ): SQL {
   const conditions: SQL[] = [
     sql`(
-      ${locationScopeCondition(scope, sql`p.building_node_id`)}
-      or ${locationScopeCondition(scope, sql`p.base_floor_node_id`)}
+      ${locationScopeCondition(scope, sql`p.building_id`)}
+      or ${locationScopeCondition(scope, sql`p.base_floor_id`)}
       or ${organizationalScopeCondition(scope, sql`p.organizational_unit_id`)}
     )`,
   ]
@@ -143,8 +140,8 @@ function listConditions(
       sql`p.organizational_unit_id = ${query.organizationalUnitId}`,
     )
   }
-  if (query.buildingNodeId) {
-    conditions.push(sql`p.building_node_id = ${query.buildingNodeId}`)
+  if (query.buildingId) {
+    conditions.push(sql`p.building_id = ${query.buildingId}`)
   }
   return sql.join(conditions, sql` and `)
 }
@@ -283,31 +280,4 @@ export function terminatePersonnel(
   mediaAction: 'return' | 'retire',
 ): Promise<PersonnelDto> {
   return runMutation(db, actor, { kind: 'terminate', id, mediaAction })
-}
-
-export function replacePersonAccess(
-  db: Database,
-  actor: Actor,
-  id: string,
-  nodeIds: string[],
-): Promise<PersonnelDto> {
-  return db.transaction(async (tx) => {
-    const { scope, row } = await requireScopedPerson(tx, actor, id)
-    const nodes = await validateAccessNodes(tx, scope, nodeIds)
-    await tx.execute(
-      sql`delete from public.person_access_nodes where person_id = ${id}`,
-    )
-    await tx.execute(sql`
-      insert into public.person_access_nodes (person_id, location_node_id)
-      select ${id}, jsonb_array_elements_text(${JSON.stringify(nodes)}::jsonb)::uuid
-    `)
-    await recordPersonnelAction({
-      tx,
-      actor,
-      row,
-      actionType: 'access_updated',
-      payload: { accessNodeIds: nodes },
-    })
-    return dtoForRow(tx, row)
-  })
 }

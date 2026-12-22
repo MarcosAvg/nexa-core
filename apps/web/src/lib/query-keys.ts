@@ -13,7 +13,7 @@ export const authorizationKeys = {
 }
 
 export const structureKeys = {
-  locationTypes: ['structure', 'location-types'] as const,
+  buildings: ['structure', 'buildings'] as const,
   locationNodes: ['structure', 'location-nodes'] as const,
   orgTypes: ['structure', 'org-types'] as const,
   organizationalUnits: ['structure', 'organizational-units'] as const,

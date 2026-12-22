@@ -18,55 +18,27 @@ async function postId(
 }
 
 type LocationBase = {
-  buildingTypeId: string
-  floorTypeId: string
-  areaTypeId: string
   buildingId: string
   floorId: string
-  plainNodeId: string
+  specialAccessId: string
 }
 
 async function createLocationBase(
   ctx: TestContext,
   cookie: string,
 ): Promise<LocationBase> {
-  const buildingTypeId = await postId(ctx, cookie, '/api/location-node-types', {
-    semanticKind: 'building',
-    name: 'Edificio',
-  })
-  const floorTypeId = await postId(ctx, cookie, '/api/location-node-types', {
-    semanticKind: 'floor',
-    name: 'Piso',
-  })
-  const areaTypeId = await postId(ctx, cookie, '/api/location-node-types', {
-    semanticKind: 'other_area',
-    name: 'Área',
-  })
-  const buildingId = await postId(ctx, cookie, '/api/location-nodes', {
-    nodeTypeId: buildingTypeId,
+  const buildingId = await postId(ctx, cookie, '/api/buildings', {
     name: 'Edificio Central',
-    hasAccessControl: true,
   })
-  const floorId = await postId(ctx, cookie, '/api/location-nodes', {
-    nodeTypeId: floorTypeId,
-    name: 'Piso 1',
-    parentId: buildingId,
-    hasAccessControl: true,
-  })
-  const plainNodeId = await postId(ctx, cookie, '/api/location-nodes', {
-    nodeTypeId: areaTypeId,
-    name: 'Área sin control',
-    parentId: buildingId,
-    hasAccessControl: false,
-  })
-  return {
-    buildingTypeId,
-    floorTypeId,
-    areaTypeId,
+  const floorId = await postId(ctx, cookie, '/api/floors', {
     buildingId,
-    floorId,
-    plainNodeId,
-  }
+    name: 'Piso 1',
+  })
+  const specialAccessId = await postId(ctx, cookie, '/api/special-accesses', {
+    buildingId,
+    name: 'Estacionamiento',
+  })
+  return { buildingId, floorId, specialAccessId }
 }
 
 type CatalogBase = {
@@ -95,7 +67,7 @@ async function createCatalogBase(
   })
   const mediaTypeId = await postId(ctx, cookie, '/api/media-types', {
     name: 'Tarjeta RFID',
-    accessNodeIds: [location.buildingId, location.floorId],
+    buildingIds: [location.buildingId],
   })
   const templateId = await postId(ctx, cookie, '/api/document-templates', {
     name: 'Responsiva general',
@@ -125,8 +97,8 @@ export function personPayload(
     organizationalUnitId: base.orgUnitId,
     areaTeam: 'Seguridad',
     position: 'Guardia',
-    buildingNodeId: base.buildingId,
-    baseFloorNodeId: base.floorId,
+    buildingId: base.buildingId,
+    baseFloorId: base.floorId,
     scheduleStartTime: '08:00',
     scheduleEndTime: '17:00',
     scheduleDays: [1, 2, 3, 4, 5],
@@ -178,13 +150,14 @@ export async function setPersonAccess(
   ctx: TestContext,
   cookie: string,
   personId: string,
-  accessNodeIds: string[],
+  floorAccess: Array<{ mediaTypeId: string; floorIds: string[] }>,
+  specialAccessIds: string[] = [],
 ): Promise<void> {
   const response = await ctx.app.inject({
     method: 'PUT',
     url: `/api/personnel/${personId}/access`,
     headers: cookieHeaders(cookie),
-    payload: { accessNodeIds },
+    payload: { floorAccess, specialAccessIds },
   })
   assertStatus(response, 200, 'set person access')
 }

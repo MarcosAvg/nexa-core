@@ -6,6 +6,10 @@ import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { uuidParamSchema } from '../http/pagination.js'
 import {
+  deliverAssignmentWithoutResponsiva,
+  programAssignment,
+} from './assignment-actions.js'
+import {
   assignMedia,
   retireAssignment,
   retireMedia,
@@ -123,6 +127,18 @@ async function registerAssignmentRoutes(app: FastifyInstance, deps: RouteDeps) {
     const { id } = uuidParamSchema.parse(request.params)
     const { personId } = assignSchema.parse(request.body)
     return reply.status(201).send(await assignMedia(db, actor, id, personId))
+  })
+
+  app.post('/api/assignments/:id/program', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    return programAssignment(db, actor, id)
+  })
+
+  app.post('/api/assignments/:id/deliver', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    return deliverAssignmentWithoutResponsiva(db, actor, id)
   })
 
   app.post('/api/assignments/:id/return', async (request) => {

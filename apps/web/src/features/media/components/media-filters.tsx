@@ -98,7 +98,7 @@ function BuildingField({ query, nodes, onUpdate }: FieldsProps) {
   return (
     <FilterSelect
       label="Edificio"
-      value={query.buildingNodeId}
+      value={query.buildingId}
       options={[
         { value: '', label: 'Todos los edificios' },
         ...buildingOptions(nodes).map((node) => ({
@@ -106,7 +106,7 @@ function BuildingField({ query, nodes, onUpdate }: FieldsProps) {
           label: node.name,
         })),
       ]}
-      onChange={(value) => onUpdate({ buildingNodeId: value, page: 1 })}
+      onChange={(value) => onUpdate({ buildingId: value, page: 1 })}
     />
   )
 }
@@ -114,7 +114,7 @@ function BuildingField({ query, nodes, onUpdate }: FieldsProps) {
 const emptyFilters: Partial<MediaSearch> = {
   status: '',
   mediaTypeId: '',
-  buildingNodeId: '',
+  buildingId: '',
   page: 1,
 }
 
@@ -140,14 +140,14 @@ function buildChips(
       onRemove: () => onUpdate({ mediaTypeId: '', page: 1 }),
     })
   }
-  if (query.buildingNodeId) {
+  if (query.buildingId) {
     const building = buildingOptions(nodes).find(
-      (item) => item.id === query.buildingNodeId,
+      (item) => item.id === query.buildingId,
     )
     chips.push({
-      key: 'buildingNodeId',
+      key: 'buildingId',
       label: building?.name ?? 'Edificio',
-      onRemove: () => onUpdate({ buildingNodeId: '', page: 1 }),
+      onRemove: () => onUpdate({ buildingId: '', page: 1 }),
     })
   }
   return chips
@@ -156,7 +156,7 @@ function buildChips(
 function DesktopMediaFilters(props: FieldsProps & { chips: FilterChip[] }) {
   const secondaryCount = [
     props.query.mediaTypeId,
-    props.query.buildingNodeId,
+    props.query.buildingId,
   ].filter(Boolean).length
   return (
     <div className="flex flex-col gap-3">

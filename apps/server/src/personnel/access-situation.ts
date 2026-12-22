@@ -1,9 +1,5 @@
 import { sql } from 'drizzle-orm'
 
-import {
-  loadAuthorizedAccessByPerson,
-  loadEffectiveAccessByPerson,
-} from '../access/nodes.js'
 import type { Executor } from '../db/client.js'
 
 export type AccessSituation = 'without_access' | 'partial' | 'complete'
@@ -13,25 +9,145 @@ export type PersonMediaSummary = {
   status: string
 }
 
+export type FloorAccessItem = {
+  mediaTypeId: string
+  mediaTypeName: string
+  buildingId: string
+  buildingName: string
+  floorId: string
+  floorName: string
+}
+
+export type SpecialAccessItem = {
+  specialAccessId: string
+  name: string
+  buildingId: string
+  buildingName: string
+}
+
 export type AccessSummary = {
   accessSituation: AccessSituation
   inProcess: boolean
   media: PersonMediaSummary[]
-  authorizedAccessNodeIds: string[]
-  effectiveAccessNodeIds: string[]
+  floorAccess: FloorAccessItem[]
+  specialAccesses: SpecialAccessItem[]
 }
 
 export function calculateAccessSituation(
-  authorizedNodeIds: string[],
-  effectiveNodeIds: string[],
+  requiredTypeIds: string[],
+  readyTypeIds: string[],
 ): AccessSituation {
-  if (authorizedNodeIds.length === 0) return 'without_access'
-  const authorized = new Set(authorizedNodeIds)
-  const effective = new Set(effectiveNodeIds.filter((id) => authorized.has(id)))
-  if (effective.size === 0) return 'without_access'
-  return [...authorized].every((id) => effective.has(id))
-    ? 'complete'
-    : 'partial'
+  if (requiredTypeIds.length === 0) return 'without_access'
+  const ready = new Set(readyTypeIds)
+  const covered = requiredTypeIds.filter((id) => ready.has(id)).length
+  if (covered === 0) return 'without_access'
+  return covered === requiredTypeIds.length ? 'complete' : 'partial'
+}
+
+const idList = (personIds: string[]) => JSON.stringify(personIds)
+
+async function floorAccessByPerson(
+  db: Executor,
+  personIds: string[],
+): Promise<Map<string, FloorAccessItem[]>> {
+  const result = await db.execute(sql`
+    select pfa.person_id, pfa.media_type_id, mt.name as media_type_name,
+      b.id as building_id, b.name as building_name,
+      f.id as floor_id, f.name as floor_name
+    from public.person_floor_access pfa
+    join public.media_types mt on mt.id = pfa.media_type_id
+    join public.floors f on f.id = pfa.floor_id
+    join public.buildings b on b.id = f.building_id
+    where pfa.person_id in (
+      select jsonb_array_elements_text(${idList(personIds)}::jsonb)::uuid
+    )
+    order by b.name, mt.name, f.name
+  `)
+  const grouped = new Map<string, FloorAccessItem[]>()
+  for (const row of result.rows as Array<{
+    person_id: string
+    media_type_id: string
+    media_type_name: string
+    building_id: string
+    building_name: string
+    floor_id: string
+    floor_name: string
+  }>) {
+    const list = grouped.get(row.person_id) ?? []
+    list.push({
+      mediaTypeId: row.media_type_id,
+      mediaTypeName: row.media_type_name,
+      buildingId: row.building_id,
+      buildingName: row.building_name,
+      floorId: row.floor_id,
+      floorName: row.floor_name,
+    })
+    grouped.set(row.person_id, list)
+  }
+  return grouped
+}
+
+async function specialAccessByPerson(
+  db: Executor,
+  personIds: string[],
+): Promise<Map<string, SpecialAccessItem[]>> {
+  const result = await db.execute(sql`
+    select psa.person_id, sa.id as special_access_id, sa.name,
+      b.id as building_id, b.name as building_name
+    from public.person_special_access psa
+    join public.special_accesses sa on sa.id = psa.special_access_id
+    join public.buildings b on b.id = sa.building_id
+    where psa.person_id in (
+      select jsonb_array_elements_text(${idList(personIds)}::jsonb)::uuid
+    )
+    order by b.name, sa.name
+  `)
+  const grouped = new Map<string, SpecialAccessItem[]>()
+  for (const row of result.rows as Array<{
+    person_id: string
+    special_access_id: string
+    name: string
+    building_id: string
+    building_name: string
+  }>) {
+    const list = grouped.get(row.person_id) ?? []
+    list.push({
+      specialAccessId: row.special_access_id,
+      name: row.name,
+      buildingId: row.building_id,
+      buildingName: row.building_name,
+    })
+    grouped.set(row.person_id, list)
+  }
+  return grouped
+}
+
+async function readyTypesByPerson(
+  db: Executor,
+  personIds: string[],
+): Promise<Map<string, string[]>> {
+  const result = await db.execute(sql`
+    select distinct ma.person_id, m.media_type_id
+    from public.media_assignments ma
+    join public.access_media m on m.id = ma.media_id
+    join public.media_types mt on mt.id = m.media_type_id
+    where ma.person_id in (
+        select jsonb_array_elements_text(${idList(personIds)}::jsonb)::uuid
+      )
+      and ma.ended_at is null
+      and m.status = 'delivered'
+      and (not mt.requires_programming or ma.programmed_at is not null)
+  `)
+  const grouped = new Map<string, string[]>()
+  for (const row of result.rows as {
+    person_id: string
+    media_type_id: string
+  }[]) {
+    const list = grouped.get(row.person_id) ?? []
+    list.push(row.media_type_id)
+    grouped.set(row.person_id, list)
+  }
+  return grouped
 }
 
 async function inProcessByPerson(
@@ -47,7 +163,11 @@ async function inProcessByPerson(
             and t.status in ('open', 'in_progress', 'paused')
         )
         or exists (
-          select 1 from public.media_assignments ma
+          select 1
+          from public.media_assignments ma
+          join public.access_media m on m.id = ma.media_id
+          join public.person_floor_access pfa
+            on pfa.person_id = p.id and pfa.media_type_id = m.media_type_id
           where ma.person_id = p.id
             and ma.ended_at is null
             and ma.delivered_at is null
@@ -55,7 +175,7 @@ async function inProcessByPerson(
       ) as in_process
     from public.personnel p
     where p.id in (
-      select jsonb_array_elements_text(${JSON.stringify(personIds)}::jsonb)::uuid
+      select jsonb_array_elements_text(${idList(personIds)}::jsonb)::uuid
     )
   `)
   return new Map(
@@ -64,12 +184,6 @@ async function inProcessByPerson(
       row.in_process,
     ]),
   )
-}
-
-type PersonMediaRow = {
-  person_id: string
-  media_type_name: string
-  status: string
 }
 
 async function activeMediaByPerson(
@@ -82,16 +196,20 @@ async function activeMediaByPerson(
     join public.access_media m on m.id = ma.media_id
     join public.media_types t on t.id = m.media_type_id
     where ma.person_id in (
-        select jsonb_array_elements_text(${JSON.stringify(personIds)}::jsonb)::uuid
+        select jsonb_array_elements_text(${idList(personIds)}::jsonb)::uuid
       )
       and ma.ended_at is null
     order by ma.assigned_at desc, m.id
   `)
   const grouped = new Map<string, PersonMediaSummary[]>()
-  for (const row of result.rows as PersonMediaRow[]) {
-    const items = grouped.get(row.person_id) ?? []
-    items.push({ mediaTypeName: row.media_type_name, status: row.status })
-    grouped.set(row.person_id, items)
+  for (const row of result.rows as Array<{
+    person_id: string
+    media_type_name: string
+    status: string
+  }>) {
+    const list = grouped.get(row.person_id) ?? []
+    list.push({ mediaTypeName: row.media_type_name, status: row.status })
+    grouped.set(row.person_id, list)
   }
   return grouped
 }
@@ -101,23 +219,29 @@ export async function loadAccessSummaries(
   personIds: string[],
 ): Promise<Map<string, AccessSummary>> {
   if (personIds.length === 0) return new Map()
-  const authorized = await loadAuthorizedAccessByPerson(db, personIds)
-  const effective = await loadEffectiveAccessByPerson(db, personIds)
-  const inProcess = await inProcessByPerson(db, personIds)
-  const media = await activeMediaByPerson(db, personIds)
+  const [floorAccess, specialAccesses, readyTypes, inProcess, media] =
+    await Promise.all([
+      floorAccessByPerson(db, personIds),
+      specialAccessByPerson(db, personIds),
+      readyTypesByPerson(db, personIds),
+      inProcessByPerson(db, personIds),
+      activeMediaByPerson(db, personIds),
+    ])
   const summaries = new Map<string, AccessSummary>()
   for (const id of personIds) {
-    const authorizedAccessNodeIds = authorized.get(id) ?? []
-    const effectiveAccessNodeIds = effective.get(id) ?? []
+    const floors = floorAccess.get(id) ?? []
+    const requiredTypes = [
+      ...new Set(floors.map((item) => item.mediaTypeId)),
+    ].sort()
     summaries.set(id, {
       accessSituation: calculateAccessSituation(
-        authorizedAccessNodeIds,
-        effectiveAccessNodeIds,
+        requiredTypes,
+        readyTypes.get(id) ?? [],
       ),
       inProcess: inProcess.get(id) ?? false,
       media: media.get(id) ?? [],
-      authorizedAccessNodeIds,
-      effectiveAccessNodeIds,
+      floorAccess: floors,
+      specialAccesses: specialAccesses.get(id) ?? [],
     })
   }
   return summaries

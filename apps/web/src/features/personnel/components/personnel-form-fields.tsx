@@ -68,7 +68,7 @@ function PersonFloorField({
       <label htmlFor="person-floor" className="text-sm font-medium">
         Piso base
       </label>
-      <Select id="person-floor" {...register('baseFloorNodeId')}>
+      <Select id="person-floor" {...register('baseFloorId')}>
         <option value="">Selecciona un piso</option>
         {floors.map((floor) => (
           <option key={floor.id} value={floor.id}>
@@ -76,10 +76,8 @@ function PersonFloorField({
           </option>
         ))}
       </Select>
-      {errors.baseFloorNodeId ? (
-        <p className="text-xs text-destructive">
-          {errors.baseFloorNodeId.message}
-        </p>
+      {errors.baseFloorId ? (
+        <p className="text-xs text-destructive">{errors.baseFloorId.message}</p>
       ) : null}
     </div>
   )
@@ -122,7 +120,7 @@ export function PersonLocationFields({
         <label htmlFor="person-building" className="text-sm font-medium">
           Edificio base
         </label>
-        <Select id="person-building" {...register('buildingNodeId')}>
+        <Select id="person-building" {...register('buildingId')}>
           <option value="">Selecciona un edificio</option>
           {buildings.map((building) => (
             <option key={building.id} value={building.id}>
@@ -130,9 +128,9 @@ export function PersonLocationFields({
             </option>
           ))}
         </Select>
-        {errors.buildingNodeId ? (
+        {errors.buildingId ? (
           <p className="text-xs text-destructive">
-            {errors.buildingNodeId.message}
+            {errors.buildingId.message}
           </p>
         ) : null}
       </div>

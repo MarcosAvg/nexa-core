@@ -159,9 +159,9 @@ function SecondaryFields({ query, units, nodes, onUpdate }: FieldsProps) {
       />
       <FilterSelect
         label="Edificio"
-        value={query.buildingNodeId}
+        value={query.buildingId}
         options={buildingFilterOptions(nodes)}
-        onChange={(value) => onUpdate({ buildingNodeId: value, page: 1 })}
+        onChange={(value) => onUpdate({ buildingId: value, page: 1 })}
       />
     </>
   )
@@ -172,7 +172,7 @@ function DesktopFilters(props: FieldsProps & { chips: FilterChip[] }) {
   const secondaryCount = [
     query.inProcess,
     query.organizationalUnitId,
-    query.buildingNodeId,
+    query.buildingId,
   ].filter(Boolean).length
   return (
     <div className="flex flex-col gap-3">

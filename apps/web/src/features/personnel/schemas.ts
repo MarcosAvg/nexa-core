@@ -12,8 +12,8 @@ export const personnelSchema = z.object({
   organizationalUnitId: z.string(),
   areaTeam: z.string(),
   position: z.string(),
-  buildingNodeId: z.string(),
-  baseFloorNodeId: z.string(),
+  buildingId: z.string(),
+  baseFloorId: z.string(),
   scheduleStartTime: z.string(),
   scheduleEndTime: z.string(),
   scheduleDays: z.array(z.number()),
@@ -22,8 +22,24 @@ export const personnelSchema = z.object({
   accessSituation: z.string(),
   inProcess: z.boolean(),
   media: z.array(z.object({ mediaTypeName: z.string(), status: z.string() })),
-  authorizedAccessNodeIds: z.array(z.string()),
-  effectiveAccessNodeIds: z.array(z.string()),
+  floorAccess: z.array(
+    z.object({
+      mediaTypeId: z.string(),
+      mediaTypeName: z.string(),
+      buildingId: z.string(),
+      buildingName: z.string(),
+      floorId: z.string(),
+      floorName: z.string(),
+    }),
+  ),
+  specialAccesses: z.array(
+    z.object({
+      specialAccessId: z.string(),
+      name: z.string(),
+      buildingId: z.string(),
+      buildingName: z.string(),
+    }),
+  ),
   createdAt: z.string(),
   updatedAt: z.string(),
 })
@@ -43,7 +59,10 @@ const personMediaSchema = z.object({
   identifier: z.string().nullable(),
   status: z.string(),
   assignedAt: z.string(),
+  programmedAt: z.string().nullable(),
   deliveredAt: z.string().nullable(),
+  requiresProgramming: z.boolean(),
+  requiresResponsiva: z.boolean(),
   accessNodeIds: z.array(z.string()),
 })
 
@@ -64,7 +83,7 @@ export const personnelSearchSchema = z.object({
     .default(''),
   inProcess: z.enum(['', 'true', 'false']).catch('').default(''),
   organizationalUnitId: z.string().catch('').default(''),
-  buildingNodeId: z.string().catch('').default(''),
+  buildingId: z.string().catch('').default(''),
 })
 
 export const personnelFormSchema = z
@@ -75,8 +94,8 @@ export const personnelFormSchema = z
     organizationalUnitId: uuid,
     areaTeam: text,
     position: text,
-    buildingNodeId: uuid,
-    baseFloorNodeId: uuid,
+    buildingId: uuid,
+    baseFloorId: uuid,
     scheduleStartTime: time,
     scheduleEndTime: time,
     scheduleDays: z
@@ -90,7 +109,33 @@ export const personnelFormSchema = z
     path: ['scheduleEndTime'],
   })
 
+const accessOptionFloorSchema = z.object({
+  id: z.string(),
+  buildingId: z.string(),
+  name: z.string(),
+})
+
+export const personAccessOptionsSchema = z.object({
+  buildings: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      floors: z.array(accessOptionFloorSchema),
+      specialAccesses: z.array(accessOptionFloorSchema),
+    }),
+  ),
+  mediaTypes: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      buildingIds: z.array(z.string()),
+      hasFloors: z.boolean(),
+    }),
+  ),
+})
+
 export type Personnel = z.infer<typeof personnelSchema>
+export type PersonAccessOptions = z.infer<typeof personAccessOptionsSchema>
 export type PersonnelPage = z.infer<typeof personnelPageSchema>
 export type PersonMedia = z.infer<typeof personMediaSchema>
 export type PersonnelSearch = z.infer<typeof personnelSearchSchema>

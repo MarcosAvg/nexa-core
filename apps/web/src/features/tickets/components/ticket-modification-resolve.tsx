@@ -41,7 +41,7 @@ function useModificationForm(
     resolver: zodResolver(personnelFormSchema),
     defaultValues: personnelInitialValues(person),
   })
-  const buildingId = useWatch({ control, name: 'buildingNodeId' })
+  const buildingId = useWatch({ control, name: 'buildingId' })
   const buildings = useMemo(
     () => buildingOptions(options.nodes),
     [options.nodes],

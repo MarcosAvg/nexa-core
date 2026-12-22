@@ -8,7 +8,7 @@ import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
-import type { LocationNode } from '@/features/structure'
+import type { Personnel } from '@/features/personnel'
 import { mediaKeys } from '@/lib/query-keys'
 import {
   assignMedia,
@@ -18,27 +18,28 @@ import {
 
 function AccessPreview({
   option,
-  authorized,
-  nodeNames,
+  person,
 }: {
   option: AvailableMediaOption
-  authorized: string[]
-  nodeNames: Map<string, string>
+  person: Personnel
 }) {
-  const allowed = new Set(authorized)
-  const nodes = option.typeAccessNodeIds.filter((id) => allowed.has(id))
-  if (nodes.length === 0) {
+  const floors = person.floorAccess
+    .filter((item) => item.mediaTypeId === option.mediaTypeId)
+    .map((item) => `${item.buildingName} · ${item.floorName}`)
+  const specials = person.specialAccesses
+    .filter((item) => option.typeBuildingIds.includes(item.buildingId))
+    .map((item) => item.name)
+  const items = [...floors, ...specials]
+  if (items.length === 0) {
     return (
       <p className="text-sm text-warning-foreground">
-        Este medio no otorgará accesos: el perfil y el ámbito del tipo no
-        coinciden.
+        Este medio no otorgará accesos con el perfil actual.
       </p>
     )
   }
   return (
     <p className="text-sm text-muted-foreground">
-      Al entregarse habilitará:{' '}
-      {nodes.map((id) => nodeNames.get(id) ?? id).join(', ')}.
+      Al entregarse habilitará: {items.join(', ')}.
     </p>
   )
 }
@@ -79,8 +80,7 @@ function AvailableMediaField({
   error,
   value,
   personName,
-  nodes,
-  authorized,
+  person,
   onChange,
 }: {
   items: AvailableMediaOption[]
@@ -88,12 +88,10 @@ function AvailableMediaField({
   error: unknown
   value: string
   personName: string
-  nodes: LocationNode[]
-  authorized: string[]
+  person: Personnel
   onChange: (value: string) => void
 }) {
   const selected = items.find((item) => item.id === value)
-  const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
   return (
     <FormSection title="Medio disponible">
       <p className="text-sm text-muted-foreground">
@@ -108,13 +106,7 @@ function AvailableMediaField({
       ) : (
         <MediaSelect items={items} value={value} onChange={onChange} />
       )}
-      {selected ? (
-        <AccessPreview
-          option={selected}
-          authorized={authorized}
-          nodeNames={nodeNames}
-        />
-      ) : null}
+      {selected ? <AccessPreview option={selected} person={person} /> : null}
     </FormSection>
   )
 }
@@ -153,20 +145,17 @@ function AssignFooter({
 }
 
 export function AssignToPersonDialog({
-  open,
   personId,
   personName,
-  nodes,
-  authorizedAccessNodeIds,
+  person,
   onClose,
 }: {
-  open: boolean
   personId: string
   personName: string
-  nodes: LocationNode[]
-  authorizedAccessNodeIds: string[]
+  person: Personnel
   onClose: () => void
 }) {
+  const open = true
   const queryClient = useQueryClient()
   const [mediaId, setMediaId] = useState('')
   const options = useQuery({
@@ -192,8 +181,7 @@ export function AssignToPersonDialog({
           error={options.error}
           value={mediaId}
           personName={personName}
-          nodes={nodes}
-          authorized={authorizedAccessNodeIds}
+          person={person}
           onChange={setMediaId}
         />
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}

@@ -22,7 +22,7 @@ function MediaCard({ media }: { media: Media }) {
         {media.assignedPersonName
           ? `Asignado a ${media.assignedPersonName}`
           : 'Sin persona asignada'}{' '}
-        · tipo habilitado en {media.typeAccessNodeIds.length} ubicaciones
+        · tipo aplica en {media.typeBuildingIds.length} edificios
       </p>
       <Button asChild variant="outline" className="min-h-11 w-full">
         <Link to="/medios/$id" params={{ id: media.id }}>

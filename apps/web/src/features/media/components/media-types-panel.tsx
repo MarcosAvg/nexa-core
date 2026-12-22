@@ -10,7 +10,7 @@ import { LoadingList } from '@/components/shared/loading-list'
 import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
-import { fetchLocationNodes } from '@/features/structure'
+import { fetchBuildings } from '@/features/structure'
 import { mediaKeys, structureKeys } from '@/lib/query-keys'
 import { deleteMediaType, fetchMediaTypes } from '../api/media-api'
 import type { MediaType } from '../schemas'
@@ -86,9 +86,9 @@ export function MediaTypesPanel() {
     queryKey: mediaKeys.types,
     queryFn: fetchMediaTypes,
   })
-  const nodes = useQuery({
-    queryKey: structureKeys.locationNodes,
-    queryFn: fetchLocationNodes,
+  const buildings = useQuery({
+    queryKey: structureKeys.buildings,
+    queryFn: fetchBuildings,
   })
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: ['media'] })
@@ -100,7 +100,7 @@ export function MediaTypesPanel() {
         items={types.data}
         isLoading={types.isLoading}
         error={types.error}
-        nodesError={nodes.error}
+        nodesError={buildings.error}
         canManage={canManage}
         onNew={() => setForm({ item: null })}
         onEdit={(item) => setForm({ item })}
@@ -110,7 +110,7 @@ export function MediaTypesPanel() {
         <MediaTypeForm
           key={form.item?.id ?? 'new'}
           item={form.item}
-          nodes={nodes.data ?? []}
+          buildings={buildings.data ?? []}
           onClose={() => setForm(null)}
         />
       ) : null}

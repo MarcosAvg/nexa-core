@@ -24,6 +24,8 @@ export type MediaDetailActionsProps = {
   onEdit: () => void
   onAssign: () => void
   onResponsiva: () => void
+  onProgram: () => void
+  onDeliver: () => void
   onReturn: () => void
   onRetire: () => void
 }
@@ -32,6 +34,8 @@ const actionLabels: Record<MediaActionKey, string> = {
   edit: 'Editar',
   assign: 'Asignar',
   responsiva: 'Registrar responsiva',
+  program: 'Registrar programación',
+  deliver: 'Marcar entregado',
   return: 'Devolver',
   retire: 'Dar de baja',
 }
@@ -40,6 +44,8 @@ function runAction(props: MediaDetailActionsProps, key: MediaActionKey) {
   if (key === 'edit') props.onEdit()
   else if (key === 'assign') props.onAssign()
   else if (key === 'responsiva') props.onResponsiva()
+  else if (key === 'program') props.onProgram()
+  else if (key === 'deliver') props.onDeliver()
   else if (key === 'return') props.onReturn()
   else props.onRetire()
 }
@@ -53,6 +59,9 @@ function actionState(props: MediaDetailActionsProps) {
     status: props.media.status,
     hasActiveAssignment: props.activeAssignment !== null,
     isDelivered: props.activeAssignment?.deliveredAt != null,
+    isProgrammed: props.activeAssignment?.programmedAt != null,
+    requiresProgramming: props.media.requiresProgramming,
+    requiresResponsiva: props.media.requiresResponsiva,
     canManage: props.canManage,
   }
 }

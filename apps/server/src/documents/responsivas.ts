@@ -30,10 +30,10 @@ type SignedDocumentRow = {
   file_path: string
   signed_at: Date
   created_at: Date
-  building_node_id: string
-  base_floor_node_id: string
+  building_id: string
+  base_floor_id: string
   organizational_unit_id: string
-  type_access_nodes: string[] | null
+  type_buildings: string[] | null
 }
 
 export type SignedDocumentDto = {
@@ -131,8 +131,8 @@ async function notifyResponsiva(
 ): Promise<void> {
   const { actor, assignment, documentId } = input
   const target = {
-    buildingNodeId: assignment.building_node_id,
-    baseFloorNodeId: assignment.base_floor_node_id,
+    buildingId: assignment.building_id,
+    baseFloorId: assignment.base_floor_id,
     organizationalUnitId: assignment.organizational_unit_id,
   }
   await notifyScopeManagers(tx, {
@@ -142,7 +142,7 @@ async function notifyResponsiva(
     resourceType: 'signed_document',
     resourceId: documentId,
     matches: (scope) =>
-      mediaInScope(scope, assignment.type_access_nodes ?? []) ||
+      mediaInScope(scope, assignment.type_buildings ?? []) ||
       personnelInScope(scope, target),
   })
 }
@@ -279,13 +279,13 @@ export async function getSignedDocumentFile(
 ): Promise<{ buffer: Buffer; fileName: string }> {
   const result = await db.execute(sql`
     select sd.id, sd.file_path, sd.access_media_id, sd.person_id,
-      p.building_node_id, p.base_floor_node_id, p.organizational_unit_id,
+      p.building_id, p.base_floor_id, p.organizational_unit_id,
       (
-        select array_agg(a.location_node_id)
-        from public.media_type_access_nodes a
+        select array_agg(a.building_id)
+        from public.media_type_buildings a
         join public.access_media am on am.media_type_id = a.media_type_id
         where am.id = sd.access_media_id
-      ) as type_access_nodes
+      ) as type_buildings
     from public.signed_documents sd
     join public.personnel p on p.id = sd.person_id
     where sd.id = ${id}
@@ -295,10 +295,10 @@ export async function getSignedDocumentFile(
   if (!row) throw new AppError(404, 'not_found', 'Documento no encontrado')
   const scope = await loadScope(db, actor)
   const inScope =
-    mediaInScope(scope, row.type_access_nodes ?? []) ||
+    mediaInScope(scope, row.type_buildings ?? []) ||
     personnelInScope(scope, {
-      buildingNodeId: row.building_node_id,
-      baseFloorNodeId: row.base_floor_node_id,
+      buildingId: row.building_id,
+      baseFloorId: row.base_floor_id,
       organizationalUnitId: row.organizational_unit_id,
     })
   if (!inScope) throw new AppError(404, 'not_found', 'Documento no encontrado')

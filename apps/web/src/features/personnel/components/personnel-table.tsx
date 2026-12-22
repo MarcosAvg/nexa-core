@@ -44,9 +44,9 @@ function LocationCell({
 }) {
   return (
     <div>
-      <p>{nodeNames.get(person.buildingNodeId) ?? '—'}</p>
+      <p>{nodeNames.get(person.buildingId) ?? '—'}</p>
       <p className="text-xs text-muted-foreground">
-        {nodeNames.get(person.baseFloorNodeId) ?? '—'}
+        {nodeNames.get(person.baseFloorId) ?? '—'}
       </p>
     </div>
   )

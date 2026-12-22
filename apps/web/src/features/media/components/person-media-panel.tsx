@@ -1,8 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { StatusBadge } from '@/components/shared/status-badge'
@@ -17,11 +14,11 @@ import {
 import { useAuth } from '@/features/auth'
 import type { PersonMedia, Personnel } from '@/features/personnel'
 import type { LocationNode } from '@/features/structure'
-import { returnAssignment } from '../api/media-api'
 import { mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import { AssignToPersonDialog } from './assign-to-person-dialog'
 import { ResponsivaDialog } from './responsiva-dialog'
+import { usePersonMediaActions } from './person-media-actions'
 
 function MediaAccess({
   item,
@@ -33,7 +30,7 @@ function MediaAccess({
   if (item.accessNodeIds.length === 0) {
     return (
       <p className="text-xs text-warning-foreground">
-        No otorga accesos con el perfil y tipo actuales.
+        No otorga accesos con el perfil actual.
       </p>
     )
   }
@@ -50,17 +47,58 @@ function MediaAccess({
   )
 }
 
+function primaryPersonAction(item: PersonMedia) {
+  if (item.deliveredAt !== null) return null
+  if (item.requiresProgramming && item.programmedAt === null) return 'program'
+  return item.requiresResponsiva ? 'responsiva' : 'deliver'
+}
+
+function PersonMediaPrimary({
+  action,
+  onResponsiva,
+  onProgram,
+  onDeliver,
+}: {
+  action: ReturnType<typeof primaryPersonAction>
+  onResponsiva: () => void
+  onProgram: () => void
+  onDeliver: () => void
+}) {
+  if (action === null) return null
+  const label =
+    action === 'program'
+      ? 'Registrar programación'
+      : action === 'responsiva'
+        ? 'Registrar responsiva'
+        : 'Marcar entregado'
+  const run =
+    action === 'program'
+      ? onProgram
+      : action === 'responsiva'
+        ? onResponsiva
+        : onDeliver
+  return (
+    <Button type="button" className="min-h-11" onClick={run}>
+      {label}
+    </Button>
+  )
+}
+
 function PersonMediaItem({
   item,
   nodeNames,
   canManage,
   onResponsiva,
+  onProgram,
+  onDeliver,
   onReturn,
 }: {
   item: PersonMedia
   nodeNames: Map<string, string>
   canManage: boolean
   onResponsiva: () => void
+  onProgram: () => void
+  onDeliver: () => void
   onReturn: () => void
 }) {
   return (
@@ -77,10 +115,13 @@ function PersonMediaItem({
         </StatusBadge>
       </div>
       <div className="flex flex-wrap gap-2">
-        {canManage && item.deliveredAt === null ? (
-          <Button type="button" className="min-h-11" onClick={onResponsiva}>
-            Registrar responsiva
-          </Button>
+        {canManage ? (
+          <PersonMediaPrimary
+            action={primaryPersonAction(item)}
+            onResponsiva={onResponsiva}
+            onProgram={onProgram}
+            onDeliver={onDeliver}
+          />
         ) : null}
         <Button asChild variant="outline" className="min-h-11">
           <Link to="/medios/$id" params={{ id: item.id }}>
@@ -102,29 +143,29 @@ function PersonMediaItem({
   )
 }
 
-function usePersonMediaActions() {
-  const queryClient = useQueryClient()
-  const [showAssign, setShowAssign] = useState(false)
-  const [responsivaId, setResponsivaId] = useState<string | null>(null)
-  const [returnId, setReturnId] = useState<string | null>(null)
-  const mutation = useMutation({
-    mutationFn: (assignmentId: string) => returnAssignment(assignmentId),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['media'] })
-      await queryClient.invalidateQueries({ queryKey: ['personnel'] })
-      toast.success('Medio devuelto')
-      setReturnId(null)
-    },
-  })
-  return {
-    showAssign,
-    setShowAssign,
-    responsivaId,
-    setResponsivaId,
-    returnId,
-    setReturnId,
-    mutation,
-  }
+function PersonMediaHeader({
+  canAssign,
+  onAssign,
+}: {
+  canAssign: boolean
+  onAssign: () => void
+}) {
+  return (
+    <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+      <div>
+        <CardTitle>Medios de la persona</CardTitle>
+        <CardDescription>
+          Asignación, entrega y devolución sin salir del expediente.
+        </CardDescription>
+      </div>
+      {canAssign ? (
+        <Button type="button" className="min-h-11" onClick={onAssign}>
+          <Plus aria-hidden="true" />
+          Asignar medio
+        </Button>
+      ) : null}
+    </CardHeader>
+  )
 }
 
 function PersonMediaCard({
@@ -134,6 +175,8 @@ function PersonMediaCard({
   canManage,
   onAssign,
   onResponsiva,
+  onProgram,
+  onDeliver,
   onReturn,
 }: {
   person: Personnel
@@ -142,26 +185,15 @@ function PersonMediaCard({
   canManage: boolean
   onAssign: () => void
   onResponsiva: (assignmentId: string) => void
+  onProgram: (assignmentId: string) => void
+  onDeliver: (assignmentId: string) => void
   onReturn: (assignmentId: string) => void
 }) {
   const canAssign = canManage && person.administrativeStatus === 'active'
   const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
   return (
     <Card>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-        <div>
-          <CardTitle>Medios de la persona</CardTitle>
-          <CardDescription>
-            Asignación, entrega y devolución sin salir del expediente.
-          </CardDescription>
-        </div>
-        {canAssign ? (
-          <Button type="button" className="min-h-11" onClick={onAssign}>
-            <Plus aria-hidden="true" />
-            Asignar medio
-          </Button>
-        ) : null}
-      </CardHeader>
+      <PersonMediaHeader canAssign={canAssign} onAssign={onAssign} />
       <CardContent className="flex flex-col gap-2 text-sm">
         {media.length === 0 ? (
           <p className="text-muted-foreground">
@@ -178,6 +210,8 @@ function PersonMediaCard({
               nodeNames={nodeNames}
               canManage={canManage}
               onResponsiva={() => onResponsiva(item.assignmentId)}
+              onProgram={() => onProgram(item.assignmentId)}
+              onDeliver={() => onDeliver(item.assignmentId)}
               onReturn={() => onReturn(item.assignmentId)}
             />
           ))
@@ -205,6 +239,8 @@ export function PersonMediaPanel({
     returnId,
     setReturnId,
     mutation,
+    programMutation,
+    deliverMutation,
   } = usePersonMediaActions()
   return (
     <>
@@ -215,15 +251,15 @@ export function PersonMediaPanel({
         canManage={canManage}
         onAssign={() => setShowAssign(true)}
         onResponsiva={setResponsivaId}
+        onProgram={(id) => programMutation.mutate(id)}
+        onDeliver={(id) => deliverMutation.mutate(id)}
         onReturn={setReturnId}
       />
       {showAssign ? (
         <AssignToPersonDialog
-          open
           personId={person.id}
           personName={`${person.firstName} ${person.lastName}`}
-          nodes={nodes}
-          authorizedAccessNodeIds={person.authorizedAccessNodeIds}
+          person={person}
           onClose={() => setShowAssign(false)}
         />
       ) : null}

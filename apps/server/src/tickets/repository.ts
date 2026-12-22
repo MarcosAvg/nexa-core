@@ -140,7 +140,7 @@ export function targetMatchesScope(
   if (target.kind === 'person') {
     return personnelInScope(scope, personScopeTarget(target.row))
   }
-  return mediaInScope(scope, target.row.type_access_nodes ?? [])
+  return mediaInScope(scope, target.row.type_buildings ?? [])
 }
 
 export async function canViewTicket(
@@ -190,18 +190,18 @@ function ticketScopeCondition(actor: Actor, scope: Scope): SQL {
       select 1 from public.personnel p
       where p.id = t.target_person_id
         and (
-          ${locationScopeCondition(scope, sql`p.building_node_id`)}
-          or ${locationScopeCondition(scope, sql`p.base_floor_node_id`)}
+          ${locationScopeCondition(scope, sql`p.building_id`)}
+          or ${locationScopeCondition(scope, sql`p.base_floor_id`)}
           or ${organizationalScopeCondition(scope, sql`p.organizational_unit_id`)}
         )
     )
   `)
   conditions.push(sql`
     exists (
-      select 1 from public.media_type_access_nodes sp
+      select 1 from public.media_type_buildings sp
       join public.access_media am on am.media_type_id = sp.media_type_id
       where am.id = t.target_media_id
-        and ${locationScopeCondition(scope, sql`sp.location_node_id`)}
+        and ${locationScopeCondition(scope, sql`sp.building_id`)}
     )
   `)
   if (actor.capabilities.includes('tickets.attend')) {

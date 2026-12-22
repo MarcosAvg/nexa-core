@@ -18,10 +18,18 @@ export async function fetchMediaTypes(): Promise<MediaType[]> {
 }
 
 type DescriptionInput = { description?: string }
-type AccessScopeInput = { accessNodeIds: string[] }
+export type MediaTypeInput = {
+  name: string
+  description?: string
+  buildingIds: string[]
+  hasFloors: boolean
+  requiresProgramming: boolean
+  requiresResponsiva: boolean
+  requiresIdentifier: boolean
+}
 
 export async function createMediaType(
-  input: { name: string; description?: string } & AccessScopeInput,
+  input: MediaTypeInput,
 ): Promise<MediaType> {
   const data = await apiFetch<unknown>('/api/media-types', {
     method: 'POST',
@@ -35,10 +43,7 @@ export async function createMediaType(
 
 export async function updateMediaType(
   id: string,
-  input: DescriptionInput & {
-    name: string
-    isActive: boolean
-  } & AccessScopeInput,
+  input: DescriptionInput & MediaTypeInput & { isActive: boolean },
 ): Promise<MediaType> {
   const data = await apiFetch<unknown>(`/api/media-types/${id}`, {
     method: 'PATCH',
@@ -61,7 +66,7 @@ export async function fetchMediaList(query: MediaSearch): Promise<MediaPage> {
   })
   if (query.status) params.set('status', query.status)
   if (query.mediaTypeId) params.set('mediaTypeId', query.mediaTypeId)
-  if (query.buildingNodeId) params.set('buildingNodeId', query.buildingNodeId)
+  if (query.buildingId) params.set('buildingId', query.buildingId)
   const data = await apiFetch<unknown>(`/api/access-media?${params.toString()}`)
   return mediaPageSchema.parse(data)
 }
@@ -69,7 +74,11 @@ export async function fetchMediaList(query: MediaSearch): Promise<MediaPage> {
 export type AvailableMediaOption = {
   id: string
   label: string
-  typeAccessNodeIds: string[]
+  mediaTypeId: string
+  mediaTypeName: string
+  typeBuildingIds: string[]
+  requiresProgramming: boolean
+  requiresResponsiva: boolean
 }
 
 export async function fetchAvailableMediaOptions(): Promise<
@@ -82,7 +91,11 @@ export async function fetchAvailableMediaOptions(): Promise<
   return mediaPageSchema.parse(data).items.map((media) => ({
     id: media.id,
     label: `${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`,
-    typeAccessNodeIds: media.typeAccessNodeIds,
+    mediaTypeId: media.mediaTypeId,
+    mediaTypeName: media.mediaTypeName,
+    typeBuildingIds: media.typeBuildingIds,
+    requiresProgramming: media.requiresProgramming,
+    requiresResponsiva: media.requiresResponsiva,
   }))
 }
 
@@ -142,6 +155,18 @@ export async function assignMedia(
 
 export async function returnAssignment(assignmentId: string): Promise<void> {
   await apiFetch<unknown>(`/api/assignments/${assignmentId}/return`, {
+    method: 'POST',
+  })
+}
+
+export async function programAssignment(assignmentId: string): Promise<void> {
+  await apiFetch<unknown>(`/api/assignments/${assignmentId}/program`, {
+    method: 'POST',
+  })
+}
+
+export async function deliverAssignment(assignmentId: string): Promise<void> {
+  await apiFetch<unknown>(`/api/assignments/${assignmentId}/deliver`, {
     method: 'POST',
   })
 }

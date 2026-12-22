@@ -40,8 +40,8 @@ function creationRequest(
     lastName,
     employeeNumber,
     organizationalUnitId: structure.orgUnits.operations,
-    buildingNodeId: structure.buildings.central,
-    baseFloorNodeId: structure.floors.central1,
+    buildingId: structure.buildings.central,
+    baseFloorId: structure.floors.central1,
   }
 }
 

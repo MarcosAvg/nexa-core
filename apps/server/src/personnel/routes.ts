@@ -5,13 +5,15 @@ import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { uuidParamSchema } from '../http/pagination.js'
+import { listMediaTypes } from '../media/types.js'
+import { listBuildings } from '../structure/buildings.js'
+import { replacePersonAccess } from './access-actions.js'
 import {
   blockPersonnel,
   createPersonnel,
   getPersonnel,
   listPersonnel,
   reactivatePersonnel,
-  replacePersonAccess,
   terminatePersonnel,
   unblockPersonnel,
   updatePersonnel,
@@ -42,6 +44,18 @@ async function registerPersonnelCrud(app: FastifyInstance, deps: RouteDeps) {
     )
   })
 
+  app.get('/api/personnel/access-options', async (request) => {
+    const actor = await requireActor(auth, request, config, 'personnel.view')
+    const [buildings, mediaTypes] = await Promise.all([
+      listBuildings(db, actor),
+      listMediaTypes(db),
+    ])
+    return {
+      buildings,
+      mediaTypes: mediaTypes.filter((type) => type.isActive),
+    }
+  })
+
   app.get('/api/personnel/:id', async (request) => {
     const actor = await requireActor(auth, request, config, 'personnel.view')
     const { id } = uuidParamSchema.parse(request.params)
@@ -64,8 +78,13 @@ async function registerPersonnelCrud(app: FastifyInstance, deps: RouteDeps) {
   app.put('/api/personnel/:id/access', async (request) => {
     const actor = await requireActor(auth, request, config, 'personnel.manage')
     const { id } = uuidParamSchema.parse(request.params)
-    const { accessNodeIds } = personAccessUpdateSchema.parse(request.body)
-    return replacePersonAccess(db, actor, id, accessNodeIds)
+    const { floorAccess, specialAccessIds } = personAccessUpdateSchema.parse(
+      request.body,
+    )
+    return replacePersonAccess(db, actor, id, {
+      floorAccess,
+      specialAccessIds,
+    })
   })
 }
 

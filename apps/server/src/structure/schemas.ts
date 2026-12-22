@@ -3,30 +3,31 @@ import { z } from 'zod'
 const name = z.string().trim().min(1).max(160)
 const description = z.string().trim().max(500).nullable().optional()
 
-export const locationTypeCreateSchema = z.object({
-  semanticKind: z.enum(['building', 'floor', 'special_access', 'other_area']),
+const sortOrder = z.number().int().min(0).nullable().optional()
+
+export const buildingCreateSchema = z.object({
   name,
-  description,
+  sortOrder,
+  isActive: z.boolean().default(true),
 })
 
-export const locationTypeUpdateSchema = z.object({
+export const buildingUpdateSchema = z.object({
   name: name.optional(),
-  description,
+  sortOrder,
   isActive: z.boolean().optional(),
 })
 
-export const locationNodeCreateSchema = z.object({
-  nodeTypeId: z.string().uuid(),
+export const floorCreateSchema = z.object({
+  buildingId: z.string().uuid(),
   name,
-  parentId: z.string().uuid().nullable().optional(),
-  hasAccessControl: z.boolean().default(false),
+  sortOrder,
+  isActive: z.boolean().default(true),
 })
 
-export const locationNodeUpdateSchema = z.object({
-  nodeTypeId: z.string().uuid().optional(),
+export const floorUpdateSchema = z.object({
+  buildingId: z.string().uuid().optional(),
   name: name.optional(),
-  parentId: z.string().uuid().nullable().optional(),
-  hasAccessControl: z.boolean().optional(),
+  sortOrder,
   isActive: z.boolean().optional(),
 })
 
@@ -50,10 +51,12 @@ export const orgUnitUpdateSchema = z.object({
   isActive: z.boolean().optional(),
 })
 
-export type LocationTypeCreateInput = z.infer<typeof locationTypeCreateSchema>
-export type LocationTypeUpdateInput = z.infer<typeof locationTypeUpdateSchema>
-export type LocationNodeCreateInput = z.infer<typeof locationNodeCreateSchema>
-export type LocationNodeUpdateInput = z.infer<typeof locationNodeUpdateSchema>
+export type BuildingInput = z.infer<typeof buildingCreateSchema>
+export type BuildingUpdateInput = z.infer<typeof buildingUpdateSchema>
+export type FloorInput = z.infer<typeof floorCreateSchema>
+export type FloorUpdateInput = z.infer<typeof floorUpdateSchema>
+export type SpecialAccessInput = FloorInput
+export type SpecialAccessUpdateInput = FloorUpdateInput
 export type OrgTypeCreateInput = z.infer<typeof orgTypeCreateSchema>
 export type OrgTypeUpdateInput = z.infer<typeof orgTypeUpdateSchema>
 export type OrgUnitCreateInput = z.infer<typeof orgUnitCreateSchema>

@@ -2,52 +2,60 @@ import { expect, it } from 'vitest'
 
 import { primaryMediaAction, secondaryMediaActions } from './actions'
 
-it('prioriza asignar o registrar responsiva antes de editar', () => {
+const base = {
+  status: 'assigned',
+  hasActiveAssignment: true,
+  isDelivered: false,
+  isProgrammed: false,
+  requiresProgramming: false,
+  requiresResponsiva: true,
+  canManage: true,
+}
+
+it('prioriza programar, entregar o responsiva antes de editar', () => {
   expect(
     primaryMediaAction({
+      ...base,
       status: 'available',
       hasActiveAssignment: false,
-      isDelivered: false,
-      canManage: true,
     }),
   ).toBe('assign')
+  expect(primaryMediaAction({ ...base, requiresProgramming: true })).toBe(
+    'program',
+  )
+  expect(primaryMediaAction({ ...base, requiresResponsiva: false })).toBe(
+    'deliver',
+  )
+  expect(primaryMediaAction(base)).toBe('responsiva')
   expect(
     primaryMediaAction({
-      status: 'assigned',
-      hasActiveAssignment: true,
-      isDelivered: false,
-      canManage: true,
+      ...base,
+      isProgrammed: true,
+      requiresProgramming: true,
     }),
   ).toBe('responsiva')
 })
 
 it('oculta acciones de administración sin capacidad', () => {
-  const state = {
-    status: 'available',
-    hasActiveAssignment: false,
-    isDelivered: false,
-    canManage: false,
-  }
+  const state = { ...base, canManage: false }
   expect(primaryMediaAction(state)).toBeNull()
   expect(secondaryMediaActions(state, null)).toEqual([])
 })
 
 it('no ofrece baja sobre un medio retirado', () => {
-  const state = {
-    status: 'retired',
-    hasActiveAssignment: false,
-    isDelivered: false,
-    canManage: true,
-  }
-  expect(secondaryMediaActions(state, 'edit')).toEqual([])
+  expect(
+    secondaryMediaActions(
+      { ...base, status: 'retired', hasActiveAssignment: false },
+      'edit',
+    ),
+  ).toEqual([])
 })
 
 it('ofrece devolución y baja cuando hay una asignación activa', () => {
-  const state = {
-    status: 'delivered',
-    hasActiveAssignment: true,
-    isDelivered: true,
-    canManage: true,
-  }
-  expect(secondaryMediaActions(state, 'edit')).toEqual(['return', 'retire'])
+  expect(
+    secondaryMediaActions(
+      { ...base, status: 'delivered', isDelivered: true },
+      'edit',
+    ),
+  ).toEqual(['return', 'retire'])
 })

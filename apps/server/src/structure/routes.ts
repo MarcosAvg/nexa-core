@@ -6,17 +6,20 @@ import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { uuidParamSchema } from '../http/pagination.js'
 import {
-  createLocationNode,
-  deleteLocationNode,
+  createBuilding,
+  deleteBuilding,
+  listBuildings,
   listLocationNodes,
-  updateLocationNode,
-} from './location.js'
+  updateBuilding,
+} from './buildings.js'
 import {
-  createLocationType,
-  deleteLocationType,
-  listLocationTypes,
-  updateLocationType,
-} from './location-types.js'
+  createFloor,
+  createSpecialAccess,
+  deleteFloor,
+  deleteSpecialAccess,
+  updateFloor,
+  updateSpecialAccess,
+} from './children.js'
 import {
   createOrgUnit,
   deleteOrgUnit,
@@ -30,10 +33,10 @@ import {
   updateOrgType,
 } from './organization-types.js'
 import {
-  locationNodeCreateSchema,
-  locationNodeUpdateSchema,
-  locationTypeCreateSchema,
-  locationTypeUpdateSchema,
+  buildingCreateSchema,
+  buildingUpdateSchema,
+  floorCreateSchema,
+  floorUpdateSchema,
   orgTypeCreateSchema,
   orgTypeUpdateSchema,
   orgUnitCreateSchema,
@@ -46,46 +49,7 @@ type RouteDeps = {
   config: AppConfig
 }
 
-async function registerLocationTypeRoutes(
-  app: FastifyInstance,
-  deps: RouteDeps,
-) {
-  const { db, auth, config } = deps
-
-  app.get('/api/location-node-types', async (request) => {
-    await requireActor(auth, request, config, 'catalogs.view')
-    return { items: await listLocationTypes(db) }
-  })
-
-  app.post('/api/location-node-types', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'catalogs.manage')
-    const input = locationTypeCreateSchema.parse(request.body)
-    return reply.status(201).send(await createLocationType(db, actor, input))
-  })
-
-  app.patch('/api/location-node-types/:id', async (request) => {
-    const actor = await requireActor(auth, request, config, 'catalogs.manage')
-    const { id } = uuidParamSchema.parse(request.params)
-    return updateLocationType(
-      db,
-      actor,
-      id,
-      locationTypeUpdateSchema.parse(request.body),
-    )
-  })
-
-  app.delete('/api/location-node-types/:id', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'catalogs.manage')
-    const { id } = uuidParamSchema.parse(request.params)
-    await deleteLocationType(db, actor, id)
-    return reply.status(204).send()
-  })
-}
-
-async function registerLocationNodeRoutes(
-  app: FastifyInstance,
-  deps: RouteDeps,
-) {
+async function registerBuildingRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
 
   app.get('/api/location-nodes', async (request) => {
@@ -93,23 +57,79 @@ async function registerLocationNodeRoutes(
     return { items: await listLocationNodes(db, actor) }
   })
 
-  app.post('/api/location-nodes', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'structure.manage')
-    const input = locationNodeCreateSchema.parse(request.body)
-    return reply.status(201).send(await createLocationNode(db, actor, input))
+  app.get('/api/buildings', async (request) => {
+    const actor = await requireActor(auth, request, config, 'structure.view')
+    return { items: await listBuildings(db, actor) }
   })
 
-  app.patch('/api/location-nodes/:id', async (request) => {
+  app.post('/api/buildings', async (request, reply) => {
     const actor = await requireActor(auth, request, config, 'structure.manage')
-    const { id } = uuidParamSchema.parse(request.params)
-    const input = locationNodeUpdateSchema.parse(request.body)
-    return updateLocationNode(db, actor, id, input)
+    const input = buildingCreateSchema.parse(request.body)
+    return reply.status(201).send(await createBuilding(db, actor, input))
   })
 
-  app.delete('/api/location-nodes/:id', async (request, reply) => {
+  app.patch('/api/buildings/:id', async (request) => {
     const actor = await requireActor(auth, request, config, 'structure.manage')
     const { id } = uuidParamSchema.parse(request.params)
-    await deleteLocationNode(db, actor, id)
+    return updateBuilding(
+      db,
+      actor,
+      id,
+      buildingUpdateSchema.parse(request.body),
+    )
+  })
+
+  app.delete('/api/buildings/:id', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    await deleteBuilding(db, actor, id)
+    return reply.status(204).send()
+  })
+}
+
+async function registerChildRoutes(app: FastifyInstance, deps: RouteDeps) {
+  const { db, auth, config } = deps
+
+  app.post('/api/floors', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    const input = floorCreateSchema.parse(request.body)
+    return reply.status(201).send(await createFloor(db, actor, input))
+  })
+
+  app.patch('/api/floors/:id', async (request) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    return updateFloor(db, actor, id, floorUpdateSchema.parse(request.body))
+  })
+
+  app.delete('/api/floors/:id', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    await deleteFloor(db, actor, id)
+    return reply.status(204).send()
+  })
+
+  app.post('/api/special-accesses', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    const input = floorCreateSchema.parse(request.body)
+    return reply.status(201).send(await createSpecialAccess(db, actor, input))
+  })
+
+  app.patch('/api/special-accesses/:id', async (request) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    return updateSpecialAccess(
+      db,
+      actor,
+      id,
+      floorUpdateSchema.parse(request.body),
+    )
+  })
+
+  app.delete('/api/special-accesses/:id', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    await deleteSpecialAccess(db, actor, id)
     return reply.status(204).send()
   })
 }
@@ -174,8 +194,8 @@ export async function registerStructureRoutes(
   app: FastifyInstance,
   deps: RouteDeps,
 ): Promise<void> {
-  await registerLocationTypeRoutes(app, deps)
-  await registerLocationNodeRoutes(app, deps)
+  await registerBuildingRoutes(app, deps)
+  await registerChildRoutes(app, deps)
   await registerOrgTypeRoutes(app, deps)
   await registerOrgUnitRoutes(app, deps)
 }

@@ -1,18 +1,19 @@
 import { apiFetch } from '@/lib/api-client'
 import {
+  buildingSchema,
+  buildingsResponseSchema,
+  floorSchema,
   locationNodesResponseSchema,
-  locationNodeSchema,
-  locationTypeSchema,
-  locationTypesResponseSchema,
   organizationalUnitSchema,
   organizationalUnitsResponseSchema,
   orgTypesResponseSchema,
   orgTypeSchema,
+  type Building,
+  type Floor,
   type LocationNode,
-  type LocationType,
   type OrganizationalUnit,
   type OrgType,
-  type SemanticKind,
+  type SpecialAccess,
 } from '../schemas'
 
 async function fetchList<T>(
@@ -23,8 +24,8 @@ async function fetchList<T>(
   return schema.parse(data).items
 }
 
-export function fetchLocationTypes(): Promise<LocationType[]> {
-  return fetchList('/api/location-node-types', locationTypesResponseSchema)
+export function fetchBuildings(): Promise<Building[]> {
+  return fetchList('/api/buildings', buildingsResponseSchema)
 }
 
 export function fetchLocationNodes(): Promise<LocationNode[]> {
@@ -42,8 +43,6 @@ export function fetchOrganizationalUnits(): Promise<OrganizationalUnit[]> {
   )
 }
 
-type DescriptionInput = { description?: string }
-
 async function mutateItem<T>(
   url: string,
   method: 'POST' | 'PATCH',
@@ -57,70 +56,54 @@ async function mutateItem<T>(
   return schema.parse(data)
 }
 
-type LocationTypeInput = DescriptionInput & {
+export function createBuilding(input: {
   name: string
-  semanticKind: SemanticKind
+  isActive: boolean
+}): Promise<Building> {
+  return mutateItem('/api/buildings', 'POST', input, buildingSchema)
 }
 
-export function createLocationType(
-  input: LocationTypeInput,
-): Promise<LocationType> {
-  return mutateItem(
-    '/api/location-node-types',
-    'POST',
-    { ...input, description: input.description || null },
-    locationTypeSchema,
-  )
-}
-
-type CatalogUpdateInput = DescriptionInput & { name: string; isActive: boolean }
-
-export function updateLocationType(
+export function updateBuilding(
   id: string,
-  input: CatalogUpdateInput,
-): Promise<LocationType> {
-  return mutateItem(
-    `/api/location-node-types/${id}`,
-    'PATCH',
-    { ...input, description: input.description || null },
-    locationTypeSchema,
-  )
+  input: { name: string; isActive: boolean },
+): Promise<Building> {
+  return mutateItem(`/api/buildings/${id}`, 'PATCH', input, buildingSchema)
 }
 
-export async function deleteLocationType(id: string): Promise<void> {
-  await apiFetch<void>(`/api/location-node-types/${id}`, { method: 'DELETE' })
+export async function deleteBuilding(id: string): Promise<void> {
+  await apiFetch<void>(`/api/buildings/${id}`, { method: 'DELETE' })
 }
 
-type LocationNodeInput = {
-  nodeTypeId: string
-  name: string
-  parentId: string | null
-  hasAccessControl: boolean
+type ChildInput = { buildingId: string; name: string; isActive: boolean }
+
+export function createFloor(input: ChildInput): Promise<Floor> {
+  return mutateItem('/api/floors', 'POST', input, floorSchema)
 }
 
-export function createLocationNode(
-  input: LocationNodeInput,
-): Promise<LocationNode> {
-  return mutateItem('/api/location-nodes', 'POST', input, locationNodeSchema)
+export function updateFloor(id: string, input: ChildInput): Promise<Floor> {
+  return mutateItem(`/api/floors/${id}`, 'PATCH', input, floorSchema)
 }
 
-export function updateLocationNode(
+export async function deleteFloor(id: string): Promise<void> {
+  await apiFetch<void>(`/api/floors/${id}`, { method: 'DELETE' })
+}
+
+export function createSpecialAccess(input: ChildInput): Promise<SpecialAccess> {
+  return mutateItem('/api/special-accesses', 'POST', input, floorSchema)
+}
+
+export function updateSpecialAccess(
   id: string,
-  input: LocationNodeInput & { isActive: boolean },
-): Promise<LocationNode> {
-  return mutateItem(
-    `/api/location-nodes/${id}`,
-    'PATCH',
-    input,
-    locationNodeSchema,
-  )
+  input: ChildInput,
+): Promise<SpecialAccess> {
+  return mutateItem(`/api/special-accesses/${id}`, 'PATCH', input, floorSchema)
 }
 
-export async function deleteLocationNode(id: string): Promise<void> {
-  await apiFetch<void>(`/api/location-nodes/${id}`, { method: 'DELETE' })
+export async function deleteSpecialAccess(id: string): Promise<void> {
+  await apiFetch<void>(`/api/special-accesses/${id}`, { method: 'DELETE' })
 }
 
-type OrgTypeInput = DescriptionInput & { name: string }
+type OrgTypeInput = { name: string; description?: string }
 
 export function createOrgType(input: OrgTypeInput): Promise<OrgType> {
   return mutateItem(
@@ -133,7 +116,7 @@ export function createOrgType(input: OrgTypeInput): Promise<OrgType> {
 
 export function updateOrgType(
   id: string,
-  input: CatalogUpdateInput,
+  input: { name: string; description?: string; isActive: boolean },
 ): Promise<OrgType> {
   return mutateItem(
     `/api/organizational-unit-types/${id}`,

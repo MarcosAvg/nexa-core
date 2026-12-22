@@ -137,7 +137,7 @@ export function PersonnelDetailPage({
         <ErrorAlert error={mutation.error} />
       ) : null}
       <DetailDataCard person={data} units={unitList} nodes={nodeList} />
-      <PersonAccessCard person={data} nodes={nodeList} />
+      <PersonAccessCard person={data} />
       <div className="grid gap-4 md:grid-cols-2">
         <DetailScheduleCard person={data} />
         <MediaSection

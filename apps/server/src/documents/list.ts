@@ -58,14 +58,14 @@ function toDto(row: DocumentRow): SignedDocumentSummaryDto {
 
 function scopeCondition(scope: Scope): SQL {
   return sql`(
-    ${locationScopeCondition(scope, sql`p.building_node_id`)}
-    or ${locationScopeCondition(scope, sql`p.base_floor_node_id`)}
+    ${locationScopeCondition(scope, sql`p.building_id`)}
+    or ${locationScopeCondition(scope, sql`p.base_floor_id`)}
     or ${organizationalScopeCondition(scope, sql`p.organizational_unit_id`)}
     or exists (
-      select 1 from public.media_type_access_nodes mp
+      select 1 from public.media_type_buildings mp
       join public.access_media am on am.media_type_id = mp.media_type_id
       where am.id = sd.access_media_id
-        and ${locationScopeCondition(scope, sql`mp.location_node_id`)}
+        and ${locationScopeCondition(scope, sql`mp.building_id`)}
     )
   )`
 }

@@ -1,23 +1,6 @@
 import { z } from 'zod'
 
-export const semanticKinds = [
-  'building',
-  'floor',
-  'special_access',
-  'other_area',
-] as const
-
-export type SemanticKind = (typeof semanticKinds)[number]
-
-export const locationTypeSchema = z.object({
-  id: z.string(),
-  semanticKind: z.string(),
-  name: z.string(),
-  description: z.string().nullable(),
-  isActive: z.boolean(),
-})
-
-export const locationNodeSchema = z.object({
+const locationNodeSchema = z.object({
   id: z.string(),
   parentId: z.string().nullable(),
   nodeTypeId: z.string(),
@@ -25,6 +8,23 @@ export const locationNodeSchema = z.object({
   name: z.string(),
   hasAccessControl: z.boolean(),
   isActive: z.boolean(),
+})
+
+export const floorSchema = z.object({
+  id: z.string(),
+  buildingId: z.string(),
+  name: z.string(),
+  sortOrder: z.number().nullable(),
+  isActive: z.boolean(),
+})
+
+export const buildingSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  sortOrder: z.number().nullable(),
+  isActive: z.boolean(),
+  floors: z.array(floorSchema),
+  specialAccesses: z.array(floorSchema),
 })
 
 export const orgTypeSchema = z.object({
@@ -45,14 +45,16 @@ export const organizationalUnitSchema = z.object({
 const listResponse = <T extends z.ZodType>(item: T) =>
   z.object({ items: z.array(item) })
 
-export const locationTypesResponseSchema = listResponse(locationTypeSchema)
 export const locationNodesResponseSchema = listResponse(locationNodeSchema)
+export const buildingsResponseSchema = listResponse(buildingSchema)
 export const orgTypesResponseSchema = listResponse(orgTypeSchema)
 export const organizationalUnitsResponseSchema = listResponse(
   organizationalUnitSchema,
 )
 
-export type LocationType = z.infer<typeof locationTypeSchema>
 export type LocationNode = z.infer<typeof locationNodeSchema>
+export type Building = z.infer<typeof buildingSchema>
+export type Floor = z.infer<typeof floorSchema>
+export type SpecialAccess = Floor
 export type OrgType = z.infer<typeof orgTypeSchema>
 export type OrganizationalUnit = z.infer<typeof organizationalUnitSchema>

@@ -38,17 +38,18 @@
 - `capabilities`: catálogo fijo de capacidades (`code`, `description`), sembrado por migración.
 - `roles`: nombre único, descripción, `is_active`; `role_capabilities` relaciona el rol con
   capacidades con FK. El borrado de un rol asignado a cuentas queda bloqueado por FK.
-- `user_scope_assignments`: alcance por usuario; referencia un nodo físico o una unidad
-  organizacional (check de exactamente uno). Para gestión, asignar un nodo cubre su subárbol.
+- `user_scope_assignments`: alcance por usuario; referencia un edificio o una unidad
+  organizacional (check de exactamente uno). Un edificio incluye sus pisos y accesos
+  especiales.
 
 ### Estructura física (`0003_create_location_structure.sql`)
 
-- `location_node_types`: catálogo configurable con `name` visible por instancia y
-  `semantic_kind` fijo (`building`, `floor`, `special_access`, `other_area`).
-- `location_nodes`: árbol físico (`parent_id`, `node_type_id`, `name`, `has_access_control`,
-  `is_active`). Triggers validan que solo los edificios sean raíz, que los nodos no edificio
-  tengan padre y que no haya ciclos. Solo los nodos con control de acceso pueden ser destino
-  de accesos autorizados o formar parte del ámbito de un tipo de medio.
+- `buildings`: nombre único, activo y orden.
+- `floors`: piso con `building_id` obligatorio, nombre único dentro del edificio y activo.
+- `special_accesses`: acceso especial con `building_id` obligatorio, nombre único dentro del
+  edificio y activo.
+- Un edificio contiene sus pisos y accesos especiales. Ya no existe un árbol genérico de
+  nodos ni tipos de ubicación para permisos.
 
 ### Estructura organizacional (`0004_create_organizational_structure.sql`)
 
@@ -61,35 +62,36 @@
 
 - `personnel`: nombres, apellidos, `employee_number` opcional (no único por ahora),
   `organizational_unit_id` obligatorio, `area_team` y `position` como texto libre,
-  `building_node_id` y `base_floor_node_id`, `schedule_start_time`/`schedule_end_time`,
+  `building_id` y `base_floor_id`, `schedule_start_time`/`schedule_end_time`,
   `administrative_status` (`active` | `blocked` | `terminated`) y `user_id` opcional y único
-  (vínculo 1:1 cuenta ↔ persona). Triggers validan que el edificio sea tipo edificio, que el
-  piso sea tipo piso y que el piso base pertenezca al edificio.
+  (vínculo 1:1 cuenta ↔ persona). Una FK compuesta valida que el piso base pertenezca al
+  edificio.
 - `personnel_schedule_days`: días seleccionados (`day_of_week` 1..7, ISO: lunes = 1) con PK
   compuesta por persona y día; el horario actual tiene un rango diario de entrada y salida.
-- `person_access_nodes`: accesos autorizados del perfil (`person_id` ↔
-  `location_node_id`), solo nodos con control de acceso.
+- `person_floor_access`: pisos autorizados por la persona, agrupados por tipo de medio
+  (`person_id`, `floor_id`, `media_type_id`). Un trigger valida que el tipo aplique al
+  edificio del piso y habilite pisos.
+- `person_special_access`: accesos especiales autorizados (`person_id`,
+  `special_access_id`).
 - La **situación de acceso** (sin acceso, parcial, completo) y **en proceso** se calculan a
-  partir de accesos autorizados, medios entregados, ámbitos de tipo y tiquetes; no son
+  partir de esos accesos, las banderas del tipo, los medios listos y los tiquetes; no son
   columnas.
 
 ### Medios y accesos (`0007_create_access_media.sql`)
 
-- `media_types`: catálogo configurable sin proveedor ni tecnología fijos.
-- `access_media`: tipo, `identifier` opcional y único normalizado (case-insensitive cuando
-  existe), estado (`available` | `assigned` | `delivered` | `blocked` | `retired`), notas.
-- `media_type_access_nodes`: ámbito del tipo (`media_type_id` ↔ `location_node_id`). Un tipo
-  solo puede utilizarse en esos nodos; el medio individual no guarda permisos.
-- El acceso efectivo de una persona es la intersección de `person_access_nodes` con
-  `media_type_access_nodes` de sus asignaciones activas cuyo medio esté entregado. No se copia
-  a una tabla.
-- Triggers exigen nodos con control de acceso e impiden desactivarlo mientras estén
-  referenciados por un perfil o un ámbito de tipo.
+- `buildings`: edificios. `floors` y `special_accesses` pertenecen obligatoriamente a un
+  edificio. `personnel` guarda `building_id` y `base_floor_id` con FK compuesta para exigir
+  que el piso base sea del mismo edificio.
+- `media_types`: catálogo configurable con `has_floors`, `requires_programming`,
+  `requires_responsiva`, `requires_identifier` e `is_active`.
+- `media_type_buildings`: edificios donde aplica un tipo. No concede permisos por sí misma.
+- `access_media`: tipo, `identifier` único normalizado cuando existe, estado
+  (`available` | `assigned` | `delivered` | `blocked` | `retired`) y notas. No guarda
+  permisos ni persona.
 - `media_assignments`: historial de asignaciones (`media_id`, `person_id`, `assigned_at`,
-  `delivered_at`, `ended_at`, `end_reason`). Índice único parcial garantiza como máximo una
-  asignación activa por medio; checks validan consistencia del cierre y que la entrega no sea
-  posterior al cierre. Incluye restricción única `(id, media_id, person_id)` para la
-  consistencia de responsivas.
+  `programmed_at`, `delivered_at`, `ended_at`, `end_reason`). Una sola asignación activa por
+  medio; checks validan consistencia del cierre. La programación y la entrega viven en la
+  asignación, no en el medio físico.
 
 ### Responsivas y archivos (`0008_create_signed_documents.sql`)
 
@@ -131,8 +133,10 @@
   restricciones, triggers y permisos positivos/negativos del rol `nexa_app`.
 - `0012`: alcance global en cuentas, datos de solicitud en tiquetes y función de purga de
   auditoría.
-- `0013`: accesos autorizados por persona, ámbito de tipos de medio y retiro de los permisos
-  por medio; incluye la migración de datos existentes.
+- `0013`: accesos autorizados por persona y retiro de permisos por medio.
+- `0014`: edificios, pisos y accesos especiales; perfil de pisos por tipo de medio, accesos
+  especiales, edificios aplicables por tipo, banderas funcionales y programación por
+  asignación. Reemplaza el árbol genérico de ubicaciones.
 
 ## Invariantes
 
@@ -140,8 +144,10 @@
 - Una cuenta tiene un solo rol y no se elimina un rol asignado.
 - Cada persona tiene una unidad organizacional, un edificio y un piso base válidos; el piso
   pertenece al edificio.
-- Solo los nodos con control de acceso reciben accesos de perfil o ámbito de tipo; no heredan
-  y no se puede quitar el control a un nodo referenciado por alguno.
+- Los pisos pertenecen a un edificio y los accesos del perfil solo pueden usar tipos que
+  apliquen a ese edificio y habiliten pisos.
+- Una persona puede tener varios medios activos; un medio solo una asignación activa.
+- La programación y la entrega pertenecen a la asignación; el medio no guarda permisos.
 - Un medio tiene como máximo una asignación activa y no se marca entregado sin responsiva.
 - Los tiquetes son individuales; los estados terminales exigen el motivo o resultado acordado.
 - La bitácora y los documentos firmados no se editan ni se borran desde la aplicación; los

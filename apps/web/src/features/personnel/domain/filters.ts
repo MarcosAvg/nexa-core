@@ -17,7 +17,7 @@ export const emptyPersonnelFilters: Partial<PersonnelSearch> = {
   accessSituation: '',
   inProcess: '',
   organizationalUnitId: '',
-  buildingNodeId: '',
+  buildingId: '',
 }
 
 export function hasPersonnelFilters(query: PersonnelSearch): boolean {
@@ -27,7 +27,7 @@ export function hasPersonnelFilters(query: PersonnelSearch): boolean {
     query.accessSituation ||
     query.inProcess ||
     query.organizationalUnitId ||
-    query.buildingNodeId,
+    query.buildingId,
   )
 }
 
@@ -81,14 +81,14 @@ function scopeFilterChips(
       patch: { organizationalUnitId: '', page: 1 },
     })
   }
-  if (query.buildingNodeId) {
+  if (query.buildingId) {
     const building = buildingOptions(nodes).find(
-      (item) => item.id === query.buildingNodeId,
+      (item) => item.id === query.buildingId,
     )
     chips.push({
-      key: 'buildingNodeId',
+      key: 'buildingId',
       label: building?.name ?? 'Edificio',
-      patch: { buildingNodeId: '', page: 1 },
+      patch: { buildingId: '', page: 1 },
     })
   }
   return chips

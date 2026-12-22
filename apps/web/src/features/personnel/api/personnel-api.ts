@@ -1,5 +1,6 @@
 import { apiFetch } from '@/lib/api-client'
 import {
+  personAccessOptionsSchema,
   personMediaResponseSchema,
   personnelPageSchema,
   personnelSchema,
@@ -28,7 +29,7 @@ export async function fetchPersonnel(
   if (query.organizationalUnitId) {
     params.set('organizationalUnitId', query.organizationalUnitId)
   }
-  if (query.buildingNodeId) params.set('buildingNodeId', query.buildingNodeId)
+  if (query.buildingId) params.set('buildingId', query.buildingId)
   const data = await apiFetch<unknown>(`/api/personnel?${params.toString()}`)
   return personnelPageSchema.parse(data)
 }
@@ -61,8 +62,8 @@ export type PersonnelPayload = {
   organizationalUnitId: string
   areaTeam: string
   position: string
-  buildingNodeId: string
-  baseFloorNodeId: string
+  buildingId: string
+  baseFloorId: string
   scheduleStartTime: string
   scheduleEndTime: string
   scheduleDays: number[]
@@ -79,8 +80,8 @@ export function formValuesToPayload(
     organizationalUnitId: values.organizationalUnitId,
     areaTeam: values.areaTeam,
     position: values.position,
-    buildingNodeId: values.buildingNodeId,
-    baseFloorNodeId: values.baseFloorNodeId,
+    buildingId: values.buildingId,
+    baseFloorId: values.baseFloorId,
     scheduleStartTime: values.scheduleStartTime,
     scheduleEndTime: values.scheduleEndTime,
     scheduleDays: values.scheduleDays,
@@ -136,13 +137,21 @@ export function terminatePerson(
   return postAction(id, 'terminate', { mediaAction })
 }
 
+export async function fetchPersonAccessOptions(): Promise<
+  import('../schemas').PersonAccessOptions
+> {
+  const data = await apiFetch<unknown>('/api/personnel/access-options')
+  return personAccessOptionsSchema.parse(data)
+}
+
 export async function replacePersonAccess(
   id: string,
-  accessNodeIds: string[],
+  floorAccess: Array<{ mediaTypeId: string; floorIds: string[] }>,
+  specialAccessIds: string[],
 ): Promise<Personnel> {
   const data = await apiFetch<unknown>(`/api/personnel/${id}/access`, {
     method: 'PUT',
-    body: JSON.stringify({ accessNodeIds }),
+    body: JSON.stringify({ floorAccess, specialAccessIds }),
   })
   return personnelSchema.parse(data)
 }

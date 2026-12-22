@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -10,74 +9,77 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { useAuth } from '@/features/auth'
-import type { LocationNode } from '@/features/structure'
 import type { Personnel } from '../schemas'
 import { PersonAccessDialog } from './person-access-dialog'
 
-function NodeNames({
-  ids,
-  nodeNames,
-}: {
-  ids: string[]
-  nodeNames: Map<string, string>
-}) {
-  if (ids.length === 0) {
-    return <span className="text-muted-foreground">Ninguno</span>
+function FloorGroups({ person }: { person: Personnel }) {
+  if (person.floorAccess.length === 0) {
+    return <p className="text-muted-foreground">Sin pisos asignados.</p>
+  }
+  const groups = new Map<string, Map<string, string[]>>()
+  for (const item of person.floorAccess) {
+    const key = `${item.buildingName} · ${item.mediaTypeName}`
+    const current = groups.get(key) ?? new Map<string, string[]>()
+    const keyFloor = item.floorName
+    current.set(keyFloor, [...(current.get(keyFloor) ?? []), item.floorName])
+    groups.set(key, current)
   }
   return (
-    <div className="flex flex-wrap gap-1">
-      {ids.map((id) => (
-        <StatusBadge key={id} tone="neutral">
-          {nodeNames.get(id) ?? 'Ubicación'}
-        </StatusBadge>
+    <div className="flex flex-col gap-2">
+      {[...groups.entries()].map(([label, floors]) => (
+        <div key={label} className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            {label}
+          </span>
+          {[...floors.keys()].map((floorName) => (
+            <span
+              key={floorName}
+              className="rounded-full border px-2 py-0.5 text-xs"
+            >
+              {floorName}
+            </span>
+          ))}
+        </div>
       ))}
     </div>
   )
 }
 
-function AccessGroups({
-  person,
-  nodeNames,
-}: {
-  person: Personnel
-  nodeNames: Map<string, string>
-}) {
-  const effective = new Set(person.effectiveAccessNodeIds)
-  const missing = person.authorizedAccessNodeIds.filter(
-    (id) => !effective.has(id),
-  )
+function SpecialGroups({ person }: { person: Personnel }) {
+  if (person.specialAccesses.length === 0) {
+    return <p className="text-muted-foreground">Sin accesos especiales.</p>
+  }
+  const groups = new Map<string, string[]>()
+  for (const item of person.specialAccesses) {
+    groups.set(item.buildingName, [
+      ...(groups.get(item.buildingName) ?? []),
+      item.name,
+    ])
+  }
   return (
-    <CardContent className="flex flex-col gap-3 text-sm">
-      <div className="flex flex-col gap-1">
-        <p className="font-medium">Perfil</p>
-        <NodeNames ids={person.authorizedAccessNodeIds} nodeNames={nodeNames} />
-      </div>
-      <div className="flex flex-col gap-1">
-        <p className="font-medium">Efectivos</p>
-        <NodeNames ids={person.effectiveAccessNodeIds} nodeNames={nodeNames} />
-      </div>
-      {missing.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          <p className="font-medium text-warning-foreground">
-            Faltan por cubrir
-          </p>
-          <NodeNames ids={missing} nodeNames={nodeNames} />
+    <div className="flex flex-col gap-2">
+      {[...groups.entries()].map(([building, names]) => (
+        <div key={building} className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            {building}
+          </span>
+          {names.map((name) => (
+            <span
+              key={name}
+              className="rounded-full border px-2 py-0.5 text-xs"
+            >
+              {name}
+            </span>
+          ))}
         </div>
-      ) : null}
-    </CardContent>
+      ))}
+    </div>
   )
 }
 
-export function PersonAccessCard({
-  person,
-  nodes,
-}: {
-  person: Personnel
-  nodes: LocationNode[]
-}) {
+export function PersonAccessCard({ person }: { person: Personnel }) {
   const canManage = useAuth().can('personnel.manage')
   const [editing, setEditing] = useState(false)
-  const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
   return (
     <>
       <Card>
@@ -85,7 +87,7 @@ export function PersonAccessCard({
           <div>
             <CardTitle>Accesos autorizados</CardTitle>
             <CardDescription>
-              El perfil define el acceso; los medios entregados lo habilitan.
+              El perfil define las ubicaciones; los medios habilitan cada tipo.
             </CardDescription>
           </div>
           {canManage ? (
@@ -99,14 +101,19 @@ export function PersonAccessCard({
             </Button>
           ) : null}
         </CardHeader>
-        <AccessGroups person={person} nodeNames={nodeNames} />
+        <CardContent className="flex flex-col gap-3 text-sm">
+          <div className="flex flex-col gap-1">
+            <p className="font-medium">Pisos asignados</p>
+            <FloorGroups person={person} />
+          </div>
+          <div className="flex flex-col gap-1">
+            <p className="font-medium">Accesos especiales</p>
+            <SpecialGroups person={person} />
+          </div>
+        </CardContent>
       </Card>
       {editing ? (
-        <PersonAccessDialog
-          person={person}
-          nodes={nodes}
-          onClose={() => setEditing(false)}
-        />
+        <PersonAccessDialog person={person} onClose={() => setEditing(false)} />
       ) : null}
     </>
   )

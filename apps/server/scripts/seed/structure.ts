@@ -1,130 +1,54 @@
-import type { BuildingKey, FloorKey, UnitKey } from './fixtures.js'
 import { postId, type SeedClient } from './api-client.js'
 
 export type MediaTypeKey = 'rfid' | 'credential' | 'qr'
 type TemplateKey = 'delivery' | 'replacement'
 
 export type SeedStructure = {
-  buildings: Record<BuildingKey, string>
-  floors: Record<FloorKey, string>
+  buildings: { central: string; north: string }
+  floors: { central1: string; central2: string; north1: string; north2: string }
   parking: string
-  area: string
-  orgUnits: Record<UnitKey, string>
+  orgUnits: {
+    general: string
+    operations: string
+    security: string
+    administration: string
+    hr: string
+  }
   mediaTypes: Record<MediaTypeKey, string>
   templates: Record<TemplateKey, string>
 }
 
-type LocationInput = {
-  typeId: string
-  name: string
-  parentId?: string
-  hasAccessControl?: boolean
-}
-
-function createNode(client: SeedClient, input: LocationInput): Promise<string> {
-  return postId(client, '/api/location-nodes', {
-    nodeTypeId: input.typeId,
-    name: input.name,
-    parentId: input.parentId ?? null,
-    hasAccessControl: input.hasAccessControl ?? false,
-  })
-}
-
-type NodeTypes = {
-  building: string
-  floor: string
-  area: string
-  special: string
-}
-
-async function createNodeTypes(client: SeedClient): Promise<NodeTypes> {
-  return {
-    building: await postId(client, '/api/location-node-types', {
-      semanticKind: 'building',
-      name: 'Edificio',
-    }),
-    floor: await postId(client, '/api/location-node-types', {
-      semanticKind: 'floor',
-      name: 'Piso',
-    }),
-    area: await postId(client, '/api/location-node-types', {
-      semanticKind: 'other_area',
-      name: 'Área',
-    }),
-    special: await postId(client, '/api/location-node-types', {
-      semanticKind: 'special_access',
-      name: 'Acceso especial',
-    }),
-  }
-}
-
-async function createCentralBuilding(client: SeedClient, types: NodeTypes) {
-  const building = await createNode(client, {
-    typeId: types.building,
-    name: 'Edificio Central',
-    hasAccessControl: true,
-  })
-  const floor1 = await createNode(client, {
-    typeId: types.floor,
-    name: 'Piso 1',
-    parentId: building,
-    hasAccessControl: true,
-  })
-  const floor2 = await createNode(client, {
-    typeId: types.floor,
-    name: 'Piso 2',
-    parentId: building,
-    hasAccessControl: true,
-  })
-  const area = await createNode(client, {
-    typeId: types.area,
-    name: 'Área de Archivo',
-    parentId: building,
-  })
-  const parking = await createNode(client, {
-    typeId: types.special,
-    name: 'Estacionamiento',
-    parentId: building,
-    hasAccessControl: true,
-  })
-  return { building, floor1, floor2, area, parking }
-}
-
-async function createNorthBuilding(client: SeedClient, types: NodeTypes) {
-  const building = await createNode(client, {
-    typeId: types.building,
-    name: 'Edificio Norte',
-    hasAccessControl: true,
-  })
-  const floor1 = await createNode(client, {
-    typeId: types.floor,
-    name: 'Piso 1',
-    parentId: building,
-    hasAccessControl: true,
-  })
-  const floor2 = await createNode(client, {
-    typeId: types.floor,
-    name: 'Piso 2',
-    parentId: building,
-    hasAccessControl: true,
-  })
-  return { building, floor1, floor2 }
-}
-
 async function createLocationTree(client: SeedClient) {
-  const types = await createNodeTypes(client)
-  const central = await createCentralBuilding(client, types)
-  const north = await createNorthBuilding(client, types)
+  const central = await postId(client, '/api/buildings', {
+    name: 'Edificio Central',
+  })
+  const central1 = await postId(client, '/api/floors', {
+    buildingId: central,
+    name: 'Piso 1',
+  })
+  const central2 = await postId(client, '/api/floors', {
+    buildingId: central,
+    name: 'Piso 2',
+  })
+  const parking = await postId(client, '/api/special-accesses', {
+    buildingId: central,
+    name: 'Estacionamiento',
+  })
+  const north = await postId(client, '/api/buildings', {
+    name: 'Edificio Norte',
+  })
+  const north1 = await postId(client, '/api/floors', {
+    buildingId: north,
+    name: 'Piso 1',
+  })
+  const north2 = await postId(client, '/api/floors', {
+    buildingId: north,
+    name: 'Piso 2',
+  })
   return {
-    buildings: { central: central.building, north: north.building },
-    floors: {
-      central1: central.floor1,
-      central2: central.floor2,
-      north1: north.floor1,
-      north2: north.floor2,
-    },
-    parking: central.parking,
-    area: central.area,
+    buildings: { central, north },
+    floors: { central1, central2, north1, north2 },
+    parking,
   }
 }
 
@@ -165,41 +89,22 @@ async function createOrganization(client: SeedClient) {
 type LocationTree = Awaited<ReturnType<typeof createLocationTree>>
 
 async function createCatalogs(client: SeedClient, location: LocationTree) {
+  const buildingIds = [location.buildings.central, location.buildings.north]
   const mediaTypes = {
     rfid: await postId(client, '/api/media-types', {
       name: 'Tarjeta RFID',
       description: 'Tarjeta de proximidad para controles de acceso.',
-      accessNodeIds: [
-        location.buildings.central,
-        location.floors.central1,
-        location.floors.central2,
-        location.buildings.north,
-        location.floors.north1,
-      ],
+      buildingIds,
     }),
     credential: await postId(client, '/api/media-types', {
       name: 'Credencial',
       description: 'Credencial física con foto y folio.',
-      accessNodeIds: [
-        location.buildings.central,
-        location.floors.central1,
-        location.floors.central2,
-        location.parking,
-        location.buildings.north,
-        location.floors.north1,
-        location.floors.north2,
-      ],
+      buildingIds,
     }),
     qr: await postId(client, '/api/media-types', {
       name: 'Código QR',
       description: 'Código temporal impreso para visitas.',
-      accessNodeIds: [
-        location.buildings.central,
-        location.floors.central1,
-        location.buildings.north,
-        location.floors.north1,
-        location.floors.north2,
-      ],
+      buildingIds,
     }),
   }
   const templates = {
@@ -224,10 +129,7 @@ export async function createSeedStructure(
   const organization = await createOrganization(client)
   const catalogs = await createCatalogs(client, location)
   return {
-    buildings: location.buildings,
-    floors: location.floors,
-    parking: location.parking,
-    area: location.area,
+    ...location,
     orgUnits: organization,
     mediaTypes: catalogs.mediaTypes,
     templates: catalogs.templates,

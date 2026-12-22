@@ -42,8 +42,8 @@ async function loadReplacementMedia(
   const oldMedia = await loadMediaRow(tx, oldMediaId)
   const newMedia = await loadMediaRow(tx, replacementMediaId)
   const canAccess =
-    mediaInScope(scope, oldMedia.type_access_nodes ?? []) &&
-    mediaInScope(scope, newMedia.type_access_nodes ?? [])
+    mediaInScope(scope, oldMedia.type_buildings ?? []) &&
+    mediaInScope(scope, newMedia.type_buildings ?? [])
   if (!canAccess) throw new AppError(404, 'not_found', 'Medio no encontrado')
   if (oldMedia.status === 'retired') {
     throw new AppError(409, 'invalid_state', 'El medio ya está dado de baja')
@@ -140,7 +140,7 @@ async function recordReplacement(input: RecordReplacementInput): Promise<void> {
     resourceType: 'access_media',
     resourceId: input.replacementMediaId,
     matches: (candidate) =>
-      mediaInScope(candidate, input.oldMedia.type_access_nodes ?? []) ||
+      mediaInScope(candidate, input.oldMedia.type_buildings ?? []) ||
       (input.person
         ? personnelInScope(candidate, personScopeTarget(input.person))
         : false),

@@ -48,10 +48,8 @@ async function postId(
 }
 
 async function createOtherScope(): Promise<void> {
-  otherBuildingId = await postId(adminCookie, '/api/location-nodes', {
-    nodeTypeId: base.buildingTypeId,
+  otherBuildingId = await postId(adminCookie, '/api/buildings', {
     name: 'Edificio Otro',
-    hasAccessControl: true,
   })
   otherUnitId = await postId(adminCookie, '/api/organizational-units', {
     unitTypeId: base.orgTypeId,
@@ -67,11 +65,9 @@ async function seedOtherTicketsData(): Promise<void> {
     floorId: base.floorId,
     orgUnitId: otherUnitId,
   }
-  const otherFloorId = await postId(adminCookie, '/api/location-nodes', {
-    nodeTypeId: base.floorTypeId,
+  const otherFloorId = await postId(adminCookie, '/api/floors', {
+    buildingId: otherBuildingId,
     name: 'Piso Otro',
-    parentId: otherBuildingId,
-    hasAccessControl: true,
   })
   otherBase.floorId = otherFloorId
   otherPersonId = await createPerson(ctx, adminCookie, otherBase, {
@@ -80,7 +76,7 @@ async function seedOtherTicketsData(): Promise<void> {
   })
   const otherTypeId = await postId(adminCookie, '/api/media-types', {
     name: 'Tipo fuera',
-    accessNodeIds: [otherBuildingId, otherFloorId],
+    buildingIds: [otherBuildingId],
   })
   otherMediaId = await createMedia(ctx, adminCookie, otherBase, {
     identifier: 'MED-OTHER',

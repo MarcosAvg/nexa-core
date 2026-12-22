@@ -24,6 +24,7 @@ export type AssignmentDto = {
   mediaId: string
   personId: string
   assignedAt: string
+  programmedAt: string | null
   deliveredAt: string | null
   endedAt: string | null
   endReason: string | null
@@ -34,6 +35,7 @@ type AssignmentRow = {
   media_id: string
   person_id: string
   assigned_at: Date
+  programmed_at: Date | null
   delivered_at: Date | null
   ended_at: Date | null
   end_reason: string | null
@@ -42,17 +44,18 @@ type AssignmentRow = {
 type PersonRow = {
   id: string
   organizational_unit_id: string
-  building_node_id: string
-  base_floor_node_id: string
+  building_id: string
+  base_floor_id: string
   administrative_status: string
 }
 
-function toAssignmentDto(row: AssignmentRow): AssignmentDto {
+export function toAssignmentDto(row: AssignmentRow): AssignmentDto {
   return {
     id: row.id,
     mediaId: row.media_id,
     personId: row.person_id,
     assignedAt: toIsoTimestamp(row.assigned_at),
+    programmedAt: toIsoTimestampOrNull(row.programmed_at),
     deliveredAt: toIsoTimestampOrNull(row.delivered_at),
     endedAt: toIsoTimestampOrNull(row.ended_at),
     endReason: row.end_reason,
@@ -61,19 +64,19 @@ function toAssignmentDto(row: AssignmentRow): AssignmentDto {
 
 function personTarget(person: PersonRow) {
   return {
-    buildingNodeId: person.building_node_id,
-    baseFloorNodeId: person.base_floor_node_id,
+    buildingId: person.building_id,
+    baseFloorId: person.base_floor_id,
     organizationalUnitId: person.organizational_unit_id,
   }
 }
 
-async function loadPersonForScope(
+export async function loadPersonForScope(
   db: Executor,
   id: string,
 ): Promise<PersonRow> {
   const result = await db.execute(sql`
-    select id, organizational_unit_id, building_node_id,
-      base_floor_node_id, administrative_status
+    select id, organizational_unit_id, building_id,
+      base_floor_id, administrative_status
     from public.personnel where id = ${id} limit 1
   `)
   const row = result.rows[0] as PersonRow | undefined
@@ -81,12 +84,13 @@ async function loadPersonForScope(
   return row
 }
 
-async function loadAssignment(
+export async function loadAssignment(
   db: Executor,
   id: string,
 ): Promise<AssignmentRow> {
   const result = await db.execute(sql`
-    select id, media_id, person_id, assigned_at, delivered_at, ended_at, end_reason
+    select id, media_id, person_id, assigned_at, programmed_at,
+      delivered_at, ended_at, end_reason
     from public.media_assignments where id = ${id} limit 1
   `)
   const row = result.rows[0] as AssignmentRow | undefined
@@ -96,12 +100,12 @@ async function loadAssignment(
 
 function mediaMatches(scope: Scope, media: MediaRow, person: PersonRow) {
   return (
-    mediaInScope(scope, media.type_access_nodes ?? []) ||
+    mediaInScope(scope, media.type_buildings ?? []) ||
     personnelInScope(scope, personTarget(person))
   )
 }
 
-async function recordMediaChange(
+export async function recordMediaChange(
   tx: Executor,
   input: {
     actor: Actor
@@ -141,14 +145,14 @@ async function recordMediaChange(
   })
 }
 
-async function requireMediaForActor(
+export async function requireMediaForActor(
   db: Executor,
   actor: Actor,
   mediaId: string,
 ): Promise<{ scope: Scope; media: MediaRow }> {
   const scope = await loadScope(db, actor)
   const media = await loadMediaRow(db, mediaId)
-  if (!mediaInScope(scope, media.type_access_nodes ?? [])) {
+  if (!mediaInScope(scope, media.type_buildings ?? [])) {
     throw new AppError(404, 'not_found', 'Medio no encontrado')
   }
   return { scope, media }
@@ -204,9 +208,7 @@ async function closeAssignment(
     const assignment = await loadAssignment(tx, assignmentId)
     const { media } = await requireMediaForActor(tx, actor, assignment.media_id)
     const person = await loadPersonForScope(tx, assignment.person_id)
-    if (
-      !mediaInScope(await loadScope(tx, actor), media.type_access_nodes ?? [])
-    ) {
+    if (!mediaInScope(await loadScope(tx, actor), media.type_buildings ?? [])) {
       throw new AppError(404, 'not_found', 'Asignación no encontrada')
     }
     if (assignment.ended_at) {
@@ -263,7 +265,8 @@ export async function retireMedia(
       throw new AppError(409, 'invalid_state', 'El medio ya está dado de baja')
     }
     const active = await tx.execute(sql`
-      select id, media_id, person_id, assigned_at, delivered_at, ended_at, end_reason
+      select id, media_id, person_id, assigned_at, programmed_at,
+        delivered_at, ended_at, end_reason
       from public.media_assignments
       where media_id = ${mediaId} and ended_at is null
       limit 1
@@ -281,8 +284,8 @@ export async function retireMedia(
       person = {
         id: media.id,
         organizational_unit_id: '',
-        building_node_id: '',
-        base_floor_node_id: '',
+        building_id: '',
+        base_floor_id: '',
         administrative_status: 'active',
       }
     }

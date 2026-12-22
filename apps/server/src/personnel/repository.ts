@@ -11,8 +11,8 @@ export type PersonnelRow = {
   organizational_unit_id: string
   area_team: string
   position: string
-  building_node_id: string
-  base_floor_node_id: string
+  building_id: string
+  base_floor_id: string
   schedule_start_time: string
   schedule_end_time: string
   administrative_status: string
@@ -31,8 +31,8 @@ export const PERSONNEL_SELECT = sql`
     p.organizational_unit_id,
     p.area_team,
     p.position,
-    p.building_node_id,
-    p.base_floor_node_id,
+    p.building_id,
+    p.base_floor_id,
     p.schedule_start_time::text as schedule_start_time,
     p.schedule_end_time::text as schedule_end_time,
     p.administrative_status,
@@ -61,8 +61,8 @@ export async function loadPersonnelRow(
 
 export function personScopeTarget(row: PersonnelRow) {
   return {
-    buildingNodeId: row.building_node_id,
-    baseFloorNodeId: row.base_floor_node_id,
+    buildingId: row.building_id,
+    baseFloorId: row.base_floor_id,
     organizationalUnitId: row.organizational_unit_id,
   }
 }

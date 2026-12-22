@@ -130,8 +130,8 @@ export function DetailDataCard({
   nodes: LocationNode[]
 }) {
   const unit = units.find((item) => item.id === person.organizationalUnitId)
-  const building = nodes.find((item) => item.id === person.buildingNodeId)
-  const floor = nodes.find((item) => item.id === person.baseFloorNodeId)
+  const building = nodes.find((item) => item.id === person.buildingId)
+  const floor = nodes.find((item) => item.id === person.baseFloorId)
   return (
     <Card>
       <CardHeader>

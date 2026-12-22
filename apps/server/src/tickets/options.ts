@@ -2,7 +2,7 @@ import type { Actor } from '../auth/authorization.js'
 import type { Database } from '../db/client.js'
 import { listMedia } from '../media/list.js'
 import { getPersonnel, listPersonnel } from '../personnel/service.js'
-import { listLocationNodes } from '../structure/location.js'
+import { listLocationNodes } from '../structure/buildings.js'
 import { listOrgUnits } from '../structure/organization.js'
 import { loadTicketRow, requireTicketAccess } from './repository.js'
 

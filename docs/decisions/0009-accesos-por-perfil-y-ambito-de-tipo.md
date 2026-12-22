@@ -1,5 +1,8 @@
 # 0009 — Accesos por perfil de persona y ámbito del tipo de medio
 
+> Reemplazada por [0010](0010-edificios-pisos-y-perfil-de-accesos.md): se retiran los nodos
+> genéricos y el ámbito por nodos; el perfil se agrupa por edificio, piso y tipo de medio.
+
 ## Contexto
 
 El modelo inicial guardaba los permisos de acceso en cada medio (`media_access_permissions`).

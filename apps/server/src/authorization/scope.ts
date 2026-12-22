@@ -24,17 +24,9 @@ async function locationIdsForUser(
   userId: string,
 ): Promise<Set<string>> {
   const result = await db.execute(sql`
-    with recursive tree as (
-      select n.id
-      from public.location_nodes n
-      join public.user_scope_assignments usa
-        on usa.location_node_id = n.id and usa.user_id = ${userId}
-      union
-      select child.id
-      from public.location_nodes child
-      join tree t on child.parent_id = t.id
-    )
-    select id from tree
+    select building_id as id
+    from public.user_scope_assignments
+    where user_id = ${userId} and building_id is not null
   `)
   return new Set((result.rows as IdRow[]).map((row) => row.id))
 }
@@ -123,8 +115,8 @@ export function matchesOrganizationalUnit(
 }
 
 export type PersonnelScopeTarget = {
-  buildingNodeId: string
-  baseFloorNodeId: string
+  buildingId: string
+  baseFloorId: string
   organizationalUnitId: string
 }
 
@@ -134,7 +126,7 @@ export function personnelInScope(
 ): boolean {
   if (scope.hasGlobalScope) return true
   return (
-    matchesLocation(scope, [target.buildingNodeId, target.baseFloorNodeId]) ||
+    matchesLocation(scope, [target.buildingId]) ||
     matchesOrganizationalUnit(scope, target.organizationalUnitId)
   )
 }

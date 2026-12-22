@@ -17,7 +17,10 @@ export type MediaDto = {
   identifier: string | null
   status: string
   notes: string | null
-  typeAccessNodeIds: string[]
+  typeBuildingIds: string[]
+  requiresProgramming: boolean
+  requiresResponsiva: boolean
+  requiresIdentifier: boolean
   assignedPersonId: string | null
   assignedPersonName: string | null
   createdAt: string
@@ -31,7 +34,10 @@ export type MediaRow = {
   identifier: string | null
   status: string
   notes: string | null
-  type_access_nodes: string[] | null
+  type_buildings: string[] | null
+  requires_programming: boolean
+  requires_responsiva: boolean
+  requires_identifier: boolean
   assigned_person_id: string | null
   assigned_person_name: string | null
   created_at: Date
@@ -40,21 +46,17 @@ export type MediaRow = {
 
 export const MEDIA_SELECT = sql`
   select
-    m.id,
-    m.media_type_id,
-    t.name as media_type_name,
-    m.identifier,
-    m.status,
-    m.notes,
+    m.id, m.media_type_id, t.name as media_type_name, m.identifier,
+    m.status, m.notes,
     coalesce((
-      select array_agg(a.location_node_id order by a.location_node_id)
-      from public.media_type_access_nodes a
-      where a.media_type_id = m.media_type_id
-    ), '{}') as type_access_nodes,
+      select array_agg(b.building_id order by b.building_id)
+      from public.media_type_buildings b
+      where b.media_type_id = m.media_type_id
+    ), '{}') as type_buildings,
+    t.requires_programming, t.requires_responsiva, t.requires_identifier,
     p.id as assigned_person_id,
     p.first_name || ' ' || p.last_name as assigned_person_name,
-    m.created_at,
-    m.updated_at
+    m.created_at, m.updated_at
   from public.access_media m
   join public.media_types t on t.id = m.media_type_id
   left join lateral (
@@ -75,7 +77,10 @@ export function toMediaDto(row: MediaRow): MediaDto {
     identifier: row.identifier,
     status: row.status,
     notes: row.notes,
-    typeAccessNodeIds: row.type_access_nodes ?? [],
+    typeBuildingIds: row.type_buildings ?? [],
+    requiresProgramming: row.requires_programming,
+    requiresResponsiva: row.requires_responsiva,
+    requiresIdentifier: row.requires_identifier,
     assignedPersonId: row.assigned_person_id,
     assignedPersonName: row.assigned_person_name,
     createdAt: toIsoTimestamp(row.created_at),
@@ -95,32 +100,48 @@ export async function loadMediaRow(
   return row
 }
 
+type MediaTypeData = {
+  buildingIds: string[]
+  requiresIdentifier: boolean
+}
+
 async function requireMediaType(
   db: Executor,
   scope: Scope,
   id: string,
-): Promise<string[]> {
+): Promise<MediaTypeData> {
   const result = await db.execute(sql`
-    select mt.id,
+    select mt.id, mt.requires_identifier,
       coalesce((
-        select array_agg(a.location_node_id order by a.location_node_id)
-        from public.media_type_access_nodes a
-        where a.media_type_id = mt.id
-      ), '{}') as access_nodes
-    from public.media_types mt
-    where mt.id = ${id}
-    limit 1
+        select array_agg(building_id order by building_id)
+        from public.media_type_buildings where media_type_id = mt.id
+      ), '{}') as buildings
+    from public.media_types mt where mt.id = ${id} limit 1
   `)
   const row = result.rows[0] as
-    { id: string; access_nodes: string[] | null } | undefined
+    | { id: string; requires_identifier: boolean; buildings: string[] | null }
+    | undefined
   if (!row) {
     throw new AppError(422, 'invalid_media_type', 'El tipo de medio no existe')
   }
-  const nodes = row.access_nodes ?? []
-  if (!mediaInScope(scope, nodes)) {
+  const buildings = row.buildings ?? []
+  if (!mediaInScope(scope, buildings)) {
     throw new AppError(404, 'not_found', 'Tipo de medio fuera de alcance')
   }
-  return nodes
+  return { buildingIds: buildings, requiresIdentifier: row.requires_identifier }
+}
+
+function validateIdentifier(
+  requiresIdentifier: boolean,
+  identifier: string | null | undefined,
+): void {
+  if (requiresIdentifier && !identifier) {
+    throw new AppError(
+      422,
+      'identifier_required',
+      'El tipo de medio requiere folio o identificador',
+    )
+  }
 }
 
 export async function getMedia(
@@ -130,7 +151,7 @@ export async function getMedia(
 ): Promise<MediaDto> {
   const scope = await loadScope(db, actor)
   const row = await loadMediaRow(db, id)
-  if (!mediaInScope(scope, row.type_access_nodes ?? [])) {
+  if (!mediaInScope(scope, row.type_buildings ?? [])) {
     throw new AppError(404, 'not_found', 'Medio no encontrado')
   }
   return toMediaDto(row)
@@ -144,7 +165,8 @@ export async function createMedia(
   const scope = await loadScope(db, actor)
   try {
     return await db.transaction(async (tx) => {
-      await requireMediaType(tx, scope, input.mediaTypeId)
+      const type = await requireMediaType(tx, scope, input.mediaTypeId)
+      validateIdentifier(type.requiresIdentifier, input.identifier)
       const result = await tx.execute(sql`
         insert into public.access_media (media_type_id, identifier, notes)
         values (${input.mediaTypeId}, ${input.identifier ?? null}, ${input.notes ?? null})
@@ -182,15 +204,20 @@ export async function updateMedia(
   try {
     return await db.transaction(async (tx) => {
       const current = await loadMediaRow(tx, id)
-      if (!mediaInScope(scope, current.type_access_nodes ?? [])) {
+      if (!mediaInScope(scope, current.type_buildings ?? [])) {
         throw new AppError(404, 'not_found', 'Medio no encontrado')
       }
-      if (input.mediaTypeId) {
-        await requireMediaType(tx, scope, input.mediaTypeId)
-      }
+      const type = input.mediaTypeId
+        ? await requireMediaType(tx, scope, input.mediaTypeId)
+        : {
+            buildingIds: current.type_buildings ?? [],
+            requiresIdentifier: current.requires_identifier,
+          }
+      const nextIdentifier =
+        input.identifier === undefined ? current.identifier : input.identifier
+      validateIdentifier(type.requiresIdentifier, nextIdentifier)
       await tx.execute(sql`
-        update public.access_media
-        set
+        update public.access_media set
           media_type_id = ${input.mediaTypeId ?? current.media_type_id},
           identifier = ${optionalText(input.identifier, sql`identifier`)},
           notes = ${optionalText(input.notes, sql`notes`)}

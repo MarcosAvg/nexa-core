@@ -55,13 +55,9 @@ beforeAll(async () => {
   })
   const response = await ctx.app.inject({
     method: 'POST',
-    url: '/api/location-nodes',
+    url: '/api/buildings',
     headers: cookieHeaders(adminCookie),
-    payload: {
-      nodeTypeId: base.buildingTypeId,
-      name: 'Edificio Otro',
-      hasAccessControl: true,
-    },
+    payload: { name: 'Edificio Otro' },
   })
   otherBuildingId = response.json<{ id: string }>().id
 })

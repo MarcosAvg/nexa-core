@@ -94,10 +94,9 @@ export const DEMO_ROLES: Record<
   },
 }
 
-export type UnitKey =
-  'general' | 'operations' | 'security' | 'administration' | 'hr'
-export type BuildingKey = 'central' | 'north'
-export type FloorKey = 'central1' | 'central2' | 'north1' | 'north2'
+type UnitKey = 'general' | 'operations' | 'security' | 'administration' | 'hr'
+type BuildingKey = 'central' | 'north'
+type FloorKey = 'central1' | 'central2' | 'north1' | 'north2'
 
 export type PersonSeed = {
   key: string

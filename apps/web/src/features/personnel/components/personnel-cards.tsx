@@ -30,8 +30,8 @@ function PersonnelCard({
         <p>{unitNames.get(person.organizationalUnitId) ?? '—'}</p>
         <p className="text-xs text-muted-foreground">{person.areaTeam}</p>
         <p className="text-xs text-muted-foreground">
-          {nodeNames.get(person.buildingNodeId) ?? '—'} ·{' '}
-          {nodeNames.get(person.baseFloorNodeId) ?? '—'}
+          {nodeNames.get(person.buildingId) ?? '—'} ·{' '}
+          {nodeNames.get(person.baseFloorId) ?? '—'}
         </p>
       </div>
       <Button asChild variant="outline" className="min-h-11 w-full">

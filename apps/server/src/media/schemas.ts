@@ -6,19 +6,27 @@ const description = z.string().trim().max(500).nullable().optional()
 const identifier = z.string().trim().min(1).max(200).nullable().optional()
 const notes = z.string().trim().max(2000).nullable().optional()
 
-const accessNodeIds = z.array(z.string().uuid()).max(200)
+const buildingIds = z.array(z.string().uuid()).max(200)
 
 export const mediaTypeCreateSchema = z.object({
   name: z.string().trim().min(1).max(160),
   description,
-  accessNodeIds: accessNodeIds.default([]),
+  buildingIds: buildingIds.default([]),
+  hasFloors: z.boolean().default(true),
+  requiresProgramming: z.boolean().default(false),
+  requiresResponsiva: z.boolean().default(true),
+  requiresIdentifier: z.boolean().default(false),
 })
 
 export const mediaTypeUpdateSchema = z.object({
   name: z.string().trim().min(1).max(160).optional(),
   description,
   isActive: z.boolean().optional(),
-  accessNodeIds: accessNodeIds.optional(),
+  buildingIds: buildingIds.optional(),
+  hasFloors: z.boolean().optional(),
+  requiresProgramming: z.boolean().optional(),
+  requiresResponsiva: z.boolean().optional(),
+  requiresIdentifier: z.boolean().optional(),
 })
 
 export const mediaCreateSchema = z.object({
@@ -38,7 +46,7 @@ export const mediaListQuerySchema = paginationSchema.extend({
     .enum(['available', 'assigned', 'delivered', 'blocked', 'retired'])
     .optional(),
   mediaTypeId: z.string().uuid().optional(),
-  buildingNodeId: z.string().uuid().optional(),
+  buildingId: z.string().uuid().optional(),
 })
 
 export const assignSchema = z.object({ personId: z.string().uuid() })

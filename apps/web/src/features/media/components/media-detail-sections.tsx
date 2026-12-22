@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import type { LocationNode } from '@/features/structure'
+import type { Building } from '@/features/structure'
 import {
   downloadSignedDocument,
   type SignedDocument,
@@ -67,18 +67,20 @@ export function MediaDetailHeader(props: MediaDetailActionsProps) {
 
 export function MediaInfoCard({
   media,
-  nodes,
+  buildings,
 }: {
   media: Media
-  nodes: LocationNode[]
+  buildings: Building[]
 }) {
-  const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
+  const names = new Map(
+    buildings.map((building) => [building.id, building.name]),
+  )
   return (
     <Card>
       <CardHeader>
         <CardTitle>Información del medio</CardTitle>
         <CardDescription>
-          El medio no tiene permisos propios; su tipo define dónde puede usarse
+          El medio es una credencial: su tipo define los edificios donde aplica
           y la persona aporta sus accesos autorizados.
         </CardDescription>
       </CardHeader>
@@ -92,12 +94,10 @@ export function MediaInfoCard({
           ) : null}
         </div>
         <p className="text-muted-foreground">
-          Ámbito del tipo:{' '}
-          {media.typeAccessNodeIds.length === 0
-            ? 'Sin ubicaciones configuradas'
-            : media.typeAccessNodeIds
-                .map((id) => nodeNames.get(id) ?? id)
-                .join(', ')}
+          Edificios del tipo:{' '}
+          {media.typeBuildingIds.length === 0
+            ? 'Sin edificios configurados'
+            : media.typeBuildingIds.map((id) => names.get(id) ?? id).join(', ')}
         </p>
       </CardContent>
     </Card>

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, type Control } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
@@ -10,7 +10,7 @@ import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Textarea } from '@/components/ui/textarea'
-import { AccessNodeSelector, type LocationNode } from '@/features/structure'
+import type { Building } from '@/features/structure'
 import { createMediaType, updateMediaType } from '../api/media-api'
 import type { MediaType } from '../schemas'
 
@@ -18,17 +18,38 @@ const schema = z.object({
   name: z.string().trim().min(1, 'Ingresa el nombre').max(160),
   description: z.string().trim().max(500),
   isActive: z.boolean(),
-  accessNodeIds: z.array(z.string().uuid()),
+  buildingIds: z.array(z.string().uuid()),
+  hasFloors: z.boolean(),
+  requiresProgramming: z.boolean(),
+  requiresResponsiva: z.boolean(),
+  requiresIdentifier: z.boolean(),
 })
 
 type FormValues = z.infer<typeof schema>
 
+const DEFAULT_VALUES: FormValues = {
+  name: '',
+  description: '',
+  isActive: true,
+  buildingIds: [],
+  hasFloors: true,
+  requiresProgramming: false,
+  requiresResponsiva: true,
+  requiresIdentifier: false,
+}
+
 function defaultValues(item: MediaType | null): FormValues {
+  if (!item) return { ...DEFAULT_VALUES }
   return {
-    name: item?.name ?? '',
-    description: item?.description ?? '',
-    isActive: item?.isActive ?? true,
-    accessNodeIds: item?.accessNodeIds ?? [],
+    ...DEFAULT_VALUES,
+    name: item.name,
+    description: item.description ?? '',
+    isActive: item.isActive,
+    buildingIds: item.buildingIds,
+    hasFloors: item.hasFloors,
+    requiresProgramming: item.requiresProgramming,
+    requiresResponsiva: item.requiresResponsiva,
+    requiresIdentifier: item.requiresIdentifier,
   }
 }
 
@@ -65,31 +86,70 @@ function CatalogFields({
   )
 }
 
-function ScopeField({
-  nodes,
+function BuildingsField({
+  buildings,
   control,
 }: {
-  nodes: LocationNode[]
-  control: ReturnType<typeof useForm<FormValues>>['control']
+  buildings: Building[]
+  control: Control<FormValues>
 }) {
   return (
     <Controller
       control={control}
-      name="accessNodeIds"
+      name="buildingIds"
       render={({ field }) => (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium">Ubicaciones permitidas</p>
-          <p className="text-xs text-muted-foreground">
-            Nodos con control de acceso donde puede utilizarse este tipo.
-          </p>
-          <AccessNodeSelector
-            nodes={nodes}
-            selected={field.value}
-            onChange={field.onChange}
-          />
+          <p className="text-sm font-medium">Edificios donde aplica</p>
+          {buildings.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Sin edificios configurados.
+            </p>
+          ) : (
+            buildings.map((building) => (
+              <label
+                key={building.id}
+                className="flex min-h-11 items-center gap-2 text-sm"
+              >
+                <Checkbox
+                  checked={field.value.includes(building.id)}
+                  onChange={(event) =>
+                    field.onChange(
+                      event.target.checked
+                        ? [...field.value, building.id]
+                        : field.value.filter((id) => id !== building.id),
+                    )
+                  }
+                />
+                {building.name}
+              </label>
+            ))
+          )}
         </div>
       )}
     />
+  )
+}
+
+function FlagsField({
+  register,
+}: {
+  register: ReturnType<typeof useForm<FormValues>>['register']
+}) {
+  const flags = [
+    ['hasFloors', 'Habilita pisos'],
+    ['requiresProgramming', 'Requiere programación'],
+    ['requiresResponsiva', 'Requiere responsiva'],
+    ['requiresIdentifier', 'Requiere identificador o folio'],
+  ] as const
+  return (
+    <FormSection title="Funcionamiento">
+      {flags.map(([key, label]) => (
+        <label key={key} className="flex min-h-11 items-center gap-2 text-sm">
+          <Checkbox id={`media-type-${key}`} {...register(key)} />
+          {label}
+        </label>
+      ))}
+    </FormSection>
   )
 }
 
@@ -97,13 +157,7 @@ function useSaveMediaType(item: MediaType | null, onClose: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (values: FormValues) =>
-      item
-        ? updateMediaType(item.id, values)
-        : createMediaType({
-            name: values.name,
-            description: values.description,
-            accessNodeIds: values.accessNodeIds,
-          }),
+      item ? updateMediaType(item.id, values) : createMediaType(values),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['media'] })
       await queryClient.invalidateQueries({ queryKey: ['personnel'] })
@@ -115,11 +169,11 @@ function useSaveMediaType(item: MediaType | null, onClose: () => void) {
 
 export function MediaTypeForm({
   item,
-  nodes,
+  buildings,
   onClose,
 }: {
   item: MediaType | null
-  nodes: LocationNode[]
+  buildings: Building[]
   onClose: () => void
 }) {
   const {
@@ -144,9 +198,10 @@ export function MediaTypeForm({
           errors={errors}
           editing={Boolean(item)}
         />
-        <FormSection title="Acceso">
-          <ScopeField nodes={nodes} control={control} />
+        <FormSection title="Edificios">
+          <BuildingsField buildings={buildings} control={control} />
         </FormSection>
+        <FlagsField register={register} />
         <FormActions
           error={mutation.error}
           isPending={mutation.isPending}

@@ -19,8 +19,8 @@ const personnelFields = {
   organizationalUnitId: z.string().uuid(),
   areaTeam: text,
   position: text,
-  buildingNodeId: z.string().uuid(),
-  baseFloorNodeId: z.string().uuid(),
+  buildingId: z.string().uuid(),
+  baseFloorId: z.string().uuid(),
   scheduleStartTime: time,
   scheduleEndTime: time,
   scheduleDays: scheduleDaysSchema,
@@ -36,8 +36,8 @@ export const personnelUpdateSchema = z.object({
   organizationalUnitId: z.string().uuid().optional(),
   areaTeam: text.optional(),
   position: text.optional(),
-  buildingNodeId: z.string().uuid().optional(),
-  baseFloorNodeId: z.string().uuid().optional(),
+  buildingId: z.string().uuid().optional(),
+  baseFloorId: z.string().uuid().optional(),
   scheduleStartTime: time.optional(),
   scheduleEndTime: time.optional(),
   scheduleDays: scheduleDaysSchema.optional(),
@@ -53,7 +53,7 @@ export const personnelListQuerySchema = paginationSchema.extend({
     .transform((value) => value === 'true')
     .optional(),
   organizationalUnitId: z.string().uuid().optional(),
-  buildingNodeId: z.string().uuid().optional(),
+  buildingId: z.string().uuid().optional(),
 })
 
 export const terminateSchema = z.object({
@@ -61,7 +61,15 @@ export const terminateSchema = z.object({
 })
 
 export const personAccessUpdateSchema = z.object({
-  accessNodeIds: z.array(z.string().uuid()).max(200),
+  floorAccess: z
+    .array(
+      z.object({
+        mediaTypeId: z.string().uuid(),
+        floorIds: z.array(z.string().uuid()).max(200),
+      }),
+    )
+    .max(100),
+  specialAccessIds: z.array(z.string().uuid()).max(200),
 })
 
 export type PersonnelCreateInput = z.infer<typeof personnelCreateSchema>

@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/button'
 import { TemplatesPanel } from '@/features/documents'
 import { useAuth } from '@/features/auth'
 import { MediaTypesPanel } from '@/features/media'
-import { LocationSection } from './location-section'
+import { BuildingSection } from './building-section'
 import { OrganizationSection } from './organization-section'
 
 const TABS = [
-  { id: 'locations', label: 'Ubicaciones', catalog: false },
+  { id: 'locations', label: 'Edificios', catalog: false },
   { id: 'organization', label: 'Organización', catalog: false },
   { id: 'media-types', label: 'Tipos de medio', catalog: true },
   { id: 'templates', label: 'Plantillas', catalog: true },
@@ -48,7 +48,7 @@ export function StructurePage() {
         ))}
       </div>
       <div role="tabpanel" className="flex flex-col gap-8">
-        {tab === 'locations' ? <LocationSection /> : null}
+        {tab === 'locations' ? <BuildingSection /> : null}
         {tab === 'organization' ? <OrganizationSection /> : null}
         {tab === 'media-types' ? <MediaTypesPanel /> : null}
         {tab === 'templates' ? <TemplatesPanel /> : null}

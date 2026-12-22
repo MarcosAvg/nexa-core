@@ -15,7 +15,10 @@ export type PersonMediaDto = {
   identifier: string | null
   status: string
   assignedAt: string
+  programmedAt: string | null
   deliveredAt: string | null
+  requiresProgramming: boolean
+  requiresResponsiva: boolean
   accessNodeIds: string[]
 }
 
@@ -27,7 +30,10 @@ type Row = {
   identifier: string | null
   status: string
   assigned_at: Date
+  programmed_at: Date | null
   delivered_at: Date | null
+  requires_programming: boolean
+  requires_responsiva: boolean
   access_nodes: string[] | null
 }
 
@@ -44,14 +50,24 @@ export async function listPersonMedia(
   const result = await db.execute(sql`
     select m.id, ma.id as assignment_id,
       m.media_type_id, t.name as media_type_name, m.identifier,
-      m.status, ma.assigned_at, ma.delivered_at,
+      m.status, ma.assigned_at, ma.programmed_at, ma.delivered_at,
+      t.requires_programming, t.requires_responsiva,
       coalesce((
-        select array_agg(pa.location_node_id order by pa.location_node_id)
-        from public.person_access_nodes pa
-        join public.media_type_access_nodes mta
-          on mta.media_type_id = m.media_type_id
-          and mta.location_node_id = pa.location_node_id
-        where pa.person_id = ma.person_id
+        select array_agg(x.node_id order by x.node_id)
+        from (
+          select pfa.floor_id as node_id
+          from public.person_floor_access pfa
+          where pfa.person_id = ma.person_id
+            and pfa.media_type_id = m.media_type_id
+          union
+          select psa.special_access_id
+          from public.person_special_access psa
+          join public.special_accesses sa on sa.id = psa.special_access_id
+          join public.media_type_buildings mtb
+            on mtb.building_id = sa.building_id
+            and mtb.media_type_id = m.media_type_id
+          where psa.person_id = ma.person_id
+        ) x
       ), '{}') as access_nodes
     from public.media_assignments ma
     join public.access_media m on m.id = ma.media_id
@@ -67,7 +83,10 @@ export async function listPersonMedia(
     identifier: row.identifier,
     status: row.status,
     assignedAt: toIsoTimestamp(row.assigned_at),
+    programmedAt: toIsoTimestampOrNull(row.programmed_at),
     deliveredAt: toIsoTimestampOrNull(row.delivered_at),
+    requiresProgramming: row.requires_programming,
+    requiresResponsiva: row.requires_responsiva,
     accessNodeIds: row.access_nodes ?? [],
   }))
 }

@@ -12,6 +12,8 @@ export type AssignmentRow = {
   assignment_id: string
   media_id: string
   person_id: string
+  programmed_at: Date | null
+  requires_programming: boolean
   delivered_at: Date | null
   ended_at: Date | null
   media_status: string
@@ -19,9 +21,9 @@ export type AssignmentRow = {
   first_name: string
   last_name: string
   organizational_unit_id: string
-  building_node_id: string
-  base_floor_node_id: string
-  type_access_nodes: string[] | null
+  building_id: string
+  base_floor_id: string
+  type_buildings: string[] | null
   already_signed: boolean
 }
 
@@ -34,26 +36,29 @@ async function loadAssignment(
       ma.id as assignment_id,
       ma.media_id,
       ma.person_id,
+      ma.programmed_at,
       ma.delivered_at,
       ma.ended_at,
+      mt.requires_programming,
       am.status as media_status,
       am.identifier as media_identifier,
       p.first_name,
       p.last_name,
       p.organizational_unit_id,
-      p.building_node_id,
-      p.base_floor_node_id,
+      p.building_id,
+      p.base_floor_id,
       (
-        select array_agg(a.location_node_id)
-        from public.media_type_access_nodes a
+        select array_agg(a.building_id)
+        from public.media_type_buildings a
         where a.media_type_id = am.media_type_id
-      ) as type_access_nodes,
+      ) as type_buildings,
       exists (
         select 1 from public.signed_documents sd
         where sd.assignment_id = ma.id
       ) as already_signed
     from public.media_assignments ma
     join public.access_media am on am.id = ma.media_id
+    join public.media_types mt on mt.id = am.media_type_id
     join public.personnel p on p.id = ma.person_id
     where ma.id = ${assignmentId}
     limit 1
@@ -65,10 +70,10 @@ async function loadAssignment(
 
 function assignmentInScope(scope: Scope, row: AssignmentRow): boolean {
   return (
-    mediaInScope(scope, row.type_access_nodes ?? []) ||
+    mediaInScope(scope, row.type_buildings ?? []) ||
     personnelInScope(scope, {
-      buildingNodeId: row.building_node_id,
-      baseFloorNodeId: row.base_floor_node_id,
+      buildingId: row.building_id,
+      baseFloorId: row.base_floor_id,
       organizationalUnitId: row.organizational_unit_id,
     })
   )
@@ -95,6 +100,13 @@ export async function requireDeliverable(
   }
   if (row.media_status !== 'assigned') {
     throw new AppError(409, 'invalid_state', 'El medio no está asignado')
+  }
+  if (row.requires_programming && !row.programmed_at) {
+    throw new AppError(
+      409,
+      'programming_required',
+      'El medio requiere programación antes de entregarse',
+    )
   }
   return row
 }

@@ -22,12 +22,14 @@ const semanticLabels: Record<string, string> = {
 }
 
 function locationNodes(nodes: LocationNode[]): ScopeNode[] {
-  return nodes.map((node) => ({
-    id: node.id,
-    parentId: node.parentId,
-    name: node.name,
-    detail: `${semanticLabels[node.semanticKind] ?? node.semanticKind}${node.hasAccessControl ? ' · control de acceso' : ''}`,
-  }))
+  return nodes
+    .filter((node) => node.semanticKind === 'building')
+    .map((node) => ({
+      id: node.id,
+      parentId: null,
+      name: node.name,
+      detail: semanticLabels.building,
+    }))
 }
 
 function orgUnits(units: OrganizationalUnit[]): ScopeNode[] {
@@ -99,7 +101,7 @@ export function ScopeSelector({
       />
       <div className="grid gap-4 md:grid-cols-2">
         <ScopeOptionList
-          title="Ubicaciones físicas"
+          title="Edificios"
           options={filterTreeOptions(locationOptions, search)}
           selected={selectedLocations}
           kind="location"

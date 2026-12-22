@@ -27,8 +27,8 @@ export { getTicket } from './detail.js'
 export { transitionTicket } from './transitions.js'
 
 type RequestTarget = {
-  buildingNodeId: string
-  baseFloorNodeId: string
+  buildingId: string
+  baseFloorId: string
   organizationalUnitId: string
 }
 
@@ -46,8 +46,8 @@ async function validateCreationTarget(
   }
   const data = personnelCreateSchema.parse(input.requestData ?? {})
   const target = {
-    buildingNodeId: data.buildingNodeId,
-    baseFloorNodeId: data.baseFloorNodeId,
+    buildingId: data.buildingId,
+    baseFloorId: data.baseFloorId,
     organizationalUnitId: data.organizationalUnitId,
   }
   const scope = await loadScope(db, actor)

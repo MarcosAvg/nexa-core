@@ -25,8 +25,8 @@ export async function createPersonnelRecord({
 }: CreateInput): Promise<PersonnelRow> {
   const scope = await loadScope(tx, actor)
   const target = {
-    buildingNodeId: data.buildingNodeId,
-    baseFloorNodeId: data.baseFloorNodeId,
+    buildingId: data.buildingId,
+    baseFloorId: data.baseFloorId,
     organizationalUnitId: data.organizationalUnitId,
   }
   if (!personnelInScope(scope, target)) {
@@ -35,12 +35,12 @@ export async function createPersonnelRecord({
   const created = await tx.execute(sql`
     insert into public.personnel (
       first_name, last_name, employee_number, organizational_unit_id,
-      area_team, position, building_node_id, base_floor_node_id,
+      area_team, position, building_id, base_floor_id,
       schedule_start_time, schedule_end_time, user_id
     ) values (
       ${data.firstName}, ${data.lastName}, ${data.employeeNumber ?? null},
       ${data.organizationalUnitId}, ${data.areaTeam}, ${data.position},
-      ${data.buildingNodeId}, ${data.baseFloorNodeId},
+      ${data.buildingId}, ${data.baseFloorId},
       ${data.scheduleStartTime}::time, ${data.scheduleEndTime}::time,
       ${data.userId ?? null}
     ) returning id
@@ -66,8 +66,8 @@ type UpdateValues = {
   organizationalUnitId: string
   areaTeam: string
   position: string
-  buildingNodeId: string
-  baseFloorNodeId: string
+  buildingId: string
+  baseFloorId: string
   scheduleStartTime: string
   scheduleEndTime: string
   userId: string | null | undefined
@@ -87,8 +87,8 @@ function updateValues(
     ),
     areaTeam: valueOr(data.areaTeam, row.area_team),
     position: valueOr(data.position, row.position),
-    buildingNodeId: valueOr(data.buildingNodeId, row.building_node_id),
-    baseFloorNodeId: valueOr(data.baseFloorNodeId, row.base_floor_node_id),
+    buildingId: valueOr(data.buildingId, row.building_id),
+    baseFloorId: valueOr(data.baseFloorId, row.base_floor_id),
     scheduleStartTime: valueOr(data.scheduleStartTime, row.schedule_start_time),
     scheduleEndTime: valueOr(data.scheduleEndTime, row.schedule_end_time),
     userId: data.userId,
@@ -109,8 +109,8 @@ async function applyPersonnelUpdate(
       organizational_unit_id = ${values.organizationalUnitId},
       area_team = ${values.areaTeam},
       position = ${values.position},
-      building_node_id = ${values.buildingNodeId},
-      base_floor_node_id = ${values.baseFloorNodeId},
+      building_id = ${values.buildingId},
+      base_floor_id = ${values.baseFloorId},
       schedule_start_time = ${values.scheduleStartTime}::time,
       schedule_end_time = ${values.scheduleEndTime}::time,
       user_id = ${nullableUpdate(values.userId, 'user_id')}
@@ -130,8 +130,8 @@ export async function updatePersonnelRecord({
   const values = updateValues(current, data)
   const nextTarget = {
     organizationalUnitId: values.organizationalUnitId,
-    buildingNodeId: values.buildingNodeId,
-    baseFloorNodeId: values.baseFloorNodeId,
+    buildingId: values.buildingId,
+    baseFloorId: values.baseFloorId,
   }
   if (!personnelInScope(scope, nextTarget)) {
     throw new AppError(404, 'not_found', 'Recurso fuera de alcance')

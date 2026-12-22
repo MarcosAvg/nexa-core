@@ -16,12 +16,10 @@ implementarse.
 ## Detalles de diseño por definir
 
 - Catálogo final de capacidades por módulo (hay una siembra inicial en la migración `0005`).
-- Estructura exacta del alcance por usuario y cómo se combina entre nodos físicos y unidades
-  organizacionales según el módulo.
+- Cómo se combina el alcance por edificios y unidades organizacionales en cada módulo.
 - Horarios con varios rangos o turnos partidos por persona; el esquema actual considera un
   rango diario con días seleccionados.
-- Si el número de empleado debe ser único (hoy es opcional y no único) y si el folio de medio
-  debe ser obligatorio para ciertos tipos.
+- Si el número de empleado debe ser único (hoy es opcional y no único).
 - Límites y validación de archivos adjuntos y responsivas: las cargas viajan como JSON en
   base64 sujetas al `BODY_LIMIT_BYTES` global (1 MiB por defecto); no hay límites por tipo MIME
   ni antivirus. Evaluar multipart/streaming si se requieren archivos mayores.

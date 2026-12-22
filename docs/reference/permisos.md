@@ -21,13 +21,14 @@
   crean capacidades desde la interfaz; cada módulo nuevo agrega las suyas.
 - **Roles:** subconjuntos configurables de capacidades. Se pueden crear, modificar, eliminar y
   asignar a cuentas. Un rol no incluye alcance.
-- **Alcance:** configuración por usuario, independiente del rol. Referencia nodos físicos y/o
-  unidades organizacionales; asignar un nodo cubre su subárbol para la gestión.
-- **Accesos autorizados de la persona:** son otra cosa, viven en el perfil y los administra
-  `personnel.manage`; solo aceptan nodos con control de acceso dentro del alcance del actor.
-  El alcance de gestión no otorga accesos por sí mismo.
-- **Ámbito del tipo de medio:** se configura en el catálogo con `catalogs.manage` y limita
-  dónde puede habilitar accesos un tipo; no es un permiso por medio ni sustituye al perfil.
+- **Alcance:** configuración por usuario, independiente del rol. Referencia edificios y/o
+  unidades organizacionales; un edificio incluye sus pisos y accesos especiales.
+- **Accesos autorizados de la persona:** viven en el perfil y los administra
+  `personnel.manage`; validan que el tipo de medio aplique al edificio del piso y que el
+  actor tenga alcance sobre ese edificio. El alcance de gestión no otorga accesos por sí
+  mismo.
+- **Configuración del tipo de medio:** edificios aplicables, pisos y banderas funcionales se
+  administran con `catalogs.manage`; no otorga permisos a personas.
 - Los roles administrativos reciben las capacidades de administración de cuentas y roles, la
   consulta de auditoría y el control del inventario. Una cuenta debe conservar al menos una
   capacidad administrativa efectiva (protección del último administrador).

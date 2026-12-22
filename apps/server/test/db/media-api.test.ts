@@ -116,13 +116,13 @@ it('genera responsiva con firma y valida nodos con control en el ámbito', async
     url: '/api/media-types',
     headers: cookieHeaders(adminCookie),
     payload: {
-      name: 'Tipo con nodo sin control',
-      accessNodeIds: [base.plainNodeId],
+      name: 'Tipo con edificio inexistente',
+      buildingIds: ['00000000-0000-4000-8000-000000000001'],
     },
   })
   expect(invalidNode.statusCode).toBe(422)
   expect(invalidNode.json()).toMatchObject({
-    error: { code: 'invalid_access_node' },
+    error: { code: 'invalid_building' },
   })
 })
 
@@ -137,7 +137,9 @@ async function deliveredMediaForNewPerson(): Promise<DeliveredMedia> {
     firstName: 'Situación',
     lastName: 'Acceso',
   })
-  await setPersonAccess(ctx, adminCookie, targetId, [base.buildingId])
+  await setPersonAccess(ctx, adminCookie, targetId, [
+    { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
+  ])
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: `MED-${targetId.slice(0, 8)}`,
   })
@@ -146,13 +148,16 @@ async function deliveredMediaForNewPerson(): Promise<DeliveredMedia> {
   return { targetId, mediaId, assignmentId }
 }
 
-it('calcula la situación contra el perfil y el ámbito del tipo', async () => {
-  const typeId = (
+it('calcula la situación por tipos requeridos del perfil', async () => {
+  const secondType = (
     await ctx.app.inject({
       method: 'POST',
       url: '/api/media-types',
       headers: cookieHeaders(adminCookie),
-      payload: { name: 'Tipo solo edificio', accessNodeIds: [base.buildingId] },
+      payload: {
+        name: 'Tipo alterno',
+        buildingIds: [base.buildingId],
+      },
     })
   ).json<{ id: string }>().id
   const targetId = await createPerson(ctx, adminCookie, base, {
@@ -160,12 +165,11 @@ it('calcula la situación contra el perfil y el ámbito del tipo', async () => {
     lastName: 'Variable',
   })
   await setPersonAccess(ctx, adminCookie, targetId, [
-    base.buildingId,
-    base.floorId,
+    { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
+    { mediaTypeId: secondType, floorIds: [base.floorId] },
   ])
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'MED-PROFILE',
-    mediaTypeId: typeId,
   })
   const assignmentId = await assignMedia(ctx, adminCookie, mediaId, targetId)
   await uploadResponsiva(ctx, adminCookie, assignmentId)
@@ -180,16 +184,9 @@ it('calcula la situación contra el perfil y el ámbito del tipo', async () => {
     ).json<{ accessSituation: string }>().accessSituation
   expect(await situation()).toBe('partial')
 
-  const widenType = await ctx.app.inject({
-    method: 'PATCH',
-    url: `/api/media-types/${typeId}`,
-    headers: cookieHeaders(adminCookie),
-    payload: { accessNodeIds: [base.buildingId, base.floorId] },
-  })
-  assertStatus(widenType, 200, 'widen media type')
-  expect(await situation()).toBe('complete')
-
-  await setPersonAccess(ctx, adminCookie, targetId, [base.buildingId])
+  await setPersonAccess(ctx, adminCookie, targetId, [
+    { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
+  ])
   expect(await situation()).toBe('complete')
 
   await setPersonAccess(ctx, adminCookie, targetId, [])

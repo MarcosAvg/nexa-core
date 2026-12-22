@@ -3,8 +3,8 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 
 import {
   insertAssignment,
-  insertLocationNode,
-  insertLocationType,
+  insertBuilding,
+  insertFloor,
   insertMedia,
   insertMediaType,
   insertOrgType,
@@ -26,18 +26,8 @@ type GrantsFixture = {
 }
 
 async function seedGrantsBase(owner: Client): Promise<GrantsFixture> {
-  const buildingType = await insertLocationType(owner, 'building', 'Edificio')
-  const floorType = await insertLocationType(owner, 'floor', 'Piso')
-  const building = await insertLocationNode(owner, {
-    typeId: buildingType,
-    name: 'Edificio Central',
-    hasAccessControl: true,
-  })
-  const floor = await insertLocationNode(owner, {
-    typeId: floorType,
-    name: 'Piso 1',
-    parentId: building,
-  })
+  const building = await insertBuilding(owner, 'Edificio Central')
+  const floor = await insertFloor(owner, building, 'Piso 1')
   const orgType = await insertOrgType(owner, 'Dependencia')
   const orgUnit = await insertOrgUnit(owner, orgType, 'Dirección')
   const userId = await insertUser(owner, 'grants@example.com')

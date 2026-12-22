@@ -5,7 +5,11 @@ export const mediaTypeSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   isActive: z.boolean(),
-  accessNodeIds: z.array(z.string()),
+  buildingIds: z.array(z.string()),
+  hasFloors: z.boolean(),
+  requiresProgramming: z.boolean(),
+  requiresResponsiva: z.boolean(),
+  requiresIdentifier: z.boolean(),
 })
 
 export const mediaTypesResponseSchema = z.object({
@@ -19,7 +23,10 @@ export const mediaSchema = z.object({
   identifier: z.string().nullable(),
   status: z.string(),
   notes: z.string().nullable(),
-  typeAccessNodeIds: z.array(z.string()),
+  typeBuildingIds: z.array(z.string()),
+  requiresProgramming: z.boolean(),
+  requiresResponsiva: z.boolean(),
+  requiresIdentifier: z.boolean(),
   assignedPersonId: z.string().nullable(),
   assignedPersonName: z.string().nullable(),
   createdAt: z.string(),
@@ -39,6 +46,7 @@ const assignmentHistorySchema = z.object({
   personId: z.string(),
   personName: z.string(),
   assignedAt: z.string(),
+  programmedAt: z.string().nullable(),
   deliveredAt: z.string().nullable(),
   endedAt: z.string().nullable(),
   endReason: z.string().nullable(),
@@ -55,7 +63,7 @@ export const mediaSearchSchema = z.object({
     .catch('')
     .default(''),
   mediaTypeId: z.string().catch('').default(''),
-  buildingNodeId: z.string().catch('').default(''),
+  buildingId: z.string().catch('').default(''),
 })
 
 export type MediaType = z.infer<typeof mediaTypeSchema>

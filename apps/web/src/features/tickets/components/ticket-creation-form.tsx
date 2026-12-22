@@ -33,7 +33,7 @@ function useCreationTicketForm(onClose: () => void) {
     resolver: zodResolver(personnelFormSchema),
     defaultValues: personnelInitialValues(null),
   })
-  const buildingId = useWatch({ control, name: 'buildingNodeId' })
+  const buildingId = useWatch({ control, name: 'buildingId' })
   const buildings = useMemo(
     () => buildingOptions(options.nodes),
     [options.nodes],

@@ -35,9 +35,9 @@ const columns: Array<DataTableColumn<Media>> = [
   },
   {
     id: 'scope',
-    header: 'Ámbito del tipo',
+    header: 'Edificios del tipo',
     hideBelow: 'xl',
-    cell: (media) => `${media.typeAccessNodeIds.length} ubicaciones`,
+    cell: (media) => `${media.typeBuildingIds.length} edificios`,
   },
   {
     id: 'status',

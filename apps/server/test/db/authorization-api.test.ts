@@ -34,17 +34,17 @@ let adminId: string
 let base: BaseStructure
 let scoped: ScopedScenario
 
-async function postNode(
+async function postBuilding(
   cookie: string,
   payload: Record<string, unknown>,
 ): Promise<string> {
   const response = await ctx.app.inject({
     method: 'POST',
-    url: '/api/location-nodes',
+    url: '/api/buildings',
     headers: cookieHeaders(cookie),
     payload,
   })
-  assertStatus(response, 201, 'create location node')
+  assertStatus(response, 201, 'create building')
   return response.json<{ id: string }>().id
 }
 
@@ -52,16 +52,17 @@ async function createExtraBuilding(): Promise<{
   buildingId: string
   floorId: string
 }> {
-  const buildingId = await postNode(adminCookie, {
-    nodeTypeId: base.buildingTypeId,
+  const buildingId = await postBuilding(adminCookie, {
     name: 'Edificio Norte',
   })
-  const floorId = await postNode(adminCookie, {
-    nodeTypeId: base.floorTypeId,
-    name: 'Piso Norte',
-    parentId: buildingId,
-    hasAccessControl: true,
+  const response = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/floors',
+    headers: cookieHeaders(adminCookie),
+    payload: { buildingId, name: 'Piso Norte' },
   })
+  assertStatus(response, 201, 'create floor')
+  const floorId = response.json<{ id: string }>().id
   return { buildingId, floorId }
 }
 
@@ -72,8 +73,8 @@ async function createScopedScenario(): Promise<ScopedScenario> {
   })
   const outScopeId = await createPerson(ctx, adminCookie, base, {
     firstName: 'Fuera',
-    buildingNodeId: extra.buildingId,
-    baseFloorNodeId: extra.floorId,
+    buildingId: extra.buildingId,
+    baseFloorId: extra.floorId,
   })
   const roleId = await createRole(ctx, adminCookie, 'Gestor', [
     'personnel.view',
@@ -255,8 +256,8 @@ it('rechaza crear personal fuera de alcance y permite dentro', async () => {
     url: '/api/personnel',
     headers: cookieHeaders(scoped.managerCookie),
     payload: personPayload(base, {
-      buildingNodeId: scoped.extra.buildingId,
-      baseFloorNodeId: scoped.extra.floorId,
+      buildingId: scoped.extra.buildingId,
+      baseFloorId: scoped.extra.floorId,
     }),
   })
   expect(outsideCreate.statusCode).toBe(404)

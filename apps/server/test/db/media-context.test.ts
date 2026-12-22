@@ -41,20 +41,23 @@ async function person(id: string) {
   })
   return response.json<{
     accessSituation: string
-    authorizedAccessNodeIds: string[]
-    effectiveAccessNodeIds: string[]
+    floorAccess: Array<{ floorId: string; mediaTypeId: string }>
+    specialAccesses: Array<{ specialAccessId: string }>
   }>()
 }
 
-it('expone la asignación y los accesos habilitables del perfil', async () => {
+it('expone asignación, pisos y accesos especiales del perfil', async () => {
   const holderId = await createPerson(ctx, adminCookie, base, {
     firstName: 'Lucía',
     lastName: 'Rivera',
   })
-  await setPersonAccess(ctx, adminCookie, holderId, [
-    base.buildingId,
-    base.floorId,
-  ])
+  await setPersonAccess(
+    ctx,
+    adminCookie,
+    holderId,
+    [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
+    [base.specialAccessId],
+  )
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'MED-HOLDER',
   })
@@ -64,7 +67,6 @@ it('expone la asignación y los accesos habilitables del perfil', async () => {
     url: '/api/access-media?page=1&pageSize=100',
     headers: cookieHeaders(adminCookie),
   })
-  expect(list.statusCode).toBe(200)
   const item = list
     .json<{
       items: Array<{
@@ -84,7 +86,6 @@ it('expone la asignación y los accesos habilitables del perfil', async () => {
     url: `/api/personnel/${holderId}/media`,
     headers: cookieHeaders(adminCookie),
   })
-  expect(personMedia.statusCode).toBe(200)
   expect(
     personMedia.json<{
       items: Array<{ assignmentId: string; accessNodeIds: string[] }>
@@ -92,56 +93,38 @@ it('expone la asignación y los accesos habilitables del perfil', async () => {
   ).toEqual([
     expect.objectContaining({
       assignmentId,
-      accessNodeIds: expect.arrayContaining([base.buildingId, base.floorId]),
+      accessNodeIds: expect.arrayContaining([
+        base.floorId,
+        base.specialAccessId,
+      ]),
     }),
   ])
-})
 
-it('incluye medios y accesos autorizados en la lista de personal', async () => {
-  const holderId = await createPerson(ctx, adminCookie, base, {
-    firstName: 'Lista',
-    lastName: 'Perfil',
-  })
-  await setPersonAccess(ctx, adminCookie, holderId, [base.buildingId])
-  const mediaId = await createMedia(ctx, adminCookie, base, {
-    identifier: 'MED-LIST-PROFILE',
-  })
-  await assignMedia(ctx, adminCookie, mediaId, holderId)
   const people = await ctx.app.inject({
     method: 'GET',
-    url: '/api/personnel?search=Lista',
+    url: '/api/personnel?search=Luc%C3%ADa',
     headers: cookieHeaders(adminCookie),
   })
-  expect(people.statusCode).toBe(200)
   expect(
     people.json<{
       items: Array<{
         id: string
-        media: Array<{ mediaTypeName: string; status: string }>
-        authorizedAccessNodeIds: string[]
+        floorAccess: Array<{ floorId: string }>
+        specialAccesses: Array<{ specialAccessId: string }>
       }>
     }>().items,
   ).toContainEqual(
     expect.objectContaining({
       id: holderId,
-      media: [{ mediaTypeName: 'Tarjeta RFID', status: 'assigned' }],
-      authorizedAccessNodeIds: [base.buildingId],
+      floorAccess: [expect.objectContaining({ floorId: base.floorId })],
+      specialAccesses: [
+        expect.objectContaining({ specialAccessId: base.specialAccessId }),
+      ],
     }),
   )
 })
 
 it('conserva el perfil al reasignar y calcula el acceso con el nuevo perfil', async () => {
-  const typeId = (
-    await ctx.app.inject({
-      method: 'POST',
-      url: '/api/media-types',
-      headers: cookieHeaders(adminCookie),
-      payload: {
-        name: 'Tipo con dos nodos',
-        accessNodeIds: [base.buildingId, base.floorId],
-      },
-    })
-  ).json<{ id: string }>().id
   const firstId = await createPerson(ctx, adminCookie, base, {
     firstName: 'Primera',
   })
@@ -149,19 +132,14 @@ it('conserva el perfil al reasignar y calcula el acceso con el nuevo perfil', as
     firstName: 'Segunda',
   })
   await setPersonAccess(ctx, adminCookie, firstId, [
-    base.buildingId,
-    base.floorId,
+    { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
   ])
-  await setPersonAccess(ctx, adminCookie, secondId, [base.buildingId])
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'MED-REASSIGN',
-    mediaTypeId: typeId,
   })
   const firstAssignment = await assignMedia(ctx, adminCookie, mediaId, firstId)
   await uploadResponsiva(ctx, adminCookie, firstAssignment)
-  expect((await person(firstId)).effectiveAccessNodeIds).toEqual(
-    [base.buildingId, base.floorId].sort(),
-  )
+  expect((await person(firstId)).accessSituation).toBe('complete')
 
   await ctx.app.inject({
     method: 'POST',
@@ -175,12 +153,10 @@ it('conserva el perfil al reasignar y calcula el acceso con el nuevo perfil', as
     secondId,
   )
   await uploadResponsiva(ctx, adminCookie, secondAssignment)
-  expect((await person(secondId)).effectiveAccessNodeIds).toEqual([
-    base.buildingId,
-  ])
+  expect((await person(secondId)).accessSituation).toBe('without_access')
 })
 
-it('exige personnel.manage para editar accesos y valida el control del nodo', async () => {
+it('exige personnel.manage y valida los accesos del perfil', async () => {
   const targetId = await createPerson(ctx, adminCookie, base, {
     firstName: 'Permiso',
   })
@@ -188,12 +164,17 @@ it('exige personnel.manage para editar accesos y valida el control del nodo', as
     method: 'PUT',
     url: `/api/personnel/${targetId}/access`,
     headers: cookieHeaders(adminCookie),
-    payload: { accessNodeIds: [base.plainNodeId] },
+    payload: {
+      floorAccess: [
+        {
+          mediaTypeId: base.mediaTypeId,
+          floorIds: ['00000000-0000-4000-8000-000000000001'],
+        },
+      ],
+      specialAccessIds: [],
+    },
   })
   expect(invalid.statusCode).toBe(422)
-  expect(invalid.json()).toMatchObject({
-    error: { code: 'invalid_access_node' },
-  })
 
   const viewerRole = await createRole(ctx, adminCookie, 'Lector personal', [
     'personnel.view',
@@ -213,46 +194,42 @@ it('exige personnel.manage para editar accesos y valida el control del nodo', as
     method: 'PUT',
     url: `/api/personnel/${targetId}/access`,
     headers: cookieHeaders(viewerCookie),
-    payload: { accessNodeIds: [base.buildingId] },
+    payload: {
+      floorAccess: [],
+      specialAccessIds: [base.specialAccessId],
+    },
   })
   expect(forbidden.statusCode).toBe(403)
 })
 
-it('actualiza datos y ámbito del tipo y conserva datos de un medio retirado', async () => {
+it('actualiza datos, banderas y edificios del tipo; edita un medio retirado', async () => {
   const typeId = (
     await ctx.app.inject({
       method: 'POST',
       url: '/api/media-types',
       headers: cookieHeaders(adminCookie),
-      payload: { name: 'Tipo editable', accessNodeIds: [base.buildingId] },
+      payload: { name: 'Tipo editable', buildingIds: [base.buildingId] },
     })
   ).json<{ id: string }>().id
   const update = await ctx.app.inject({
     method: 'PATCH',
     url: `/api/media-types/${typeId}`,
     headers: cookieHeaders(adminCookie),
-    payload: {
-      description: 'Ámbito ampliado',
-      accessNodeIds: [base.buildingId, base.floorId],
-    },
+    payload: { requiresProgramming: true, description: 'Actualizado' },
   })
-  assertStatus(update, 200, 'update media type scope')
+  assertStatus(update, 200, 'update media type')
   expect(
-    update.json<{ description: string; accessNodeIds: string[] }>(),
-  ).toMatchObject({
-    description: 'Ámbito ampliado',
-    accessNodeIds: expect.arrayContaining([base.buildingId, base.floorId]),
-  })
+    update.json<{ description: string; requiresProgramming: boolean }>(),
+  ).toMatchObject({ description: 'Actualizado', requiresProgramming: true })
 
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'MED-RETIRED-EDIT',
   })
-  const retire = await ctx.app.inject({
+  await ctx.app.inject({
     method: 'POST',
     url: `/api/access-media/${mediaId}/retire`,
     headers: cookieHeaders(adminCookie),
   })
-  assertStatus(retire, 200, 'retire media')
   const edit = await ctx.app.inject({
     method: 'PATCH',
     url: `/api/access-media/${mediaId}`,

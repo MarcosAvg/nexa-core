@@ -39,39 +39,37 @@ export async function insertRole(
   return roleId
 }
 
-export async function insertLocationType(
+export async function insertBuilding(
   client: Client,
-  semanticKind: string,
   name: string,
 ): Promise<string> {
   const result = await client.query<{ id: string }>(
-    `insert into public.location_node_types (semantic_kind, name)
-     values ($1, $2) returning id`,
-    [semanticKind, name],
+    'insert into public.buildings (name) values ($1) returning id',
+    [name],
   )
   return idFromRow(result)
 }
 
-type LocationNodeInput = {
-  typeId: string
-  name: string
-  parentId?: string | null
-  hasAccessControl?: boolean
-}
-
-export async function insertLocationNode(
+export async function insertFloor(
   client: Client,
-  input: LocationNodeInput,
+  buildingId: string,
+  name: string,
 ): Promise<string> {
   const result = await client.query<{ id: string }>(
-    `insert into public.location_nodes (parent_id, node_type_id, name, has_access_control)
-     values ($1, $2, $3, $4) returning id`,
-    [
-      input.parentId ?? null,
-      input.typeId,
-      input.name,
-      input.hasAccessControl ?? false,
-    ],
+    `insert into public.floors (building_id, name) values ($1, $2) returning id`,
+    [buildingId, name],
+  )
+  return idFromRow(result)
+}
+
+export async function insertSpecialAccess(
+  client: Client,
+  buildingId: string,
+  name: string,
+): Promise<string> {
+  const result = await client.query<{ id: string }>(
+    `insert into public.special_accesses (building_id, name) values ($1, $2) returning id`,
+    [buildingId, name],
   )
   return idFromRow(result)
 }
@@ -117,7 +115,7 @@ export async function insertPersonnel(
   const result = await client.query<{ id: string }>(
     `insert into public.personnel (
        first_name, last_name, employee_number, organizational_unit_id,
-       area_team, position, building_node_id, base_floor_node_id,
+       area_team, position, building_id, base_floor_id,
        schedule_start_time, schedule_end_time, user_id
      ) values ($1, $2, 'EMP-1', $3, 'Security', 'Guard', $4, $5, '08:00', '17:00', $6)
      returning id`,

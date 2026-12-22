@@ -7,12 +7,14 @@ import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
 import { fetchSignedDocuments, type SignedDocument } from '@/features/documents'
 import { useAuth } from '@/features/auth'
-import { fetchLocationNodes, type LocationNode } from '@/features/structure'
+import { fetchBuildings, type Building } from '@/features/structure'
 import { documentKeys, mediaKeys, structureKeys } from '@/lib/query-keys'
 import {
+  deliverAssignment,
   fetchMedia,
   fetchMediaAssignments,
   fetchMediaTypes,
+  programAssignment,
   retireMedia,
   returnAssignment,
 } from '../api/media-api'
@@ -42,9 +44,9 @@ function useMediaDetail(id: string) {
     queryKey: documentKeys.signed(id),
     queryFn: () => fetchSignedDocuments({ mediaId: id }),
   })
-  const nodes = useQuery({
-    queryKey: structureKeys.locationNodes,
-    queryFn: fetchLocationNodes,
+  const buildings = useQuery({
+    queryKey: structureKeys.buildings,
+    queryFn: fetchBuildings,
   })
   const types = useQuery({
     queryKey: mediaKeys.types,
@@ -55,9 +57,10 @@ function useMediaDetail(id: string) {
     media,
     assignments,
     documents,
-    nodes: nodes.data ?? [],
+    buildings: buildings.data ?? [],
     types: types.data ?? [],
-    error: media.error ?? assignments.error ?? documents.error ?? nodes.error,
+    error:
+      media.error ?? assignments.error ?? documents.error ?? buildings.error,
   }
 }
 
@@ -81,7 +84,26 @@ function useMediaActions(id: string) {
       toast.success('Medio dado de baja')
     },
   })
-  return { returnMutation, retireMutation }
+  const programMutation = useMutation({
+    mutationFn: (assignmentId: string) => programAssignment(assignmentId),
+    onSuccess: async () => {
+      await invalidate()
+      toast.success('Programación registrada')
+    },
+  })
+  const deliverMutation = useMutation({
+    mutationFn: (assignmentId: string) => deliverAssignment(assignmentId),
+    onSuccess: async () => {
+      await invalidate()
+      toast.success('Medio entregado')
+    },
+  })
+  return {
+    returnMutation,
+    retireMutation,
+    programMutation,
+    deliverMutation,
+  }
 }
 
 function useDetailDialogs() {
@@ -153,51 +175,46 @@ type ViewProps = {
   media: Media
   assignments: AssignmentHistory[]
   documents: SignedDocument[]
-  nodes: LocationNode[]
+  buildings: Building[]
   types: MediaType[]
   canManage: boolean
 }
 
 function MediaDetailView(props: ViewProps) {
-  const { media, assignments, documents, nodes, types, canManage } = props
+  const { media, assignments, documents, buildings, types, canManage } = props
   const activeAssignment =
     assignments.find((item) => item.endedAt === null) ?? null
   const actions = useMediaActions(media.id)
   const dialogs = useDetailDialogs()
   const pending =
-    actions.returnMutation.isPending || actions.retireMutation.isPending
+    actions.returnMutation.isPending ||
+    actions.retireMutation.isPending ||
+    actions.programMutation.isPending ||
+    actions.deliverMutation.isPending
+  const assignmentId = activeAssignment?.id
+  const actionProps = {
+    media,
+    activeAssignment,
+    canManage,
+    pending,
+    onEdit: () => dialogs.setShowForm(true),
+    onAssign: () => dialogs.setShowAssign(true),
+    onResponsiva: () => dialogs.setShowResponsiva(true),
+    onProgram: () =>
+      assignmentId && actions.programMutation.mutate(assignmentId),
+    onDeliver: () =>
+      assignmentId && actions.deliverMutation.mutate(assignmentId),
+    onReturn: () => assignmentId && actions.returnMutation.mutate(assignmentId),
+    onRetire: () => dialogs.setShowRetire(true),
+  }
   return (
     <>
-      <MediaDetailHeader
-        media={media}
-        activeAssignment={activeAssignment}
-        canManage={canManage}
-        pending={pending}
-        onEdit={() => dialogs.setShowForm(true)}
-        onAssign={() => dialogs.setShowAssign(true)}
-        onResponsiva={() => dialogs.setShowResponsiva(true)}
-        onReturn={() =>
-          activeAssignment && actions.returnMutation.mutate(activeAssignment.id)
-        }
-        onRetire={() => dialogs.setShowRetire(true)}
-      />
-      <MediaMobileActions
-        media={media}
-        activeAssignment={activeAssignment}
-        canManage={canManage}
-        pending={pending}
-        onEdit={() => dialogs.setShowForm(true)}
-        onAssign={() => dialogs.setShowAssign(true)}
-        onResponsiva={() => dialogs.setShowResponsiva(true)}
-        onReturn={() =>
-          activeAssignment && actions.returnMutation.mutate(activeAssignment.id)
-        }
-        onRetire={() => dialogs.setShowRetire(true)}
-      />
+      <MediaDetailHeader {...actionProps} />
+      <MediaMobileActions {...actionProps} />
       {actions.returnMutation.error && !dialogs.showRetire ? (
         <ErrorAlert error={actions.returnMutation.error} />
       ) : null}
-      <MediaInfoCard media={media} nodes={nodes} />
+      <MediaInfoCard media={media} buildings={buildings} />
       <AssignmentsTable items={assignments} />
       <DocumentsList documents={documents} />
       <MediaDetailOverlays
@@ -221,7 +238,7 @@ export function MediaDetailPage({ id }: { id: string }) {
       media={data.media.data}
       assignments={data.assignments.data ?? []}
       documents={data.documents.data ?? []}
-      nodes={data.nodes}
+      buildings={data.buildings}
       types={data.types}
       canManage={canManage}
     />

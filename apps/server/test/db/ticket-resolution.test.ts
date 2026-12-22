@@ -142,10 +142,10 @@ it('resuelve una falla con reposición dentro del mismo tiquete', async () => {
   })
   const replacement = newMedia.json<{
     status: string
-    typeAccessNodeIds: string[]
+    typeBuildingIds: string[]
   }>()
   expect(replacement.status).toBe('assigned')
-  expect(replacement.typeAccessNodeIds).toContain(base.buildingId)
+  expect(replacement.typeBuildingIds).toContain(base.buildingId)
 
   const derived = await ctx.app.inject({
     method: 'GET',

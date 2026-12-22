@@ -12,7 +12,7 @@ export type ScopeEntries = { entries: ScopeEntryInput[] }
 
 async function requireExistingTargets(
   db: Executor,
-  table: 'location_nodes' | 'organizational_units',
+  table: 'buildings' | 'organizational_units',
   ids: string[],
 ): Promise<void> {
   if (ids.length === 0) return
@@ -38,18 +38,18 @@ export async function getUserScope(
 ): Promise<ScopeEntries> {
   await requireUser(db, userId)
   const rows = await db.execute(sql`
-    select location_node_id, organizational_unit_id
+    select building_id, organizational_unit_id
     from public.user_scope_assignments
     where user_id = ${userId}
     order by created_at, id
   `)
   const entries: ScopeEntryInput[] = []
   for (const row of rows.rows as {
-    location_node_id: string | null
+    building_id: string | null
     organizational_unit_id: string | null
   }[]) {
-    if (row.location_node_id) {
-      entries.push({ kind: 'location', id: row.location_node_id })
+    if (row.building_id) {
+      entries.push({ kind: 'location', id: row.building_id })
     }
     if (row.organizational_unit_id) {
       entries.push({ kind: 'organizational', id: row.organizational_unit_id })
@@ -89,7 +89,7 @@ export async function replaceUserScope(
     normalizeEntries(entries)
   return db.transaction(async (tx) => {
     await requireUser(tx, userId)
-    await requireExistingTargets(tx, 'location_nodes', locationIds)
+    await requireExistingTargets(tx, 'buildings', locationIds)
     await requireExistingTargets(tx, 'organizational_units', organizationalIds)
     await tx.execute(
       sql`delete from public.user_scope_assignments where user_id = ${userId}`,
@@ -97,7 +97,7 @@ export async function replaceUserScope(
     for (const entry of normalized) {
       await tx.execute(sql`
         insert into public.user_scope_assignments (
-          user_id, location_node_id, organizational_unit_id
+          user_id, building_id, organizational_unit_id
         ) values (
           ${userId},
           ${entry.kind === 'location' ? entry.id : null},

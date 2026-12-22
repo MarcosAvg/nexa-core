@@ -10,13 +10,9 @@ export async function mediaManagerScope(
   const buildingId = (
     await ctx.app.inject({
       method: 'POST',
-      url: '/api/location-nodes',
+      url: '/api/buildings',
       headers: cookieHeaders(adminCookie),
-      payload: {
-        nodeTypeId: base.buildingTypeId,
-        name: 'Edificio Sur',
-        hasAccessControl: true,
-      },
+      payload: { name: 'Edificio Sur' },
     })
   ).json<{ id: string }>().id
   const managerRole = await createRole(ctx, adminCookie, 'Gestor medios', [
@@ -39,7 +35,7 @@ export async function mediaManagerScope(
     method: 'POST',
     url: '/api/media-types',
     headers: cookieHeaders(adminCookie),
-    payload: { name: 'Tipo fuera de alcance', accessNodeIds: [buildingId] },
+    payload: { name: 'Tipo fuera de alcance', buildingIds: [buildingId] },
   })
   return {
     typeId: outsideType.json<{ id: string }>().id,

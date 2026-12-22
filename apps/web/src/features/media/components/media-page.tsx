@@ -85,12 +85,12 @@ function MediaHeader({
 const emptyFilters: Partial<MediaSearch> = {
   status: '',
   mediaTypeId: '',
-  buildingNodeId: '',
+  buildingId: '',
   page: 1,
 }
 
 function hasFilters(query: MediaSearch): boolean {
-  return Boolean(query.status || query.mediaTypeId || query.buildingNodeId)
+  return Boolean(query.status || query.mediaTypeId || query.buildingId)
 }
 
 function MediaResults({
