@@ -32,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {
       status: session.isLoading ? 'loading' : user ? 'signed-in' : 'signed-out',
       user,
+      can: (capability) => user?.capabilities.includes(capability) ?? false,
       signIn: async (input) => {
         const signedIn = await signInRequest(input)
         queryClient.setQueryData(authKeys.session, signedIn)

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { PageHeader } from '@/components/shared/page-header'
 import {
   Card,
   CardContent,
@@ -19,48 +19,47 @@ function HomePage() {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Hola, {user?.fullName}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          La base técnica de Nexa está lista.
-        </p>
-      </div>
-
-      <Alert>
-        <div className="flex flex-col gap-1">
-          <AlertTitle>Sin módulos de negocio todavía</AlertTitle>
-          <AlertDescription>
-            Las reglas, roles y flujos de solicitudes están pendientes de
-            definición. No hay tablas de dominio ni migración de datos.
-          </AlertDescription>
-        </div>
-      </Alert>
+      <PageHeader
+        title={`Hola, ${user?.fullName}`}
+        description="Panel principal de la instancia de Nexa."
+      />
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Base de plataforma</CardTitle>
+            <CardTitle>Sesión actual</CardTitle>
             <CardDescription>
-              Autenticación local, sesiones opacas y migraciones SQL.
+              Tu acceso está delimitado por tu rol y por el alcance configurado
+              para tu cuenta.
             </CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            PostgreSQL 17 es la única fuente de verdad del esquema; la
-            autorización vive en el servidor.
+            <p>
+              Rol:{' '}
+              <span className="font-medium text-foreground">
+                {user?.roleName ?? 'Sin rol'}
+              </span>
+            </p>
+            <p>
+              Alcance:{' '}
+              <span className="font-medium text-foreground">
+                {user?.hasGlobalScope ? 'Global' : 'Configurado por usuario'}
+              </span>
+            </p>
           </CardContent>
         </Card>
+
         <Card>
           <CardHeader>
-            <CardTitle>Siguiente paso</CardTitle>
+            <CardTitle>Accesos rápidos</CardTitle>
             <CardDescription>
-              Definir dominio y flujos antes de implementar.
+              Usa la navegación lateral para entrar a los módulos habilitados
+              para tu rol.
             </CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            Consulta docs/concepts/negocio.md y el prompt de definición de
-            dominio en el repositorio.
+            Los módulos sin permiso no se muestran en la navegación; el servidor
+            vuelve a comprobar cada solicitud.
           </CardContent>
         </Card>
       </div>

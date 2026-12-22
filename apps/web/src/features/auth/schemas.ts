@@ -1,5 +1,19 @@
 import { z } from 'zod'
 
+import { CAPABILITIES } from './capabilities'
+
+const capability = z.enum(CAPABILITIES)
+
+export const authUserSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  fullName: z.string(),
+  roleId: z.string().nullable(),
+  roleName: z.string().nullable(),
+  capabilities: z.array(capability),
+  hasGlobalScope: z.boolean(),
+})
+
 const email = z
   .string()
   .trim()

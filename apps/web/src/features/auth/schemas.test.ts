@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { loginSchema, setupSchema } from './schemas'
+import { authUserSchema, loginSchema, setupSchema } from './schemas'
 
 describe('esquemas de acceso web', () => {
   it('normaliza el correo en el inicio de sesión', () => {
@@ -27,5 +27,29 @@ describe('esquemas de acceso web', () => {
       confirmPassword: 'contraseña-larga',
     })
     expect(valid.success).toBe(true)
+  })
+
+  it('valida la sesión con rol, capacidades y alcance global', () => {
+    const parsed = authUserSchema.parse({
+      id: 'user-1',
+      email: 'admin@example.com',
+      fullName: 'Admin',
+      roleId: 'role-1',
+      roleName: 'Administrador',
+      capabilities: ['users.view', 'roles.manage'],
+      hasGlobalScope: true,
+    })
+    expect(parsed.capabilities).toContain('roles.manage')
+
+    const invalid = authUserSchema.safeParse({
+      id: 'user-1',
+      email: 'admin@example.com',
+      fullName: 'Admin',
+      roleId: 'role-1',
+      roleName: 'Administrador',
+      capabilities: ['capability.inventada'],
+      hasGlobalScope: true,
+    })
+    expect(invalid.success).toBe(false)
   })
 })
