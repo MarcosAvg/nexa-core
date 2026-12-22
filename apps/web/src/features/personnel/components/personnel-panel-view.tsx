@@ -1,20 +1,10 @@
-import {
-  Building2,
-  Clock,
-  Lock,
-  LockOpen,
-  Pencil,
-  RotateCcw,
-  UserX,
-} from 'lucide-react'
+import { Clock, Lock, LockOpen, Pencil, RotateCcw, UserX } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { DetailPanel } from '@/components/shared/detail-panel'
 import {
+  DetailCard,
   DetailRow,
-  InfoBlock,
-  InfoCard,
-  PanelSection,
   QuickAction,
   QuickActionGrid,
 } from '@/components/shared/panel-kit'
@@ -133,7 +123,7 @@ function GeneralRows({
   )
 }
 
-function LocationBlock({
+function LocationCard({
   person,
   nodes,
 }: {
@@ -143,30 +133,40 @@ function LocationBlock({
   const building = nodes.find((node) => node.id === person.buildingId)
   const floor = nodes.find((node) => node.id === person.baseFloorId)
   return (
-    <InfoBlock
-      title="Ubicación"
-      icon={<Building2 aria-hidden="true" className="size-3.5" />}
-    >
-      <p className="text-sm font-medium">
-        {building?.name ?? '—'} · {floor?.name ?? '—'}
-      </p>
-    </InfoBlock>
+    <DetailCard title="Ubicación">
+      <div className="flex flex-col divide-y">
+        <DetailRow label="Edificio" value={building?.name ?? '—'} />
+        <DetailRow label="Piso base" value={floor?.name ?? '—'} />
+      </div>
+    </DetailCard>
   )
 }
 
-function ScheduleBlock({ person }: { person: Personnel }) {
+function ScheduleStatusCard({ person }: { person: Personnel }) {
   const days = person.scheduleDays
     .map((day) => dayLabels[day] ?? day)
     .join(', ')
   return (
-    <InfoBlock
-      title="Horario"
-      icon={<Clock aria-hidden="true" className="size-3.5" />}
+    <DetailCard
+      title="Horario y estado"
+      action={
+        <Clock
+          aria-hidden="true"
+          className="mt-1 size-4 text-muted-foreground"
+        />
+      }
     >
-      <p className="text-sm font-medium">
-        {days}: {person.scheduleStartTime} - {person.scheduleEndTime}
-      </p>
-    </InfoBlock>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col divide-y">
+          <DetailRow label="Días" value={days} />
+          <DetailRow
+            label="Horario"
+            value={`${person.scheduleStartTime} - ${person.scheduleEndTime}`}
+          />
+        </div>
+        <PersonnelBadges person={person} />
+      </div>
+    </DetailCard>
   )
 }
 
@@ -194,19 +194,16 @@ export function PersonnelPanelView({
       subtitle={`${person.firstName} ${person.lastName}`}
       onClose={onClose}
     >
-      <div className="flex flex-col gap-6">
-        <InfoCard title="Información general">
+      <div className="flex flex-col gap-4">
+        <DetailCard title="Información general">
           <GeneralRows person={person} units={units} />
-          <LocationBlock person={person} nodes={nodes} />
-          <PersonAccessCard person={person} embedded />
-          <ScheduleBlock person={person} />
-          <InfoBlock title="Estado">
-            <PersonnelBadges person={person} />
-          </InfoBlock>
-        </InfoCard>
-        <PanelSection title="Acciones rápidas" framed={false}>
+        </DetailCard>
+        <LocationCard person={person} nodes={nodes} />
+        <PersonAccessCard person={person} />
+        <ScheduleStatusCard person={person} />
+        <DetailCard title="Acciones rápidas">
           <PanelQuickActions actionProps={actionProps} />
-        </PanelSection>
+        </DetailCard>
         {mediaSection}
         <SignedDocumentsPanel
           title="Historial de responsivas"

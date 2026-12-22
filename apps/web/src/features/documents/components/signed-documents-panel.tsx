@@ -2,7 +2,7 @@ import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { PanelSection } from '@/components/shared/panel-kit'
+import { DetailCard } from '@/components/shared/panel-kit'
 import { Button } from '@/components/ui/button'
 import { apiErrorMessage } from '@/lib/api-error'
 import { downloadSignedDocument } from '../api/documents-api'
@@ -66,7 +66,7 @@ export function SignedDocumentsPanel({
     }
   }
   return (
-    <PanelSection title={title} framed={false}>
+    <DetailCard title={title}>
       {documents.length === 0 ? (
         <div className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">
           {emptyText}
@@ -83,6 +83,6 @@ export function SignedDocumentsPanel({
           ))}
         </div>
       )}
-    </PanelSection>
+    </DetailCard>
   )
 }

@@ -1,8 +1,6 @@
 import { Plus } from 'lucide-react'
-import type { ReactNode } from 'react'
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
-import { PanelSection } from '@/components/shared/panel-kit'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -82,50 +80,11 @@ function MediaList({
   )
 }
 
-function PersonMediaCardShell({
-  embedded,
-  canAssign,
-  onAssign,
-  children,
-}: {
-  embedded: boolean
-  canAssign: boolean
-  onAssign: () => void
-  children: ReactNode
-}) {
-  if (embedded) {
-    return (
-      <PanelSection
-        title="Medios"
-        framed={false}
-        action={<AssignButton canAssign={canAssign} onAssign={onAssign} />}
-      >
-        {children}
-      </PanelSection>
-    )
-  }
-  return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-        <div>
-          <CardTitle>Medios de la persona</CardTitle>
-          <CardDescription>
-            Asignación, entrega y devolución sin salir del expediente.
-          </CardDescription>
-        </div>
-        <AssignButton canAssign={canAssign} onAssign={onAssign} />
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  )
-}
-
 function PersonMediaCard({
   person,
   media,
   nodes,
   canManage,
-  embedded,
   onAssign,
   onResponsiva,
   onProgram,
@@ -136,7 +95,6 @@ function PersonMediaCard({
   media: PersonMedia[]
   nodes: LocationNode[]
   canManage: boolean
-  embedded: boolean
   onAssign: () => void
   onResponsiva: (assignmentId: string) => void
   onProgram: (assignmentId: string) => void
@@ -158,13 +116,18 @@ function PersonMediaCard({
     />
   )
   return (
-    <PersonMediaCardShell
-      embedded={embedded}
-      canAssign={canAssign}
-      onAssign={onAssign}
-    >
-      {list}
-    </PersonMediaCardShell>
+    <Card>
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+        <div>
+          <CardTitle>Medios de la persona</CardTitle>
+          <CardDescription>
+            Asignación, entrega y devolución sin salir del expediente.
+          </CardDescription>
+        </div>
+        <AssignButton canAssign={canAssign} onAssign={onAssign} />
+      </CardHeader>
+      <CardContent>{list}</CardContent>
+    </Card>
   )
 }
 
@@ -210,12 +173,10 @@ export function PersonMediaPanel({
   person,
   media,
   nodes,
-  embedded = false,
 }: {
   person: Personnel
   media: PersonMedia[]
   nodes: LocationNode[]
-  embedded?: boolean
 }) {
   const canManage = useAuth().can('media.manage')
   const actions = usePersonMediaActions()
@@ -226,7 +187,6 @@ export function PersonMediaPanel({
         media={media}
         nodes={nodes}
         canManage={canManage}
-        embedded={embedded}
         onAssign={() => actions.setShowAssign(true)}
         onResponsiva={actions.setResponsivaId}
         onProgram={(id) => actions.programMutation.mutate(id)}

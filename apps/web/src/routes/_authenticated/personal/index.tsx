@@ -41,13 +41,8 @@ function PersonalPage() {
           id={search.detailId}
           panel
           onClose={closeDetail}
-          renderMediaSection={(person, media, nodes, embedded) => (
-            <PersonMediaPanel
-              person={person}
-              media={media}
-              nodes={nodes}
-              embedded={embedded}
-            />
+          renderMediaSection={(person, media, nodes) => (
+            <PersonMediaPanel person={person} media={media} nodes={nodes} />
           )}
         />
       ) : null}

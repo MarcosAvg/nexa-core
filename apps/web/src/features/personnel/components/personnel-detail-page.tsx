@@ -88,7 +88,6 @@ type MediaSectionRender = (
   person: Personnel,
   media: PersonMedia[],
   nodes: LocationNode[],
-  embedded?: boolean,
 ) => ReactNode
 
 function useStatusMutation(id: string, onSuccess: () => void) {
@@ -109,15 +108,13 @@ function MediaSection({
   media,
   nodes,
   render,
-  embedded = false,
 }: {
   person: Personnel
   media: PersonMedia[]
   nodes: LocationNode[]
   render?: MediaSectionRender
-  embedded?: boolean
 }) {
-  if (render) return render(person, media, nodes, embedded)
+  if (render) return render(person, media, nodes)
   return <DetailMediaCard media={media} />
 }
 
@@ -226,7 +223,6 @@ function PanelBranch({
           media={media}
           nodes={nodes}
           render={renderMediaSection}
-          embedded
         />
       }
       nodes={nodes}

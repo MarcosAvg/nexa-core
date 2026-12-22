@@ -2,12 +2,7 @@ import type { ReactNode } from 'react'
 
 import { DetailPanel } from '@/components/shared/detail-panel'
 import { ErrorAlert } from '@/components/shared/error-alert'
-import {
-  DetailRow,
-  InfoBlock,
-  InfoCard,
-  PanelSection,
-} from '@/components/shared/panel-kit'
+import { DetailCard, DetailRow } from '@/components/shared/panel-kit'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { SignedDocumentsPanel, type SignedDocument } from '@/features/documents'
 import type { Building } from '@/features/structure'
@@ -91,7 +86,7 @@ function CurrentAssignment({
 }) {
   const active = items.find((item) => item.endedAt === null)
   return (
-    <InfoBlock title="Asignación actual">
+    <DetailCard title="Asignación actual">
       {active ? (
         <div className="flex flex-col divide-y">
           <DetailRow label="Persona" value={active.personName} />
@@ -112,19 +107,19 @@ function CurrentAssignment({
       ) : (
         <p className="text-sm text-muted-foreground">Sin asignación activa.</p>
       )}
-    </InfoBlock>
+    </DetailCard>
   )
 }
 
 function MediaHistory({ items }: { items: AssignmentHistory[] }) {
   return (
-    <PanelSection title="Asignaciones" framed={false}>
+    <DetailCard title="Asignaciones">
       {items.length === 0 ? (
         <div className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">
           Sin asignaciones registradas.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card p-4">
+        <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted-foreground">
               <tr>
@@ -158,7 +153,7 @@ function MediaHistory({ items }: { items: AssignmentHistory[] }) {
           </table>
         </div>
       )}
-    </PanelSection>
+    </DetailCard>
   )
 }
 
@@ -170,26 +165,26 @@ function MediaPanelBody({
   actionProps,
 }: BodyProps & { actionProps: MediaDetailActionsProps }) {
   return (
-    <div className="flex flex-col gap-6">
-      <InfoCard title="Información general">
+    <div className="flex flex-col gap-4">
+      <DetailCard title="Información general">
         <MediaGeneralRows media={media} buildings={buildings} />
-        <CurrentAssignment
-          items={assignments}
-          requiresProgramming={media.requiresProgramming}
-        />
-        <InfoBlock title="Estado">
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge tone={mediaStatusTone(media.status)}>
-              {mediaStatusLabels[media.status] ?? media.status}
-            </StatusBadge>
-            {media.assignedPersonName ? (
-              <span className="text-sm text-muted-foreground">
-                Asignado a {media.assignedPersonName}
-              </span>
-            ) : null}
-          </div>
-        </InfoBlock>
-      </InfoCard>
+      </DetailCard>
+      <CurrentAssignment
+        items={assignments}
+        requiresProgramming={media.requiresProgramming}
+      />
+      <DetailCard title="Estado">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge tone={mediaStatusTone(media.status)}>
+            {mediaStatusLabels[media.status] ?? media.status}
+          </StatusBadge>
+          {media.assignedPersonName ? (
+            <span className="text-sm text-muted-foreground">
+              Asignado a {media.assignedPersonName}
+            </span>
+          ) : null}
+        </div>
+      </DetailCard>
       <MediaQuickActions actionProps={actionProps} />
       <MediaHistory items={assignments} />
       <SignedDocumentsPanel
