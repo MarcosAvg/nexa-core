@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
-import { DetailPanel } from '@/components/shared/detail-panel'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
 import {
@@ -21,14 +20,16 @@ import {
 } from '../api/personnel-api'
 import type { PersonMedia, Personnel } from '../schemas'
 import { PersonAccessCard } from './person-access-card'
-import { PersonnelBadges } from './personnel-badges'
 import {
-  DetailActions,
   DetailDataCard,
   DetailHeader,
   DetailMediaCard,
   DetailScheduleCard,
 } from './personnel-detail-sections'
+import {
+  PersonnelPanelView,
+  type PersonnelPanelActionProps,
+} from './personnel-panel-view'
 import { PersonnelForm } from './personnel-form'
 import { PersonnelMobileActions } from './personnel-mobile-actions'
 import { TerminateDialog } from './terminate-dialog'
@@ -76,6 +77,7 @@ type MediaSectionRender = (
   person: Personnel,
   media: PersonMedia[],
   nodes: LocationNode[],
+  embedded?: boolean,
 ) => ReactNode
 
 function useStatusMutation(id: string, onSuccess: () => void) {
@@ -96,25 +98,19 @@ function MediaSection({
   media,
   nodes,
   render,
+  embedded = false,
 }: {
   person: Personnel
   media: PersonMedia[]
   nodes: LocationNode[]
   render?: MediaSectionRender
+  embedded?: boolean
 }) {
-  if (render) return render(person, media, nodes)
+  if (render) return render(person, media, nodes, embedded)
   return <DetailMediaCard media={media} />
 }
 
-type DetailActionProps = {
-  person: Personnel
-  pending: boolean
-  onEdit: () => void
-  onBlock: () => void
-  onUnblock: () => void
-  onTerminate: () => void
-  onReactivate: () => void
-}
+type DetailActionProps = PersonnelPanelActionProps
 
 type DetailDialogsProps = {
   person: Personnel
@@ -146,51 +142,6 @@ function DetailDialogs({
         }
       />
     </>
-  )
-}
-
-function PanelView({
-  person,
-  media,
-  nodes,
-  units,
-  actionProps,
-  onClose,
-  renderMediaSection,
-}: {
-  person: Personnel
-  media: PersonMedia[]
-  nodes: LocationNode[]
-  units: Parameters<typeof DetailDataCard>[0]['units']
-  actionProps: DetailActionProps
-  onClose: () => void
-  renderMediaSection?: MediaSectionRender
-}) {
-  return (
-    <DetailPanel
-      open
-      title={`${person.firstName} ${person.lastName}`}
-      subtitle={`${person.employeeNumber ?? 'Sin número'} · ${person.position}`}
-      badges={<PersonnelBadges person={person} />}
-      actions={<DetailActions {...actionProps} />}
-      onClose={onClose}
-    >
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="flex flex-col gap-4">
-          <PersonAccessCard person={person} />
-          <MediaSection
-            person={person}
-            media={media}
-            nodes={nodes}
-            render={renderMediaSection}
-          />
-        </div>
-        <div className="flex flex-col gap-4">
-          <DetailDataCard person={person} units={units} nodes={nodes} />
-          <DetailScheduleCard person={person} />
-        </div>
-      </div>
-    </DetailPanel>
   )
 }
 
@@ -235,6 +186,43 @@ function PageView({
   )
 }
 
+function PanelBranch({
+  person,
+  media,
+  nodes,
+  units,
+  actionProps,
+  onClose,
+  renderMediaSection,
+}: {
+  person: Personnel
+  media: PersonMedia[]
+  nodes: LocationNode[]
+  units: Parameters<typeof DetailDataCard>[0]['units']
+  actionProps: DetailActionProps
+  onClose: () => void
+  renderMediaSection?: MediaSectionRender
+}) {
+  return (
+    <PersonnelPanelView
+      person={person}
+      mediaSection={
+        <MediaSection
+          person={person}
+          media={media}
+          nodes={nodes}
+          render={renderMediaSection}
+          embedded
+        />
+      }
+      nodes={nodes}
+      units={units}
+      actionProps={actionProps}
+      onClose={onClose}
+    />
+  )
+}
+
 export function PersonnelDetailPage({
   id,
   renderMediaSection,
@@ -276,7 +264,7 @@ export function PersonnelDetailPage({
   return (
     <>
       {panel ? (
-        <PanelView {...shared} onClose={onClose} />
+        <PanelBranch {...shared} onClose={onClose} />
       ) : (
         <PageView
           {...shared}

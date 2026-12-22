@@ -18,6 +18,7 @@ export type MediaDto = {
   status: string
   notes: string | null
   typeBuildingIds: string[]
+  hasFloors: boolean
   requiresProgramming: boolean
   requiresResponsiva: boolean
   requiresIdentifier: boolean
@@ -35,6 +36,7 @@ export type MediaRow = {
   status: string
   notes: string | null
   type_buildings: string[] | null
+  has_floors: boolean
   requires_programming: boolean
   requires_responsiva: boolean
   requires_identifier: boolean
@@ -53,7 +55,8 @@ export const MEDIA_SELECT = sql`
       from public.media_type_buildings b
       where b.media_type_id = m.media_type_id
     ), '{}') as type_buildings,
-    t.requires_programming, t.requires_responsiva, t.requires_identifier,
+    t.has_floors, t.requires_programming, t.requires_responsiva,
+    t.requires_identifier,
     p.id as assigned_person_id,
     p.first_name || ' ' || p.last_name as assigned_person_name,
     m.created_at, m.updated_at
@@ -78,6 +81,7 @@ export function toMediaDto(row: MediaRow): MediaDto {
     status: row.status,
     notes: row.notes,
     typeBuildingIds: row.type_buildings ?? [],
+    hasFloors: row.has_floors,
     requiresProgramming: row.requires_programming,
     requiresResponsiva: row.requires_responsiva,
     requiresIdentifier: row.requires_identifier,

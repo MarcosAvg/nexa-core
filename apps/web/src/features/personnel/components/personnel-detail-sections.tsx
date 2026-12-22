@@ -32,7 +32,7 @@ type ActionProps = {
   onReactivate: () => void
 }
 
-export function DetailActions({
+function DetailActions({
   person,
   pending,
   onEdit,

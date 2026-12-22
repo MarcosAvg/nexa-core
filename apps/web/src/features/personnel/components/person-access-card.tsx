@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { PanelSection } from '@/components/shared/panel-kit'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -77,41 +78,68 @@ function SpecialGroups({ person }: { person: Personnel }) {
   )
 }
 
-export function PersonAccessCard({ person }: { person: Personnel }) {
+function AccessContent({ person }: { person: Personnel }) {
+  return (
+    <div className="flex flex-col gap-3 text-sm">
+      <div className="flex flex-col gap-1">
+        <p className="text-xs font-medium text-muted-foreground">
+          Pisos asignados
+        </p>
+        <FloorGroups person={person} />
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-xs font-medium text-muted-foreground">
+          Accesos especiales
+        </p>
+        <SpecialGroups person={person} />
+      </div>
+    </div>
+  )
+}
+
+export function PersonAccessCard({
+  person,
+  embedded = false,
+}: {
+  person: Personnel
+  embedded?: boolean
+}) {
   const canManage = useAuth().can('personnel.manage')
   const [editing, setEditing] = useState(false)
+  const editButton = canManage ? (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="min-h-9"
+      onClick={() => setEditing(true)}
+    >
+      Editar accesos
+    </Button>
+  ) : null
   return (
     <>
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-          <div>
-            <CardTitle>Accesos autorizados</CardTitle>
-            <CardDescription>
-              El perfil define las ubicaciones; los medios habilitan cada tipo.
-            </CardDescription>
-          </div>
-          {canManage ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11"
-              onClick={() => setEditing(true)}
-            >
-              Editar accesos
-            </Button>
-          ) : null}
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 text-sm">
-          <div className="flex flex-col gap-1">
-            <p className="font-medium">Pisos asignados</p>
-            <FloorGroups person={person} />
-          </div>
-          <div className="flex flex-col gap-1">
-            <p className="font-medium">Accesos especiales</p>
-            <SpecialGroups person={person} />
-          </div>
-        </CardContent>
-      </Card>
+      {embedded ? (
+        <PanelSection title="Accesos autorizados" action={editButton}>
+          <AccessContent person={person} />
+        </PanelSection>
+      ) : (
+        <Card>
+          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+            <div>
+              <CardTitle>Accesos autorizados</CardTitle>
+              <CardDescription>
+                El perfil define las ubicaciones; los medios habilitan cada
+                tipo.
+              </CardDescription>
+            </div>
+            {editButton}
+          </CardHeader>
+          <CardContent>
+            <AccessContent person={person} />
+          </CardContent>
+        </Card>
+      )}
       {editing ? (
         <PersonAccessDialog person={person} onClose={() => setEditing(false)} />
       ) : null}

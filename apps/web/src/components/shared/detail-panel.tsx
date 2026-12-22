@@ -11,16 +11,14 @@ export function DetailPanel({
   open,
   title,
   subtitle,
-  badges,
-  actions,
+  footer,
   onClose,
   children,
 }: {
   open: boolean
   title: string
   subtitle?: string
-  badges?: ReactNode
-  actions?: ReactNode
+  footer?: ReactNode
   onClose: () => void
   children: ReactNode
 }) {
@@ -28,23 +26,26 @@ export function DetailPanel({
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       <SheetContent
         aria-describedby={undefined}
-        className="inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl sm:inset-y-0 sm:right-0 sm:bottom-auto sm:left-auto sm:h-full sm:max-h-none sm:w-[min(56rem,calc(100vw-4rem))] sm:max-w-none sm:rounded-none sm:border-l"
+        className="inset-x-0 bottom-0 max-h-[90dvh] rounded-t-3xl sm:inset-y-0 sm:right-0 sm:bottom-auto sm:left-auto sm:h-full sm:max-h-none sm:w-[min(56rem,calc(100vw-4rem))] sm:max-w-none sm:rounded-none sm:border-l"
       >
-        <SheetHeader className="shrink-0 gap-3 border-b p-4 pr-14 sm:p-6 sm:pr-14">
-          <div className="flex flex-col gap-1">
-            <SheetTitle className="text-xl sm:text-2xl">{title}</SheetTitle>
-            {subtitle ? (
-              <p className="text-sm text-muted-foreground">{subtitle}</p>
-            ) : null}
-          </div>
-          {badges ? <div className="flex flex-wrap gap-2">{badges}</div> : null}
-          {actions ? (
-            <div className="flex flex-wrap gap-2">{actions}</div>
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-2.5 h-1.5 w-12 shrink-0 rounded-full bg-muted sm:hidden"
+        />
+        <SheetHeader className="shrink-0 gap-1 border-b bg-muted/30 p-4 pr-14 sm:p-6 sm:pr-14">
+          <SheetTitle className="text-lg sm:text-xl">{title}</SheetTitle>
+          {subtitle ? (
+            <p className="text-sm text-muted-foreground">{subtitle}</p>
           ) : null}
         </SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
           {children}
         </div>
+        {footer ? (
+          <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-muted/30 px-4 py-3 pb-[max(0.75rem,var(--app-safe-bottom))] sm:px-6">
+            {footer}
+          </footer>
+        ) : null}
       </SheetContent>
     </Sheet>
   )
