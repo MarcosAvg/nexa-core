@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { visibleNavItems } from './navigation'
+import {
+  breadcrumbTrail,
+  isDetailRoute,
+  mobileHeaderTitle,
+  mobileTabs,
+  visibleNavItems,
+  visibleNavSections,
+} from './navigation'
 
 describe('navegación por capacidades', () => {
   it('oculta los módulos sin capacidad y los que no tiene el usuario', () => {
@@ -12,5 +19,74 @@ describe('navegación por capacidades', () => {
     expect(labels).toContain('Personal')
     expect(labels).toContain('Notificaciones')
     expect(labels).not.toContain('Roles')
+  })
+
+  it('agrupa los módulos visibles por área', () => {
+    const sections = visibleNavSections(() => true)
+    expect(sections.map((section) => section.label)).toEqual([
+      'Operación',
+      'Administración',
+      'Cuenta',
+    ])
+  })
+})
+
+describe('navegación móvil', () => {
+  it('elige tres destinos primarios en orden de preferencia', () => {
+    const tabs = mobileTabs(() => true)
+    expect(tabs.map((tab) => tab.label)).toEqual([
+      'Inicio',
+      'Tiquetes',
+      'Personal',
+    ])
+  })
+
+  it('completa los destinos con los siguientes módulos disponibles', () => {
+    const tabs = mobileTabs(
+      (capability) =>
+        capability === 'personnel.view' || capability === 'media.view',
+    )
+    expect(tabs.map((tab) => tab.label)).toEqual([
+      'Inicio',
+      'Personal',
+      'Medios',
+    ])
+  })
+
+  it('solo muestra los destinos permitidos si hay menos de tres', () => {
+    const tabs = mobileTabs((capability) => capability === 'personnel.view')
+    expect(tabs.map((tab) => tab.label)).toEqual(['Inicio', 'Personal'])
+  })
+})
+
+describe('rutas del armazón', () => {
+  it('reconoce los detalles de persona, medio y tiquete', () => {
+    expect(isDetailRoute('/tiquetes/abc')).toBe(true)
+    expect(isDetailRoute('/personal/abc')).toBe(true)
+    expect(isDetailRoute('/medios/abc')).toBe(true)
+    expect(isDetailRoute('/tiquetes')).toBe(false)
+    expect(isDetailRoute('/administracion/usuarios')).toBe(false)
+  })
+
+  it('obtiene el título de la barra móvil', () => {
+    expect(mobileHeaderTitle('/tiquetes/abc')).toBe('Tiquete')
+    expect(mobileHeaderTitle('/personal/abc')).toBe('Persona')
+    expect(mobileHeaderTitle('/medios/abc')).toBe('Medio')
+    expect(mobileHeaderTitle('/personal')).toBe('Nexa')
+  })
+
+  it('construye las migas de pan de secciones y administración', () => {
+    expect(breadcrumbTrail('/')).toEqual([{ label: 'Inicio' }])
+    expect(breadcrumbTrail('/tiquetes/abc')).toEqual([
+      { label: 'Tiquetes', to: '/tiquetes' },
+      { label: 'Detalle' },
+    ])
+    expect(breadcrumbTrail('/administracion/usuarios')).toEqual([
+      { label: 'Administración' },
+      { label: 'Usuarios' },
+    ])
+    expect(breadcrumbTrail('/notificaciones')).toEqual([
+      { label: 'Notificaciones' },
+    ])
   })
 })

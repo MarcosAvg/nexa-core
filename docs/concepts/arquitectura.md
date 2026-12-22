@@ -22,6 +22,13 @@ Tailwind y las primitivas de shadcn/ui comparten tokens semánticos y temas. Los
 React Hook Form y Zod. La lógica propia mantiene los límites de las
 [convenciones](../reference/convenciones-codigo.md).
 
+La interfaz usa un armazón responsive: en escritorio (`lg+`) una barra lateral flotante y
+colapsable con navegación agrupada, y una barra superior con ruta, notificaciones y cuenta; por
+debajo de `lg`, una barra superior compacta y una barra inferior con tres destinos primarios y
+una hoja «Más» con el resto. Los detalles de persona, medio y tiquete ocultan la barra inferior.
+La navegación se filtra por capacidades en el cliente y el servidor vuelve a autorizar cada
+solicitud.
+
 ## Solicitud, sesión y autorización
 
 1. La cookie opaca identifica una sesión; el servidor carga la cuenta y su estado actual.
