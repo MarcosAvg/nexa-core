@@ -159,7 +159,9 @@ test('@smoke interfaz móvil responsiva', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/)
 
   await page.goto('/personal')
-  await expect(page.getByText('Ana E2E').first()).toBeVisible()
+  await expect(
+    page.locator('article', { hasText: 'Ana E2E' }).first(),
+  ).toBeVisible()
   await page.getByRole('button', { name: /^Filtros/ }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('button', { name: 'Cerrar' }).click()
