@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { DetailPanel } from '@/components/shared/detail-panel'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import {
   DetailRow,
   InfoBlock,
@@ -57,7 +58,16 @@ function MediaGeneralRows({
       : media.typeBuildingIds.map((id) => names.get(id) ?? id).join(', ')
   return (
     <div className="flex flex-col divide-y">
-      <DetailRow label="Tipo" value={media.mediaTypeName} />
+      <DetailRow
+        label="Tipo"
+        value={
+          <MediaTypeLabel
+            name={media.mediaTypeName}
+            color={media.mediaTypeColor}
+            className="justify-end"
+          />
+        }
+      />
       <DetailRow
         label="Folio"
         value={media.identifier ?? 'Sin folio'}

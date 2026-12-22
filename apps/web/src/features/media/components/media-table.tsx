@@ -1,6 +1,7 @@
 import { EllipsisIcon } from 'lucide-react'
 
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
+import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -73,7 +74,11 @@ function mediaColumns(actions: MediaActions): Array<DataTableColumn<Media>> {
       id: 'type',
       header: 'Tipo',
       cell: (media) => (
-        <span className="text-muted-foreground">{media.mediaTypeName}</span>
+        <MediaTypeLabel
+          name={media.mediaTypeName}
+          color={media.mediaTypeColor}
+          className="text-muted-foreground"
+        />
       ),
     },
     {

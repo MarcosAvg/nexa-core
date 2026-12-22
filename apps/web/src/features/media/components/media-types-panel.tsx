@@ -7,6 +7,7 @@ import { CatalogTable } from '@/components/shared/catalog-table'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
+import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
@@ -69,6 +70,9 @@ function TypesContent({
         <CatalogTable
           items={items}
           canManage={canManage}
+          renderName={(item) => (
+            <MediaTypeLabel name={item.name} color={item.color} />
+          )}
           onEdit={onEdit}
           onDelete={onDelete}
         />
@@ -111,6 +115,7 @@ export function MediaTypesPanel() {
           key={form.item?.id ?? 'new'}
           item={form.item}
           buildings={buildings.data ?? []}
+          existingTypes={types.data ?? []}
           onClose={() => setForm(null)}
         />
       ) : null}

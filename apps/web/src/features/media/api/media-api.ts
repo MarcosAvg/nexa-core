@@ -53,6 +53,7 @@ type DescriptionInput = { description?: string }
 export type MediaTypeInput = {
   name: string
   description?: string
+  color: string
   buildingIds: string[]
   hasFloors: boolean
   requiresProgramming: boolean
@@ -113,6 +114,7 @@ export type AvailableMediaOption = {
   label: string
   mediaTypeId: string
   mediaTypeName: string
+  mediaTypeColor: string
   typeBuildingIds: string[]
   requiresProgramming: boolean
   requiresResponsiva: boolean
@@ -132,6 +134,7 @@ export function toAvailableMediaOption(media: Media): AvailableMediaOption {
     label: `${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`,
     mediaTypeId: media.mediaTypeId,
     mediaTypeName: media.mediaTypeName,
+    mediaTypeColor: media.mediaTypeColor,
     typeBuildingIds: media.typeBuildingIds,
     requiresProgramming: media.requiresProgramming,
     requiresResponsiva: media.requiresResponsiva,

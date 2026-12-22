@@ -155,6 +155,7 @@ const ticketMediaOptionSchema = z.object({
   id: z.string(),
   identifier: z.string().nullable(),
   mediaTypeName: z.string(),
+  mediaTypeColor: z.string(),
   status: z.string(),
 })
 

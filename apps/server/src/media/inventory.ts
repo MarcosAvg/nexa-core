@@ -14,6 +14,7 @@ export type MediaDto = {
   id: string
   mediaTypeId: string
   mediaTypeName: string
+  mediaTypeColor: string
   identifier: string | null
   status: string
   notes: string | null
@@ -32,6 +33,7 @@ export type MediaRow = {
   id: string
   media_type_id: string
   media_type_name: string
+  media_type_color: string
   identifier: string | null
   status: string
   notes: string | null
@@ -48,7 +50,8 @@ export type MediaRow = {
 
 export const MEDIA_SELECT = sql`
   select
-    m.id, m.media_type_id, t.name as media_type_name, m.identifier,
+    m.id, m.media_type_id, t.name as media_type_name,
+    t.color as media_type_color, m.identifier,
     m.status, m.notes,
     coalesce((
       select array_agg(b.building_id order by b.building_id)
@@ -77,6 +80,7 @@ export function toMediaDto(row: MediaRow): MediaDto {
     id: row.id,
     mediaTypeId: row.media_type_id,
     mediaTypeName: row.media_type_name,
+    mediaTypeColor: row.media_type_color,
     identifier: row.identifier,
     status: row.status,
     notes: row.notes,

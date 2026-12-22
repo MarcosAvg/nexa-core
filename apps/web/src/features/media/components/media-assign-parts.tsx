@@ -1,6 +1,10 @@
 import { Search } from 'lucide-react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
+import {
+  MediaTypeDot,
+  MediaTypeLabel,
+} from '@/components/shared/media-type-label'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -34,7 +38,10 @@ export function MediaTypeCards({
             className="h-auto min-h-14 flex-col items-start justify-center gap-0.5 rounded-xl p-2.5 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5"
             onClick={() => onChange(value === type.id ? '' : type.id)}
           >
-            <span className="text-sm font-semibold">{type.name}</span>
+            <span className="flex items-center gap-1.5 text-sm font-semibold">
+              <MediaTypeDot color={type.color} />
+              {type.name}
+            </span>
             <span className="text-[11px] font-normal text-muted-foreground">
               {requirementsLabel(type)}
             </span>
@@ -91,9 +98,11 @@ function AvailableMediaRow({
         <span className="truncate text-sm font-semibold">
           {item.identifier ?? 'Sin folio'}
         </span>
-        <span className="text-xs font-normal text-muted-foreground">
-          {item.mediaTypeName}
-        </span>
+        <MediaTypeLabel
+          name={item.mediaTypeName}
+          color={item.mediaTypeColor}
+          className="text-xs font-normal text-muted-foreground"
+        />
       </span>
       <span className="shrink-0 text-xs font-normal text-success">
         Disponible
@@ -203,9 +212,11 @@ export function SelectedMediaCard({
           <p className="truncate text-sm font-semibold">
             {option.identifier ?? 'Sin folio'}
           </p>
-          <p className="text-xs text-muted-foreground">
-            {option.mediaTypeName}
-          </p>
+          <MediaTypeLabel
+            name={option.mediaTypeName}
+            color={option.mediaTypeColor}
+            className="text-xs text-muted-foreground"
+          />
         </div>
         <Badge variant="success">Seleccionado</Badge>
       </div>

@@ -1,3 +1,4 @@
+import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -19,7 +20,11 @@ export function PersonnelMediaSummary({ person }: { person: Personnel }) {
           key={`${item.mediaTypeName}-${item.status}-${index}`}
           variant="outline"
         >
-          {item.mediaTypeName} · {mediaStatusLabels[item.status] ?? item.status}
+          <MediaTypeLabel
+            name={item.mediaTypeName}
+            color={item.mediaTypeColor}
+          />
+          <span>· {mediaStatusLabels[item.status] ?? item.status}</span>
         </Badge>
       ))}
     </div>

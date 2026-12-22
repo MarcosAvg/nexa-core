@@ -12,6 +12,7 @@ function media(status: string, mediaTypeId = 'type-1'): Media {
     id: 'media-1',
     mediaTypeId,
     mediaTypeName: 'Tarjeta',
+    mediaTypeColor: 'blue',
     identifier: 'A-001',
     status,
     notes: null,

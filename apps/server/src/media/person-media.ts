@@ -12,6 +12,7 @@ export type PersonMediaDto = {
   assignmentId: string
   mediaTypeId: string
   mediaTypeName: string
+  mediaTypeColor: string
   identifier: string | null
   status: string
   assignedAt: string
@@ -27,6 +28,7 @@ type Row = {
   assignment_id: string
   media_type_id: string
   media_type_name: string
+  media_type_color: string
   identifier: string | null
   status: string
   assigned_at: Date
@@ -49,7 +51,8 @@ export async function listPersonMedia(
   }
   const result = await db.execute(sql`
     select m.id, ma.id as assignment_id,
-      m.media_type_id, t.name as media_type_name, m.identifier,
+      m.media_type_id, t.name as media_type_name,
+      t.color as media_type_color, m.identifier,
       m.status, ma.assigned_at, ma.programmed_at, ma.delivered_at,
       t.requires_programming, t.requires_responsiva,
       coalesce((
@@ -80,6 +83,7 @@ export async function listPersonMedia(
     assignmentId: row.assignment_id,
     mediaTypeId: row.media_type_id,
     mediaTypeName: row.media_type_name,
+    mediaTypeColor: row.media_type_color,
     identifier: row.identifier,
     status: row.status,
     assignedAt: toIsoTimestamp(row.assigned_at),

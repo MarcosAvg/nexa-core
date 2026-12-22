@@ -12,6 +12,7 @@ export type MediaTypeDto = {
   id: string
   name: string
   description: string | null
+  color: string
   isActive: boolean
   buildingIds: string[]
   hasFloors: boolean
@@ -24,6 +25,7 @@ type TypeRow = {
   id: string
   name: string
   description: string | null
+  color: string
   is_active: boolean
   buildings: string[] | null
   has_floors: boolean
@@ -33,7 +35,7 @@ type TypeRow = {
 }
 
 const SELECT = sql`
-  select mt.id, mt.name, mt.description, mt.is_active,
+  select mt.id, mt.name, mt.description, mt.color, mt.is_active,
     coalesce((
       select array_agg(building_id order by building_id)
       from public.media_type_buildings where media_type_id = mt.id
@@ -48,6 +50,7 @@ function toDto(row: TypeRow): MediaTypeDto {
     id: row.id,
     name: row.name,
     description: row.description,
+    color: row.color,
     isActive: row.is_active,
     buildingIds: row.buildings ?? [],
     hasFloors: row.has_floors,
@@ -120,12 +123,12 @@ export async function createMediaType(
       const buildings = await validateBuildings(tx, actor, input.buildingIds)
       const result = await tx.execute(sql`
         insert into public.media_types (
-          name, description, has_floors, requires_programming,
+          name, description, color, has_floors, requires_programming,
           requires_responsiva, requires_identifier
         ) values (
-          ${input.name}, ${input.description ?? null}, ${input.hasFloors},
-          ${input.requiresProgramming}, ${input.requiresResponsiva},
-          ${input.requiresIdentifier}
+          ${input.name}, ${input.description ?? null}, ${input.color},
+          ${input.hasFloors}, ${input.requiresProgramming},
+          ${input.requiresResponsiva}, ${input.requiresIdentifier}
         ) returning id
       `)
       const id = (result.rows[0] as { id: string }).id
@@ -152,6 +155,7 @@ function mergedType(current: MediaTypeDto, input: MediaTypeUpdateInput) {
     name: input.name ?? current.name,
     description:
       input.description === undefined ? current.description : input.description,
+    color: input.color ?? current.color,
     isActive: input.isActive ?? current.isActive,
     hasFloors: input.hasFloors ?? current.hasFloors,
     requiresProgramming:
@@ -178,6 +182,7 @@ export async function updateMediaType(
         update public.media_types set
           name = ${values.name},
           description = ${values.description},
+          color = ${values.color},
           is_active = ${values.isActive},
           has_floors = ${values.hasFloors},
           requires_programming = ${values.requiresProgramming},

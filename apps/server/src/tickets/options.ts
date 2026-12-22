@@ -16,6 +16,7 @@ export type TicketOptionsDto = {
     id: string
     identifier: string | null
     mediaTypeName: string
+    mediaTypeColor: string
     status: string
   }>
   locationNodes: Awaited<ReturnType<typeof listLocationNodes>>
@@ -43,6 +44,7 @@ export async function getTicketOptions(
       id: media.id,
       identifier: media.identifier,
       mediaTypeName: media.mediaTypeName,
+      mediaTypeColor: media.mediaTypeColor,
       status: media.status,
     })),
     locationNodes,

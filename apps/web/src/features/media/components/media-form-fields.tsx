@@ -7,6 +7,7 @@ import {
 } from 'react-hook-form'
 
 import { FormField } from '@/components/shared/form-field'
+import { MediaTypeDot } from '@/components/shared/media-type-label'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { MediaType } from '../schemas'
@@ -54,7 +55,10 @@ function MediaTypePicker({
                     className="h-auto min-h-16 flex-col items-start justify-center gap-0.5 rounded-xl p-3 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5"
                     onClick={() => field.onChange(type.id)}
                   >
-                    <span className="text-sm font-semibold">{type.name}</span>
+                    <span className="flex items-center gap-1.5 text-sm font-semibold">
+                      <MediaTypeDot color={type.color} />
+                      {type.name}
+                    </span>
                     <span className="text-[11px] font-normal text-muted-foreground">
                       {requirementsLabel(type)}
                     </span>

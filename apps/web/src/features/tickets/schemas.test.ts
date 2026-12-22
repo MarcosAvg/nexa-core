@@ -137,6 +137,7 @@ describe('opciones de tiquetes', () => {
           id: 'media-1',
           identifier: null,
           mediaTypeName: 'Tarjeta RFID',
+          mediaTypeColor: 'blue',
           status: 'available',
         },
       ],

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
+import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import type { PersonMedia } from '@/features/personnel'
@@ -70,6 +71,32 @@ function PersonMediaPrimary({
   )
 }
 
+function PersonMediaHeader({
+  item,
+  nodeNames,
+}: {
+  item: PersonMedia
+  nodeNames: Map<string, string>
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <p className="flex flex-wrap items-center gap-1 font-medium">
+          <span>{item.identifier ?? 'Sin folio'} ·</span>
+          <MediaTypeLabel
+            name={item.mediaTypeName}
+            color={item.mediaTypeColor}
+          />
+        </p>
+        <MediaAccess item={item} nodeNames={nodeNames} />
+      </div>
+      <StatusBadge tone={mediaStatusTone(item.status)}>
+        {mediaStatusLabels[item.status] ?? item.status}
+      </StatusBadge>
+    </div>
+  )
+}
+
 export function PersonMediaItem({
   item,
   nodeNames,
@@ -89,17 +116,7 @@ export function PersonMediaItem({
 }) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="font-medium">
-            {item.identifier ?? 'Sin folio'} · {item.mediaTypeName}
-          </p>
-          <MediaAccess item={item} nodeNames={nodeNames} />
-        </div>
-        <StatusBadge tone={mediaStatusTone(item.status)}>
-          {mediaStatusLabels[item.status] ?? item.status}
-        </StatusBadge>
-      </div>
+      <PersonMediaHeader item={item} nodeNames={nodeNames} />
       <div className="flex flex-wrap gap-2">
         {canManage ? (
           <PersonMediaPrimary

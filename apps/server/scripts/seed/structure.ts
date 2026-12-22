@@ -94,16 +94,19 @@ async function createCatalogs(client: SeedClient, location: LocationTree) {
     rfid: await postId(client, '/api/media-types', {
       name: 'Tarjeta RFID',
       description: 'Tarjeta de proximidad para controles de acceso.',
+      color: 'blue',
       buildingIds,
     }),
     credential: await postId(client, '/api/media-types', {
       name: 'Credencial',
       description: 'Credencial física con foto y folio.',
+      color: 'emerald',
       buildingIds,
     }),
     qr: await postId(client, '/api/media-types', {
       name: 'Código QR',
       description: 'Código temporal impreso para visitas.',
+      color: 'amber',
       buildingIds,
     }),
   }

@@ -1,8 +1,53 @@
+import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import { mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import type { Media } from '../schemas'
+
+function MediaCardActions({
+  media,
+  onOpen,
+  onAssign,
+  onEdit,
+}: {
+  media: Media
+  onOpen: (id: string) => void
+  onAssign?: (id: string) => void
+  onEdit?: (media: Media) => void
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11 flex-1"
+        onClick={() => onOpen(media.id)}
+      >
+        Ver
+      </Button>
+      {media.status === 'available' && onAssign ? (
+        <Button
+          type="button"
+          className="min-h-11 flex-1"
+          onClick={() => onAssign(media.id)}
+        >
+          Asignar
+        </Button>
+      ) : null}
+      {media.status !== 'retired' && onEdit ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 flex-1"
+          onClick={() => onEdit(media)}
+        >
+          Editar
+        </Button>
+      ) : null}
+    </div>
+  )
+}
 
 function MediaCard({
   media,
@@ -20,7 +65,11 @@ function MediaCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium">{media.identifier ?? 'Sin folio'}</p>
-          <p className="text-xs text-muted-foreground">{media.mediaTypeName}</p>
+          <MediaTypeLabel
+            name={media.mediaTypeName}
+            color={media.mediaTypeColor}
+            className="text-xs text-muted-foreground"
+          />
         </div>
         <StatusBadge tone={mediaStatusTone(media.status)}>
           {mediaStatusLabels[media.status] ?? media.status}
@@ -32,35 +81,12 @@ function MediaCard({
           : 'Sin persona asignada'}{' '}
         · tipo aplica en {media.typeBuildingIds.length} edificios
       </p>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          className="min-h-11 flex-1"
-          onClick={() => onOpen(media.id)}
-        >
-          Ver
-        </Button>
-        {media.status === 'available' && onAssign ? (
-          <Button
-            type="button"
-            className="min-h-11 flex-1"
-            onClick={() => onAssign(media.id)}
-          >
-            Asignar
-          </Button>
-        ) : null}
-        {media.status !== 'retired' && onEdit ? (
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11 flex-1"
-            onClick={() => onEdit(media)}
-          >
-            Editar
-          </Button>
-        ) : null}
-      </div>
+      <MediaCardActions
+        media={media}
+        onOpen={onOpen}
+        onAssign={onAssign}
+        onEdit={onEdit}
+      />
     </article>
   )
 }

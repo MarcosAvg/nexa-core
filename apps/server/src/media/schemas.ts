@@ -7,10 +7,19 @@ const identifier = z.string().trim().min(1).max(200).nullable().optional()
 const notes = z.string().trim().max(2000).nullable().optional()
 
 const buildingIds = z.array(z.string().uuid()).max(200)
+export const mediaColorSchema = z.enum([
+  'slate',
+  'blue',
+  'emerald',
+  'amber',
+  'rose',
+  'violet',
+])
 
 export const mediaTypeCreateSchema = z.object({
   name: z.string().trim().min(1).max(160),
   description,
+  color: mediaColorSchema.default('slate'),
   buildingIds: buildingIds.default([]),
   hasFloors: z.boolean().default(true),
   requiresProgramming: z.boolean().default(false),
@@ -21,6 +30,7 @@ export const mediaTypeCreateSchema = z.object({
 export const mediaTypeUpdateSchema = z.object({
   name: z.string().trim().min(1).max(160).optional(),
   description,
+  color: mediaColorSchema.optional(),
   isActive: z.boolean().optional(),
   buildingIds: buildingIds.optional(),
   hasFloors: z.boolean().optional(),

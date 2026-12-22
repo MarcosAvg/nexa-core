@@ -1,4 +1,5 @@
 import { Pencil, Trash2 } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { StatusBadge } from '@/components/shared/status-badge'
@@ -8,14 +9,23 @@ import type { CatalogItem } from './catalog-types'
 type CatalogTableProps<T extends CatalogItem> = {
   items: T[]
   canManage: boolean
+  renderName?: (item: T) => ReactNode
   onEdit: (item: T) => void
   onDelete: (item: T) => void
 }
 
-function ItemName<T extends CatalogItem>({ item }: { item: T }) {
+function ItemName<T extends CatalogItem>({
+  item,
+  renderName,
+}: {
+  item: T
+  renderName?: (item: T) => ReactNode
+}) {
   return (
     <div>
-      <p className="font-medium">{item.name}</p>
+      <div className="font-medium">
+        {renderName ? renderName(item) : item.name}
+      </div>
       {item.description ? (
         <p className="text-xs text-muted-foreground">{item.description}</p>
       ) : null}
@@ -58,11 +68,16 @@ function ItemActions<T extends CatalogItem>({
 
 function buildColumns<T extends CatalogItem>(
   canManage: boolean,
+  renderName: ((item: T) => ReactNode) | undefined,
   onEdit: (item: T) => void,
   onDelete: (item: T) => void,
 ): Array<DataTableColumn<T>> {
   const columns: Array<DataTableColumn<T>> = [
-    { id: 'name', header: 'Nombre', cell: (item) => <ItemName item={item} /> },
+    {
+      id: 'name',
+      header: 'Nombre',
+      cell: (item) => <ItemName item={item} renderName={renderName} />,
+    },
     {
       id: 'status',
       header: 'Estado',
@@ -89,12 +104,13 @@ function buildColumns<T extends CatalogItem>(
 function CatalogCard<T extends CatalogItem>({
   item,
   canManage,
+  renderName,
   onEdit,
   onDelete,
 }: CatalogTableProps<T> & { item: T }) {
   return (
     <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-      <ItemName item={item} />
+      <ItemName item={item} renderName={renderName} />
       <StatusBadge
         tone={item.isActive ? 'success' : 'neutral'}
         className="self-start"
@@ -130,6 +146,7 @@ function CatalogCard<T extends CatalogItem>({
 export function CatalogTable<T extends CatalogItem>({
   items,
   canManage,
+  renderName,
   onEdit,
   onDelete,
 }: CatalogTableProps<T>) {
@@ -139,7 +156,7 @@ export function CatalogTable<T extends CatalogItem>({
         <DataTable
           rows={items}
           getRowId={(item) => item.id}
-          columns={buildColumns(canManage, onEdit, onDelete)}
+          columns={buildColumns(canManage, renderName, onEdit, onDelete)}
         />
       </div>
       <div className="flex flex-col gap-3 lg:hidden">
@@ -149,6 +166,7 @@ export function CatalogTable<T extends CatalogItem>({
             item={item}
             items={items}
             canManage={canManage}
+            renderName={renderName}
             onEdit={onEdit}
             onDelete={onDelete}
           />

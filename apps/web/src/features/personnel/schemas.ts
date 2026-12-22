@@ -21,7 +21,13 @@ export const personnelSchema = z.object({
   userId: z.string().nullable(),
   accessSituation: z.string(),
   inProcess: z.boolean(),
-  media: z.array(z.object({ mediaTypeName: z.string(), status: z.string() })),
+  media: z.array(
+    z.object({
+      mediaTypeName: z.string(),
+      mediaTypeColor: z.string(),
+      status: z.string(),
+    }),
+  ),
   floorAccess: z.array(
     z.object({
       mediaTypeId: z.string(),
@@ -56,6 +62,7 @@ const personMediaSchema = z.object({
   assignmentId: z.string(),
   mediaTypeId: z.string(),
   mediaTypeName: z.string(),
+  mediaTypeColor: z.string(),
   identifier: z.string().nullable(),
   status: z.string(),
   assignedAt: z.string(),
