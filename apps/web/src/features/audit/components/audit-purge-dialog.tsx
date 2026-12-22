@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import { ButtonGrid } from '@/components/shared/button-grid'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
@@ -21,7 +22,33 @@ export function AuditPurgeDialog({ onClose }: { onClose: () => void }) {
     },
   })
   return (
-    <Modal open onClose={onClose} title="Purgar auditoría">
+    <Modal
+      open
+      onClose={onClose}
+      title="Purgar auditoría"
+      size="sm"
+      footer={
+        <ButtonGrid columns={2} className="lg:justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={onClose}
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            className="min-h-11"
+            disabled={!cutoff || mutation.isPending}
+            onClick={() => mutation.mutate()}
+          >
+            {mutation.isPending ? 'Purgando…' : 'Purgar'}
+          </Button>
+        </ButtonGrid>
+      }
+    >
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">
           Se eliminarán los eventos anteriores a la fecha indicada. La purga
@@ -39,19 +66,6 @@ export function AuditPurgeDialog({ onClose }: { onClose: () => void }) {
           />
         </div>
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={!cutoff || mutation.isPending}
-            onClick={() => mutation.mutate()}
-          >
-            {mutation.isPending ? 'Purgando…' : 'Purgar'}
-          </Button>
-        </div>
       </div>
     </Modal>
   )

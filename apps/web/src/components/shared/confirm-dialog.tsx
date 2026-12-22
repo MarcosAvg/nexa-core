@@ -1,6 +1,7 @@
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
+import { ButtonGrid } from './button-grid'
 
 export function ConfirmDialog({
   open,
@@ -22,24 +23,35 @@ export function ConfirmDialog({
   onClose: () => void
 }) {
   return (
-    <Modal open={open} onClose={onClose} title={title}>
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">{message}</p>
-        {error ? <ErrorAlert error={error} /> : null}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={title}
+      size="sm"
+      footer={
+        <ButtonGrid columns={2} className="lg:justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={onClose}
+          >
             Cancelar
           </Button>
           <Button
             type="button"
             variant="destructive"
+            className="min-h-11"
             disabled={isPending}
             onClick={onConfirm}
           >
             {isPending ? 'Procesando…' : confirmLabel}
           </Button>
-        </div>
-      </div>
+        </ButtonGrid>
+      }
+    >
+      <p className="text-sm text-muted-foreground">{message}</p>
+      {error ? <ErrorAlert error={error} /> : null}
     </Modal>
   )
 }

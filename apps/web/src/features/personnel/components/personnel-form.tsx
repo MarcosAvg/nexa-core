@@ -161,7 +161,7 @@ export function PersonnelForm({
         onClose={guard.requestClose}
         title={item ? 'Editar persona' : 'Nueva persona'}
         description={formDescription(item)}
-        className="max-w-2xl"
+        size="lg"
         fullScreenOnMobile
       >
         <form

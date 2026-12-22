@@ -1,9 +1,46 @@
 import { useState } from 'react'
 
+import { ButtonGrid } from '@/components/shared/button-grid'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+
+function ReasonFooter({
+  confirmLabel,
+  isPending,
+  canConfirm,
+  onConfirm,
+  onClose,
+}: {
+  confirmLabel: string
+  isPending: boolean
+  canConfirm: boolean
+  onConfirm: () => void
+  onClose: () => void
+}) {
+  return (
+    <ButtonGrid columns={2} className="lg:justify-end">
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11"
+        onClick={onClose}
+      >
+        Cancelar
+      </Button>
+      <Button
+        type="button"
+        variant="destructive"
+        className="min-h-11"
+        disabled={!canConfirm || isPending}
+        onClick={onConfirm}
+      >
+        {isPending ? 'Procesando…' : confirmLabel}
+      </Button>
+    </ButtonGrid>
+  )
+}
 
 export function TicketReasonDialog({
   title,
@@ -24,7 +61,21 @@ export function TicketReasonDialog({
 }) {
   const [reason, setReason] = useState('')
   return (
-    <Modal open onClose={onClose} title={title}>
+    <Modal
+      open
+      onClose={onClose}
+      title={title}
+      size="md"
+      footer={
+        <ReasonFooter
+          confirmLabel={confirmLabel}
+          isPending={isPending}
+          canConfirm={Boolean(reason.trim())}
+          onConfirm={() => onConfirm(reason.trim())}
+          onClose={onClose}
+        />
+      }
+    >
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{prompt}</p>
         <div className="flex flex-col gap-2">
@@ -39,19 +90,6 @@ export function TicketReasonDialog({
           />
         </div>
         {error ? <ErrorAlert error={error} /> : null}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={!reason.trim() || isPending}
-            onClick={() => onConfirm(reason.trim())}
-          >
-            {isPending ? 'Procesando…' : confirmLabel}
-          </Button>
-        </div>
       </div>
     </Modal>
   )

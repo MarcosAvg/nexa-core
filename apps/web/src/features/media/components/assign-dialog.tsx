@@ -199,16 +199,22 @@ export function AssignDialog({
     },
   })
   return (
-    <Modal open={open} onClose={onClose} title="Asignar medio">
-      <div className="flex flex-col gap-4">
-        <PersonPicker enabled={open} value={selected} onChange={setSelected} />
-        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Asignar medio"
+      footer={
         <AssignFooter
           disabled={!selected}
           pending={mutation.isPending}
           onCancel={onClose}
           onConfirm={() => mutation.mutate()}
         />
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <PersonPicker enabled={open} value={selected} onChange={setSelected} />
+        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
       </div>
     </Modal>
   )
