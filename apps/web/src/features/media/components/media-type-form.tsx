@@ -8,7 +8,6 @@ import { z } from 'zod'
 import { FormActions } from '@/components/shared/form-actions'
 import { FormField } from '@/components/shared/form-field'
 import { FormSection } from '@/components/shared/form-section'
-import { MediaTypeDot } from '@/components/shared/media-type-label'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -89,12 +88,12 @@ function ColorField({ control }: { control: Control<FormValues> }) {
                   variant="outline"
                   aria-pressed={selected}
                   className={cn(
-                    'min-h-11 gap-2 rounded-lg px-3',
-                    selected && option.surface,
+                    'min-h-11 gap-2 rounded-lg border-2 px-3',
+                    selected ? option.soft : option.surface,
+                    selected && 'ring-2 ring-current ring-offset-1',
                   )}
                   onClick={() => field.onChange(option.id)}
                 >
-                  <MediaTypeDot color={option.id} />
                   {option.label}
                   {selected ? (
                     <Check aria-hidden="true" className="size-3.5" />

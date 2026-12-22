@@ -1,10 +1,7 @@
-import { Search } from 'lucide-react'
+import { Check, Search } from 'lucide-react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
-import {
-  MediaTypeDot,
-  MediaTypeLabel,
-} from '@/components/shared/media-type-label'
+import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -41,16 +38,20 @@ export function MediaTypeCards({
               variant="outline"
               aria-pressed={selected}
               className={cn(
-                'h-auto min-h-14 flex-col items-start justify-center gap-0.5 rounded-xl p-2.5 text-left whitespace-normal',
-                selected && color.surface,
+                'relative h-auto min-h-20 flex-col items-center justify-center gap-1 rounded-xl border-2 p-3 text-center whitespace-normal',
+                selected ? color.soft : color.surface,
+                selected && 'ring-2 ring-current ring-offset-1',
               )}
               onClick={() => onChange(selected ? '' : type.id)}
             >
-              <span className="flex items-center gap-1.5 text-sm font-semibold">
-                <MediaTypeDot color={type.color} />
-                {type.name}
-              </span>
-              <span className="text-[11px] font-normal text-muted-foreground">
+              {selected ? (
+                <Check
+                  aria-hidden="true"
+                  className="absolute top-2 right-2 size-3.5"
+                />
+              ) : null}
+              <span className="text-sm font-semibold">{type.name}</span>
+              <span className="text-[11px] font-normal opacity-80">
                 {requirementsLabel(type)}
               </span>
             </Button>
@@ -102,8 +103,9 @@ function AvailableMediaRow({
       variant="outline"
       aria-pressed={selected}
       className={cn(
-        'h-auto min-h-12 w-full justify-between rounded-lg px-3 py-2 text-left',
-        selected && color.surface,
+        'h-auto min-h-12 w-full justify-between rounded-lg border-2 px-3 py-2 text-left',
+        selected ? color.soft : color.surface,
+        selected && 'ring-2 ring-current ring-offset-1',
       )}
       onClick={() => onSelect(item)}
     >

@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import {
   Controller,
   useWatch,
@@ -7,7 +8,6 @@ import {
 } from 'react-hook-form'
 
 import { FormField } from '@/components/shared/form-field'
-import { MediaTypeDot } from '@/components/shared/media-type-label'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { getMediaColor } from '@/lib/media-colors'
@@ -56,16 +56,20 @@ function MediaTypePicker({
                     variant="outline"
                     aria-pressed={selected}
                     className={cn(
-                      'h-auto min-h-16 flex-col items-start justify-center gap-0.5 rounded-xl p-3 text-left whitespace-normal',
-                      selected && color.surface,
+                      'relative h-auto min-h-20 flex-col items-center justify-center gap-1 rounded-xl border-2 p-3 text-center whitespace-normal',
+                      selected ? color.soft : color.surface,
+                      selected && 'ring-2 ring-current ring-offset-1',
                     )}
                     onClick={() => field.onChange(type.id)}
                   >
-                    <span className="flex items-center gap-1.5 text-sm font-semibold">
-                      <MediaTypeDot color={type.color} />
-                      {type.name}
-                    </span>
-                    <span className="text-[11px] font-normal text-muted-foreground">
+                    {selected ? (
+                      <Check
+                        aria-hidden="true"
+                        className="absolute top-2 right-2 size-3.5"
+                      />
+                    ) : null}
+                    <span className="text-sm font-semibold">{type.name}</span>
+                    <span className="text-[11px] font-normal opacity-80">
                       {requirementsLabel(type)}
                     </span>
                   </Button>
