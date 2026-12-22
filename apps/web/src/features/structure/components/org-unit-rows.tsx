@@ -1,62 +1,133 @@
 import { Pencil, Trash2 } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
+import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
+import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import { flattenTree } from '@/lib/tree'
 import type { OrganizationalUnit, OrgType } from '../schemas'
 
-function OrgUnitRow({
+type UnitRow = ReturnType<typeof flattenTree<OrganizationalUnit>>[number]
+
+function indent(depth: number): string {
+  return `${Math.min(depth, 5) * 16}px`
+}
+
+function UnitActions({
+  unit,
+  mobile,
+  onEdit,
+  onDelete,
+}: {
+  unit: OrganizationalUnit
+  mobile?: boolean
+  onEdit: (unit: OrganizationalUnit) => void
+  onDelete: (unit: OrganizationalUnit) => void
+}) {
+  const className = mobile ? 'min-h-11 flex-1' : undefined
+  const size = mobile ? 'default' : 'sm'
+  return (
+    <div className={mobile ? 'flex gap-2' : 'flex justify-end gap-2'}>
+      <Button
+        type="button"
+        variant="outline"
+        size={size}
+        className={className}
+        onClick={() => onEdit(unit)}
+      >
+        <Pencil aria-hidden="true" />
+        Editar
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size={size}
+        className={className}
+        onClick={() => onDelete(unit)}
+      >
+        <Trash2 aria-hidden="true" />
+        Eliminar
+      </Button>
+    </div>
+  )
+}
+
+function buildColumns(
+  typeNames: Map<string, string>,
+  canManage: boolean,
+  onEdit: (unit: OrganizationalUnit) => void,
+  onDelete: (unit: OrganizationalUnit) => void,
+): Array<DataTableColumn<UnitRow>> {
+  const columns: Array<DataTableColumn<UnitRow>> = [
+    {
+      id: 'unit',
+      header: 'Unidad',
+      cell: (unit) => (
+        <span
+          className="inline-block font-medium"
+          style={{ paddingLeft: indent(unit.depth) }}
+        >
+          {unit.name}
+        </span>
+      ),
+    },
+    {
+      id: 'type',
+      header: 'Tipo',
+      hideBelow: 'xl',
+      cell: (unit) => typeNames.get(unit.unitTypeId) ?? '—',
+    },
+    {
+      id: 'status',
+      header: 'Estado',
+      cell: (unit) => (
+        <StatusBadge tone={unit.isActive ? 'success' : 'neutral'}>
+          {unit.isActive ? 'Activa' : 'Inactiva'}
+        </StatusBadge>
+      ),
+    },
+  ]
+  if (canManage) {
+    columns.push({
+      id: 'actions',
+      header: 'Acciones',
+      align: 'right',
+      cell: (unit) => (
+        <UnitActions unit={unit} onEdit={onEdit} onDelete={onDelete} />
+      ),
+    })
+  }
+  return columns
+}
+
+function UnitCard({
   unit,
   typeName,
   canManage,
   onEdit,
   onDelete,
 }: {
-  unit: ReturnType<typeof flattenTree<OrganizationalUnit>>[number]
+  unit: UnitRow
   typeName: string
   canManage: boolean
   onEdit: (unit: OrganizationalUnit) => void
   onDelete: (unit: OrganizationalUnit) => void
 }) {
   return (
-    <tr className="border-t">
-      <td
-        className="px-3 py-2 font-medium"
-        style={{ paddingLeft: `${Math.min(unit.depth, 5) * 16 + 12}px` }}
+    <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+      <div style={{ paddingLeft: indent(unit.depth) }}>
+        <p className="font-medium">{unit.name}</p>
+        <p className="text-xs text-muted-foreground">{typeName}</p>
+      </div>
+      <StatusBadge
+        tone={unit.isActive ? 'success' : 'neutral'}
+        className="self-start"
       >
-        {unit.name}
-      </td>
-      <td className="px-3 py-2 text-muted-foreground">{typeName}</td>
-      <td className="px-3 py-2">
-        <Badge variant={unit.isActive ? 'default' : 'outline'}>
-          {unit.isActive ? 'Activa' : 'Inactiva'}
-        </Badge>
-      </td>
+        {unit.isActive ? 'Activa' : 'Inactiva'}
+      </StatusBadge>
       {canManage ? (
-        <td className="px-3 py-2">
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onEdit(unit)}
-            >
-              <Pencil aria-hidden="true" />
-              Editar
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onDelete(unit)}
-            >
-              <Trash2 aria-hidden="true" />
-              Eliminar
-            </Button>
-          </div>
-        </td>
+        <UnitActions unit={unit} mobile onEdit={onEdit} onDelete={onDelete} />
       ) : null}
-    </tr>
+    </article>
   )
 }
 
@@ -74,32 +145,28 @@ export function OrgUnitRows({
   onDelete: (unit: OrganizationalUnit) => void
 }) {
   const typeNames = new Map(types.map((type) => [type.id, type.name]))
+  const rows = flattenTree(units)
   return (
-    <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-          <tr>
-            <th className="px-3 py-2 font-medium">Unidad</th>
-            <th className="px-3 py-2 font-medium">Tipo</th>
-            <th className="px-3 py-2 font-medium">Estado</th>
-            {canManage ? (
-              <th className="px-3 py-2 font-medium">Acciones</th>
-            ) : null}
-          </tr>
-        </thead>
-        <tbody>
-          {flattenTree(units).map((unit) => (
-            <OrgUnitRow
-              key={unit.id}
-              unit={unit}
-              typeName={typeNames.get(unit.unitTypeId) ?? '—'}
-              canManage={canManage}
-              onEdit={onEdit}
-              onDelete={onDelete}
-            />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="hidden lg:block">
+        <DataTable
+          rows={rows}
+          getRowId={(unit) => unit.id}
+          columns={buildColumns(typeNames, canManage, onEdit, onDelete)}
+        />
+      </div>
+      <div className="flex flex-col gap-3 lg:hidden">
+        {rows.map((unit) => (
+          <UnitCard
+            key={unit.id}
+            unit={unit}
+            typeName={typeNames.get(unit.unitTypeId) ?? '—'}
+            canManage={canManage}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        ))}
+      </div>
+    </>
   )
 }

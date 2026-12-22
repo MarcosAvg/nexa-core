@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
@@ -56,12 +58,67 @@ function TemplatesHeader({
       description="Texto legal versionado; cada cambio de contenido incrementa la versión."
       actions={
         canManage ? (
-          <Button type="button" size="sm" onClick={onNew}>
+          <Button type="button" size="sm" className="min-h-11" onClick={onNew}>
             <Plus aria-hidden="true" />
             Nueva plantilla
           </Button>
         ) : undefined
       }
+    />
+  )
+}
+
+function TemplatesContent({
+  data,
+  isLoading,
+  error,
+  onRetry,
+  canManage,
+  onEdit,
+  onDelete,
+}: {
+  data: Template[] | undefined
+  isLoading: boolean
+  error: unknown
+  onRetry: () => void
+  canManage: boolean
+  onEdit: (item: Template) => void
+  onDelete: (item: Template) => void
+}) {
+  if (error) {
+    return (
+      <ErrorAlert
+        error={error}
+        action={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-11"
+            onClick={onRetry}
+          >
+            Reintentar
+          </Button>
+        }
+      />
+    )
+  }
+  if (isLoading) return <LoadingList />
+  if (!data) return null
+  if (data.length === 0) {
+    return (
+      <EmptyState
+        title="Sin plantillas"
+        description="Crea una plantilla para generar responsivas."
+      />
+    )
+  }
+  return (
+    <TemplateRows
+      items={data}
+      canManage={canManage}
+      onEdit={onEdit}
+      onDelete={onDelete}
     />
   )
 }
@@ -80,20 +137,15 @@ export function TemplatesPanel() {
         canManage={canManage}
         onNew={() => setForm({ item: null })}
       />
-      {query.error ? <ErrorAlert error={query.error} /> : null}
-      {query.isLoading ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando plantillas…
-        </p>
-      ) : null}
-      {query.data ? (
-        <TemplateRows
-          items={query.data}
-          canManage={canManage}
-          onEdit={(item) => setForm({ item })}
-          onDelete={setDeleting}
-        />
-      ) : null}
+      <TemplatesContent
+        data={query.data}
+        isLoading={query.isLoading}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+        canManage={canManage}
+        onEdit={(item) => setForm({ item })}
+        onDelete={setDeleting}
+      />
       {form ? (
         <TemplateForm
           key={form.item?.id ?? 'new'}

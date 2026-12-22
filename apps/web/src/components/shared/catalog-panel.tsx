@@ -10,7 +10,9 @@ import type {
   CatalogItem,
   SemanticOption,
 } from '@/components/shared/catalog-types'
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 
@@ -46,7 +48,7 @@ function CatalogPanelHeader({
       description={description}
       actions={
         canManage ? (
-          <Button type="button" size="sm" onClick={onNew}>
+          <Button type="button" size="sm" className="min-h-11" onClick={onNew}>
             <Plus aria-hidden="true" />
             Nuevo
           </Button>
@@ -63,6 +65,7 @@ function CatalogPanelContent<T extends CatalogItem>({
   canManage,
   onEdit,
   onDelete,
+  onRetry,
 }: {
   items: T[] | undefined
   isLoading: boolean
@@ -70,21 +73,89 @@ function CatalogPanelContent<T extends CatalogItem>({
   canManage: boolean
   onEdit: (item: T) => void
   onDelete: (item: T) => void
+  onRetry: () => void
 }) {
   return (
     <>
-      {error ? <ErrorAlert error={error} /> : null}
-      {isLoading ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando…
-        </p>
+      {error ? (
+        <ErrorAlert
+          error={error}
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              onClick={onRetry}
+            >
+              Reintentar
+            </Button>
+          }
+        />
       ) : null}
-      {items ? (
+      {isLoading ? <LoadingList /> : null}
+      {items && items.length === 0 ? (
+        <EmptyState
+          title="Sin elementos"
+          description="Aún no hay registros en este catálogo."
+        />
+      ) : null}
+      {items && items.length > 0 ? (
         <CatalogTable
           items={items}
           canManage={canManage}
           onEdit={onEdit}
           onDelete={onDelete}
+        />
+      ) : null}
+    </>
+  )
+}
+
+function CatalogPanelOverlays<T extends CatalogItem>({
+  form,
+  onCloseForm,
+  deleting,
+  onCloseDelete,
+  semanticOptions,
+  textLabel,
+  save,
+  invalidate,
+  deleteItem,
+}: {
+  form: { item: T | null } | null
+  onCloseForm: () => void
+  deleting: T | null
+  onCloseDelete: () => void
+  semanticOptions?: SemanticOption[]
+  textLabel: string
+  save: (
+    values: CatalogFormValues,
+    item: CatalogItem | null,
+  ) => Promise<unknown>
+  invalidate: () => Promise<void>
+  deleteItem: (id: string) => Promise<void>
+}) {
+  return (
+    <>
+      {form ? (
+        <CatalogForm
+          key={form.item?.id ?? 'new'}
+          item={form.item}
+          semanticOptions={semanticOptions}
+          textLabel={textLabel}
+          onSave={save}
+          onSaved={invalidate}
+          onClose={onCloseForm}
+        />
+      ) : null}
+      {deleting ? (
+        <CatalogDeleteDialog
+          key={deleting.id}
+          item={deleting}
+          deleteItem={deleteItem}
+          onSaved={invalidate}
+          onClose={onCloseDelete}
         />
       ) : null}
     </>
@@ -128,27 +199,19 @@ export function CatalogPanel<T extends CatalogItem>({
         canManage={canManage}
         onEdit={(item) => setForm({ item })}
         onDelete={setDeleting}
+        onRetry={() => void query.refetch()}
       />
-      {form ? (
-        <CatalogForm
-          key={form.item?.id ?? 'new'}
-          item={form.item}
-          semanticOptions={semanticOptions}
-          textLabel={textLabel}
-          onSave={save}
-          onSaved={invalidate}
-          onClose={() => setForm(null)}
-        />
-      ) : null}
-      {deleting ? (
-        <CatalogDeleteDialog
-          key={deleting.id}
-          item={deleting}
-          deleteItem={deleteItem}
-          onSaved={invalidate}
-          onClose={() => setDeleting(null)}
-        />
-      ) : null}
+      <CatalogPanelOverlays
+        form={form}
+        onCloseForm={() => setForm(null)}
+        deleting={deleting}
+        onCloseDelete={() => setDeleting(null)}
+        semanticOptions={semanticOptions}
+        textLabel={textLabel}
+        save={save}
+        invalidate={invalidate}
+        deleteItem={deleteItem}
+      />
     </section>
   )
 }

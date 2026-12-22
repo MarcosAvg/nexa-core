@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
@@ -27,7 +29,16 @@ function useLocationNodesData() {
     queryKey: structureKeys.locationTypes,
     queryFn: fetchLocationTypes,
   })
-  return { nodesQuery, typesQuery, error: nodesQuery.error ?? typesQuery.error }
+  const refetch = () => {
+    void nodesQuery.refetch()
+    void typesQuery.refetch()
+  }
+  return {
+    nodesQuery,
+    typesQuery,
+    error: nodesQuery.error ?? typesQuery.error,
+    refetch,
+  }
 }
 
 function NodeDeleteDialog({
@@ -74,7 +85,7 @@ function LocationNodesHeader({
       description="Edificios, pisos, áreas y accesos especiales en árbol."
       actions={
         canManage ? (
-          <Button type="button" size="sm" onClick={onNew}>
+          <Button type="button" size="sm" className="min-h-11" onClick={onNew}>
             <Plus aria-hidden="true" />
             Nuevo nodo
           </Button>
@@ -92,6 +103,7 @@ function LocationNodesContent({
   canManage,
   onEdit,
   onDelete,
+  onRetry,
 }: {
   nodes: LocationNode[] | undefined
   types: LocationType[] | undefined
@@ -100,16 +112,34 @@ function LocationNodesContent({
   canManage: boolean
   onEdit: (node: LocationNode) => void
   onDelete: (node: LocationNode) => void
+  onRetry: () => void
 }) {
   return (
     <>
-      {error ? <ErrorAlert error={error} /> : null}
-      {loading ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando nodos…
-        </p>
+      {error ? (
+        <ErrorAlert
+          error={error}
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              onClick={onRetry}
+            >
+              Reintentar
+            </Button>
+          }
+        />
       ) : null}
-      {nodes && types ? (
+      {loading ? <LoadingList /> : null}
+      {nodes && types && nodes.length === 0 ? (
+        <EmptyState
+          title="Sin nodos"
+          description="Aún no hay nodos físicos en la estructura."
+        />
+      ) : null}
+      {nodes && types && nodes.length > 0 ? (
         <LocationNodeRows
           nodes={nodes}
           types={types}
@@ -126,7 +156,7 @@ export function LocationNodesPanel() {
   const canManage = useAuth().can('structure.manage')
   const [form, setForm] = useState<{ item: LocationNode | null } | null>(null)
   const [deleting, setDeleting] = useState<LocationNode | null>(null)
-  const { nodesQuery, typesQuery, error } = useLocationNodesData()
+  const { nodesQuery, typesQuery, error, refetch } = useLocationNodesData()
   const nodes = nodesQuery.data
   const types = typesQuery.data
   return (
@@ -143,6 +173,7 @@ export function LocationNodesPanel() {
         canManage={canManage}
         onEdit={(node) => setForm({ item: node })}
         onDelete={setDeleting}
+        onRetry={refetch}
       />
       {form && nodes && types ? (
         <LocationNodeForm

@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
@@ -27,7 +29,16 @@ function useOrgUnitsData() {
     queryKey: structureKeys.orgTypes,
     queryFn: fetchOrgTypes,
   })
-  return { unitsQuery, typesQuery, error: unitsQuery.error ?? typesQuery.error }
+  const refetch = () => {
+    void unitsQuery.refetch()
+    void typesQuery.refetch()
+  }
+  return {
+    unitsQuery,
+    typesQuery,
+    error: unitsQuery.error ?? typesQuery.error,
+    refetch,
+  }
 }
 
 function UnitDeleteDialog({
@@ -74,7 +85,7 @@ function OrgUnitsHeader({
       description="Adscripción jerárquica opcional para el personal."
       actions={
         canManage ? (
-          <Button type="button" size="sm" onClick={onNew}>
+          <Button type="button" size="sm" className="min-h-11" onClick={onNew}>
             <Plus aria-hidden="true" />
             Nueva unidad
           </Button>
@@ -92,6 +103,7 @@ function OrgUnitsContent({
   canManage,
   onEdit,
   onDelete,
+  onRetry,
 }: {
   units: OrganizationalUnit[] | undefined
   types: OrgType[] | undefined
@@ -100,16 +112,34 @@ function OrgUnitsContent({
   canManage: boolean
   onEdit: (unit: OrganizationalUnit) => void
   onDelete: (unit: OrganizationalUnit) => void
+  onRetry: () => void
 }) {
   return (
     <>
-      {error ? <ErrorAlert error={error} /> : null}
-      {loading ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando unidades…
-        </p>
+      {error ? (
+        <ErrorAlert
+          error={error}
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              onClick={onRetry}
+            >
+              Reintentar
+            </Button>
+          }
+        />
       ) : null}
-      {units && types ? (
+      {loading ? <LoadingList /> : null}
+      {units && types && units.length === 0 ? (
+        <EmptyState
+          title="Sin unidades"
+          description="Aún no hay unidades organizacionales."
+        />
+      ) : null}
+      {units && types && units.length > 0 ? (
         <OrgUnitRows
           units={units}
           types={types}
@@ -128,7 +158,7 @@ export function OrgUnitsPanel() {
     null,
   )
   const [deleting, setDeleting] = useState<OrganizationalUnit | null>(null)
-  const { unitsQuery, typesQuery, error } = useOrgUnitsData()
+  const { unitsQuery, typesQuery, error, refetch } = useOrgUnitsData()
   const units = unitsQuery.data
   const types = typesQuery.data
   return (
@@ -145,6 +175,7 @@ export function OrgUnitsPanel() {
         canManage={canManage}
         onEdit={(unit) => setForm({ item: unit })}
         onDelete={setDeleting}
+        onRetry={refetch}
       />
       {form && units && types ? (
         <OrgUnitForm
