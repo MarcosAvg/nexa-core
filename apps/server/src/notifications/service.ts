@@ -103,3 +103,16 @@ export async function markAllNotificationsRead(
   `)
   return { updated: result.rowCount ?? 0 }
 }
+
+export async function countUnreadNotifications(
+  db: Database,
+  userId: string,
+): Promise<number> {
+  const result = await db.execute(sql`
+    select count(*)::int as unread
+    from public.notifications
+    where user_id = ${userId} and read_at is null
+  `)
+  const row = result.rows[0] as { unread: number } | undefined
+  return row?.unread ?? 0
+}

@@ -14,14 +14,14 @@ import {
   PersonnelFields,
   personnelFormSchema,
   personnelInitialValues,
-  usePersonnelFormOptions,
   type PersonnelFormValues,
 } from '@/features/personnel'
 import { createTicket } from '../api/tickets-api'
+import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
 
 function useCreationTicketForm(onClose: () => void) {
   const queryClient = useQueryClient()
-  const options = usePersonnelFormOptions()
+  const options = useTicketPersonnelOptions()
   const [description, setDescription] = useState('')
   const {
     register,

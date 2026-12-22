@@ -9,9 +9,12 @@ import { FormActions } from '@/components/shared/form-actions'
 import { FormField } from '@/components/shared/form-field'
 import { Modal } from '@/components/shared/modal'
 import { Select } from '@/components/ui/select'
-import { fetchMediaOptions } from '@/features/media'
-import { mediaKeys } from '@/lib/query-keys'
-import { resolveTicket, type ResolveTicketPayload } from '../api/tickets-api'
+import { ticketsKeys } from '@/lib/query-keys'
+import {
+  fetchTicketOptions,
+  resolveTicket,
+  type ResolveTicketPayload,
+} from '../api/tickets-api'
 import { defaultOutcome } from '../domain/ticket-rules'
 import {
   resolveFormSchema,
@@ -102,11 +105,11 @@ function useSimpleResolve(ticket: TicketDetail, onClose: () => void) {
   })
   const needsMedia = ['replacement', 'failure_report'].includes(ticket.type)
   const mediaQuery = useQuery({
-    queryKey: mediaKeys.options,
-    queryFn: fetchMediaOptions,
+    queryKey: ticketsKeys.options,
+    queryFn: fetchTicketOptions,
     enabled: needsMedia,
   })
-  const media = (mediaQuery.data ?? []).filter(
+  const media = (mediaQuery.data?.media ?? []).filter(
     (item) => item.status !== 'retired',
   )
   const mutation = useMutation({

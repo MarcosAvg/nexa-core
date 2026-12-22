@@ -11,6 +11,8 @@ const ticketSchema = z.object({
   type: ticketTypeSchema,
   status: ticketStatusSchema,
   requesterId: z.string(),
+  requesterName: z.string(),
+  targetName: z.string().nullable(),
   targetPersonId: z.string().nullable(),
   targetMediaId: z.string().nullable(),
   description: z.string().nullable(),
@@ -143,7 +145,46 @@ export const resolveFormSchema = (type: string) =>
       }
     })
 
+const ticketPersonOptionSchema = z.object({
+  id: z.string(),
+  fullName: z.string(),
+  administrativeStatus: z.string(),
+})
+
+const ticketMediaOptionSchema = z.object({
+  id: z.string(),
+  identifier: z.string().nullable(),
+  mediaTypeName: z.string(),
+  status: z.string(),
+})
+
+const ticketLocationNodeSchema = z.object({
+  id: z.string(),
+  parentId: z.string().nullable(),
+  nodeTypeId: z.string(),
+  semanticKind: z.string(),
+  name: z.string(),
+  hasAccessControl: z.boolean(),
+  isActive: z.boolean(),
+})
+
+const ticketOrgUnitSchema = z.object({
+  id: z.string(),
+  parentId: z.string().nullable(),
+  unitTypeId: z.string(),
+  name: z.string(),
+  isActive: z.boolean(),
+})
+
+export const ticketOptionsSchema = z.object({
+  people: z.array(ticketPersonOptionSchema),
+  media: z.array(ticketMediaOptionSchema),
+  locationNodes: z.array(ticketLocationNodeSchema),
+  organizationalUnits: z.array(ticketOrgUnitSchema),
+})
+
 export type Ticket = z.infer<typeof ticketSchema>
+export type TicketOptions = z.infer<typeof ticketOptionsSchema>
 export type TicketPage = z.infer<typeof ticketPageSchema>
 export type TicketDetail = z.infer<typeof ticketDetailSchema>
 export type TicketComment = z.infer<typeof ticketCommentSchema>

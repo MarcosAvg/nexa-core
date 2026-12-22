@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { PageHeader } from '@/components/shared/page-header'
+import { useAuth } from '@/features/auth'
 import { Badge } from '@/components/ui/badge'
 import {
   Card,
@@ -64,6 +65,58 @@ function RequestDataBlock({ data }: { data: Record<string, unknown> }) {
   )
 }
 
+function TicketTargetFields({ ticket }: { ticket: Ticket }) {
+  const { can } = useAuth()
+  const personId = ticket.targetPersonId
+  if (personId) {
+    const label = ticket.targetName ?? personId
+    return (
+      <p>
+        <span className="text-muted-foreground">Persona objetivo:</span>{' '}
+        {can('personnel.view') ? (
+          <Link
+            to="/personal/$id"
+            params={{ id: personId }}
+            className="underline underline-offset-2"
+          >
+            {label}
+          </Link>
+        ) : (
+          label
+        )}
+      </p>
+    )
+  }
+  const mediaId = ticket.targetMediaId
+  if (mediaId) {
+    const label = ticket.targetName ?? mediaId
+    return (
+      <p>
+        <span className="text-muted-foreground">Medio objetivo:</span>{' '}
+        {can('media.view') ? (
+          <Link
+            to="/medios/$id"
+            params={{ id: mediaId }}
+            className="underline underline-offset-2"
+          >
+            {label}
+          </Link>
+        ) : (
+          label
+        )}
+      </p>
+    )
+  }
+  if (ticket.type === 'creation') {
+    return (
+      <p>
+        <span className="text-muted-foreground">Destino:</span> Nuevo registro
+      </p>
+    )
+  }
+  return null
+}
+
 function TicketIdentityFields({ ticket }: { ticket: Ticket }) {
   return (
     <>
@@ -83,20 +136,9 @@ function TicketIdentityFields({ ticket }: { ticket: Ticket }) {
       </p>
       <p>
         <span className="text-muted-foreground">Solicitante:</span>{' '}
-        <span className="font-mono text-xs">{ticket.requesterId}</span>
+        {ticket.requesterName}
       </p>
-      {ticket.targetPersonId ? (
-        <p>
-          <span className="text-muted-foreground">Persona objetivo:</span>{' '}
-          <span className="font-mono text-xs">{ticket.targetPersonId}</span>
-        </p>
-      ) : null}
-      {ticket.targetMediaId ? (
-        <p>
-          <span className="text-muted-foreground">Medio objetivo:</span>{' '}
-          <span className="font-mono text-xs">{ticket.targetMediaId}</span>
-        </p>
-      ) : null}
+      <TicketTargetFields ticket={ticket} />
       {ticket.description ? (
         <p className="whitespace-pre-wrap sm:col-span-2">
           <span className="text-muted-foreground">Descripción:</span>{' '}

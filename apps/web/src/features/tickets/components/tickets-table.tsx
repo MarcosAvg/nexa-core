@@ -15,6 +15,11 @@ function statusVariant(status: string) {
   return 'outline'
 }
 
+function targetLabel(ticket: Ticket): string {
+  if (ticket.type === 'creation') return 'Nuevo registro'
+  return ticket.targetName ?? '—'
+}
+
 function TicketRow({ ticket }: { ticket: Ticket }) {
   return (
     <tr className="border-t">
@@ -26,6 +31,7 @@ function TicketRow({ ticket }: { ticket: Ticket }) {
           {ticketStatusLabels[ticket.status] ?? ticket.status}
         </Badge>
       </td>
+      <td className="px-3 py-2">{targetLabel(ticket)}</td>
       <td className="max-w-md px-3 py-2 text-muted-foreground">
         <span className="line-clamp-1">
           {ticket.description || 'Sin descripción'}
@@ -53,6 +59,7 @@ export function TicketsTable({ items }: { items: Ticket[] }) {
           <tr>
             <th className="px-3 py-2 font-medium">Tipo</th>
             <th className="px-3 py-2 font-medium">Estado</th>
+            <th className="px-3 py-2 font-medium">Destino</th>
             <th className="px-3 py-2 font-medium">Descripción</th>
             <th className="px-3 py-2 font-medium">Actualizado</th>
             <th className="px-3 py-2 font-medium">Acciones</th>

@@ -44,6 +44,8 @@
 - **Notificaciones:** cada cuenta solo ve las suyas.
 - **Responsivas y adjuntos:** descarga y registro requieren sesión, capacidad y alcance sobre
   el recurso.
+- **Opciones de tiquetes:** el alta y la atención cargan personas, medios y estructura con la
+  capacidad de tiquetes y el alcance del usuario, sin exigir capacidades de otros módulos.
 
 ## Estado actual
 

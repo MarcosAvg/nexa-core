@@ -38,3 +38,8 @@ export async function markAllNotificationsRead(): Promise<number> {
   })
   return z.object({ updated: z.number() }).parse(data).updated
 }
+
+export async function fetchUnreadNotificationCount(): Promise<number> {
+  const data = await apiFetch<unknown>('/api/notifications/unread-count')
+  return z.object({ unreadCount: z.number() }).parse(data).unreadCount
+}

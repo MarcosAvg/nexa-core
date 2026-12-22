@@ -9,20 +9,19 @@ import { FormActions } from '@/components/shared/form-actions'
 import { FormField } from '@/components/shared/form-field'
 import {
   buildingOptions,
-  fetchPerson,
   floorsForBuilding,
   formValuesToPayload,
   PersonnelFields,
   personnelFormSchema,
   personnelInitialValues,
-  usePersonnelFormOptions,
   type Personnel,
   type PersonnelFormValues,
 } from '@/features/personnel'
-import { personnelKeys } from '@/lib/query-keys'
-import { resolveTicket } from '../api/tickets-api'
+import { ticketsKeys } from '@/lib/query-keys'
+import { fetchTicketResolveContext, resolveTicket } from '../api/tickets-api'
 import { defaultOutcome } from '../domain/ticket-rules'
 import type { TicketDetail } from '../schemas'
+import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
 
 function useModificationForm(
   ticket: TicketDetail,
@@ -30,7 +29,7 @@ function useModificationForm(
   onClose: () => void,
 ) {
   const queryClient = useQueryClient()
-  const options = usePersonnelFormOptions()
+  const options = useTicketPersonnelOptions()
   const {
     register,
     handleSubmit,
@@ -134,26 +133,24 @@ export function TicketModificationResolve({
   ticket: TicketDetail
   onClose: () => void
 }) {
-  const personId = ticket.targetPersonId ?? ''
   const person = useQuery({
-    queryKey: personnelKeys.detail(personId),
-    queryFn: () => fetchPerson(personId),
-    enabled: Boolean(personId),
+    queryKey: ticketsKeys.resolveContext(ticket.id),
+    queryFn: () => fetchTicketResolveContext(ticket.id),
   })
-  if (!personId) {
+  if (person.error) return <ErrorAlert error={person.error} />
+  if (person.data === undefined) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        Cargando persona…
+      </p>
+    )
+  }
+  if (!person.data) {
     return (
       <ErrorAlert
         error={new Error('missing target')}
         fallback="La persona objetivo no está disponible."
       />
-    )
-  }
-  if (person.error) return <ErrorAlert error={person.error} />
-  if (!person.data) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Cargando persona…
-      </p>
     )
   }
   return (

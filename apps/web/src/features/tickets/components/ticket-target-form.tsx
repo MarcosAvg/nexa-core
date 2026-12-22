@@ -7,13 +7,10 @@ import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { fetchMediaOptions, mediaStatusLabels } from '@/features/media'
-import {
-  administrativeStatusLabels,
-  fetchPersonnelOptions,
-} from '@/features/personnel'
-import { mediaKeys } from '@/lib/query-keys'
-import { createTicket } from '../api/tickets-api'
+import { mediaStatusLabels } from '@/features/media'
+import { administrativeStatusLabels } from '@/features/personnel'
+import { ticketsKeys } from '@/lib/query-keys'
+import { createTicket, fetchTicketOptions } from '../api/tickets-api'
 import { targetKindForType, type TicketType } from '../domain/ticket-rules'
 import { ticketCreateFormSchema, type TicketCreateFormValues } from '../schemas'
 
@@ -21,23 +18,19 @@ type TargetTicketType = Exclude<TicketType, 'creation'>
 
 function useTargetOptions(type: TargetTicketType) {
   const kind = targetKindForType(type)
-  const people = useQuery({
-    queryKey: ['personnel', 'options'],
-    queryFn: fetchPersonnelOptions,
-    enabled: kind === 'person',
-  })
-  const media = useQuery({
-    queryKey: mediaKeys.options,
-    queryFn: fetchMediaOptions,
-    enabled: kind === 'media',
+  const options = useQuery({
+    queryKey: ticketsKeys.options,
+    queryFn: fetchTicketOptions,
   })
   return {
     kind,
-    people: (people.data ?? []).filter(
+    people: (options.data?.people ?? []).filter(
       (person) => person.administrativeStatus !== 'terminated',
     ),
-    media: (media.data ?? []).filter((item) => item.status !== 'retired'),
-    error: people.error ?? media.error,
+    media: (options.data?.media ?? []).filter(
+      (item) => item.status !== 'retired',
+    ),
+    error: options.error,
   }
 }
 

@@ -28,7 +28,8 @@ implementarse.
 - Administración y versionado detallado de plantillas de responsiva (el esquema guarda versión
   y snapshot legal).
 - Entrega de notificaciones en tiempo real (SSE) frente a consulta periódica; las
-  notificaciones internas ya están definidas como evento, pero SSE no está implementado.
+  notificaciones internas ya están definidas como evento, el contador de no leídas se refresca
+  periódicamente y SSE no está implementado.
 - Reglas finas de transición de tiquetes (quién puede pausar, rechazar o cancelar en cada
   estado) y formato de los comentarios/respuestas.
 - Política detallada de purga de auditoría (periodo, confirmación y alcance); la función
@@ -37,7 +38,8 @@ implementarse.
 ## Límites técnicos actuales
 
 - El esquema de dominio, la API de servidor y las pantallas de dominio del frontend existen.
-- Sin SSE ni notificaciones en tiempo real; las notificaciones se consultan por API.
+- Sin SSE ni notificaciones en tiempo real; las notificaciones se consultan por API y el
+  contador de no leídas se refresca cada 60 segundos.
 - Sin reportes, exportaciones, importaciones ni QR.
 - Sin sincronización offline; solo shell PWA.
 - Sin recuperación de contraseña por correo ni envío de correos.

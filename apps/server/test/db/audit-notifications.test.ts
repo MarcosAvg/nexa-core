@@ -154,12 +154,28 @@ it('aísla las notificaciones por cuenta y permite marcarlas como leídas', asyn
   )
   expect(items.unreadCount).toBeGreaterThan(0)
 
+  const unread = await ctx.app.inject({
+    method: 'GET',
+    url: '/api/notifications/unread-count',
+    headers: cookieHeaders(firstUser.cookie),
+  })
+  assertStatus(unread, 200, 'unread count')
+  expect(unread.json<{ unreadCount: number }>().unreadCount).toBe(
+    items.unreadCount,
+  )
+
   const second = await ctx.app.inject({
     method: 'GET',
     url: '/api/notifications',
     headers: cookieHeaders(secondUser.cookie),
   })
   expect(second.json<{ total: number }>().total).toBe(0)
+  const secondUnread = await ctx.app.inject({
+    method: 'GET',
+    url: '/api/notifications/unread-count',
+    headers: cookieHeaders(secondUser.cookie),
+  })
+  expect(secondUnread.json<{ unreadCount: number }>().unreadCount).toBe(0)
 
   const target = items.items.find(
     (item) => item.eventType === 'account.updated',

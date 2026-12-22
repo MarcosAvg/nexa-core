@@ -1,12 +1,17 @@
+import { z } from 'zod'
+
+import { personnelSchema, type Personnel } from '@/features/personnel'
 import { apiFetch, apiFetchBlob } from '@/lib/api-client'
 import {
   ticketAttachmentSchema,
   ticketCommentSchema,
   ticketDetailSchema,
+  ticketOptionsSchema,
   ticketPageSchema,
   type TicketAttachment,
   type TicketComment,
   type TicketDetail,
+  type TicketOptions,
   type TicketPage,
   type TicketSearch,
 } from '../schemas'
@@ -25,6 +30,22 @@ export async function fetchTickets(query: TicketSearch): Promise<TicketPage> {
 export async function fetchTicket(id: string): Promise<TicketDetail> {
   const data = await apiFetch<unknown>(`/api/tickets/${id}`)
   return ticketDetailSchema.parse(data)
+}
+
+export async function fetchTicketOptions(): Promise<TicketOptions> {
+  const data = await apiFetch<unknown>('/api/tickets/options')
+  return ticketOptionsSchema.parse(data)
+}
+
+const resolveContextSchema = z.object({
+  person: personnelSchema.nullable(),
+})
+
+export async function fetchTicketResolveContext(
+  id: string,
+): Promise<Personnel | null> {
+  const data = await apiFetch<unknown>(`/api/tickets/${id}/resolve-context`)
+  return resolveContextSchema.parse(data).person
 }
 
 export type TicketCreatePayload = {

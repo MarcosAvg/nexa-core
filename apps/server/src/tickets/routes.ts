@@ -5,8 +5,10 @@ import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import type { FileStore } from '../files/store.js'
+import { AppError } from '../http/errors.js'
 import { uuidParamSchema } from '../http/pagination.js'
 import { addAttachment, addComment, getAttachmentFile } from './interactions.js'
+import { getTicketOptions, getTicketResolveContext } from './options.js'
 import {
   attachmentSchema,
   commentSchema,
@@ -39,10 +41,27 @@ async function registerTicketCrud(app: FastifyInstance, deps: RouteDeps) {
     return listTickets(db, actor, ticketListQuerySchema.parse(request.query))
   })
 
+  app.get('/api/tickets/options', async (request) => {
+    const actor = await requireActor(auth, request, config)
+    const allowed =
+      actor.capabilities.includes('tickets.create') ||
+      actor.capabilities.includes('tickets.attend')
+    if (!allowed) {
+      throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
+    }
+    return getTicketOptions(db, actor)
+  })
+
   app.get('/api/tickets/:id', async (request) => {
     const actor = await requireActor(auth, request, config, 'tickets.view')
     const { id } = uuidParamSchema.parse(request.params)
     return getTicket(db, actor, id)
+  })
+
+  app.get('/api/tickets/:id/resolve-context', async (request) => {
+    const actor = await requireActor(auth, request, config, 'tickets.attend')
+    const { id } = uuidParamSchema.parse(request.params)
+    return getTicketResolveContext(db, actor, id)
   })
 
   app.post('/api/tickets', async (request, reply) => {

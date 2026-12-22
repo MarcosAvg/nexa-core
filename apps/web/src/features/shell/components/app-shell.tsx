@@ -4,14 +4,17 @@ import { LogOut } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
+import { useUnreadNotifications } from '@/features/notifications'
 import { cn } from '@/lib/utils'
 import { visibleNavItems, type NavItem } from '../navigation'
 
 function NavLinks({
   items,
+  unreadCount,
   className,
 }: {
   items: NavItem[]
+  unreadCount: number
   className?: string
 }) {
   const linkClass =
@@ -37,6 +40,14 @@ function NavLinks({
           >
             <Icon aria-hidden="true" className="size-4" />
             <span>{item.label}</span>
+            {item.to === '/notificaciones' && unreadCount > 0 ? (
+              <span
+                aria-label={`${unreadCount} notificaciones no leídas`}
+                className="ml-auto rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
+              >
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            ) : null}
           </Link>
         )
       })}
@@ -70,6 +81,7 @@ function UserActions({ className }: { className?: string }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const { can } = useAuth()
   const items = visibleNavItems(can)
+  const unreadCount = useUnreadNotifications()
 
   return (
     <div className="flex min-h-svh bg-background">
@@ -79,6 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <NavLinks
           items={items}
+          unreadCount={unreadCount}
           className="flex flex-1 flex-col gap-1 overflow-y-auto p-3"
         />
         <UserActions className="border-t p-3" />
@@ -92,6 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <NavLinks
             items={items}
+            unreadCount={unreadCount}
             className="flex gap-1 overflow-x-auto border-t px-2 py-1"
           />
         </header>

@@ -8,13 +8,20 @@ import {
   notificationLink,
   type NotificationLink,
 } from '../domain/notifications'
+import { useMarkNotificationOnOpen } from '../hooks/use-mark-notification-on-open'
 import type { NotificationItem } from '../schemas'
 
-function TargetLink({ link }: { link: NotificationLink }) {
+function TargetLink({
+  link,
+  onOpen,
+}: {
+  link: NotificationLink
+  onOpen?: () => void
+}) {
   if (link.kind === 'ticket') {
     return (
       <Button asChild variant="outline" size="sm">
-        <Link to="/tiquetes/$id" params={{ id: link.id }}>
+        <Link to="/tiquetes/$id" params={{ id: link.id }} onClick={onOpen}>
           Ver tiquete
         </Link>
       </Button>
@@ -23,7 +30,7 @@ function TargetLink({ link }: { link: NotificationLink }) {
   if (link.kind === 'media') {
     return (
       <Button asChild variant="outline" size="sm">
-        <Link to="/medios/$id" params={{ id: link.id }}>
+        <Link to="/medios/$id" params={{ id: link.id }} onClick={onOpen}>
           Ver medio
         </Link>
       </Button>
@@ -31,7 +38,7 @@ function TargetLink({ link }: { link: NotificationLink }) {
   }
   return (
     <Button asChild variant="outline" size="sm">
-      <Link to="/personal/$id" params={{ id: link.id }}>
+      <Link to="/personal/$id" params={{ id: link.id }} onClick={onOpen}>
         Ver persona
       </Link>
     </Button>
@@ -48,6 +55,7 @@ function NotificationRow({
   onMarkRead: (id: string) => void
 }) {
   const link = notificationLink(item)
+  const markOnOpen = useMarkNotificationOnOpen(item.id, item.readAt)
   return (
     <div
       className={`flex flex-wrap items-start justify-between gap-3 rounded-xl border p-3 text-sm ${
@@ -66,7 +74,7 @@ function NotificationRow({
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {link ? <TargetLink link={link} /> : null}
+        {link ? <TargetLink link={link} onOpen={markOnOpen} /> : null}
         {!item.readAt ? (
           <Button
             type="button"

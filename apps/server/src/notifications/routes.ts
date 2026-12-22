@@ -7,6 +7,7 @@ import type { Database } from '../db/client.js'
 import { paginationSchema, uuidParamSchema } from '../http/pagination.js'
 import { requireActor } from '../authorization/guards.js'
 import {
+  countUnreadNotifications,
   listNotifications,
   markAllNotificationsRead,
   markNotificationRead,
@@ -33,6 +34,11 @@ export async function registerNotificationRoutes(
     const actor = await requireActor(auth, request, config)
     const query = listQuerySchema.parse(request.query)
     return listNotifications(db, actor.id, query)
+  })
+
+  app.get('/api/notifications/unread-count', async (request) => {
+    const actor = await requireActor(auth, request, config)
+    return { unreadCount: await countUnreadNotifications(db, actor.id) }
   })
 
   app.post('/api/notifications/read-all', async (request) => {

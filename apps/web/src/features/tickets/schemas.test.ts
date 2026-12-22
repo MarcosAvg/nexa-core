@@ -4,6 +4,7 @@ import {
   resolveFormSchema,
   ticketCreateFormSchema,
   ticketDetailSchema,
+  ticketOptionsSchema,
   ticketSearchSchema,
 } from './schemas'
 
@@ -12,6 +13,8 @@ const baseTicket = {
   type: 'modification',
   status: 'open',
   requesterId: '6d4f2a2e-8f53-4d68-9e26-b4a2d6a6f002',
+  requesterName: 'Administradora Inicial',
+  targetName: 'Ana Pérez',
   targetPersonId: '6d4f2a2e-8f53-4d68-9e26-b4a2d6a6f003',
   targetMediaId: null,
   description: 'Cambio de puesto',
@@ -114,5 +117,52 @@ describe('resolución y detalle de tiquetes', () => {
     })
     expect(parsed.comments).toHaveLength(1)
     expect(parsed.attachments[0]?.byteSize).toBe(120)
+    expect(parsed.requesterName).toBe('Administradora Inicial')
+    expect(parsed.targetName).toBe('Ana Pérez')
+  })
+})
+
+describe('opciones de tiquetes', () => {
+  it('lee opciones con estructuras y catálogos acotados', () => {
+    const parsed = ticketOptionsSchema.parse({
+      people: [
+        {
+          id: 'person-1',
+          fullName: 'Ana Pérez',
+          administrativeStatus: 'active',
+        },
+      ],
+      media: [
+        {
+          id: 'media-1',
+          identifier: null,
+          mediaTypeName: 'Tarjeta RFID',
+          status: 'available',
+        },
+      ],
+      locationNodes: [
+        {
+          id: 'building-1',
+          parentId: null,
+          nodeTypeId: 'type-1',
+          semanticKind: 'building',
+          name: 'Edificio Central',
+          hasAccessControl: true,
+          isActive: true,
+        },
+      ],
+      organizationalUnits: [
+        {
+          id: 'unit-1',
+          parentId: null,
+          unitTypeId: 'unit-type-1',
+          name: 'Dirección',
+          isActive: true,
+        },
+      ],
+    })
+    expect(parsed.people).toHaveLength(1)
+    expect(parsed.locationNodes[0]?.name).toBe('Edificio Central')
+    expect(parsed.organizationalUnits[0]?.name).toBe('Dirección')
   })
 })

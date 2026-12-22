@@ -26,6 +26,8 @@ export type TicketRow = {
   type: string
   status: string
   requester_id: string
+  requester_name: string
+  target_name: string | null
   target_person_id: string | null
   target_media_id: string | null
   description: string | null
@@ -42,6 +44,8 @@ export type TicketDto = {
   type: string
   status: string
   requesterId: string
+  requesterName: string
+  targetName: string | null
   targetPersonId: string | null
   targetMediaId: string | null
   description: string | null
@@ -54,10 +58,21 @@ export type TicketDto = {
 }
 
 const TICKET_SELECT = sql`
-  select id, type, status, requester_id, target_person_id, target_media_id,
-    description, request_data, resolution_outcome, pause_reason,
-    rejection_reason, created_at, updated_at
-  from public.tickets
+  select
+    t.id, t.type, t.status, t.requester_id, t.target_person_id,
+    t.target_media_id, t.description, t.request_data, t.resolution_outcome,
+    t.pause_reason, t.rejection_reason, t.created_at, t.updated_at,
+    u.full_name as requester_name,
+    case
+      when p.id is not null then p.first_name || ' ' || p.last_name
+      when m.id is not null then coalesce(m.identifier, mt.name)
+      else null
+    end as target_name
+  from public.tickets t
+  join public.users u on u.id = t.requester_id
+  left join public.personnel p on p.id = t.target_person_id
+  left join public.access_media m on m.id = t.target_media_id
+  left join public.media_types mt on mt.id = m.media_type_id
 `
 
 export function toTicketDto(row: TicketRow): TicketDto {
@@ -66,6 +81,8 @@ export function toTicketDto(row: TicketRow): TicketDto {
     type: row.type,
     status: row.status,
     requesterId: row.requester_id,
+    requesterName: row.requester_name,
+    targetName: row.target_name,
     targetPersonId: row.target_person_id,
     targetMediaId: row.target_media_id,
     description: row.description,
@@ -83,7 +100,7 @@ export async function loadTicketRow(
   id: string,
 ): Promise<TicketRow> {
   const result = await db.execute(
-    sql`${TICKET_SELECT} where id = ${id} limit 1`,
+    sql`${TICKET_SELECT} where t.id = ${id} limit 1`,
   )
   const row = result.rows[0] as TicketRow | undefined
   if (!row) throw new AppError(404, 'not_found', 'Tiquete no encontrado')
@@ -203,10 +220,7 @@ export async function listTickets(
   if (query.type) conditions.push(sql`t.type = ${query.type}`)
   const where = sql.join(conditions, sql` and `)
   const rows = await db.execute(sql`
-    select t.id, t.type, t.status, t.requester_id, t.target_person_id,
-      t.target_media_id, t.description, t.request_data, t.resolution_outcome,
-      t.pause_reason, t.rejection_reason, t.created_at, t.updated_at
-    from public.tickets t
+    ${TICKET_SELECT}
     where ${where}
     order by t.created_at desc, t.id
     limit ${query.pageSize} offset ${offsetOf(query.page, query.pageSize)}
