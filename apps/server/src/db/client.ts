@@ -23,3 +23,4 @@ export function createDb(connectionString?: string) {
 }
 
 export type Database = ReturnType<typeof createDb>['db']
+export type Executor = Pick<Database, 'execute'>

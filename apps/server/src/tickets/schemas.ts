@@ -1,0 +1,64 @@
+import { z } from 'zod'
+
+import { paginationSchema } from '../http/pagination.js'
+
+const ticketTypeSchema = z.enum([
+  'creation',
+  'modification',
+  'termination',
+  'block',
+  'failure_report',
+  'replacement',
+])
+
+export const ticketCreateSchema = z.object({
+  type: ticketTypeSchema,
+  targetPersonId: z.string().uuid().nullable().optional(),
+  targetMediaId: z.string().uuid().nullable().optional(),
+  description: z.string().trim().max(4000).nullable().optional(),
+  requestData: z.record(z.string(), z.unknown()).optional(),
+})
+
+export const ticketListQuerySchema = paginationSchema.extend({
+  status: z
+    .enum([
+      'open',
+      'in_progress',
+      'paused',
+      'resolved',
+      'rejected',
+      'cancelled',
+    ])
+    .optional(),
+  type: ticketTypeSchema.optional(),
+})
+
+export const pauseSchema = z.object({
+  reason: z.string().trim().min(1).max(1000),
+})
+
+export const rejectSchema = z.object({
+  reason: z.string().trim().min(1).max(1000),
+})
+
+export const resolveSchema = z.object({
+  outcome: z.string().trim().min(1).max(200),
+  mediaAction: z.enum(['return', 'retire']).optional(),
+  replacementMediaId: z.string().uuid().optional(),
+  changes: z.record(z.string(), z.unknown()).optional(),
+})
+
+export const commentSchema = z.object({
+  body: z.string().trim().min(1).max(4000),
+})
+
+export const attachmentSchema = z.object({
+  fileName: z.string().trim().min(1).max(200),
+  mimeType: z.string().trim().min(1).max(120),
+  contentBase64: z.string().min(1).max(4_000_000),
+})
+
+export type TicketCreateInput = z.infer<typeof ticketCreateSchema>
+export type TicketListQuery = z.infer<typeof ticketListQuerySchema>
+export type ResolveTicketInput = z.infer<typeof resolveSchema>
+export type AttachmentInput = z.infer<typeof attachmentSchema>

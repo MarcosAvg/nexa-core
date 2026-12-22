@@ -1,0 +1,163 @@
+import { sql } from 'drizzle-orm'
+
+import { recordAudit } from '../audit/record.js'
+import type { Actor } from '../auth/authorization.js'
+import { mediaInScope } from '../authorization/scope.js'
+import type { Executor } from '../db/client.js'
+import { AppError } from '../http/errors.js'
+import { loadMediaRow } from '../media/inventory.js'
+import { notifyScopeManagers } from '../notifications/emit.js'
+import {
+  createPersonnelRecord,
+  updatePersonnelRecord,
+} from '../personnel/actions.js'
+import {
+  personnelCreateSchema,
+  personnelUpdateSchema,
+} from '../personnel/schemas.js'
+import {
+  blockPersonnelRecord,
+  terminatePersonnelRecord,
+} from '../personnel/status-actions.js'
+import type { ResolveTicketInput } from './schemas.js'
+import type { TicketRow, TicketTarget } from './repository.js'
+import { substituteMedia } from './substitute-media.js'
+
+type ResolutionContext = {
+  tx: Executor
+  actor: Actor
+  ticket: TicketRow
+  target: TicketTarget
+  input: ResolveTicketInput
+}
+
+async function recordMediaOutcome(input: {
+  tx: Executor
+  actor: Actor
+  mediaId: string
+  ticketId: string
+  outcome: string
+}): Promise<void> {
+  const media = await loadMediaRow(input.tx, input.mediaId)
+  const action = await input.tx.execute(sql`
+    insert into public.inventory_actions (
+      action_type, actor_id, target_media_id, ticket_id, payload
+    ) values (
+      'repair', ${input.actor.id}, ${input.mediaId}, ${input.ticketId},
+      ${JSON.stringify({ outcome: input.outcome })}::jsonb
+    ) returning id
+  `)
+  const actionId = (action.rows[0] as { id: string }).id
+  await recordAudit(input.tx, {
+    actorId: input.actor.id,
+    entityType: 'access_media',
+    entityId: input.mediaId,
+    action: 'repair',
+    data: { outcome: input.outcome },
+    ticketId: input.ticketId,
+    inventoryActionId: actionId,
+  })
+  await notifyScopeManagers(input.tx, {
+    actorId: input.actor.id,
+    capability: 'media.manage',
+    eventType: 'media.changed',
+    resourceType: 'access_media',
+    resourceId: input.mediaId,
+    matches: (scope) => mediaInScope(scope, media.permission_nodes ?? []),
+  })
+}
+
+async function resolveCreation(
+  tx: Executor,
+  actor: Actor,
+  ticket: TicketRow,
+): Promise<void> {
+  const data = personnelCreateSchema.parse(ticket.request_data)
+  await createPersonnelRecord({ tx, actor, data, ticketId: ticket.id })
+}
+
+async function resolvePersonTicket(context: ResolutionContext): Promise<void> {
+  const { tx, actor, ticket, target, input } = context
+  if (target.kind !== 'person') {
+    throw new AppError(404, 'not_found', 'Persona no encontrada')
+  }
+  if (ticket.type === 'modification') {
+    const data = personnelUpdateSchema.parse(input.changes ?? {})
+    await updatePersonnelRecord({
+      tx,
+      actor,
+      id: target.row.id,
+      data,
+      ticketId: ticket.id,
+    })
+    return
+  }
+  if (ticket.type === 'block') {
+    await blockPersonnelRecord({
+      tx,
+      actor,
+      id: target.row.id,
+      ticketId: ticket.id,
+    })
+    return
+  }
+  if (!input.mediaAction) {
+    throw new AppError(
+      422,
+      'media_action_required',
+      'Indica el destino de los medios',
+    )
+  }
+  await terminatePersonnelRecord({
+    tx,
+    actor,
+    id: target.row.id,
+    mediaAction: input.mediaAction,
+    ticketId: ticket.id,
+  })
+}
+
+async function resolveMediaTicket(context: ResolutionContext): Promise<void> {
+  const { tx, actor, ticket, target, input } = context
+  if (target.kind !== 'media') {
+    throw new AppError(404, 'not_found', 'Medio no encontrado')
+  }
+  if (ticket.type === 'replacement' || input.replacementMediaId) {
+    if (!input.replacementMediaId) {
+      throw new AppError(
+        422,
+        'replacement_required',
+        'Indica el medio de reemplazo',
+      )
+    }
+    await substituteMedia({
+      tx,
+      actor,
+      oldMediaId: target.row.id,
+      replacementMediaId: input.replacementMediaId,
+      ticketId: ticket.id,
+    })
+    return
+  }
+  await recordMediaOutcome({
+    tx,
+    actor,
+    mediaId: target.row.id,
+    ticketId: ticket.id,
+    outcome: input.outcome,
+  })
+}
+
+export async function applyTicketResolution(
+  context: ResolutionContext,
+): Promise<void> {
+  if (context.ticket.type === 'creation') {
+    await resolveCreation(context.tx, context.actor, context.ticket)
+    return
+  }
+  if (['modification', 'block', 'termination'].includes(context.ticket.type)) {
+    await resolvePersonTicket(context)
+    return
+  }
+  await resolveMediaTicket(context)
+}

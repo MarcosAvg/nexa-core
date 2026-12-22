@@ -70,12 +70,15 @@ services:
       HOST: 0.0.0.0
       PORT: 3100
       STATIC_DIR: /app/web
+      FILES_DIR: /app/data/files
       TRUST_PROXY: 'true'
       LOG_LEVEL: ${LOG_LEVEL:-info}
       SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-nexa_session}
       BODY_LIMIT_BYTES: ${BODY_LIMIT_BYTES:-1048576}
     ports:
       - '127.0.0.1:${APP_PORT:-3100}:3100'
+    volumes:
+      - nexa_files_data:/app/data/files
     healthcheck:
       test:
         [
@@ -92,3 +95,4 @@ services:
 
 volumes:
   nexa_db_data:
+  nexa_files_data:

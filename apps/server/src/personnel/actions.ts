@@ -1,0 +1,151 @@
+import { sql } from 'drizzle-orm'
+
+import { loadScope, personnelInScope } from '../authorization/scope.js'
+import type { Executor } from '../db/client.js'
+import { AppError } from '../http/errors.js'
+import {
+  nullableUpdate,
+  recordPersonnelAction,
+  replaceScheduleDays,
+  requireScopedPerson,
+  valueOr,
+  type ActionBase,
+} from './action-support.js'
+import { loadPersonnelRow, type PersonnelRow } from './repository.js'
+import type { PersonnelCreateInput, PersonnelUpdateInput } from './schemas.js'
+
+type CreateInput = ActionBase & { data: PersonnelCreateInput }
+type UpdateInput = ActionBase & { id: string; data: PersonnelUpdateInput }
+
+export async function createPersonnelRecord({
+  tx,
+  actor,
+  data,
+  ticketId,
+}: CreateInput): Promise<PersonnelRow> {
+  const scope = await loadScope(tx, actor)
+  const target = {
+    buildingNodeId: data.buildingNodeId,
+    baseFloorNodeId: data.baseFloorNodeId,
+    organizationalUnitId: data.organizationalUnitId,
+  }
+  if (!personnelInScope(scope, target)) {
+    throw new AppError(404, 'not_found', 'Recurso fuera de alcance')
+  }
+  const created = await tx.execute(sql`
+    insert into public.personnel (
+      first_name, last_name, employee_number, organizational_unit_id,
+      area_team, position, building_node_id, base_floor_node_id,
+      schedule_start_time, schedule_end_time, user_id
+    ) values (
+      ${data.firstName}, ${data.lastName}, ${data.employeeNumber ?? null},
+      ${data.organizationalUnitId}, ${data.areaTeam}, ${data.position},
+      ${data.buildingNodeId}, ${data.baseFloorNodeId},
+      ${data.scheduleStartTime}::time, ${data.scheduleEndTime}::time,
+      ${data.userId ?? null}
+    ) returning id
+  `)
+  const id = (created.rows[0] as { id: string }).id
+  await replaceScheduleDays(tx, id, data.scheduleDays)
+  const row = await loadPersonnelRow(tx, id)
+  await recordPersonnelAction({
+    tx,
+    actor,
+    row,
+    actionType: 'create',
+    payload: { ...data },
+    ticketId,
+  })
+  return row
+}
+
+type UpdateValues = {
+  firstName: string
+  lastName: string
+  employeeNumber: string | null | undefined
+  organizationalUnitId: string
+  areaTeam: string
+  position: string
+  buildingNodeId: string
+  baseFloorNodeId: string
+  scheduleStartTime: string
+  scheduleEndTime: string
+  userId: string | null | undefined
+}
+
+function updateValues(
+  row: PersonnelRow,
+  data: PersonnelUpdateInput,
+): UpdateValues {
+  return {
+    firstName: valueOr(data.firstName, row.first_name),
+    lastName: valueOr(data.lastName, row.last_name),
+    employeeNumber: data.employeeNumber,
+    organizationalUnitId: valueOr(
+      data.organizationalUnitId,
+      row.organizational_unit_id,
+    ),
+    areaTeam: valueOr(data.areaTeam, row.area_team),
+    position: valueOr(data.position, row.position),
+    buildingNodeId: valueOr(data.buildingNodeId, row.building_node_id),
+    baseFloorNodeId: valueOr(data.baseFloorNodeId, row.base_floor_node_id),
+    scheduleStartTime: valueOr(data.scheduleStartTime, row.schedule_start_time),
+    scheduleEndTime: valueOr(data.scheduleEndTime, row.schedule_end_time),
+    userId: data.userId,
+  }
+}
+
+async function applyPersonnelUpdate(
+  tx: Executor,
+  id: string,
+  values: UpdateValues,
+): Promise<void> {
+  await tx.execute(sql`
+    update public.personnel
+    set
+      first_name = ${values.firstName},
+      last_name = ${values.lastName},
+      employee_number = ${nullableUpdate(values.employeeNumber, 'employee_number')},
+      organizational_unit_id = ${values.organizationalUnitId},
+      area_team = ${values.areaTeam},
+      position = ${values.position},
+      building_node_id = ${values.buildingNodeId},
+      base_floor_node_id = ${values.baseFloorNodeId},
+      schedule_start_time = ${values.scheduleStartTime}::time,
+      schedule_end_time = ${values.scheduleEndTime}::time,
+      user_id = ${nullableUpdate(values.userId, 'user_id')}
+    where id = ${id}
+  `)
+}
+
+export async function updatePersonnelRecord({
+  tx,
+  actor,
+  id,
+  data,
+  ticketId,
+}: UpdateInput): Promise<PersonnelRow> {
+  const { scope } = await requireScopedPerson(tx, actor, id)
+  const current = await loadPersonnelRow(tx, id)
+  const values = updateValues(current, data)
+  const nextTarget = {
+    organizationalUnitId: values.organizationalUnitId,
+    buildingNodeId: values.buildingNodeId,
+    baseFloorNodeId: values.baseFloorNodeId,
+  }
+  if (!personnelInScope(scope, nextTarget)) {
+    throw new AppError(404, 'not_found', 'Recurso fuera de alcance')
+  }
+  await applyPersonnelUpdate(tx, id, values)
+  if (data.scheduleDays) await replaceScheduleDays(tx, id, data.scheduleDays)
+  const updated = await loadPersonnelRow(tx, id)
+  await recordPersonnelAction({
+    tx,
+    actor,
+    row: updated,
+    actionType: 'modify',
+    payload: { ...data },
+    ticketId,
+  })
+  return updated
+}

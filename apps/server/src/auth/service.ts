@@ -1,8 +1,10 @@
 import { sql } from 'drizzle-orm'
 
+import { recordAudit } from '../audit/record.js'
 import type { AppConfig } from '../config.js'
-import type { Database } from '../db/client.js'
+import type { Database, Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
+import { loadActorById } from './actor.js'
 import type { Actor } from './authorization.js'
 import { assertNotLocked, recordLoginAttempt } from './lockout.js'
 import { hashPassword, verifyPasswordOrDummy } from './password.js'
@@ -31,8 +33,29 @@ export type AuthResult = {
   token: string
 }
 
-function toActor(row: UserRow): Actor {
-  return { id: row.id, email: row.email, fullName: row.full_name }
+async function ensureAdministratorRole(tx: Executor): Promise<string> {
+  const existing = await tx.execute(sql`
+    select id from public.roles where lower(name) = 'administrador' limit 1
+  `)
+  const existingRow = existing.rows[0] as { id: string } | undefined
+  let roleId = existingRow?.id
+  if (!roleId) {
+    const created = await tx.execute(sql`
+      insert into public.roles (name, description)
+      values ('Administrador', 'Acceso total a la instancia')
+      returning id
+    `)
+    const createdRow = created.rows[0] as { id: string } | undefined
+    if (!createdRow)
+      throw new Error('The administrator role could not be created')
+    roleId = createdRow.id
+  }
+  await tx.execute(sql`
+    insert into public.role_capabilities (role_id, capability_code)
+    select ${roleId}, code from public.capabilities
+    on conflict (role_id, capability_code) do nothing
+  `)
+  return roleId
 }
 
 async function setupStatus(db: Database): Promise<SetupStatus> {
@@ -65,25 +88,29 @@ async function setup(
       )
     }
 
+    const roleId = await ensureAdministratorRole(tx)
     const created = await tx.execute(sql`
-      insert into public.users (email, full_name, password_hash)
-      values (${input.email}, ${input.fullName}, ${passwordHash})
+      insert into public.users (email, full_name, password_hash, role_id, has_global_scope)
+      values (${input.email}, ${input.fullName}, ${passwordHash}, ${roleId}, true)
       returning id
     `)
     const row = created.rows[0] as { id: string } | undefined
     if (!row) throw new Error('The first administrator could not be created')
+    await recordAudit(tx, {
+      actorId: row.id,
+      entityType: 'user',
+      entityId: row.id,
+      action: 'created',
+      data: { setup: true },
+    })
     return row.id
   })
 
-  const userResult = await db.execute(sql`
-    select id, email, full_name, password_hash, is_active
-    from public.users where id = ${userId}
-  `)
-  const user = userResult.rows[0] as UserRow | undefined
-  if (!user) throw new Error('The first administrator could not be loaded')
+  const actor = await loadActorById(db, userId)
+  if (!actor) throw new Error('The first administrator could not be loaded')
 
-  const session = await createSession(db, user.id, config)
-  return { actor: toActor(user), token: session.token }
+  const session = await createSession(db, actor.id, config)
+  return { actor, token: session.token }
 }
 
 async function login(
@@ -116,8 +143,10 @@ async function login(
   }
 
   await recordLoginAttempt(db, input.email, ip, true)
+  const actor = await loadActorById(db, user.id)
+  if (!actor) throw new Error('The authenticated account could not be loaded')
   const session = await createSession(db, user.id, config)
-  return { actor: toActor(user), token: session.token }
+  return { actor, token: session.token }
 }
 
 async function logout(db: Database, token: string | undefined): Promise<void> {

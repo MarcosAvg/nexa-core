@@ -48,6 +48,7 @@ export async function prepareTestDatabase(): Promise<TestContext> {
   const app = await buildApp({
     config,
     auth,
+    db,
     readiness: async () => {
       await db.execute(sql`select 1`)
     },

@@ -21,6 +21,7 @@ const environmentSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535).default(3100),
   DATABASE_URL: postgresUrl,
   STATIC_DIR: z.string().min(1).optional(),
+  FILES_DIR: z.string().min(1).default('data/files'),
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),

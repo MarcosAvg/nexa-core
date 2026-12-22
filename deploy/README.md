@@ -50,10 +50,13 @@ cuenta administradora inicial. Esa ruta se cierra automáticamente después del 
 
 ## 5. Respaldos
 
-La base vive en el volumen `nexa_db_data`. Un respaldo mínimo:
+La base vive en el volumen `nexa_db_data` y las responsivas/adjuntos en `nexa_files_data`. Un
+respaldo mínimo:
 
 ```bash
 docker compose exec -T db pg_dump -U nexa_owner -d nexa -Fc > nexa-$(date +%F).dump
+docker run --rm -v nexa_nexa_files_data:/data -v "$PWD":/backup alpine \
+  tar czf /backup/nexa-files-$(date +%F).tar.gz -C /data .
 ```
 
 Guarda también `.env` en un lugar seguro fuera del repositorio. Prueba periódicamente la

@@ -31,6 +31,7 @@ RUN npm install --global pnpm@12.8.1
 
 WORKDIR /app
 RUN chown node:node /app
+RUN mkdir -p /app/data/files && chown -R node:node /app/data
 
 COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY --chown=node:node apps/server/package.json ./apps/server/package.json

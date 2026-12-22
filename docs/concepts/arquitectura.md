@@ -36,8 +36,10 @@ React Hook Form y Zod. La lógica propia mantiene los límites de las
 7. Los límites de intentos de acceso se aplican por cuenta e IP.
 
 El modelo de roles, capacidades y alcance está definido en
-[permisos](../reference/permisos.md). La base ya incluye el esquema de dominio en las
-migraciones `0003`–`0011`; los servicios, rutas y pantallas de dominio todavía no existen.
+[permisos](../reference/permisos.md). La base incluye el esquema de dominio (`0003`–`0012`) y
+el servidor ya expone los módulos de dominio (autorización, estructura, personal, medios,
+responsivas, tiquetes, notificaciones y auditoría); las pantallas de dominio todavía no
+existen.
 
 ## Persistencia y migraciones
 
@@ -51,10 +53,9 @@ bajo advisory lock; los SQL ya integrados no se editan. El runner verifica hashe
 
 ## Tiempo real y archivos
 
-SSE y almacenamiento privado en volumen están previstos en la arquitectura, pero **no
-implementados** en esta base. El dominio ya define responsivas y adjuntos de tiquetes que usarán
-el volumen privado cuando se implementen. La operación offline queda fuera por ahora; no agregues
-infraestructura de sincronización offline sin una decisión aprobada.
+El almacenamiento privado en volumen está implementado para responsivas y adjuntos de tiquetes
+(`FILES_DIR`); SSE sigue previsto pero **no implementado**. La operación offline queda fuera por
+ahora; no agregues infraestructura de sincronización offline sin una decisión aprobada.
 
 ## Pruebas
 

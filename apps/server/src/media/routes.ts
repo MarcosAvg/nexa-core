@@ -1,0 +1,147 @@
+import type { FastifyInstance } from 'fastify'
+
+import { requireActor } from '../authorization/guards.js'
+import type { AuthService } from '../auth/service.js'
+import type { AppConfig } from '../config.js'
+import type { Database } from '../db/client.js'
+import { uuidParamSchema } from '../http/pagination.js'
+import {
+  assignMedia,
+  retireAssignment,
+  retireMedia,
+  returnAssignment,
+} from './assignments.js'
+import {
+  createMedia,
+  getMedia,
+  replaceMediaPermissions,
+  updateMedia,
+} from './inventory.js'
+import { listMedia } from './list.js'
+import {
+  assignSchema,
+  mediaCreateSchema,
+  mediaListQuerySchema,
+  mediaPermissionsSchema,
+  mediaTypeCreateSchema,
+  mediaTypeUpdateSchema,
+  mediaUpdateSchema,
+} from './schemas.js'
+import {
+  createMediaType,
+  deleteMediaType,
+  listMediaTypes,
+  updateMediaType,
+} from './types.js'
+
+type RouteDeps = {
+  db: Database
+  auth: AuthService
+  config: AppConfig
+}
+
+async function registerMediaTypeRoutes(app: FastifyInstance, deps: RouteDeps) {
+  const { db, auth, config } = deps
+
+  app.get('/api/media-types', async (request) => {
+    await requireActor(auth, request, config, 'catalogs.view')
+    return { items: await listMediaTypes(db) }
+  })
+
+  app.post('/api/media-types', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    const input = mediaTypeCreateSchema.parse(request.body)
+    return reply.status(201).send(await createMediaType(db, actor, input))
+  })
+
+  app.patch('/api/media-types/:id', async (request) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    const input = mediaTypeUpdateSchema.parse(request.body)
+    return updateMediaType(db, actor, id, input)
+  })
+
+  app.delete('/api/media-types/:id', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    await deleteMediaType(db, actor, id)
+    return reply.status(204).send()
+  })
+}
+
+async function registerMediaInventoryRoutes(
+  app: FastifyInstance,
+  deps: RouteDeps,
+) {
+  const { db, auth, config } = deps
+
+  app.get('/api/access-media', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.view')
+    const query = mediaListQuerySchema.parse(request.query)
+    return listMedia(db, actor, query)
+  })
+
+  app.get('/api/access-media/:id', async (request) => {
+    await requireActor(auth, request, config, 'media.view')
+    const { id } = uuidParamSchema.parse(request.params)
+    return getMedia(db, id)
+  })
+
+  app.post('/api/access-media', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const input = mediaCreateSchema.parse(request.body)
+    return reply.status(201).send(await createMedia(db, actor, input))
+  })
+
+  app.patch('/api/access-media/:id', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    const input = mediaUpdateSchema.parse(request.body)
+    return updateMedia(db, actor, id, input)
+  })
+
+  app.put('/api/access-media/:id/permissions', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    const { permissionNodeIds } = mediaPermissionsSchema.parse(request.body)
+    return replaceMediaPermissions(db, actor, id, permissionNodeIds)
+  })
+
+  app.post('/api/access-media/:id/retire', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    return retireMedia(db, actor, id)
+  })
+}
+
+async function registerAssignmentRoutes(app: FastifyInstance, deps: RouteDeps) {
+  const { db, auth, config } = deps
+
+  app.post('/api/access-media/:id/assignments', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    const { personId } = assignSchema.parse(request.body)
+    return reply.status(201).send(await assignMedia(db, actor, id, personId))
+  })
+
+  app.post('/api/assignments/:id/return', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    return returnAssignment(db, actor, id)
+  })
+
+  app.post('/api/assignments/:id/retire', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    return retireAssignment(db, actor, id)
+  })
+}
+
+export async function registerMediaRoutes(
+  app: FastifyInstance,
+  deps: RouteDeps,
+): Promise<void> {
+  await registerMediaTypeRoutes(app, deps)
+  await registerMediaInventoryRoutes(app, deps)
+  await registerAssignmentRoutes(app, deps)
+}

@@ -5,19 +5,30 @@ import Fastify, {
   type FastifyServerOptions,
 } from 'fastify'
 
+import { registerAuditRoutes } from './audit/routes.js'
 import { registerAuthRoutes } from './auth/routes.js'
 import type { AuthService } from './auth/service.js'
+import { registerAuthorizationRoutes } from './authorization/routes.js'
 import type { AppConfig } from './config.js'
+import type { Database } from './db/client.js'
+import { registerDocumentRoutes } from './documents/routes.js'
+import { FileStore } from './files/store.js'
 import { errorHandler, registerNotFoundHandler } from './http/errors.js'
 import { registerHealthRoutes, type ReadinessProbe } from './http/health.js'
 import { registerOriginGuard } from './http/origin.js'
 import { registerSecurity } from './http/security.js'
 import { registerStatic } from './http/static.js'
+import { registerMediaRoutes } from './media/routes.js'
+import { registerNotificationRoutes } from './notifications/routes.js'
+import { registerPersonnelRoutes } from './personnel/routes.js'
+import { registerStructureRoutes } from './structure/routes.js'
+import { registerTicketRoutes } from './tickets/routes.js'
 
 export type BuildAppOptions = {
   config: AppConfig
   readiness: ReadinessProbe
   auth: AuthService
+  db: Database
   logger?: FastifyServerOptions['logger']
 }
 
@@ -41,8 +52,11 @@ export async function buildApp({
   config,
   readiness,
   auth,
+  db,
   logger,
 }: BuildAppOptions): Promise<FastifyInstance> {
+  const files = new FileStore(config.FILES_DIR)
+  const routeDeps = { db, auth, config }
   const app = Fastify({
     logger: logger ?? buildLogger(config),
     bodyLimit: config.BODY_LIMIT_BYTES,
@@ -60,6 +74,14 @@ export async function buildApp({
   registerOriginGuard(app)
   registerHealthRoutes(app, readiness, config.HEALTH_TIMEOUT_MS)
   await registerAuthRoutes(app, auth, config)
+  await registerAuthorizationRoutes(app, routeDeps)
+  await registerStructureRoutes(app, routeDeps)
+  await registerPersonnelRoutes(app, routeDeps)
+  await registerMediaRoutes(app, routeDeps)
+  await registerDocumentRoutes(app, { ...routeDeps, files })
+  await registerTicketRoutes(app, { ...routeDeps, files })
+  await registerNotificationRoutes(app, routeDeps)
+  await registerAuditRoutes(app, routeDeps)
 
   if (config.STATIC_DIR) {
     await registerStatic(app, config.STATIC_DIR)

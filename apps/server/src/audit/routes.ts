@@ -1,0 +1,45 @@
+import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
+
+import { requireActor } from '../authorization/guards.js'
+import type { AuthService } from '../auth/service.js'
+import type { AppConfig } from '../config.js'
+import type { Database } from '../db/client.js'
+import { paginationSchema } from '../http/pagination.js'
+import { listAuditEvents, purgeAuditEvents } from './service.js'
+
+type RouteDeps = {
+  db: Database
+  auth: AuthService
+  config: AppConfig
+}
+
+const isoDate = z
+  .string()
+  .refine((value) => !Number.isNaN(Date.parse(value)), 'Fecha inválida')
+
+const auditQuerySchema = paginationSchema.extend({
+  entityType: z.string().trim().min(1).max(120).optional(),
+  entityId: z.string().trim().min(1).max(120).optional(),
+  actorId: z.string().uuid().optional(),
+  from: isoDate.optional(),
+  to: isoDate.optional(),
+})
+
+const purgeSchema = z.object({ cutoffAt: isoDate })
+
+export async function registerAuditRoutes(
+  app: FastifyInstance,
+  { db, auth, config }: RouteDeps,
+): Promise<void> {
+  app.get('/api/audit-events', async (request) => {
+    await requireActor(auth, request, config, 'audit.view')
+    return listAuditEvents(db, auditQuerySchema.parse(request.query))
+  })
+
+  app.post('/api/audit-events/purge', async (request) => {
+    const actor = await requireActor(auth, request, config, 'audit.purge')
+    const { cutoffAt } = purgeSchema.parse(request.body)
+    return purgeAuditEvents(db, actor.id, cutoffAt)
+  })
+}

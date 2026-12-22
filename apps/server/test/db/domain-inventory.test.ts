@@ -57,14 +57,24 @@ it('exige destino individual y motivos en los tiquetes', async () => {
 
   await expect(
     insertTicket(owner, { requesterId, type: 'creation' }),
-  ).rejects.toThrow(/single_target/)
+  ).resolves.toBeTruthy()
+  await expect(
+    insertTicket(owner, {
+      requesterId,
+      type: 'creation',
+      targetPersonId: base.personId,
+    }),
+  ).rejects.toThrow(/tickets_target_check/)
+  await expect(
+    insertTicket(owner, { requesterId, type: 'modification' }),
+  ).rejects.toThrow(/tickets_target_check/)
   await expect(
     insertTicket(owner, {
       requesterId,
       targetPersonId: base.personId,
       targetMediaId: base.mediaId,
     }),
-  ).rejects.toThrow(/single_target/)
+  ).rejects.toThrow(/tickets_target_check/)
   await expect(
     insertTicket(owner, {
       requesterId,

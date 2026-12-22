@@ -187,6 +187,13 @@ type TicketInput = {
   rejectionReason?: string | null
 }
 
+function defaultTicketType(input: TicketInput): string {
+  if (input.type) return input.type
+  if (input.targetPersonId) return 'modification'
+  if (input.targetMediaId) return 'failure_report'
+  return 'creation'
+}
+
 export async function insertTicket(
   client: Client,
   input: TicketInput,
@@ -198,7 +205,7 @@ export async function insertTicket(
      ) values ($1, $2, $3, $4, $5, $6, $7, $8)
      returning id`,
     [
-      input.type ?? 'creation',
+      defaultTicketType(input),
       input.status ?? 'open',
       input.requesterId,
       input.targetPersonId ?? null,

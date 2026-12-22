@@ -20,6 +20,10 @@ type SessionRow = {
   user_id: string
   email: string
   full_name: string
+  role_id: string | null
+  role_name: string | null
+  capabilities: string[] | null
+  has_global_scope: boolean
   needs_touch: boolean
 }
 
@@ -56,10 +60,19 @@ export async function resolveSession(
       u.id as user_id,
       u.email,
       u.full_name,
+      r.id as role_id,
+      r.name as role_name,
+      coalesce((
+        select array_agg(rc.capability_code order by rc.capability_code)
+        from public.role_capabilities rc
+        where rc.role_id = r.id
+      ), '{}') as capabilities,
+      u.has_global_scope,
       s.last_seen_at < now() - ${config.SESSION_TOUCH_INTERVAL_SECONDS}
         * interval '1 second' as needs_touch
     from public.sessions s
     join public.users u on u.id = s.user_id
+    left join public.roles r on r.id = u.role_id and r.is_active
     where s.token_hash = ${tokenHash}
       and s.revoked_at is null
       and s.expires_at > now()
@@ -85,6 +98,10 @@ export async function resolveSession(
       id: row.user_id,
       email: row.email,
       fullName: row.full_name,
+      roleId: row.role_id,
+      roleName: row.role_name,
+      capabilities: row.capabilities ?? [],
+      hasGlobalScope: row.has_global_scope,
     },
   }
 }

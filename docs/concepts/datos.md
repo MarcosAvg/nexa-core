@@ -1,8 +1,8 @@
 # Datos
 
-> **Estado:** esquema de dominio implementado en `apps/server/db/migrations/` (`0003`–`0011`);
-> los servicios, rutas y pantallas de dominio están pendientes. No existe migración de datos
-> desde la aplicación anterior.
+> **Estado:** esquema de dominio (`0003`–`0012`) y capa de servidor (servicios y rutas de
+> dominio) implementados; las pantallas de dominio están pendientes. No existe migración de
+> datos desde la aplicación anterior.
 
 ## Principios
 
@@ -24,8 +24,10 @@
 ### Plataforma (existente)
 
 - `public.users`: cuentas locales (`id uuid`, `email` único, `full_name`, `password_hash`,
-  `is_active`, `role_id`, `created_at`, `updated_at`). `role_id` es nullable solo para
-  bootstrap/transición; el servidor asigna un rol al crear cuentas. Una cuenta tiene un rol.
+  `is_active`, `role_id`, `has_global_scope`, `created_at`, `updated_at`). `role_id` es
+  nullable solo para bootstrap/transición; el servidor asigna un rol al crear cuentas y el
+  primer administrador recibe el rol `Administrador` con todas las capacidades y alcance
+  global. Una cuenta tiene un rol.
 - `public.sessions`: sesiones opacas (`id`, `user_id`, `token_hash` único, `created_at`,
   `last_seen_at`, `expires_at`, `revoked_at`).
 - `public.login_attempts`: intentos de acceso para límites y auditoría básica.
@@ -96,8 +98,10 @@
 
 - `tickets`: `type` inmutable (`creation` | `modification` | `termination` | `block` |
   `failure_report` | `replacement`), `status` (`open` | `in_progress` | `paused` | `resolved` |
-  `rejected` | `cancelled`), solicitante, un solo destino (persona o medio) y motivos/resultado.
-  Checks exigen motivo al pausar/rechazar, resultado al resolver y exactamente un destino.
+  `rejected` | `cancelled`), solicitante, un solo destino (persona o medio), `request_data`
+  jsonb y motivos/resultado. Un tiquete de alta no tiene destino existente y guarda los datos
+  de la persona en `request_data`; los demás exigen exactamente una persona o un medio. Checks
+  exigen motivo al pausar/rechazar y resultado al resolver.
 - `ticket_comments` y `ticket_attachments` (solo agregar para `nexa_app`); los adjuntos guardan
   ruta relativa, tipo MIME y tamaño.
 - `inventory_actions`: acciones concretas (`action_type`, `ticket_id` opcional, actor, un solo
@@ -110,13 +114,16 @@
   `nexa_app` puede insertar, consultar y marcar como leídas, no borrar.
 - `audit_events` (solo agregar): actor, entidad, acción, datos (jsonb), referencias opcionales a
   tiquete y acción de inventario, fecha. `nexa_app` solo tiene SELECT e INSERT; la purga por
-  periodo se implementará como acción administrativa explícita en una migración posterior.
+  periodo usa la función `security definer` `purge_audit_events` (`0012`) previa comprobación
+  de la capacidad `audit.purge` y registra su propio evento.
 
 ## Migraciones
 
 - `0001`–`0002`: plataforma y grants iniciales.
 - `0003`–`0011`: dominio, con sus grants en cada migración. Las pruebas de integración cubren
   restricciones, triggers y permisos positivos/negativos del rol `nexa_app`.
+- `0012`: alcance global en cuentas, datos de solicitud en tiquetes y función de purga de
+  auditoría.
 
 ## Invariantes
 

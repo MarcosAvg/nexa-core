@@ -39,6 +39,7 @@ describe('salud del servicio', () => {
     const app = await buildApp({
       config,
       auth: createAuthService({ db, config }),
+      db,
       readiness: async () => {
         throw new Error('database down')
       },

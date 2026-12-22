@@ -22,30 +22,27 @@ implementarse.
   rango diario con días seleccionados.
 - Si el número de empleado debe ser único (hoy es opcional y no único) y si el folio de medio
   debe ser obligatorio para ciertos tipos.
-- Límites y validación de archivos adjuntos y responsivas (tamaño máximo, tipos permitidos,
-  resguardo en respaldo del volumen).
+- Límites y validación de archivos adjuntos y responsivas: las cargas viajan como JSON en
+  base64 sujetas al `BODY_LIMIT_BYTES` global (1 MiB por defecto); no hay límites por tipo MIME
+  ni antivirus. Evaluar multipart/streaming si se requieren archivos mayores.
 - Administración y versionado detallado de plantillas de responsiva (el esquema guarda versión
   y snapshot legal).
 - Entrega de notificaciones en tiempo real (SSE) frente a consulta periódica; las
   notificaciones internas ya están definidas como evento, pero SSE no está implementado.
 - Reglas finas de transición de tiquetes (quién puede pausar, rechazar o cancelar en cada
   estado) y formato de los comentarios/respuestas.
-- Política detallada de purga de auditoría (periodo, confirmación y alcance); el rol de
-  aplicación no tiene DELETE sobre la bitácora y falta la función/acción administrativa.
-- Asignación del rol administrador inicial al crear la primera cuenta (el esquema ya tiene
-  `users.role_id`; el servidor actual aún no lo asigna).
+- Política detallada de purga de auditoría (periodo, confirmación y alcance); la función
+  administrativa ya existe y queda registrada, pero falta definir la política de operación.
 
-## Límites técnicos del esqueleto actual
+## Límites técnicos actuales
 
-- El esquema de dominio existe en migraciones `0003`–`0011`, pero no hay servicios, rutas ni
-  pantallas funcionales de negocio.
-- Sin enforcement de roles/permisos en el servidor todavía: solo existe la primera cuenta
-  administradora y el esquema de autorización.
-- Sin SSE, adjuntos operativos, almacenamiento de archivos, reportes, importaciones ni QR.
+- El esquema de dominio y la API de servidor existen; las pantallas de dominio del frontend
+  están pendientes.
+- Sin SSE ni notificaciones en tiempo real; las notificaciones se consultan por API.
+- Sin reportes, exportaciones, importaciones ni QR.
 - Sin sincronización offline; solo shell PWA.
 - Sin recuperación de contraseña por correo ni envío de correos.
 - Sin verificación de correo electrónico.
-- El rol de aplicación tiene permisos limitados en el esquema de dominio (bitácora y documentos
-  firmados solo INSERT/SELECT, sin DELETE en varias tablas); falta implementar las acciones del
-  servidor que los usan y la función de purga de auditoría.
+- La purga de auditoría usa una función `security definer`; el rol de aplicación no tiene
+  DELETE sobre la bitácora y conserva permisos limitados en tablas de solo agregar.
 - Registro de intentos de acceso básico; no hay bloqueo de cuenta configurable todavía.
