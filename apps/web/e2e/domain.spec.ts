@@ -148,4 +148,11 @@ test('@smoke tiquetes, notificaciones y auditoría', async ({ page }) => {
   await page.goto('/notificaciones')
   await page.getByRole('button', { name: 'Marcar todas como leídas' }).click()
   await expect(page.getByLabel(/notificaciones no leídas/)).toHaveCount(0)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/personal')
+  await expect(page.getByText('Ana E2E').first()).toBeVisible()
+  await page.getByRole('button', { name: /^Filtros/ }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('button', { name: 'Cerrar' }).click()
 })

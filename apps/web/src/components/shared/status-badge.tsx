@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react'
 
 import { Badge } from '@/components/ui/badge'
+import type { StatusTone } from '@/lib/status-tone'
 import { cn } from '@/lib/utils'
-
-export type StatusTone =
-  'neutral' | 'info' | 'success' | 'warning' | 'destructive'
 
 const toneClasses: Record<StatusTone, string> = {
   neutral: 'bg-muted text-foreground/80',
