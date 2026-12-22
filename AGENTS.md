@@ -15,10 +15,9 @@ la autoridad es la [especificación](docs/concepts/negocio.md), el vocabulario e
   verdad obligatoria.
 - Infraestructura prevista: PostgreSQL 17 autoalojado y un único servidor Fastify. La web habla
   solo con `/api` del mismo origen; el modelo de datos es Postgres estándar.
-- **Estado:** esqueleto técnico con reglas, flujos, esquema SQL y API de servidor de dominio
-  implementados; faltan las pantallas de dominio. No inventes reglas fuera de la
-  documentación aprobada: si algo no está documentado, pregunta o regístralo en
-  [limitaciones](docs/reference/limitaciones.md).
+- **Estado:** reglas, flujos, esquema SQL, API de servidor y pantallas de dominio
+  implementados. No inventes reglas fuera de la documentación aprobada: si algo no está
+  documentado, pregunta o regístralo en [limitaciones](docs/reference/limitaciones.md).
 
 ## 2. Modo de trabajo
 

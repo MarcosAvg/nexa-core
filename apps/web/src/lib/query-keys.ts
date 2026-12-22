@@ -42,3 +42,13 @@ export const ticketsKeys = {
   list: (key: string) => ['tickets', 'list', key] as const,
   detail: (id: string) => ['tickets', 'detail', id] as const,
 }
+
+export const notificationsKeys = {
+  root: ['notifications'] as const,
+  list: (key: string) => ['notifications', 'list', key] as const,
+}
+
+export const auditKeys = {
+  root: ['audit'] as const,
+  list: (key: string) => ['audit', 'list', key] as const,
+}

@@ -1,18 +1,26 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { ModulePlaceholder } from '@/components/shared/module-placeholder'
+import { AuditPage, auditSearchSchema } from '@/features/audit'
 import { RequireCapability } from '@/features/auth'
 
 export const Route = createFileRoute('/_authenticated/auditoria/')({
-  component: AuditoriaPage,
+  validateSearch: (search) => auditSearchSchema.parse(search),
+  component: AuditoriaRoute,
 })
 
-function AuditoriaPage() {
+function AuditoriaRoute() {
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
   return (
     <RequireCapability capability="audit.view">
-      <ModulePlaceholder
-        title="Auditoría"
-        description="Historial inmutable de cambios y movimientos de la instancia."
+      <AuditPage
+        query={search}
+        onUpdate={(patch) => {
+          void navigate({
+            search: (prev) => ({ ...prev, ...patch }),
+            replace: true,
+          })
+        }}
       />
     </RequireCapability>
   )

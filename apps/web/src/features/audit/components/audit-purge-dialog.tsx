@@ -1,0 +1,58 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { toast } from 'sonner'
+
+import { ErrorAlert } from '@/components/shared/error-alert'
+import { Modal } from '@/components/shared/modal'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { auditKeys } from '@/lib/query-keys'
+import { purgeAuditEvents } from '../api/audit-api'
+
+export function AuditPurgeDialog({ onClose }: { onClose: () => void }) {
+  const queryClient = useQueryClient()
+  const [cutoff, setCutoff] = useState('')
+  const mutation = useMutation({
+    mutationFn: () => purgeAuditEvents(new Date(cutoff).toISOString()),
+    onSuccess: async (deletedCount) => {
+      await queryClient.invalidateQueries({ queryKey: auditKeys.root })
+      toast.success(`Se purgaron ${deletedCount} eventos`)
+      onClose()
+    },
+  })
+  return (
+    <Modal open onClose={onClose} title="Purgar auditoría">
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-muted-foreground">
+          Se eliminarán los eventos anteriores a la fecha indicada. La purga
+          queda registrada y no se puede deshacer.
+        </p>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="audit-cutoff" className="text-sm font-medium">
+            Purgar eventos anteriores a
+          </label>
+          <Input
+            id="audit-cutoff"
+            type="datetime-local"
+            value={cutoff}
+            onChange={(event) => setCutoff(event.target.value)}
+          />
+        </div>
+        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={!cutoff || mutation.isPending}
+            onClick={() => mutation.mutate()}
+          >
+            {mutation.isPending ? 'Purgando…' : 'Purgar'}
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  )
+}

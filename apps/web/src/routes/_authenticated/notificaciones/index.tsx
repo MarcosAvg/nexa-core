@@ -1,16 +1,27 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { ModulePlaceholder } from '@/components/shared/module-placeholder'
+import {
+  notificationSearchSchema,
+  NotificationsPage,
+} from '@/features/notifications'
 
 export const Route = createFileRoute('/_authenticated/notificaciones/')({
-  component: NotificacionesPage,
+  validateSearch: (search) => notificationSearchSchema.parse(search),
+  component: NotificacionesRoute,
 })
 
-function NotificacionesPage() {
+function NotificacionesRoute() {
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
   return (
-    <ModulePlaceholder
-      title="Notificaciones"
-      description="Avisos internos de tiquetes, inventario y cambios de cuenta."
+    <NotificationsPage
+      query={search}
+      onUpdate={(patch) => {
+        void navigate({
+          search: (prev) => ({ ...prev, ...patch }),
+          replace: true,
+        })
+      }}
     />
   )
 }

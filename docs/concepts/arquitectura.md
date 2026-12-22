@@ -36,10 +36,9 @@ React Hook Form y Zod. La lógica propia mantiene los límites de las
 7. Los límites de intentos de acceso se aplican por cuenta e IP.
 
 El modelo de roles, capacidades y alcance está definido en
-[permisos](../reference/permisos.md). La base incluye el esquema de dominio (`0003`–`0012`) y
-el servidor ya expone los módulos de dominio (autorización, estructura, personal, medios,
-responsivas, tiquetes, notificaciones y auditoría); las pantallas de dominio todavía no
-existen.
+[permisos](../reference/permisos.md). La base incluye el esquema de dominio (`0003`–`0012`), el
+servidor expone los módulos de dominio (autorización, estructura, personal, medios,
+responsivas, tiquetes, notificaciones y auditoría) y la web consume esos módulos.
 
 ## Persistencia y migraciones
 

@@ -1,7 +1,7 @@
 # Permisos y autorización
 
-> **Estado:** modelo aprobado (roles por capacidades y alcance por usuario). La implementación
-> todavía no existe; el esqueleto solo tiene la cuenta administradora inicial y sesiones.
+> **Estado:** modelo aprobado e implementado en servidor y web (roles por capacidades y alcance
+> por usuario).
 
 ## Criterios
 
@@ -45,11 +45,10 @@
 - **Responsivas y adjuntos:** descarga y registro requieren sesión, capacidad y alcance sobre
   el recurso.
 
-## Estado actual del esqueleto
+## Estado actual
 
-- Existe una cuenta administradora inicial (la primera cuenta creada); todavía no hay un modelo
-  de roles ni permisos granulares.
-- Cualquier cuenta activa puede consultar su propia sesión y cerrarla; las rutas protegidas
-  exigen sesión válida.
-- El catálogo de capacidades se definirá junto con cada incremento de
-  [negocio](../concepts/negocio.md).
+- Roles, capacidades, alcance por usuario y protección del último administrador implementados.
+- La primera cuenta administradora se crea al iniciar una instancia sin cuentas; el alta
+  posterior queda cerrada.
+- Las rutas y acciones del servidor comprueban sesión, capacidad y alcance; la web orienta con
+  la misma navegación por capacidades.

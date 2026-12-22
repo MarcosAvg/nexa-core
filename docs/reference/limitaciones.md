@@ -36,8 +36,7 @@ implementarse.
 
 ## Límites técnicos actuales
 
-- El esquema de dominio y la API de servidor existen; las pantallas de dominio del frontend
-  están pendientes.
+- El esquema de dominio, la API de servidor y las pantallas de dominio del frontend existen.
 - Sin SSE ni notificaciones en tiempo real; las notificaciones se consultan por API.
 - Sin reportes, exportaciones, importaciones ni QR.
 - Sin sincronización offline; solo shell PWA.

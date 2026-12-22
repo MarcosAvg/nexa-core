@@ -1,8 +1,8 @@
 # Negocio
 
-> **Estado:** reglas y flujos aprobados en la definición de dominio. El esquema SQL y la API
-> de servidor están implementados; la interfaz de dominio está pendiente. Cualquier cambio de
-> regla se registra aquí y, si es estructural, en un ADR antes de escribir código.
+> **Estado:** reglas y flujos aprobados en la definición de dominio. El esquema SQL, la API de
+> servidor y las pantallas de dominio están implementados. Cualquier cambio de regla se
+> registra aquí y, si es estructural, en un ADR antes de escribir código.
 
 ## 1. Propósito
 

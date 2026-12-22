@@ -1,8 +1,8 @@
 # Datos
 
-> **Estado:** esquema de dominio (`0003`–`0012`) y capa de servidor (servicios y rutas de
-> dominio) implementados; las pantallas de dominio están pendientes. No existe migración de
-> datos desde la aplicación anterior.
+> **Estado:** esquema de dominio (`0003`–`0012`), capa de servidor (servicios y rutas de
+> dominio) y pantallas de dominio implementados. No existe migración de datos desde la
+> aplicación anterior.
 
 ## Principios
 

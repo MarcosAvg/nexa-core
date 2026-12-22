@@ -4,10 +4,9 @@ Plataforma self-hosted para la **gestión general de accesos, personal operativo
 acceso, solicitudes internas, auditoría y reportes**. Multiusuario, con roles y alcances, PWA y
 open source.
 
-> **Estado:** esqueleto técnico con dominio definido, esquema SQL y API de servidor
-> implementados; faltan las pantallas de dominio. Consulta
+> **Estado:** esquema SQL, API de servidor y pantallas de dominio implementados. Consulta
 > [`docs/concepts/negocio.md`](docs/concepts/negocio.md) y
-> [`docs/reference/limitaciones.md`](docs/reference/limitaciones.md).
+> [`docs/reference/limitaciones.md`](docs/reference/limitaciones.md) para los límites vigentes.
 
 ## Stack
 
