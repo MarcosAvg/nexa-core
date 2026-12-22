@@ -70,6 +70,34 @@ function listConditions(
   return sql.join(conditions, sql` and `)
 }
 
+export async function findMediaByIdentifier(
+  db: Database,
+  actor: Actor,
+  input: { identifier: string; mediaTypeId?: string },
+): Promise<MediaDto | null> {
+  const scope = await loadScope(db, actor)
+  const conditions: SQL[] = [sql`m.identifier = ${input.identifier}`]
+  if (input.mediaTypeId) {
+    conditions.push(sql`m.media_type_id = ${input.mediaTypeId}`)
+  }
+  if (!scope.hasGlobalScope) {
+    conditions.push(sql`
+      exists (
+        select 1 from public.media_type_buildings sp
+        where sp.media_type_id = m.media_type_id
+          and ${locationScopeCondition(scope, sql`sp.building_id`)}
+      )
+    `)
+  }
+  const rows = await db.execute(sql`
+    ${MEDIA_SELECT}
+    where ${sql.join(conditions, sql` and `)}
+    limit 1
+  `)
+  const row = rows.rows[0] as MediaRow | undefined
+  return row ? toMediaDto(row) : null
+}
+
 export async function listMedia(
   db: Database,
   actor: Actor,

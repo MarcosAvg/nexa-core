@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -10,12 +11,27 @@ import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { fetchPersonnel, personnelSearchSchema } from '@/features/personnel'
+import {
+  fetchLocationNodes,
+  fetchOrganizationalUnits,
+} from '@/features/structure'
+import { structureKeys } from '@/lib/query-keys'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { assignMedia } from '../api/media-api'
 
 type PersonOption = {
   id: string
-  label: string
+  name: string
+  meta: string
+}
+
+type RawPerson = {
+  id: string
+  firstName: string
+  lastName: string
+  employeeNumber: string | null
+  organizationalUnitId: string
+  buildingId: string
 }
 
 function PersonOptionsList({
@@ -43,17 +59,22 @@ function PersonOptionsList({
     )
   }
   return (
-    <div className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
+    <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto pr-1">
       {items.map((person) => (
         <Button
           key={person.id}
           type="button"
-          variant={value === person.id ? 'default' : 'outline'}
+          variant="outline"
           aria-pressed={value === person.id}
-          className="min-h-11 justify-start"
+          className="h-auto min-h-12 w-full flex-col items-start justify-center gap-0.5 rounded-lg px-3 py-2 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5"
           onClick={() => onChange(person)}
         >
-          {person.label}
+          <span className="text-sm font-semibold">{person.name}</span>
+          {person.meta ? (
+            <span className="text-xs font-normal text-muted-foreground">
+              {person.meta}
+            </span>
+          ) : null}
         </Button>
       ))}
     </div>
@@ -69,16 +90,47 @@ async function fetchActivePersonPage(search: string, page: number) {
     }),
   )
   return {
-    items: data.items.map((person) => ({
+    items: data.items.map((person): RawPerson => ({
       id: person.id,
-      label: `${person.firstName} ${person.lastName}${
-        person.employeeNumber ? ` · ${person.employeeNumber}` : ''
-      }`,
+      firstName: person.firstName,
+      lastName: person.lastName,
+      employeeNumber: person.employeeNumber,
+      organizationalUnitId: person.organizationalUnitId,
+      buildingId: person.buildingId,
     })),
     total: data.total,
     page: data.page,
     pageSize: data.pageSize,
   }
+}
+
+function personOptions(
+  people: RawPerson[],
+  units: Array<{ id: string; name: string }>,
+  nodes: Array<{ id: string; name: string }>,
+): PersonOption[] {
+  const unitNames = new Map(units.map((unit) => [unit.id, unit.name]))
+  const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
+  return people.map((person) => ({
+    id: person.id,
+    name: `${person.firstName} ${person.lastName}`,
+    meta: [
+      person.employeeNumber,
+      unitNames.get(person.organizationalUnitId),
+      nodeNames.get(person.buildingId),
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  }))
+}
+
+function SelectedPerson({ person }: { person: PersonOption | null }) {
+  if (!person) return null
+  return (
+    <p className="rounded-lg border bg-muted/40 p-2.5 text-xs">
+      Seleccionada: <strong>{person.name}</strong>
+    </p>
+  )
 }
 
 function PersonSearchInput({
@@ -89,13 +141,20 @@ function PersonSearchInput({
   onChange: (value: string) => void
 }) {
   return (
-    <Input
-      type="search"
-      aria-label="Buscar persona activa"
-      placeholder="Buscar nombre, apellido o empleado…"
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-    />
+    <div className="relative">
+      <Search
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+      />
+      <Input
+        type="search"
+        aria-label="Buscar persona activa"
+        placeholder="Buscar nombre, apellido o empleado…"
+        value={value}
+        className="pl-9"
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
   )
 }
 
@@ -116,7 +175,20 @@ function PersonPicker({
     queryFn: () => fetchActivePersonPage(debouncedSearch, page),
     enabled,
   })
+  const units = useQuery({
+    queryKey: structureKeys.organizationalUnits,
+    queryFn: fetchOrganizationalUnits,
+  })
+  const nodes = useQuery({
+    queryKey: structureKeys.locationNodes,
+    queryFn: fetchLocationNodes,
+  })
   const data = query.data
+  const items = personOptions(
+    data?.items ?? [],
+    units.data ?? [],
+    nodes.data ?? [],
+  )
   return (
     <FormSection title="Persona">
       <PersonSearchInput
@@ -127,12 +199,13 @@ function PersonPicker({
         }}
       />
       <PersonOptionsList
-        items={data?.items ?? []}
+        items={items}
         isLoading={query.isFetching}
         error={query.error}
         value={value?.id ?? ''}
         onChange={onChange}
       />
+      <SelectedPerson person={value} />
       {data ? (
         <PaginationControls
           page={data.page}
@@ -199,22 +272,16 @@ export function AssignDialog({
     },
   })
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Asignar medio"
-      footer={
+    <Modal open={open} onClose={onClose} title="Asignar medio">
+      <div className="flex flex-col gap-4">
+        <PersonPicker enabled={open} value={selected} onChange={setSelected} />
+        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
         <AssignFooter
           disabled={!selected}
           pending={mutation.isPending}
           onCancel={onClose}
           onConfirm={() => mutation.mutate()}
         />
-      }
-    >
-      <div className="flex flex-col gap-4">
-        <PersonPicker enabled={open} value={selected} onChange={setSelected} />
-        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
       </div>
     </Modal>
   )

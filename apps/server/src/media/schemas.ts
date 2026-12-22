@@ -51,6 +51,15 @@ export const mediaListQuerySchema = paginationSchema.extend({
   organizationalUnitId: z.string().uuid().optional(),
 })
 
+export const mediaLookupQuerySchema = z.object({
+  identifier: z.string().trim().min(1).max(200),
+  mediaTypeId: z.string().uuid().optional(),
+})
+
+export const mediaCreateAndAssignSchema = mediaCreateSchema.extend({
+  personId: z.string().uuid(),
+})
+
 export const assignSchema = z.object({ personId: z.string().uuid() })
 
 export type MediaTypeCreateInput = z.infer<typeof mediaTypeCreateSchema>

@@ -109,7 +109,7 @@ type MediaTypeData = {
   requiresIdentifier: boolean
 }
 
-async function requireMediaType(
+export async function requireMediaType(
   db: Executor,
   scope: Scope,
   id: string,
@@ -135,7 +135,7 @@ async function requireMediaType(
   return { buildingIds: buildings, requiresIdentifier: row.requires_identifier }
 }
 
-function validateIdentifier(
+export function validateIdentifier(
   requiresIdentifier: boolean,
   identifier: string | null | undefined,
 ): void {

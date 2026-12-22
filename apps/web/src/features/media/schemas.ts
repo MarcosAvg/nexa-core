@@ -41,6 +41,14 @@ export const mediaPageSchema = z.object({
   pageSize: z.number(),
 })
 
+export const mediaLookupResponseSchema = z.object({
+  media: mediaSchema.nullable(),
+})
+
+export const mediaCreateAndAssignResponseSchema = z.object({
+  media: mediaSchema,
+})
+
 const assignmentHistorySchema = z.object({
   id: z.string(),
   mediaId: z.string(),

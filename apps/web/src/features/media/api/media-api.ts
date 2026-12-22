@@ -1,6 +1,8 @@
 import { apiFetch } from '@/lib/api-client'
 import {
   assignmentHistoryResponseSchema,
+  mediaCreateAndAssignResponseSchema,
+  mediaLookupResponseSchema,
   mediaPageSchema,
   mediaSchema,
   mediaTypeSchema,
@@ -15,6 +17,36 @@ import {
 export async function fetchMediaTypes(): Promise<MediaType[]> {
   const data = await apiFetch<unknown>('/api/media-types')
   return mediaTypesResponseSchema.parse(data).items
+}
+
+export async function fetchAssignableMediaTypes(): Promise<MediaType[]> {
+  const data = await apiFetch<unknown>('/api/access-media/types')
+  return mediaTypesResponseSchema.parse(data).items
+}
+
+export async function lookupMediaByIdentifier(input: {
+  identifier: string
+  mediaTypeId?: string
+}): Promise<Media | null> {
+  const params = new URLSearchParams({ identifier: input.identifier })
+  if (input.mediaTypeId) params.set('mediaTypeId', input.mediaTypeId)
+  const data = await apiFetch<unknown>(
+    `/api/access-media/lookup?${params.toString()}`,
+  )
+  return mediaLookupResponseSchema.parse(data).media
+}
+
+export async function createAndAssignMedia(input: {
+  mediaTypeId: string
+  identifier: string | null
+  notes: string | null
+  personId: string
+}): Promise<Media> {
+  const data = await apiFetch<unknown>('/api/access-media/create-and-assign', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+  return mediaCreateAndAssignResponseSchema.parse(data).media
 }
 
 type DescriptionInput = { description?: string }
@@ -77,6 +109,7 @@ export async function fetchMediaList(query: MediaSearch): Promise<MediaPage> {
 
 export type AvailableMediaOption = {
   id: string
+  identifier: string | null
   label: string
   mediaTypeId: string
   mediaTypeName: string
@@ -92,9 +125,23 @@ export type AvailableMediaPage = {
   pageSize: number
 }
 
+export function toAvailableMediaOption(media: Media): AvailableMediaOption {
+  return {
+    id: media.id,
+    identifier: media.identifier,
+    label: `${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`,
+    mediaTypeId: media.mediaTypeId,
+    mediaTypeName: media.mediaTypeName,
+    typeBuildingIds: media.typeBuildingIds,
+    requiresProgramming: media.requiresProgramming,
+    requiresResponsiva: media.requiresResponsiva,
+  }
+}
+
 export async function fetchAvailableMediaPage(input: {
   search: string
   page: number
+  mediaTypeId?: string
 }): Promise<AvailableMediaPage> {
   const params = new URLSearchParams({
     status: 'available',
@@ -102,18 +149,11 @@ export async function fetchAvailableMediaPage(input: {
     pageSize: '10',
   })
   if (input.search.trim()) params.set('search', input.search.trim())
+  if (input.mediaTypeId) params.set('mediaTypeId', input.mediaTypeId)
   const data = await apiFetch<unknown>(`/api/access-media?${params.toString()}`)
   const page = mediaPageSchema.parse(data)
   return {
-    items: page.items.map((media) => ({
-      id: media.id,
-      label: `${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`,
-      mediaTypeId: media.mediaTypeId,
-      mediaTypeName: media.mediaTypeName,
-      typeBuildingIds: media.typeBuildingIds,
-      requiresProgramming: media.requiresProgramming,
-      requiresResponsiva: media.requiresResponsiva,
-    })),
+    items: page.items.map(toAvailableMediaOption),
     total: page.total,
     page: page.page,
     pageSize: page.pageSize,

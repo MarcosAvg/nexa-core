@@ -15,14 +15,17 @@ import {
   retireMedia,
   returnAssignment,
 } from './assignments.js'
+import { createAndAssignMedia } from './create-and-assign.js'
 import { listMediaAssignments } from './history.js'
 import { listPersonMedia } from './person-media.js'
 import { createMedia, getMedia, updateMedia } from './inventory.js'
-import { listMedia } from './list.js'
+import { findMediaByIdentifier, listMedia } from './list.js'
 import {
   assignSchema,
+  mediaCreateAndAssignSchema,
   mediaCreateSchema,
   mediaListQuerySchema,
+  mediaLookupQuerySchema,
   mediaTypeCreateSchema,
   mediaTypeUpdateSchema,
   mediaUpdateSchema,
@@ -79,6 +82,24 @@ async function registerMediaInventoryRoutes(
     const actor = await requireActor(auth, request, config, 'media.view')
     const query = mediaListQuerySchema.parse(request.query)
     return listMedia(db, actor, query)
+  })
+
+  app.get('/api/access-media/types', async (request) => {
+    await requireActor(auth, request, config, 'media.view')
+    const items = (await listMediaTypes(db)).filter((type) => type.isActive)
+    return { items }
+  })
+
+  app.get('/api/access-media/lookup', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const query = mediaLookupQuerySchema.parse(request.query)
+    return { media: await findMediaByIdentifier(db, actor, query) }
+  })
+
+  app.post('/api/access-media/create-and-assign', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const input = mediaCreateAndAssignSchema.parse(request.body)
+    return reply.status(201).send(await createAndAssignMedia(db, actor, input))
   })
 
   app.get('/api/access-media/:id', async (request) => {

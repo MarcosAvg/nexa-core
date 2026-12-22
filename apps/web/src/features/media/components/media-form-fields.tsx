@@ -1,7 +1,13 @@
-import type { FieldErrors, UseFormRegister } from 'react-hook-form'
+import {
+  Controller,
+  useWatch,
+  type Control,
+  type FieldErrors,
+  type UseFormRegister,
+} from 'react-hook-form'
 
 import { FormField } from '@/components/shared/form-field'
-import { Select } from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { MediaType } from '../schemas'
 
@@ -11,40 +17,85 @@ export type MediaFormValues = {
   notes: string
 }
 
+export function requirementsLabel(type: MediaType) {
+  const flags = [
+    type.requiresIdentifier ? 'Folio' : null,
+    type.requiresProgramming ? 'Programación' : null,
+    type.requiresResponsiva ? 'Responsiva' : null,
+  ].filter(Boolean)
+  return flags.length > 0 ? flags.join(' · ') : 'Sin requisitos adicionales'
+}
+
+function MediaTypePicker({
+  control,
+  types,
+}: {
+  control: Control<MediaFormValues>
+  types: MediaType[]
+}) {
+  return (
+    <Controller
+      control={control}
+      name="mediaTypeId"
+      render={({ field, fieldState }) => (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-medium">Tipo de medio</legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {types
+              .filter((type) => type.isActive || type.id === field.value)
+              .map((type) => {
+                const selected = field.value === type.id
+                return (
+                  <Button
+                    key={type.id}
+                    type="button"
+                    variant="outline"
+                    aria-pressed={selected}
+                    className="h-auto min-h-16 flex-col items-start justify-center gap-0.5 rounded-xl p-3 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5"
+                    onClick={() => field.onChange(type.id)}
+                  >
+                    <span className="text-sm font-semibold">{type.name}</span>
+                    <span className="text-[11px] font-normal text-muted-foreground">
+                      {requirementsLabel(type)}
+                    </span>
+                  </Button>
+                )
+              })}
+          </div>
+          {fieldState.error ? (
+            <p className="text-xs text-destructive">
+              {fieldState.error.message}
+            </p>
+          ) : null}
+        </fieldset>
+      )}
+    />
+  )
+}
+
 export function MediaBasicFields({
   register,
+  control,
   errors,
   types,
 }: {
   register: UseFormRegister<MediaFormValues>
+  control: Control<MediaFormValues>
   errors: FieldErrors<MediaFormValues>
   types: MediaType[]
 }) {
+  const mediaTypeId = useWatch({ control, name: 'mediaTypeId' })
+  const selectedType = types.find((type) => type.id === mediaTypeId)
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="media-type" className="text-sm font-medium">
-          Tipo de medio
-        </label>
-        <Select id="media-type" {...register('mediaTypeId')}>
-          <option value="">Selecciona un tipo</option>
-          {types
-            .filter((type) => type.isActive)
-            .map((type) => (
-              <option key={type.id} value={type.id}>
-                {type.name}
-              </option>
-            ))}
-        </Select>
-        {errors.mediaTypeId ? (
-          <p className="text-xs text-destructive">
-            {errors.mediaTypeId.message}
-          </p>
-        ) : null}
-      </div>
+      <MediaTypePicker control={control} types={types} />
       <FormField
         id="media-identifier"
-        label="Folio o identificador (opcional)"
+        label={
+          selectedType?.requiresIdentifier
+            ? 'Folio o identificador'
+            : 'Folio o identificador (opcional)'
+        }
         error={errors.identifier?.message}
         {...register('identifier')}
       />
