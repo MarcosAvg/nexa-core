@@ -22,7 +22,7 @@ export function UsersToolbar({
         description="Cuentas locales, rol asignado y alcance de gestión."
         actions={
           canManage ? (
-            <Button type="button" onClick={onNew}>
+            <Button type="button" className="min-h-11" onClick={onNew}>
               <Plus aria-hidden="true" />
               Nueva cuenta
             </Button>

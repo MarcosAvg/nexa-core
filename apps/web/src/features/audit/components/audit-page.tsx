@@ -1,15 +1,22 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { ScrollText } from 'lucide-react'
 import { useState } from 'react'
 
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import { PageHeader } from '@/components/shared/page-header'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
 import { auditKeys } from '@/lib/query-keys'
 import { fetchAuditEvents } from '../api/audit-api'
-import type { AuditSearch } from '../schemas'
-import { AuditFilters } from './audit-filters'
+import type { AuditPage as AuditPageData, AuditSearch } from '../schemas'
+import {
+  AuditFilters,
+  auditHasFilters,
+  emptyAuditFilters,
+} from './audit-filters'
 import { AuditPurgeDialog } from './audit-purge-dialog'
 import { AuditTable } from './audit-table'
 
@@ -26,12 +33,60 @@ function AuditHeader({
       description="Historial inmutable de cambios y movimientos de la instancia."
       actions={
         canPurge ? (
-          <Button type="button" variant="outline" onClick={onPurge}>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={onPurge}
+          >
             Purgar
           </Button>
         ) : undefined
       }
     />
+  )
+}
+
+function AuditResults({
+  data,
+  query,
+  onUpdate,
+}: {
+  data: AuditPageData
+  query: AuditSearch
+  onUpdate: (patch: Partial<AuditSearch>) => void
+}) {
+  if (data.items.length === 0) {
+    return (
+      <EmptyState
+        icon={ScrollText}
+        title="Sin eventos"
+        description="No hay eventos que coincidan con los filtros."
+        action={
+          auditHasFilters(query) ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => onUpdate(emptyAuditFilters)}
+            >
+              Limpiar filtros
+            </Button>
+          ) : undefined
+        }
+      />
+    )
+  }
+  return (
+    <>
+      <AuditTable items={data.items} />
+      <PaginationControls
+        page={query.page}
+        pageSize={data.pageSize}
+        total={data.total}
+        onPageChange={(page) => onUpdate({ page })}
+      />
+    </>
   )
 }
 
@@ -54,28 +109,25 @@ export function AuditPage({
     <>
       <AuditHeader canPurge={canPurge} onPurge={() => setShowPurge(true)} />
       <AuditFilters query={query} onUpdate={onUpdate} />
-      {eventsQuery.error ? <ErrorAlert error={eventsQuery.error} /> : null}
-      {eventsQuery.isLoading ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando auditoría…
-        </p>
+      {eventsQuery.error ? (
+        <ErrorAlert
+          error={eventsQuery.error}
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              onClick={() => void eventsQuery.refetch()}
+            >
+              Reintentar
+            </Button>
+          }
+        />
       ) : null}
+      {eventsQuery.isLoading ? <LoadingList /> : null}
       {data ? (
-        <>
-          {data.items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No hay eventos que coincidan con los filtros.
-            </p>
-          ) : (
-            <AuditTable items={data.items} />
-          )}
-          <PaginationControls
-            page={query.page}
-            pageSize={data.pageSize}
-            total={data.total}
-            onPageChange={(page) => onUpdate({ page })}
-          />
-        </>
+        <AuditResults data={data} query={query} onUpdate={onUpdate} />
       ) : null}
       {showPurge ? (
         <AuditPurgeDialog onClose={() => setShowPurge(false)} />

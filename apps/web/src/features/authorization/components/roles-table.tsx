@@ -1,102 +1,121 @@
 import { Pencil, Trash2 } from 'lucide-react'
 
+import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
+import { StatusBadge } from '@/components/shared/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { Role } from '../schemas'
+import { RolesCards } from './roles-cards'
 
-function RoleRow({
-  role,
-  canManage,
-  onEdit,
-  onDelete,
-}: {
-  role: Role
-  canManage: boolean
-  onEdit: (role: Role) => void
-  onDelete: (role: Role) => void
-}) {
-  return (
-    <tr className="border-t">
-      <td className="px-3 py-2">
-        <p className="font-medium">{role.name}</p>
-        {role.description ? (
-          <p className="text-xs text-muted-foreground">{role.description}</p>
-        ) : null}
-      </td>
-      <td className="px-3 py-2">
-        <Badge variant="secondary">
-          {role.capabilityCodes.length} capacidades
-        </Badge>
-      </td>
-      <td className="px-3 py-2">
-        <Badge variant={role.isActive ? 'default' : 'outline'}>
-          {role.isActive ? 'Activo' : 'Inactivo'}
-        </Badge>
-      </td>
-      {canManage ? (
-        <td className="px-3 py-2">
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onEdit(role)}
-            >
-              <Pencil aria-hidden="true" />
-              Editar
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onDelete(role)}
-            >
-              <Trash2 aria-hidden="true" />
-              Eliminar
-            </Button>
-          </div>
-        </td>
-      ) : null}
-    </tr>
-  )
-}
-
-export function RolesTable({
-  roles,
-  canManage,
-  onEdit,
-  onDelete,
-}: {
+type RolesTableProps = {
   roles: Role[]
   canManage: boolean
   onEdit: (role: Role) => void
   onDelete: (role: Role) => void
+}
+
+function RoleNameCell({ role }: { role: Role }) {
+  return (
+    <div>
+      <p className="font-medium">{role.name}</p>
+      {role.description ? (
+        <p className="text-xs text-muted-foreground">{role.description}</p>
+      ) : null}
+    </div>
+  )
+}
+
+function RoleActionsCell({
+  role,
+  onEdit,
+  onDelete,
+}: {
+  role: Role
+  onEdit: RolesTableProps['onEdit']
+  onDelete: RolesTableProps['onDelete']
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-          <tr>
-            <th className="px-3 py-2 font-medium">Rol</th>
-            <th className="px-3 py-2 font-medium">Capacidades</th>
-            <th className="px-3 py-2 font-medium">Estado</th>
-            {canManage ? (
-              <th className="px-3 py-2 font-medium">Acciones</th>
-            ) : null}
-          </tr>
-        </thead>
-        <tbody>
-          {roles.map((role) => (
-            <RoleRow
-              key={role.id}
-              role={role}
-              canManage={canManage}
-              onEdit={onEdit}
-              onDelete={onDelete}
-            />
-          ))}
-        </tbody>
-      </table>
+    <div className="flex flex-wrap justify-end gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => onEdit(role)}
+      >
+        <Pencil aria-hidden="true" />
+        Editar
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => onDelete(role)}
+      >
+        <Trash2 aria-hidden="true" />
+        Eliminar
+      </Button>
     </div>
+  )
+}
+
+function buildColumns(
+  canManage: boolean,
+  onEdit: RolesTableProps['onEdit'],
+  onDelete: RolesTableProps['onDelete'],
+): Array<DataTableColumn<Role>> {
+  const columns: Array<DataTableColumn<Role>> = [
+    {
+      id: 'role',
+      header: 'Rol',
+      cell: (role) => <RoleNameCell role={role} />,
+    },
+    {
+      id: 'capabilities',
+      header: 'Capacidades',
+      cell: (role) => (
+        <Badge variant="secondary">
+          {role.capabilityCodes.length} capacidades
+        </Badge>
+      ),
+    },
+    {
+      id: 'status',
+      header: 'Estado',
+      cell: (role) => (
+        <StatusBadge tone={role.isActive ? 'success' : 'neutral'}>
+          {role.isActive ? 'Activo' : 'Inactivo'}
+        </StatusBadge>
+      ),
+    },
+  ]
+  if (canManage) {
+    columns.push({
+      id: 'actions',
+      header: 'Acciones',
+      align: 'right',
+      cell: (role) => (
+        <RoleActionsCell role={role} onEdit={onEdit} onDelete={onDelete} />
+      ),
+    })
+  }
+  return columns
+}
+
+export function RolesTable(props: RolesTableProps) {
+  const { roles, canManage } = props
+  const columns = buildColumns(canManage, props.onEdit, props.onDelete)
+  return (
+    <>
+      <div className="hidden lg:block">
+        <DataTable
+          rows={roles}
+          getRowId={(role) => role.id}
+          columns={columns}
+        />
+      </div>
+      <div className="lg:hidden">
+        <RolesCards {...props} />
+      </div>
+    </>
   )
 }

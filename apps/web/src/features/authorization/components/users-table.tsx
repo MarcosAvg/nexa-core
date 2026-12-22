@@ -1,10 +1,29 @@
 import { MapPin, Pencil } from 'lucide-react'
 
+import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
+import { StatusBadge } from '@/components/shared/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { User } from '../schemas'
+import { UsersCards } from './users-cards'
 
-function UserRow({
+type TableProps = {
+  users: User[]
+  canManage: boolean
+  onEdit: (user: User) => void
+  onScope: (user: User) => void
+}
+
+function UserAccountCell({ user }: { user: User }) {
+  return (
+    <div>
+      <p className="font-medium">{user.fullName}</p>
+      <p className="text-xs text-muted-foreground">{user.email}</p>
+    </div>
+  )
+}
+
+function UserActionsCell({
   user,
   canManage,
   onEdit,
@@ -12,89 +31,97 @@ function UserRow({
 }: {
   user: User
   canManage: boolean
-  onEdit: (user: User) => void
-  onScope: (user: User) => void
+  onEdit: TableProps['onEdit']
+  onScope: TableProps['onScope']
 }) {
   return (
-    <tr className="border-t">
-      <td className="px-3 py-2">
-        <p className="font-medium">{user.fullName}</p>
-        <p className="text-xs text-muted-foreground">{user.email}</p>
-      </td>
-      <td className="px-3 py-2">{user.roleName ?? 'Sin rol'}</td>
-      <td className="px-3 py-2">
-        <Badge variant={user.isActive ? 'default' : 'outline'}>
-          {user.isActive ? 'Activa' : 'Inactiva'}
-        </Badge>
-      </td>
-      <td className="px-3 py-2">
-        <Badge variant={user.hasGlobalScope ? 'secondary' : 'outline'}>
-          {user.hasGlobalScope ? 'Global' : 'Por usuario'}
-        </Badge>
-      </td>
-      <td className="px-3 py-2">
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onScope(user)}
-          >
-            <MapPin aria-hidden="true" />
-            Alcance
-          </Button>
-          {canManage ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onEdit(user)}
-            >
-              <Pencil aria-hidden="true" />
-              Editar
-            </Button>
-          ) : null}
-        </div>
-      </td>
-    </tr>
+    <div className="flex flex-wrap justify-end gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => onScope(user)}
+      >
+        <MapPin aria-hidden="true" />
+        Alcance
+      </Button>
+      {canManage ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onEdit(user)}
+        >
+          <Pencil aria-hidden="true" />
+          Editar
+        </Button>
+      ) : null}
+    </div>
   )
 }
 
-export function UsersTable({
-  users,
+function buildColumns({
   canManage,
   onEdit,
   onScope,
-}: {
-  users: User[]
-  canManage: boolean
-  onEdit: (user: User) => void
-  onScope: (user: User) => void
-}) {
+}: Omit<TableProps, 'users'>): Array<DataTableColumn<User>> {
+  return [
+    {
+      id: 'account',
+      header: 'Cuenta',
+      cell: (user) => <UserAccountCell user={user} />,
+    },
+    { id: 'role', header: 'Rol', cell: (user) => user.roleName ?? 'Sin rol' },
+    {
+      id: 'status',
+      header: 'Estado',
+      cell: (user) => (
+        <StatusBadge tone={user.isActive ? 'success' : 'neutral'}>
+          {user.isActive ? 'Activa' : 'Inactiva'}
+        </StatusBadge>
+      ),
+    },
+    {
+      id: 'scope',
+      header: 'Alcance',
+      hideBelow: 'xl',
+      cell: (user) => (
+        <Badge variant={user.hasGlobalScope ? 'secondary' : 'outline'}>
+          {user.hasGlobalScope ? 'Global' : 'Por usuario'}
+        </Badge>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Acciones',
+      align: 'right',
+      cell: (user) => (
+        <UserActionsCell
+          user={user}
+          canManage={canManage}
+          onEdit={onEdit}
+          onScope={onScope}
+        />
+      ),
+    },
+  ]
+}
+
+export function UsersTable(props: TableProps) {
+  const { users, canManage, onEdit, onScope } = props
+  const columns = buildColumns({ canManage, onEdit, onScope })
   return (
-    <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-          <tr>
-            <th className="px-3 py-2 font-medium">Cuenta</th>
-            <th className="px-3 py-2 font-medium">Rol</th>
-            <th className="px-3 py-2 font-medium">Estado</th>
-            <th className="px-3 py-2 font-medium">Alcance</th>
-            <th className="px-3 py-2 font-medium">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((user) => (
-            <UserRow
-              key={user.id}
-              user={user}
-              canManage={canManage}
-              onEdit={onEdit}
-              onScope={onScope}
-            />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="hidden lg:block">
+        <DataTable
+          rows={users}
+          getRowId={(user) => user.id}
+          columns={columns}
+        />
+      </div>
+      <div className="lg:hidden">
+        <UsersCards {...props} />
+      </div>
+    </>
   )
 }

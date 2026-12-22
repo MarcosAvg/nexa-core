@@ -148,8 +148,16 @@ test('@smoke tiquetes, notificaciones y auditoría', async ({ page }) => {
   await page.goto('/notificaciones')
   await page.getByRole('button', { name: 'Marcar todas como leídas' }).click()
   await expect(page.getByLabel(/notificaciones no leídas/)).toHaveCount(0)
+})
 
+test('@smoke interfaz móvil responsiva', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/login')
+  await page.getByLabel('Correo').fill(admin.email)
+  await page.getByLabel('Contraseña').fill(admin.password)
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page).toHaveURL(/\/$/)
+
   await page.goto('/personal')
   await expect(page.getByText('Ana E2E').first()).toBeVisible()
   await page.getByRole('button', { name: /^Filtros/ }).click()
@@ -160,5 +168,11 @@ test('@smoke tiquetes, notificaciones y auditoría', async ({ page }) => {
     page.getByRole('heading', { name: 'Medios de acceso' }),
   ).toBeVisible()
   await page.goto('/tiquetes')
-  await expect(page.getByText('Cambio E2E').first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tiquetes' })).toBeVisible()
+  await page.goto('/administracion/usuarios')
+  await expect(page.getByRole('heading', { name: 'Usuarios' })).toBeVisible()
+  await page.goto('/administracion/roles')
+  await expect(page.getByRole('heading', { name: 'Roles' })).toBeVisible()
+  await page.goto('/auditoria')
+  await expect(page.getByRole('button', { name: /^Filtros/ })).toBeVisible()
 })

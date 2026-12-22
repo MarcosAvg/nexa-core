@@ -1,8 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { UserCog } from 'lucide-react'
 import { useState } from 'react'
 
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import { PaginationControls } from '@/components/shared/pagination-controls'
+import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
 import { authorizationKeys } from '@/lib/query-keys'
 import { fetchRoles, fetchUsers } from '../api/authorization-api'
@@ -29,7 +33,71 @@ function useUsersData(page: number, search: string) {
     queryKey: authorizationKeys.roles,
     queryFn: fetchRoles,
   })
-  return { usersQuery, rolesQuery }
+  const refetch = () => {
+    void usersQuery.refetch()
+    void rolesQuery.refetch()
+  }
+  return { usersQuery, rolesQuery, refetch }
+}
+
+function UsersFeedback({
+  error,
+  loading,
+  onRetry,
+}: {
+  error: unknown
+  loading: boolean
+  onRetry: () => void
+}) {
+  if (error) {
+    return (
+      <ErrorAlert
+        error={error}
+        action={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-11"
+            onClick={onRetry}
+          >
+            Reintentar
+          </Button>
+        }
+      />
+    )
+  }
+  return loading ? <LoadingList /> : null
+}
+
+function UsersResults({
+  users,
+  canManage,
+  onEdit,
+  onScope,
+}: {
+  users: User[]
+  canManage: boolean
+  onEdit: (user: User) => void
+  onScope: (user: User) => void
+}) {
+  if (users.length === 0) {
+    return (
+      <EmptyState
+        icon={UserCog}
+        title="Sin cuentas"
+        description="No hay cuentas que coincidan con la búsqueda."
+      />
+    )
+  }
+  return (
+    <UsersTable
+      users={users}
+      canManage={canManage}
+      onEdit={onEdit}
+      onScope={onScope}
+    />
+  )
 }
 
 export function UsersPage({
@@ -42,7 +110,7 @@ export function UsersPage({
   const canManage = can('users.manage')
   const [editing, setEditing] = useState<User | null | undefined>(undefined)
   const [scopeUser, setScopeUser] = useState<User | null>(null)
-  const { usersQuery, rolesQuery } = useUsersData(page, search)
+  const { usersQuery, rolesQuery, refetch } = useUsersData(page, search)
 
   return (
     <>
@@ -52,16 +120,14 @@ export function UsersPage({
         onSearchChange={onSearchChange}
         onNew={() => setEditing(null)}
       />
-      {usersQuery.error ? <ErrorAlert error={usersQuery.error} /> : null}
-      {rolesQuery.error ? <ErrorAlert error={rolesQuery.error} /> : null}
-      {usersQuery.isLoading ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando cuentas…
-        </p>
-      ) : null}
+      <UsersFeedback
+        error={usersQuery.error ?? rolesQuery.error}
+        loading={usersQuery.isLoading}
+        onRetry={refetch}
+      />
       {usersQuery.data ? (
         <>
-          <UsersTable
+          <UsersResults
             users={usersQuery.data.items}
             canManage={canManage}
             onEdit={setEditing}

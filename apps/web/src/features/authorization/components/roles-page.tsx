@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { Plus, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { LoadingList } from '@/components/shared/loading-list'
 import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
@@ -26,12 +28,73 @@ function RolesHeader({
       description="Roles configurables compuestos por capacidades de la aplicación."
       actions={
         canManage ? (
-          <Button type="button" onClick={onNew}>
+          <Button type="button" className="min-h-11" onClick={onNew}>
             <Plus aria-hidden="true" />
             Nuevo rol
           </Button>
         ) : undefined
       }
+    />
+  )
+}
+
+function RolesFeedback({
+  error,
+  loading,
+  onRetry,
+}: {
+  error: unknown
+  loading: boolean
+  onRetry: () => void
+}) {
+  if (error) {
+    return (
+      <ErrorAlert
+        error={error}
+        action={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-11"
+            onClick={onRetry}
+          >
+            Reintentar
+          </Button>
+        }
+      />
+    )
+  }
+  return loading ? <LoadingList /> : null
+}
+
+function RolesContent({
+  roles,
+  canManage,
+  onEdit,
+  onDelete,
+}: {
+  roles: Role[] | undefined
+  canManage: boolean
+  onEdit: (role: Role) => void
+  onDelete: (role: Role) => void
+}) {
+  if (!roles) return null
+  if (roles.length === 0) {
+    return (
+      <EmptyState
+        icon={ShieldCheck}
+        title="Sin roles"
+        description="Crea un rol para agrupar capacidades de la aplicación."
+      />
+    )
+  }
+  return (
+    <RolesTable
+      roles={roles}
+      canManage={canManage}
+      onEdit={onEdit}
+      onDelete={onDelete}
     />
   )
 }
@@ -49,10 +112,11 @@ export function RolesPage() {
     queryKey: authorizationKeys.capabilities,
     queryFn: fetchCapabilities,
   })
-  const error = rolesQuery.error ?? capabilitiesQuery.error
+  const refetch = () => {
+    void rolesQuery.refetch()
+    void capabilitiesQuery.refetch()
+  }
   const loading = rolesQuery.isLoading || capabilitiesQuery.isLoading
-  const roles = rolesQuery.data
-  const capabilities = capabilitiesQuery.data
 
   return (
     <>
@@ -60,25 +124,22 @@ export function RolesPage() {
         canManage={canManage}
         onNew={() => setForm({ role: null })}
       />
-      {error ? <ErrorAlert error={error} /> : null}
-      {loading ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando roles…
-        </p>
-      ) : null}
-      {roles ? (
-        <RolesTable
-          roles={roles}
-          canManage={canManage}
-          onEdit={(role) => setForm({ role })}
-          onDelete={setDeleting}
-        />
-      ) : null}
-      {form && capabilities ? (
+      <RolesFeedback
+        error={rolesQuery.error ?? capabilitiesQuery.error}
+        loading={loading}
+        onRetry={refetch}
+      />
+      <RolesContent
+        roles={rolesQuery.data}
+        canManage={canManage}
+        onEdit={(role) => setForm({ role })}
+        onDelete={setDeleting}
+      />
+      {form && capabilitiesQuery.data ? (
         <RoleForm
           key={form.role?.id ?? 'new'}
           role={form.role}
-          capabilities={capabilities}
+          capabilities={capabilitiesQuery.data}
           onClose={() => setForm(null)}
         />
       ) : null}
