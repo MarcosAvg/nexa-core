@@ -117,7 +117,8 @@ test('@smoke tiquetes, notificaciones y auditoría', async ({ page }) => {
   await expect(page.getByText('Ana E2E').first()).toBeVisible()
   await page.getByRole('link', { name: 'Ver' }).first().click()
   await expect(page).toHaveURL(/\/tiquetes\//)
-  await expect(page.getByText('Cambio E2E')).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Tiquete ·/ })).toBeVisible()
+  await expect(page.getByText('Cambio E2E').first()).toBeVisible()
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Atender' }).click()
@@ -184,5 +185,5 @@ test('@smoke interfaz móvil responsiva', async ({ page }) => {
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Buscar módulos').fill('pers')
   await dialog.getByRole('link', { name: 'Personal' }).click()
-  await expect(page).toHaveURL(/\/personal$/)
+  await expect(page).toHaveURL(/\/personal(\?|$)/)
 })
