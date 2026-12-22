@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  baseFloorAfterBuildingChange,
   emptyPersonnelFormValues,
   personnelInitialValues,
 } from './personnel-form'
@@ -41,5 +42,18 @@ describe('valores iniciales de personal', () => {
     expect(values.employeeNumber).toBe('')
     expect(values.scheduleDays).toEqual([1, 3, 5])
     expect(values.userId).toBe('')
+  })
+
+  it('conserva el piso base si el edificio no cambia', () => {
+    expect(
+      baseFloorAfterBuildingChange('building-1', 'building-1', 'floor-1'),
+    ).toBe('floor-1')
+  })
+
+  it('limpia el piso base al cambiar o quitar el edificio', () => {
+    expect(
+      baseFloorAfterBuildingChange('building-1', 'building-2', 'floor-1'),
+    ).toBe('')
+    expect(baseFloorAfterBuildingChange('building-1', '', 'floor-1')).toBe('')
   })
 })

@@ -178,6 +178,7 @@ export function PersonnelPage({
           key={form.item?.id ?? 'new'}
           item={form.item}
           onClose={() => setForm(null)}
+          onCreated={(person) => onOpen(person.id)}
         />
       ) : null}
     </>

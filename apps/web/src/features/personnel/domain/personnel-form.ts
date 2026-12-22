@@ -36,6 +36,14 @@ export function buildingOptions(nodes: LocationNode[]): LocationNode[] {
     .sort((a, b) => a.name.localeCompare(b.name, 'es'))
 }
 
+export function baseFloorAfterBuildingChange(
+  previousBuildingId: string,
+  nextBuildingId: string,
+  currentFloorId: string,
+): string {
+  return previousBuildingId === nextBuildingId ? currentFloorId : ''
+}
+
 export function emptyPersonnelFormValues(): PersonnelFormValues {
   return {
     firstName: '',

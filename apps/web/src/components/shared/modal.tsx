@@ -8,16 +8,19 @@ import {
   DialogContent,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { cn } from '@/lib/utils'
 
 export function Modal({
   open,
   onClose,
   title,
+  className,
   children,
 }: {
   open: boolean
   onClose: () => void
   title: string
+  className?: string
   children: ReactNode
 }) {
   return (
@@ -30,7 +33,10 @@ export function Modal({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
-        className="flex max-h-[85svh] w-[calc(100%-2rem)] max-w-lg flex-col gap-0 overflow-hidden p-0"
+        className={cn(
+          'flex max-h-[85svh] w-[calc(100%-2rem)] max-w-lg flex-col gap-0 overflow-hidden p-0',
+          className,
+        )}
       >
         <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
           <DialogTitle className="text-base font-semibold">{title}</DialogTitle>

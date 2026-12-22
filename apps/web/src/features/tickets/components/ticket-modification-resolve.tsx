@@ -36,6 +36,8 @@ function useModificationForm(
     register,
     handleSubmit,
     control,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<PersonnelFormValues>({
     resolver: zodResolver(personnelFormSchema),
@@ -68,6 +70,8 @@ function useModificationForm(
     register,
     handleSubmit,
     control,
+    getValues,
+    setValue,
     errors,
     buildings,
     floors,
@@ -115,6 +119,8 @@ function ModificationFieldsForm({
         register={form.register}
         errors={form.errors}
         control={form.control}
+        getValues={form.getValues}
+        setValue={form.setValue}
         units={form.options.units}
         buildings={form.buildings}
         floors={form.floors}

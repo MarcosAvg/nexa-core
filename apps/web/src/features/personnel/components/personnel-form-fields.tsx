@@ -8,7 +8,6 @@ import {
 import { FormField } from '@/components/shared/form-field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select } from '@/components/ui/select'
-import type { LocationNode, OrganizationalUnit } from '@/features/structure'
 import { dayLabels } from '../domain/labels'
 import type { PersonnelFormValues } from '../schemas'
 
@@ -55,87 +54,6 @@ export function PersonBasicFields({ register, errors }: BasicProps) {
         </div>
       </div>
     </>
-  )
-}
-
-function PersonFloorField({
-  register,
-  errors,
-  floors,
-}: BasicProps & { floors: LocationNode[] }) {
-  return (
-    <div className="flex flex-col gap-2 sm:col-span-2">
-      <label htmlFor="person-floor" className="text-sm font-medium">
-        Piso base
-      </label>
-      <Select id="person-floor" {...register('baseFloorId')}>
-        <option value="">Selecciona un piso</option>
-        {floors.map((floor) => (
-          <option key={floor.id} value={floor.id}>
-            {floor.name}
-          </option>
-        ))}
-      </Select>
-      {errors.baseFloorId ? (
-        <p className="text-xs text-destructive">{errors.baseFloorId.message}</p>
-      ) : null}
-    </div>
-  )
-}
-
-export function PersonLocationFields({
-  register,
-  errors,
-  units,
-  buildings,
-  floors,
-}: BasicProps & {
-  units: OrganizationalUnit[]
-  buildings: LocationNode[]
-  floors: LocationNode[]
-}) {
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="person-unit" className="text-sm font-medium">
-          Dependencia o unidad
-        </label>
-        <Select id="person-unit" {...register('organizationalUnitId')}>
-          <option value="">Selecciona una unidad</option>
-          {units
-            .filter((unit) => unit.isActive)
-            .map((unit) => (
-              <option key={unit.id} value={unit.id}>
-                {unit.name}
-              </option>
-            ))}
-        </Select>
-        {errors.organizationalUnitId ? (
-          <p className="text-xs text-destructive">
-            {errors.organizationalUnitId.message}
-          </p>
-        ) : null}
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="person-building" className="text-sm font-medium">
-          Edificio base
-        </label>
-        <Select id="person-building" {...register('buildingId')}>
-          <option value="">Selecciona un edificio</option>
-          {buildings.map((building) => (
-            <option key={building.id} value={building.id}>
-              {building.name}
-            </option>
-          ))}
-        </Select>
-        {errors.buildingId ? (
-          <p className="text-xs text-destructive">
-            {errors.buildingId.message}
-          </p>
-        ) : null}
-      </div>
-      <PersonFloorField register={register} errors={errors} floors={floors} />
-    </div>
   )
 }
 
@@ -221,6 +139,7 @@ export function PersonScheduleFields({
 }: BasicProps & { control: Control<PersonnelFormValues> }) {
   return (
     <div className="flex flex-col gap-3">
+      <ScheduleDaysField control={control} />
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField
           id="schedule-start"
@@ -237,7 +156,6 @@ export function PersonScheduleFields({
           {...register('scheduleEndTime')}
         />
       </div>
-      <ScheduleDaysField control={control} />
     </div>
   )
 }

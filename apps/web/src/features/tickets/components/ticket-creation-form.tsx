@@ -28,6 +28,8 @@ function useCreationTicketForm(onClose: () => void) {
     register,
     handleSubmit,
     control,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<PersonnelFormValues>({
     resolver: zodResolver(personnelFormSchema),
@@ -62,6 +64,8 @@ function useCreationTicketForm(onClose: () => void) {
     register,
     handleSubmit,
     control,
+    getValues,
+    setValue,
     errors,
     buildings,
     floors,
@@ -95,6 +99,8 @@ export function TicketCreationForm({ onClose }: { onClose: () => void }) {
         register={form.register}
         errors={form.errors}
         control={form.control}
+        getValues={form.getValues}
+        setValue={form.setValue}
         units={form.options.units}
         buildings={form.buildings}
         floors={form.floors}
