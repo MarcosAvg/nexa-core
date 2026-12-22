@@ -10,11 +10,7 @@ import {
   type OrganizationalUnit,
 } from '@/features/structure'
 import { structureKeys } from '@/lib/query-keys'
-import {
-  filterTreeOptions,
-  flattenTree,
-  type ScopeNode,
-} from '../domain/scope-options'
+import { filterTreeOptions, flattenTree, type ScopeNode } from '@/lib/tree'
 import type { ScopeEntry } from '../schemas'
 import { ScopeOptionList } from './scope-option-list'
 

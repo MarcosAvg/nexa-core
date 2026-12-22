@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { filterTreeOptions, flattenTree } from './scope-options'
+import { filterTreeOptions, flattenTree } from './tree'
 
 const nodes = [
   { id: 'b', parentId: null, name: 'Edificio B' },

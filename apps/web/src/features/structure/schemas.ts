@@ -1,6 +1,23 @@
 import { z } from 'zod'
 
-const locationNodeSchema = z.object({
+export const semanticKinds = [
+  'building',
+  'floor',
+  'special_access',
+  'other_area',
+] as const
+
+export type SemanticKind = (typeof semanticKinds)[number]
+
+export const locationTypeSchema = z.object({
+  id: z.string(),
+  semanticKind: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  isActive: z.boolean(),
+})
+
+export const locationNodeSchema = z.object({
   id: z.string(),
   parentId: z.string().nullable(),
   nodeTypeId: z.string(),
@@ -10,7 +27,14 @@ const locationNodeSchema = z.object({
   isActive: z.boolean(),
 })
 
-const organizationalUnitSchema = z.object({
+export const orgTypeSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  isActive: z.boolean(),
+})
+
+export const organizationalUnitSchema = z.object({
   id: z.string(),
   parentId: z.string().nullable(),
   unitTypeId: z.string(),
@@ -18,13 +42,17 @@ const organizationalUnitSchema = z.object({
   isActive: z.boolean(),
 })
 
-export const locationNodesResponseSchema = z.object({
-  items: z.array(locationNodeSchema),
-})
+const listResponse = <T extends z.ZodType>(item: T) =>
+  z.object({ items: z.array(item) })
 
-export const organizationalUnitsResponseSchema = z.object({
-  items: z.array(organizationalUnitSchema),
-})
+export const locationTypesResponseSchema = listResponse(locationTypeSchema)
+export const locationNodesResponseSchema = listResponse(locationNodeSchema)
+export const orgTypesResponseSchema = listResponse(orgTypeSchema)
+export const organizationalUnitsResponseSchema = listResponse(
+  organizationalUnitSchema,
+)
 
+export type LocationType = z.infer<typeof locationTypeSchema>
 export type LocationNode = z.infer<typeof locationNodeSchema>
+export type OrgType = z.infer<typeof orgTypeSchema>
 export type OrganizationalUnit = z.infer<typeof organizationalUnitSchema>

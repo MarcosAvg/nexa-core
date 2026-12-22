@@ -5,18 +5,20 @@ export type ScopeNode = {
   detail?: string
 }
 
-export type FlatScopeNode = ScopeNode & {
+export type FlatScopeNode<T extends ScopeNode = ScopeNode> = T & {
   depth: number
   hasChildren: boolean
 }
 
-function sortNodes(nodes: ScopeNode[]): ScopeNode[] {
+function sortNodes<T extends ScopeNode>(nodes: T[]): T[] {
   return [...nodes].sort((a, b) => a.name.localeCompare(b.name, 'es'))
 }
 
-export function flattenTree(nodes: ScopeNode[]): FlatScopeNode[] {
+export function flattenTree<T extends ScopeNode>(
+  nodes: T[],
+): FlatScopeNode<T>[] {
   const ids = new Set(nodes.map((node) => node.id))
-  const children = new Map<string | null, ScopeNode[]>()
+  const children = new Map<string | null, T[]>()
   for (const node of nodes) {
     const parent =
       node.parentId === null || !ids.has(node.parentId) ? null : node.parentId
@@ -24,7 +26,7 @@ export function flattenTree(nodes: ScopeNode[]): FlatScopeNode[] {
     list.push(node)
     children.set(parent, list)
   }
-  const result: FlatScopeNode[] = []
+  const result: FlatScopeNode<T>[] = []
   const seen = new Set<string>()
   const visit = (parentId: string | null, depth: number) => {
     for (const node of sortNodes(children.get(parentId) ?? [])) {
@@ -39,10 +41,10 @@ export function flattenTree(nodes: ScopeNode[]): FlatScopeNode[] {
   return result
 }
 
-export function filterTreeOptions(
-  options: FlatScopeNode[],
+export function filterTreeOptions<T extends ScopeNode>(
+  options: FlatScopeNode<T>[],
   search: string,
-): FlatScopeNode[] {
+): FlatScopeNode<T>[] {
   const query = search.trim().toLowerCase()
   if (!query) return options
   const byId = new Map(options.map((option) => [option.id, option]))
@@ -50,7 +52,7 @@ export function filterTreeOptions(
   for (const option of options) {
     const haystack = `${option.name} ${option.detail ?? ''}`.toLowerCase()
     if (!haystack.includes(query)) continue
-    let current: FlatScopeNode | undefined = option
+    let current: FlatScopeNode<T> | undefined = option
     while (current) {
       visible.add(current.id)
       current = current.parentId ? byId.get(current.parentId) : undefined

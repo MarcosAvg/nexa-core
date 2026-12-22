@@ -13,6 +13,16 @@ export const authorizationKeys = {
 }
 
 export const structureKeys = {
+  locationTypes: ['structure', 'location-types'] as const,
   locationNodes: ['structure', 'location-nodes'] as const,
+  orgTypes: ['structure', 'org-types'] as const,
   organizationalUnits: ['structure', 'organizational-units'] as const,
+}
+
+export const mediaKeys = {
+  types: ['media', 'types'] as const,
+}
+
+export const documentKeys = {
+  templates: ['documents', 'templates'] as const,
 }

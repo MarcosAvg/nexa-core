@@ -1,5 +1,5 @@
 import { Checkbox } from '@/components/ui/checkbox'
-import type { FlatScopeNode } from '../domain/scope-options'
+import type { FlatScopeNode } from '@/lib/tree'
 import type { ScopeEntry } from '../schemas'
 
 export function ScopeOptionList({
