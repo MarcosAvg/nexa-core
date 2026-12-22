@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { PanelLeftIcon } from 'lucide-react'
 
+import { ThemeToggle } from '@/components/shared/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
 import { cn } from '@/lib/utils'
@@ -187,6 +188,12 @@ export function AppSidebar({
           />
         ))}
       </nav>
+      {mobile ? (
+        <div className="flex shrink-0 items-center gap-1 border-t border-sidebar-border px-3 pt-2 pb-[calc(0.5rem+var(--app-safe-bottom))] text-sm text-sidebar-foreground/70">
+          <ThemeToggle />
+          <span>Tema</span>
+        </div>
+      ) : null}
     </div>
   )
 }

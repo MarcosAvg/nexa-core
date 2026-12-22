@@ -1,5 +1,6 @@
 import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { ArrowLeftIcon, BellIcon } from 'lucide-react'
+import { ThemeToggle } from '@/components/shared/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
@@ -89,6 +90,9 @@ export function AppTopbar({
       <MobileContext pathname={pathname} />
       <AppBreadcrumbs pathname={pathname} />
       <div className="ml-auto flex items-center gap-1 lg:gap-1.5">
+        <div className="hidden lg:block">
+          <ThemeToggle />
+        </div>
         <NotificationBell unreadCount={unreadCount} />
         <UserMenu />
       </div>
