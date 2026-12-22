@@ -6,21 +6,61 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+
+const fullScreenOnMobile =
+  'max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none'
+
+function ModalHeader({
+  title,
+  description,
+}: {
+  title: string
+  description?: string
+}) {
+  return (
+    <div className="flex min-h-14 shrink-0 items-center justify-between gap-4 border-b px-4 py-2">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
+        {description ? (
+          <DialogDescription className="text-xs leading-snug sm:text-sm">
+            {description}
+          </DialogDescription>
+        ) : null}
+      </div>
+      <DialogClose asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Cerrar"
+          className="size-11"
+        >
+          <XIcon aria-hidden="true" />
+        </Button>
+      </DialogClose>
+    </div>
+  )
+}
 
 export function Modal({
   open,
   onClose,
   title,
+  description,
   className,
+  fullScreenOnMobile: fullScreen = false,
   children,
 }: {
   open: boolean
   onClose: () => void
   title: string
+  description?: string
   className?: string
+  fullScreenOnMobile?: boolean
   children: ReactNode
 }) {
   return (
@@ -35,23 +75,11 @@ export function Modal({
         aria-describedby={undefined}
         className={cn(
           'flex max-h-[85svh] w-[calc(100%-2rem)] max-w-lg flex-col gap-0 overflow-hidden p-0',
+          fullScreen && fullScreenOnMobile,
           className,
         )}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
-          <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
-          <DialogClose asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Cerrar"
-              className="size-11"
-            >
-              <XIcon aria-hidden="true" />
-            </Button>
-          </DialogClose>
-        </div>
+        <ModalHeader title={title} description={description} />
         <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
       </DialogContent>
     </Dialog>

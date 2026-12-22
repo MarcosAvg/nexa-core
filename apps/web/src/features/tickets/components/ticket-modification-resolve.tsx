@@ -24,6 +24,7 @@ import { fetchTicketResolveContext, resolveTicket } from '../api/tickets-api'
 import { defaultOutcome } from '../domain/ticket-rules'
 import type { TicketDetail } from '../schemas'
 import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
+import { RequestedChangesPanel } from './requested-changes-panel'
 
 function useModificationForm(
   ticket: TicketDetail,
@@ -79,6 +80,29 @@ function useModificationForm(
   }
 }
 
+function OutcomeSection({
+  outcome,
+  error,
+  onChange,
+}: {
+  outcome: string
+  error: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <FormSection title="Resultado" className="gap-3 p-3">
+      <FormField
+        id="ticket-resolve-outcome"
+        label="Resultado"
+        maxLength={200}
+        value={outcome}
+        error={error || undefined}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </FormSection>
+  )
+}
+
 function ModificationFieldsForm({
   ticket,
   person,
@@ -102,19 +126,23 @@ function ModificationFieldsForm({
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
       {form.options.error ? <ErrorAlert error={form.options.error} /> : null}
-      <FormSection title="Resultado">
-        <FormField
-          id="ticket-resolve-outcome"
-          label="Resultado"
-          maxLength={200}
-          value={outcome}
-          error={outcomeError || undefined}
-          onChange={(event) => {
-            setOutcome(event.target.value)
-            setOutcomeError('')
-          }}
-        />
-      </FormSection>
+      <OutcomeSection
+        outcome={outcome}
+        error={outcomeError}
+        onChange={(value) => {
+          setOutcome(value)
+          setOutcomeError('')
+        }}
+      />
+      <RequestedChangesPanel
+        requestData={ticket.requestData}
+        control={form.control}
+        getValues={form.getValues}
+        setValue={form.setValue}
+        units={form.options.units}
+        nodes={form.options.nodes}
+        accounts={form.options.accounts}
+      />
       <PersonnelFields
         register={form.register}
         errors={form.errors}

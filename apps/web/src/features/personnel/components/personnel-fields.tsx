@@ -39,16 +39,10 @@ export function PersonnelFields({
 }) {
   return (
     <>
-      <FormSection
-        title="Datos personales"
-        description="Identificación, puesto y área."
-      >
+      <FormSection title="Datos personales" className="gap-3 p-3">
         <PersonBasicFields register={register} errors={errors} />
       </FormSection>
-      <FormSection
-        title="Adscripción y lugar de trabajo"
-        description="Unidad organizacional, edificio y piso base."
-      >
+      <FormSection title="Adscripción y ubicación" className="gap-3 p-3">
         <PersonLocationFields
           register={register}
           errors={errors}
@@ -59,10 +53,7 @@ export function PersonnelFields({
           floors={floors}
         />
       </FormSection>
-      <FormSection
-        title="Jornada"
-        description="Días laborables y rango de horario."
-      >
+      <FormSection title="Jornada" className="gap-3 p-3">
         <PersonScheduleFields
           register={register}
           errors={errors}
@@ -82,10 +73,7 @@ function AccountSection({
   accounts: Array<{ id: string; fullName: string; email: string }>
 }) {
   return (
-    <FormSection
-      title="Cuenta vinculada"
-      description="Opcional. Vincular una cuenta no crea una cuenta nueva."
-    >
+    <FormSection title="Cuenta vinculada" className="gap-3 p-3">
       <PersonAccountField register={register} accounts={accounts} />
     </FormSection>
   )

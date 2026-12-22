@@ -23,7 +23,9 @@ import {
   type Personnel,
   type PersonnelFormValues,
 } from '../schemas'
+import { useDuplicatePeople } from '../hooks/use-duplicate-people'
 import { usePersonnelFormOptions } from '../hooks/use-personnel-form-options'
+import { DuplicateWarning } from './duplicate-warning'
 import { PersonnelFields } from './personnel-fields'
 
 function savePerson(item: Personnel | null, values: PersonnelFormValues) {
@@ -50,6 +52,9 @@ function usePersonnelForm(
     defaultValues: personnelInitialValues(item),
   })
   const buildingId = useWatch({ control, name: 'buildingId' })
+  const firstName = useWatch({ control, name: 'firstName' })
+  const lastName = useWatch({ control, name: 'lastName' })
+  const { duplicates } = useDuplicatePeople(firstName, lastName, item?.id)
   const buildings = useMemo(
     () => buildingOptions(options.nodes),
     [options.nodes],
@@ -76,6 +81,7 @@ function usePersonnelForm(
     setValue,
     errors,
     isDirty,
+    duplicates,
     buildings,
     floors,
     mutation,
@@ -108,6 +114,34 @@ function useCloseGuard(
   }
 }
 
+function formDescription(item: Personnel | null) {
+  return item
+    ? 'Actualiza los datos base. Los accesos y medios se gestionan desde el detalle.'
+    : 'Registra los datos base; después podrás continuar con accesos y medios.'
+}
+
+function DiscardDialog({
+  open,
+  onConfirm,
+  onClose,
+}: {
+  open: boolean
+  onConfirm: () => void
+  onClose: () => void
+}) {
+  return (
+    <ConfirmDialog
+      open={open}
+      title="Descartar cambios"
+      message="Los datos capturados no se guardarán."
+      confirmLabel="Descartar"
+      isPending={false}
+      onConfirm={onConfirm}
+      onClose={onClose}
+    />
+  )
+}
+
 export function PersonnelForm({
   item,
   onClose,
@@ -126,19 +160,21 @@ export function PersonnelForm({
         open
         onClose={guard.requestClose}
         title={item ? 'Editar persona' : 'Nueva persona'}
+        description={formDescription(item)}
         className="max-w-2xl"
+        fullScreenOnMobile
       >
         <form
           noValidate
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-3"
           onSubmit={form.handleSubmit((values) => form.mutation.mutate(values))}
         >
-          <p className="text-sm text-muted-foreground">
-            {item
-              ? 'Edita los datos base. Los accesos autorizados y los medios se gestionan desde el detalle de la persona.'
-              : 'Registra los datos base. Al guardar se abrirá el detalle para autorizar accesos y asignar medios.'}
-          </p>
           {form.error ? <ErrorAlert error={form.error} /> : null}
+          <DuplicateWarning
+            duplicates={form.duplicates}
+            units={form.units}
+            nodes={form.nodes}
+          />
           <PersonnelFields
             register={form.register}
             errors={form.errors}
@@ -157,12 +193,8 @@ export function PersonnelForm({
           />
         </form>
       </Modal>
-      <ConfirmDialog
+      <DiscardDialog
         open={guard.showDiscard}
-        title="Descartar cambios"
-        message="Los datos capturados no se guardarán."
-        confirmLabel="Descartar"
-        isPending={false}
         onConfirm={guard.discardChanges}
         onClose={guard.cancelDiscard}
       />

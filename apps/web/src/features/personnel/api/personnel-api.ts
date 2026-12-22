@@ -34,6 +34,18 @@ export async function fetchPersonnel(
   return personnelPageSchema.parse(data)
 }
 
+export async function fetchDuplicateCandidates(
+  lastName: string,
+): Promise<Personnel[]> {
+  const params = new URLSearchParams({
+    page: '1',
+    pageSize: '20',
+    search: lastName.trim(),
+  })
+  const data = await apiFetch<unknown>(`/api/personnel?${params.toString()}`)
+  return personnelPageSchema.parse(data).items
+}
+
 export async function fetchPersonnelOptions(): Promise<
   Array<{ id: string; fullName: string; administrativeStatus: string }>
 > {
