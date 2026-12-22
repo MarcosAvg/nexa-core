@@ -10,6 +10,8 @@ import { FormField } from '@/components/shared/form-field'
 import { MediaTypeDot } from '@/components/shared/media-type-label'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { getMediaColor } from '@/lib/media-colors'
+import { cn } from '@/lib/utils'
 import type { MediaType } from '../schemas'
 
 export type MediaFormValues = {
@@ -46,13 +48,17 @@ function MediaTypePicker({
               .filter((type) => type.isActive || type.id === field.value)
               .map((type) => {
                 const selected = field.value === type.id
+                const color = getMediaColor(type.color)
                 return (
                   <Button
                     key={type.id}
                     type="button"
                     variant="outline"
                     aria-pressed={selected}
-                    className="h-auto min-h-16 flex-col items-start justify-center gap-0.5 rounded-xl p-3 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5"
+                    className={cn(
+                      'h-auto min-h-16 flex-col items-start justify-center gap-0.5 rounded-xl p-3 text-left whitespace-normal',
+                      selected && color.surface,
+                    )}
                     onClick={() => field.onChange(type.id)}
                   >
                     <span className="flex items-center gap-1.5 text-sm font-semibold">

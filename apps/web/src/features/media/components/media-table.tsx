@@ -77,7 +77,7 @@ function mediaColumns(actions: MediaActions): Array<DataTableColumn<Media>> {
         <MediaTypeLabel
           name={media.mediaTypeName}
           color={media.mediaTypeColor}
-          className="text-muted-foreground"
+          variant="badge"
         />
       ),
     },

@@ -15,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Textarea } from '@/components/ui/textarea'
 import type { Building } from '@/features/structure'
 import { MEDIA_COLORS } from '@/lib/media-colors'
+import { cn } from '@/lib/utils'
 import { createMediaType, updateMediaType } from '../api/media-api'
 import type { MediaType } from '../schemas'
 
@@ -87,7 +88,10 @@ function ColorField({ control }: { control: Control<FormValues> }) {
                   type="button"
                   variant="outline"
                   aria-pressed={selected}
-                  className="min-h-11 gap-2 rounded-lg px-3 aria-pressed:border-primary aria-pressed:bg-primary/5"
+                  className={cn(
+                    'min-h-11 gap-2 rounded-lg px-3',
+                    selected && option.surface,
+                  )}
                   onClick={() => field.onChange(option.id)}
                 >
                   <MediaTypeDot color={option.id} />

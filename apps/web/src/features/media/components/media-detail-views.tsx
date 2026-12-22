@@ -64,6 +64,7 @@ function MediaGeneralRows({
           <MediaTypeLabel
             name={media.mediaTypeName}
             color={media.mediaTypeColor}
+            variant="badge"
             className="justify-end"
           />
         }

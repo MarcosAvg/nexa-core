@@ -1,6 +1,8 @@
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
+import { getMediaColor } from '@/lib/media-colors'
+import { cn } from '@/lib/utils'
 import { mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import type { Media } from '../schemas'
@@ -60,15 +62,18 @@ function MediaCard({
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
 }) {
+  const color = getMediaColor(media.mediaTypeColor)
   return (
-    <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <article
+      className={cn('flex flex-col gap-3 rounded-xl border p-4', color.surface)}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium">{media.identifier ?? 'Sin folio'}</p>
           <MediaTypeLabel
             name={media.mediaTypeName}
             color={media.mediaTypeColor}
-            className="text-xs text-muted-foreground"
+            variant="badge"
           />
         </div>
         <StatusBadge tone={mediaStatusTone(media.status)}>

@@ -86,6 +86,7 @@ function PersonMediaHeader({
           <MediaTypeLabel
             name={item.mediaTypeName}
             color={item.mediaTypeColor}
+            variant="badge"
           />
         </p>
         <MediaAccess item={item} nodeNames={nodeNames} />

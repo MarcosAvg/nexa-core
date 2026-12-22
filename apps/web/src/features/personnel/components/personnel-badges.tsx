@@ -1,6 +1,8 @@
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Badge } from '@/components/ui/badge'
+import { getMediaColor } from '@/lib/media-colors'
+import { cn } from '@/lib/utils'
 import {
   accessSituationLabels,
   administrativeStatusLabels,
@@ -19,6 +21,7 @@ export function PersonnelMediaSummary({ person }: { person: Personnel }) {
         <Badge
           key={`${item.mediaTypeName}-${item.status}-${index}`}
           variant="outline"
+          className={cn('gap-1', getMediaColor(item.mediaTypeColor).soft)}
         >
           <MediaTypeLabel
             name={item.mediaTypeName}

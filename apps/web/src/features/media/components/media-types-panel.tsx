@@ -71,7 +71,11 @@ function TypesContent({
           items={items}
           canManage={canManage}
           renderName={(item) => (
-            <MediaTypeLabel name={item.name} color={item.color} />
+            <MediaTypeLabel
+              name={item.name}
+              color={item.color}
+              variant="badge"
+            />
           )}
           onEdit={onEdit}
           onDelete={onDelete}

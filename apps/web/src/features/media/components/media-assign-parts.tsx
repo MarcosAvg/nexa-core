@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { Personnel } from '@/features/personnel'
+import { getMediaColor } from '@/lib/media-colors'
+import { cn } from '@/lib/utils'
 import type { AvailableMediaOption } from '../api/media-api'
 import type { MediaType } from '../schemas'
 import { requirementsLabel } from './media-form-fields'
@@ -29,24 +31,31 @@ export function MediaTypeCards({
         Tipo de medio
       </legend>
       <div className="grid gap-2 sm:grid-cols-3">
-        {types.map((type) => (
-          <Button
-            key={type.id}
-            type="button"
-            variant="outline"
-            aria-pressed={value === type.id}
-            className="h-auto min-h-14 flex-col items-start justify-center gap-0.5 rounded-xl p-2.5 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5"
-            onClick={() => onChange(value === type.id ? '' : type.id)}
-          >
-            <span className="flex items-center gap-1.5 text-sm font-semibold">
-              <MediaTypeDot color={type.color} />
-              {type.name}
-            </span>
-            <span className="text-[11px] font-normal text-muted-foreground">
-              {requirementsLabel(type)}
-            </span>
-          </Button>
-        ))}
+        {types.map((type) => {
+          const selected = value === type.id
+          const color = getMediaColor(type.color)
+          return (
+            <Button
+              key={type.id}
+              type="button"
+              variant="outline"
+              aria-pressed={selected}
+              className={cn(
+                'h-auto min-h-14 flex-col items-start justify-center gap-0.5 rounded-xl p-2.5 text-left whitespace-normal',
+                selected && color.surface,
+              )}
+              onClick={() => onChange(selected ? '' : type.id)}
+            >
+              <span className="flex items-center gap-1.5 text-sm font-semibold">
+                <MediaTypeDot color={type.color} />
+                {type.name}
+              </span>
+              <span className="text-[11px] font-normal text-muted-foreground">
+                {requirementsLabel(type)}
+              </span>
+            </Button>
+          )
+        })}
       </div>
     </fieldset>
   )
@@ -86,12 +95,16 @@ function AvailableMediaRow({
   selected: boolean
   onSelect: (option: AvailableMediaOption) => void
 }) {
+  const color = getMediaColor(item.mediaTypeColor)
   return (
     <Button
       type="button"
       variant="outline"
       aria-pressed={selected}
-      className="h-auto min-h-12 w-full justify-between rounded-lg px-3 py-2 text-left aria-pressed:border-primary aria-pressed:bg-primary/5"
+      className={cn(
+        'h-auto min-h-12 w-full justify-between rounded-lg px-3 py-2 text-left',
+        selected && color.surface,
+      )}
       onClick={() => onSelect(item)}
     >
       <span className="flex min-w-0 flex-col">
@@ -101,7 +114,7 @@ function AvailableMediaRow({
         <MediaTypeLabel
           name={item.mediaTypeName}
           color={item.mediaTypeColor}
-          className="text-xs font-normal text-muted-foreground"
+          variant="badge"
         />
       </span>
       <span className="shrink-0 text-xs font-normal text-success">
@@ -205,8 +218,11 @@ export function SelectedMediaCard({
   option: AvailableMediaOption
   person: Personnel
 }) {
+  const color = getMediaColor(option.mediaTypeColor)
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
+    <div
+      className={cn('flex flex-col gap-2 rounded-xl border p-3', color.surface)}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">
@@ -215,7 +231,7 @@ export function SelectedMediaCard({
           <MediaTypeLabel
             name={option.mediaTypeName}
             color={option.mediaTypeColor}
-            className="text-xs text-muted-foreground"
+            variant="badge"
           />
         </div>
         <Badge variant="success">Seleccionado</Badge>
