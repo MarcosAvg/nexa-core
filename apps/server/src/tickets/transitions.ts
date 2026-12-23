@@ -46,6 +46,81 @@ async function targetForNotify(
   return loadTicketTarget(tx, ticket)
 }
 
+function assertTransitionAllowed(
+  ticket: TicketRow,
+  actor: Actor,
+  action: TransitionAction,
+): void {
+  if (action === 'cancel' && ticket.requester_id !== actor.id) {
+    throw new AppError(403, 'forbidden', 'Solo el solicitante puede cancelar')
+  }
+  if (action !== 'cancel') assertCanAttendTicket(actor, ticket.type)
+  if (
+    action !== 'start' &&
+    action !== 'cancel' &&
+    ticket.attending_by &&
+    ticket.attending_by !== actor.id
+  ) {
+    throw new AppError(
+      403,
+      'forbidden',
+      'El tiquet está en atención por otra cuenta',
+    )
+  }
+}
+
+async function applyTransitionUpdate(input: {
+  tx: Executor
+  actor: Actor
+  transition: TransitionInput
+  to: string
+  reason: string | null
+}): Promise<void> {
+  const { tx, actor, transition, to, reason } = input
+  await tx.execute(sql`
+    update public.tickets
+    set
+      status = ${to},
+      attending_by = case
+        when ${transition.action === 'start'} then ${actor.id}::uuid
+        else attending_by
+      end,
+      pause_reason = case
+        when ${transition.action === 'pause'} then ${reason}::text
+        when ${transition.action === 'resume'} then null
+        else pause_reason
+      end,
+      rejection_reason = case
+        when ${transition.action === 'reject'} then ${reason}::text
+        else rejection_reason
+      end
+    where id = ${transition.id}
+  `)
+}
+
+async function notifyTransition(input: {
+  tx: Executor
+  actor: Actor
+  ticket: TicketRow
+  action: TransitionAction
+  to: string
+}): Promise<void> {
+  const { tx, actor, ticket, action, to } = input
+  if (action !== 'cancel') {
+    await notifyRequester(tx, ticket, `ticket.${to}`)
+    return
+  }
+  const target = await targetForNotify(tx, ticket)
+  await notifyResolvers({
+    tx,
+    actor,
+    ticketId: ticket.id,
+    ticketType: ticket.type,
+    eventType: 'ticket.cancelled',
+    matches: (scope) => (target ? targetMatchesScope(scope, target) : false),
+  })
+}
+
 type TransitionInput = {
   id: string
   action: TransitionAction
@@ -60,34 +135,19 @@ export async function transitionTicket(
   return db.transaction(async (tx) => {
     const ticket = await loadTicketRow(tx, input.id)
     await requireTicketAccess(tx, actor, ticket, input.action !== 'cancel')
-    if (input.action === 'cancel' && ticket.requester_id !== actor.id) {
-      throw new AppError(403, 'forbidden', 'Solo el solicitante puede cancelar')
-    }
-    if (input.action !== 'cancel') assertCanAttendTicket(actor, ticket.type)
+    assertTransitionAllowed(ticket, actor, input.action)
     const rule = TRANSITION_RULES[input.action]
     if (!rule.from.includes(ticket.status)) {
       throw new AppError(409, 'invalid_transition', 'Transición no permitida')
     }
     const reason = input.reason ?? null
-    await tx.execute(sql`
-      update public.tickets
-      set
-        status = ${rule.to},
-        attending_by = case
-          when ${input.action === 'start'} then ${actor.id}::uuid
-          else attending_by
-        end,
-        pause_reason = case
-          when ${input.action === 'pause'} then ${reason}::text
-          when ${input.action === 'resume'} then null
-          else pause_reason
-        end,
-        rejection_reason = case
-          when ${input.action === 'reject'} then ${reason}::text
-          else rejection_reason
-        end
-      where id = ${input.id}
-    `)
+    await applyTransitionUpdate({
+      tx,
+      actor,
+      transition: input,
+      to: rule.to,
+      reason,
+    })
     await auditTicket({
       tx,
       actor,
@@ -95,20 +155,13 @@ export async function transitionTicket(
       action: input.action,
       data: reason ? { reason } : {},
     })
-    if (input.action === 'cancel') {
-      const target = await targetForNotify(tx, ticket)
-      await notifyResolvers({
-        tx,
-        actor,
-        ticketId: ticket.id,
-        ticketType: ticket.type,
-        eventType: 'ticket.cancelled',
-        matches: (scope) =>
-          target ? targetMatchesScope(scope, target) : false,
-      })
-    } else {
-      await notifyRequester(tx, ticket, `ticket.${rule.to}`)
-    }
+    await notifyTransition({
+      tx,
+      actor,
+      ticket,
+      action: input.action,
+      to: rule.to,
+    })
     return loadDetail(tx, await loadTicketRow(tx, input.id))
   })
 }

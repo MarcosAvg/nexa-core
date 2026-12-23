@@ -10,6 +10,9 @@ Además, al resolver un alta no se podían revisar y corregir los datos solicita
 ## Decisión
 
 - Agregar `attending_by` a `tickets` para registrar la cuenta que inicia/atiende el tiquet.
+  Una vez tomado, solo esa cuenta puede pausar, reanudar, rechazar o resolver; el solicitante
+  conserva la cancelación. Los tiquets abiertos pueden rechazarse por cualquier cuenta con
+  capacidad de atención.
 - Agregar `resolution_data` (`jsonb`) para guardar el resultado estructurado de la resolución:
   persona creada, cambios aplicados, accesos autorizados, medios anteriores/nuevos, acción
   sobre medios y nota de resolución.

@@ -254,6 +254,9 @@ export async function listTickets(
   const conditions: SQL[] = [ticketScopeCondition(actor, scope)]
   if (query.status) conditions.push(sql`t.status = ${query.status}`)
   if (query.type) conditions.push(sql`t.type = ${query.type}`)
+  if (query.attending === 'me') {
+    conditions.push(sql`t.attending_by = ${actor.id}`)
+  }
   const where = sql.join(conditions, sql` and `)
   const rows = await db.execute(sql`
     ${TICKET_SELECT}

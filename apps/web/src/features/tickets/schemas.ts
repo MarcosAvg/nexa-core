@@ -42,8 +42,19 @@ export const ticketCommentSchema = z.object({
   createdAt: z.string(),
 })
 
+const ticketTimelineEventSchema = z.object({
+  id: z.number(),
+  action: z.string(),
+  actorId: z.string(),
+  actorName: z.string(),
+  entityType: z.string(),
+  data: z.record(z.string(), z.unknown()),
+  createdAt: z.string(),
+})
+
 export const ticketDetailSchema = ticketSchema.extend({
   comments: z.array(ticketCommentSchema),
+  timeline: z.array(ticketTimelineEventSchema),
 })
 
 export const ticketSearchSchema = z.object({
@@ -56,6 +67,7 @@ export const ticketSearchSchema = z.object({
     .enum(['', ...TICKET_TYPES])
     .catch('')
     .default(''),
+  attending: z.enum(['', 'me']).catch('').default(''),
 })
 
 export const resolveFormSchema = (type: string) =>
@@ -166,5 +178,6 @@ export type TicketOptions = z.infer<typeof ticketOptionsSchema>
 export type TicketPage = z.infer<typeof ticketPageSchema>
 export type TicketDetail = z.infer<typeof ticketDetailSchema>
 export type TicketComment = z.infer<typeof ticketCommentSchema>
+export type TicketTimelineEvent = z.infer<typeof ticketTimelineEventSchema>
 export type TicketSearch = z.infer<typeof ticketSearchSchema>
 export type ResolveFormValues = z.infer<ReturnType<typeof resolveFormSchema>>

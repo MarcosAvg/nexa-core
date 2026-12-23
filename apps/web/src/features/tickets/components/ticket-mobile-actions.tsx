@@ -266,10 +266,12 @@ export function TicketMobileActionBar({ ticket }: { ticket: TicketDetail }) {
   })
   const canAttend =
     can('tickets.attend') && can(ticketRequiredCapability(ticket.type))
+  const isOwner = ticket.attendingById === user?.id
+  const canManageTicket = canAttend && (ticket.status === 'open' || isOwner)
   const canCancel = canCancelTicket(ticket.status, ticket.requesterId, user?.id)
   const actions = buildActions({
     ticket,
-    canAttend,
+    canAttend: canManageTicket,
     canCancel,
     mutate: (action) => mutation.mutate(action),
     openDialog: setDialog,

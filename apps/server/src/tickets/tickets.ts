@@ -219,6 +219,13 @@ export async function resolveTicket(
     const ticket = await loadTicketRow(tx, id)
     const { target } = await requireTicketAccess(tx, actor, ticket, true)
     assertCanAttendTicket(actor, ticket.type)
+    if (ticket.attending_by && ticket.attending_by !== actor.id) {
+      throw new AppError(
+        403,
+        'forbidden',
+        'El tiquet está en atención por otra cuenta',
+      )
+    }
     if (!['in_progress', 'paused'].includes(ticket.status)) {
       throw new AppError(409, 'invalid_transition', 'Transición no permitida')
     }

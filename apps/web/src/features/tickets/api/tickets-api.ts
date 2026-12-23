@@ -26,6 +26,7 @@ export async function fetchTickets(query: TicketSearch): Promise<TicketPage> {
   })
   if (query.status) params.set('status', query.status)
   if (query.type) params.set('type', query.type)
+  if (query.attending) params.set('attending', query.attending)
   const data = await apiFetch<unknown>(`/api/tickets?${params.toString()}`)
   return ticketPageSchema.parse(data)
 }

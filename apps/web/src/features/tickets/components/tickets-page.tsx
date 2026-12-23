@@ -14,7 +14,7 @@ import { emptyTicketFilters, TicketsFilters } from './tickets-filters'
 import { TicketsTable } from './tickets-table'
 
 function hasTicketFilters(query: TicketSearch): boolean {
-  return Boolean(query.status || query.type)
+  return Boolean(query.status || query.type || query.attending)
 }
 
 function TicketResults({

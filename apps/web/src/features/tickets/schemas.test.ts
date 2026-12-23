@@ -79,8 +79,20 @@ describe('resolución y detalle de tiquets', () => {
           createdAt: baseTicket.createdAt,
         },
       ],
+      timeline: [
+        {
+          id: 1,
+          action: 'created',
+          actorId: baseTicket.requesterId,
+          actorName: baseTicket.requesterName,
+          entityType: 'ticket',
+          data: { type: 'modification' },
+          createdAt: baseTicket.createdAt,
+        },
+      ],
     })
     expect(parsed.comments).toHaveLength(1)
+    expect(parsed.timeline).toHaveLength(1)
     expect(parsed.requesterName).toBe('Administradora Inicial')
     expect(parsed.targetName).toBe('Ana Pérez')
   })

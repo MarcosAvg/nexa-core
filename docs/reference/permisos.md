@@ -47,8 +47,10 @@
   falla siempre crea tiquet y puede solicitarlo quien tenga `tickets.create` o `media.manage`.
 - **Atención de tiquets:** todas las transiciones y la resolución exigen `tickets.attend`
   más la capacidad del módulo (`personnel.manage` para personas, `media.manage` para medios)
-  y alcance sobre el recurso. Las altas se evalúan contra los datos solicitados. El
-  solicitante puede cancelar su propio tiquet activo.
+  y alcance sobre el recurso. Las altas se evalúan contra los datos solicitados. Quien inicia
+  atención queda como responsable y solo esa cuenta puede pausar, reanudar, rechazar o
+  resolver el tiquet ya tomado; un tiquet abierto aún puede rechazarse por una cuenta con
+  capacidad de atención. El solicitante puede cancelar su propio tiquet activo.
 - **Acciones restringidas:** editar o retirar medios, asignar, programar, entregar, devolver,
   responsivas, catálogos, estructura, cuentas, roles y auditoría no tienen flujo de tiquet y
   exigen su capacidad específica; las asignaciones exigen alcance sobre el medio y la persona.

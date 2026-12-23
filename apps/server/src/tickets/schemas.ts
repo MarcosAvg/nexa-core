@@ -30,6 +30,7 @@ export const ticketListQuerySchema = paginationSchema.extend({
     ])
     .optional(),
   type: ticketTypeSchema.optional(),
+  attending: z.enum(['me']).optional(),
 })
 
 export const pauseSchema = z.object({

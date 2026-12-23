@@ -40,6 +40,7 @@ function FilterSelect<T extends string>({
 export const emptyTicketFilters: Partial<TicketSearch> = {
   status: '',
   type: '',
+  attending: '',
   page: 1,
 }
 
@@ -60,6 +61,13 @@ function ticketChips(
       key: 'type',
       label: ticketTypeLabels[query.type] ?? query.type,
       onRemove: () => onUpdate({ type: '', page: 1 }),
+    })
+  }
+  if (query.attending) {
+    chips.push({
+      key: 'attending',
+      label: 'En atención por mí',
+      onRemove: () => onUpdate({ attending: '', page: 1 }),
     })
   }
   return chips
@@ -86,9 +94,13 @@ export function TicketsFilters({
       label: ticketTypeLabels[type] ?? type,
     })),
   ]
+  const attentionOptions: Array<Option<TicketSearch['attending']>> = [
+    { value: '', label: 'Cualquier responsable' },
+    { value: 'me', label: 'En atención por mí' },
+  ]
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         <FilterSelect
           label="Estado del tiquet"
           value={query.status}
@@ -100,6 +112,12 @@ export function TicketsFilters({
           value={query.type}
           options={typeOptions}
           onChange={(value) => onUpdate({ type: value, page: 1 })}
+        />
+        <FilterSelect
+          label="Responsable"
+          value={query.attending}
+          options={attentionOptions}
+          onChange={(value) => onUpdate({ attending: value, page: 1 })}
         />
       </div>
       <FilterChips

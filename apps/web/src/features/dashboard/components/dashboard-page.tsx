@@ -24,6 +24,7 @@ import { useAuth } from '@/features/auth'
 import { dashboardLinks, type DashboardLinkKey } from '../domain/dashboard'
 import { useDashboardSummary } from '../hooks/use-dashboard-summary'
 import { DashboardKpis } from './dashboard-kpis'
+import { TicketQueueCard } from './ticket-queue-card'
 
 const LINK_ICONS: Record<DashboardLinkKey, LucideIcon> = {
   personnel: Users,
@@ -119,7 +120,10 @@ export function DashboardPage() {
       <DashboardKpis summary={summary} can={can} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
         <QuickActions can={can} />
-        <SessionCard />
+        <div className="flex flex-col gap-4">
+          <TicketQueueCard />
+          <SessionCard />
+        </div>
       </div>
     </>
   )

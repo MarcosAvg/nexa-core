@@ -165,7 +165,10 @@ distinto de activo.
 - Quien atiende el tiquet necesita `tickets.attend`, la capacidad de gestión del módulo
   (`personnel.manage` para personas; `media.manage` para medios) y alcance sobre el recurso,
   incluidas las altas contra los datos solicitados; no hay cadena de aprobación de varios
-  pasos. El solicitante puede cancelar su propio tiquet activo.
+  pasos. Al iniciar la atención la cuenta queda como responsable; una vez tomado, solo esa
+  cuenta puede pausar, reanudar, rechazar o resolver. Los tiquets abiertos pueden ser
+  rechazados por cualquier cuenta con capacidad de atención. El solicitante puede cancelar su
+  propio tiquet activo.
 - La edición de **accesos autorizados** del perfil de una persona también puede solicitarse
   con `tickets.create`: se registra como tiquet de modificación y quien lo atiende con
   `tickets.attend` + `personnel.manage` lo resuelve.

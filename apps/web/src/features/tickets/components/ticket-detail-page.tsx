@@ -6,6 +6,7 @@ import { ticketsKeys } from '@/lib/query-keys'
 import { fetchTicket } from '../api/tickets-api'
 import { TicketComments } from './ticket-comments'
 import { TicketDetailHeader, TicketInfoCard } from './ticket-detail-sections'
+import { TicketTimeline } from './ticket-timeline'
 import { TicketMobileActionBar } from './ticket-mobile-actions'
 import { TicketTransitionControls } from './ticket-transition-controls'
 
@@ -25,6 +26,7 @@ export function TicketDetailPage({ id }: { id: string }) {
       />
       <TicketMobileActionBar ticket={data} />
       <TicketInfoCard ticket={data} />
+      <TicketTimeline ticket={data} />
       <TicketComments ticket={data} />
     </>
   )
