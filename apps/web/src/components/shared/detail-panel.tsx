@@ -1,5 +1,5 @@
 import { XIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -16,6 +16,34 @@ function panelSideClass(side: 'left' | 'right') {
   return side === 'left'
     ? 'sm:right-auto sm:left-0 sm:border-r'
     : 'sm:right-0 sm:left-auto sm:border-l'
+}
+
+let lockedPanels = 0
+let previousOverflow = ''
+
+function usePanelScrollLock(open: boolean) {
+  useEffect(() => {
+    if (!open) return
+    if (lockedPanels === 0) {
+      previousOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+    }
+    lockedPanels += 1
+    return () => {
+      lockedPanels -= 1
+      if (lockedPanels === 0) document.body.style.overflow = previousOverflow
+    }
+  }, [open])
+}
+
+function blockOtherPanelDismiss(event: {
+  target: EventTarget | null
+  preventDefault: () => void
+}) {
+  const target = event.target
+  if (target instanceof HTMLElement && target.closest('[data-detail-panel]')) {
+    event.preventDefault()
+  }
 }
 
 type DetailPanelProps = {
@@ -37,12 +65,19 @@ export function DetailPanel({
   onClose,
   children,
 }: DetailPanelProps) {
+  usePanelScrollLock(open)
   return (
-    <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
+    <Sheet
+      open={open}
+      modal={false}
+      onOpenChange={(next) => !next && onClose()}
+    >
       <SheetContent
         showClose={false}
         showOverlay={side === 'right'}
         aria-describedby={undefined}
+        data-detail-panel=""
+        onInteractOutside={blockOtherPanelDismiss}
         className={`${panelBaseClass} ${panelSideClass(side)}`}
       >
         <div
