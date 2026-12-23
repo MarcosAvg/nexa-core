@@ -7,6 +7,7 @@ import type { Database } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { uuidParamSchema } from '../http/pagination.js'
 import { addComment } from './interactions.js'
+import { getTicketMetrics } from './metrics.js'
 import { getTicketOptions, getTicketResolveContext } from './options.js'
 import {
   commentSchema,
@@ -45,6 +46,11 @@ async function registerTicketCrud(app: FastifyInstance, deps: RouteDeps) {
       throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
     }
     return getTicketOptions(db, actor)
+  })
+
+  app.get('/api/tickets/metrics', async (request) => {
+    const actor = await requireActor(auth, request, config, 'tickets.view')
+    return getTicketMetrics(db, actor)
   })
 
   app.get('/api/tickets/:id', async (request) => {

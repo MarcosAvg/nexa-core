@@ -187,6 +187,8 @@ distinto de activo.
 - Al abrir o resolver un tiquet, si el estado actual del recurso ya cambió o el cambio ya se
   aplicó directamente, se muestra un aviso y se permite continuar, resolver sin cambio,
   rechazar o cancelar. No hay cierres automáticos de tiquets.
+- El listado y el tablero muestran antigüedad visual de los tiquets activos y métricas básicas
+  por estado, tipo y tiempo, calculadas a partir de las fechas y eventos existentes.
 - Un tiquet puede llevar comentarios/respuestas; solo participan el solicitante y cuentas que
   puedan atenderlo con su alcance.
 

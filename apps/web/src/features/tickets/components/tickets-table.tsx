@@ -8,6 +8,7 @@ import {
   ticketStatusLabels,
   ticketTypeLabels,
 } from '../domain/labels'
+import { ticketAge } from '../domain/age'
 import { ticketStatusTone } from '../domain/tone'
 import type { Ticket } from '../schemas'
 import { TicketsCards } from './tickets-cards'
@@ -31,11 +32,19 @@ const columns: Array<DataTableColumn<Ticket>> = [
     id: 'status',
     header: 'Estado',
     hint: 'Estado actual del flujo del tiquet.',
-    cell: (ticket) => (
-      <StatusBadge tone={ticketStatusTone(ticket.status)}>
-        {ticketStatusLabels[ticket.status] ?? ticket.status}
-      </StatusBadge>
-    ),
+    cell: (ticket) => {
+      const age = ticketAge(ticket)
+      return (
+        <div className="flex flex-col gap-1">
+          <StatusBadge tone={ticketStatusTone(ticket.status)}>
+            {ticketStatusLabels[ticket.status] ?? ticket.status}
+          </StatusBadge>
+          {age ? (
+            <span className="text-[11px] text-muted-foreground">{age}</span>
+          ) : null}
+        </div>
+      )
+    },
   },
   {
     id: 'target',

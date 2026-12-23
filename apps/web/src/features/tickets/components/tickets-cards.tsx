@@ -7,6 +7,7 @@ import {
   ticketStatusLabels,
   ticketTypeLabels,
 } from '../domain/labels'
+import { ticketAge } from '../domain/age'
 import { ticketStatusTone } from '../domain/tone'
 import type { Ticket } from '../schemas'
 
@@ -34,9 +35,10 @@ function TicketCard({ ticket }: { ticket: Ticket }) {
       <p className="line-clamp-2 text-sm text-muted-foreground">
         {ticket.description || 'Sin descripción'}
       </p>
-      <p className="text-xs text-muted-foreground">
-        Actualizado {formatDateTime(ticket.updatedAt)}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span>Actualizado {formatDateTime(ticket.updatedAt)}</span>
+        {ticketAge(ticket) ? <span>{ticketAge(ticket)}</span> : null}
+      </div>
       <Button asChild variant="outline" className="min-h-11 w-full">
         <Link to="/tiquets/$id" params={{ id: ticket.id }}>
           Ver

@@ -10,10 +10,12 @@ import { apiFetch } from '@/lib/api-client'
 import {
   ticketCommentSchema,
   ticketDetailSchema,
+  ticketMetricsSchema,
   ticketOptionsSchema,
   ticketPageSchema,
   type TicketComment,
   type TicketDetail,
+  type TicketMetrics,
   type TicketOptions,
   type TicketPage,
   type TicketSearch,
@@ -34,6 +36,11 @@ export async function fetchTickets(query: TicketSearch): Promise<TicketPage> {
 export async function fetchTicket(id: string): Promise<TicketDetail> {
   const data = await apiFetch<unknown>(`/api/tickets/${id}`)
   return ticketDetailSchema.parse(data)
+}
+
+export async function fetchTicketMetrics(): Promise<TicketMetrics> {
+  const data = await apiFetch<unknown>('/api/tickets/metrics')
+  return ticketMetricsSchema.parse(data)
 }
 
 export async function fetchTicketOptions(): Promise<TicketOptions> {

@@ -212,7 +212,7 @@ export async function requireTicketAccess(
   return { scope, target }
 }
 
-function ticketScopeCondition(actor: Actor, scope: Scope): SQL {
+export function ticketScopeCondition(actor: Actor, scope: Scope): SQL {
   if (scope.hasGlobalScope) return sql`true`
   const conditions: SQL[] = [sql`t.requester_id = ${actor.id}`]
   conditions.push(sql`
