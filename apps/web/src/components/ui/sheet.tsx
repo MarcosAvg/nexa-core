@@ -28,7 +28,8 @@ function SheetContent({
   return (
     <SheetPrimitive.Portal>
       {showOverlay ? (
-        <SheetPrimitive.Overlay
+        <div
+          aria-hidden="true"
           data-slot="sheet-overlay"
           className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px]"
         />
