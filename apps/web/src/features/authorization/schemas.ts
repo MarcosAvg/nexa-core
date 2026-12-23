@@ -94,7 +94,7 @@ export const scopeResponseSchema = z.object({
 
 export const usersSearchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
-  search: z.string().trim().max(120).catch('').default(''),
+  search: z.string().max(120).catch('').default(''),
 })
 
 export type CapabilityDto = z.infer<typeof capabilityDtoSchema>

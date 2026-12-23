@@ -79,7 +79,7 @@ export const mediaSearchSchema = z.object({
     .default(''),
   mediaTypeId: z.string().catch('').default(''),
   buildingId: z.string().catch('').default(''),
-  search: z.string().trim().max(120).catch('').default(''),
+  search: z.string().max(120).catch('').default(''),
   organizationalUnitId: z.string().catch('').default(''),
   detailId: z.string().catch('').default(''),
 })

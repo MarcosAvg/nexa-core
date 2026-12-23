@@ -47,6 +47,6 @@ describe('esquemas de personal', () => {
     })
     expect(parsed.page).toBe(1)
     expect(parsed.administrativeStatus).toBe('')
-    expect(parsed.search).toBe('Ana')
+    expect(parsed.search).toBe('  Ana  ')
   })
 })

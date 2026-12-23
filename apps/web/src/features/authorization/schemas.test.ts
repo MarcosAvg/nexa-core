@@ -4,9 +4,16 @@ import {
   roleFormSchema,
   userCreateFormSchema,
   userEditFormSchema,
+  usersSearchSchema,
 } from './schemas'
 
 describe('esquemas de autorización', () => {
+  it('conserva los espacios en el término de búsqueda', () => {
+    expect(usersSearchSchema.parse({ search: 'Ana Pérez' }).search).toBe(
+      'Ana Pérez',
+    )
+  })
+
   it('exige nombre en el rol y acepta capacidades conocidas', () => {
     expect(
       roleFormSchema.safeParse({ name: '  ', capabilityCodes: [] }).success,

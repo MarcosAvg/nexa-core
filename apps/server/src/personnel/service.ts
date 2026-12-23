@@ -8,6 +8,7 @@ import {
   personnelInScope,
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
+import { fuzzySearchCondition } from '../db/search.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
@@ -129,13 +130,15 @@ function listConditions(
     )`,
   ]
   if (query.search) {
-    const pattern = `%${query.search}%`
-    conditions.push(sql`(
-      p.first_name ilike ${pattern}
-      or p.last_name ilike ${pattern}
-      or coalesce(p.employee_number, '') ilike ${pattern}
-      or coalesce(p.email, '') ilike ${pattern}
-    )`)
+    const search = fuzzySearchCondition(
+      [
+        sql`p.first_name || ' ' || p.last_name`,
+        sql`p.employee_number`,
+        sql`p.email`,
+      ],
+      query.search,
+    )
+    if (search) conditions.push(search)
   }
   if (query.administrativeStatus) {
     conditions.push(

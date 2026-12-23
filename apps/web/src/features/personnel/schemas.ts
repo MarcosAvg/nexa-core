@@ -82,7 +82,7 @@ export const personMediaResponseSchema = z.object({
 
 export const personnelSearchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
-  search: z.string().trim().max(120).catch('').default(''),
+  search: z.string().max(120).catch('').default(''),
   administrativeStatus: z
     .enum(['', 'active', 'blocked', 'terminated'])
     .catch('')

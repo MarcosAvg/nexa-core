@@ -5,6 +5,7 @@ import type { Actor } from '../auth/authorization.js'
 import { hashPassword } from '../auth/password.js'
 import type { Database, Executor } from '../db/client.js'
 import { isForeignKeyViolation, isUniqueViolation } from '../db/errors.js'
+import { fuzzySearchCondition } from '../db/search.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
@@ -84,10 +85,10 @@ export async function listUsers(
   db: Database,
   query: UsersQuery,
 ): Promise<PageResult<UserDto>> {
-  const search = query.search ? `%${query.search}%` : null
-  const where = search
-    ? sql`where u.email ilike ${search} or u.full_name ilike ${search}`
-    : sql``
+  const search = query.search
+    ? fuzzySearchCondition([sql`u.full_name`, sql`u.email`], query.search)
+    : null
+  const where = search ? sql`where ${search}` : sql``
   const rows = await db.execute(sql`
     ${USER_SELECT} ${where}
     order by u.email

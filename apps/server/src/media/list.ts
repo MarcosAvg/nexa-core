@@ -3,6 +3,7 @@ import { sql, type SQL } from 'drizzle-orm'
 import type { Actor } from '../auth/authorization.js'
 import { loadScope, locationScopeCondition } from '../authorization/scope.js'
 import type { Database } from '../db/client.js'
+import { fuzzySearchCondition } from '../db/search.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
 import {
   MEDIA_SELECT,
@@ -40,22 +41,20 @@ function listConditions(
     `)
   }
   if (query.search) {
-    const pattern = `%${query.search}%`
-    conditions.push(sql`
-      (
-        coalesce(m.identifier, '') ilike ${pattern}
-        or exists (
-          select 1 from public.media_assignments sma
+    const search = fuzzySearchCondition(
+      [
+        sql`m.identifier`,
+        sql`(
+          select sp.first_name || ' ' || sp.last_name
+          from public.media_assignments sma
           join public.personnel sp on sp.id = sma.person_id
           where sma.media_id = m.id and sma.ended_at is null
-            and (
-              sp.first_name ilike ${pattern}
-              or sp.last_name ilike ${pattern}
-              or (sp.first_name || ' ' || sp.last_name) ilike ${pattern}
-            )
-        )
-      )
-    `)
+          limit 1
+        )`,
+      ],
+      query.search,
+    )
+    if (search) conditions.push(search)
   }
   if (query.organizationalUnitId) {
     conditions.push(sql`
