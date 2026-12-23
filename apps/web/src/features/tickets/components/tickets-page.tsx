@@ -77,8 +77,18 @@ function TicketCreateOverlay({
   if (!showCreate && !query.create) return null
   const close = () => {
     onClose()
-    if (query.create || query.targetMediaId || query.targetPersonId) {
-      onUpdate({ create: '', targetMediaId: '', targetPersonId: '' })
+    if (
+      query.create ||
+      query.targetMediaId ||
+      query.targetPersonId ||
+      query.oldMediaId
+    ) {
+      onUpdate({
+        create: '',
+        targetMediaId: '',
+        targetPersonId: '',
+        oldMediaId: '',
+      })
     }
   }
   return (
@@ -86,6 +96,7 @@ function TicketCreateOverlay({
       initialType={query.create || 'modification'}
       initialTargetMediaId={query.targetMediaId || undefined}
       initialTargetPersonId={query.targetPersonId || undefined}
+      initialOldMediaId={query.oldMediaId || undefined}
       onClose={close}
     />
   )

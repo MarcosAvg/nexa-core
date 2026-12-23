@@ -19,10 +19,12 @@ import type { PersonMedia, Personnel } from '@/features/personnel'
 import type { LocationNode } from '@/features/structure'
 import { documentKeys } from '@/lib/query-keys'
 import { MediaDialog } from './media-dialog'
+import { ReplaceMediaDialog } from './replace-media-dialog'
 import { ResponsivaDialog } from './responsiva-dialog'
 import { ResponsivaViewDialog } from './responsiva-view-dialog'
 import { usePersonMediaActions } from './person-media-actions'
 import { PersonMediaItem } from './person-media-row'
+import { usePersonMediaReplace } from './use-person-media-replace'
 
 function AssignButton({
   canAssign,
@@ -54,6 +56,7 @@ function MediaList({
   onProgram,
   onDeliver,
   onReturn,
+  onReplace,
 }: {
   person: Personnel
   media: PersonMedia[]
@@ -65,6 +68,7 @@ function MediaList({
   onProgram: (assignmentId: string) => void
   onDeliver: (assignmentId: string) => void
   onReturn: (assignmentId: string) => void
+  onReplace?: (item: PersonMedia) => void
 }) {
   if (media.length === 0) {
     return (
@@ -95,6 +99,7 @@ function MediaList({
           onProgram={() => onProgram(item.assignmentId)}
           onDeliver={() => onDeliver(item.assignmentId)}
           onReturn={() => onReturn(item.assignmentId)}
+          onReplace={onReplace ? () => onReplace(item) : undefined}
         />
       ))}
     </div>
@@ -155,6 +160,7 @@ function PersonMediaCard({
   onProgram,
   onDeliver,
   onReturn,
+  onReplace,
 }: {
   person: Personnel
   media: PersonMedia[]
@@ -168,6 +174,7 @@ function PersonMediaCard({
   onProgram: (assignmentId: string) => void
   onDeliver: (assignmentId: string) => void
   onReturn: (assignmentId: string) => void
+  onReplace?: (item: PersonMedia) => void
 }) {
   const canAssign = canManage && person.administrativeStatus === 'active'
   const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
@@ -183,6 +190,7 @@ function PersonMediaCard({
       onProgram={onProgram}
       onDeliver={onDeliver}
       onReturn={onReturn}
+      onReplace={onReplace}
     />
   )
   return (
@@ -254,6 +262,8 @@ export function PersonMediaPanel({
 }) {
   const auth = useAuth()
   const canManage = auth.can('media.manage')
+  const canReplace = auth.can('media.manage') || auth.can('tickets.create')
+  const replace = usePersonMediaReplace(person, canManage, canReplace)
   const actions = usePersonMediaActions()
   const documentsQuery = useQuery({
     queryKey: documentKeys.person(person.id),
@@ -275,8 +285,17 @@ export function PersonMediaPanel({
         onProgram={(id) => actions.programMutation.mutate(id)}
         onDeliver={(id) => actions.deliverMutation.mutate(id)}
         onReturn={actions.setReturnId}
+        onReplace={replace.onReplace}
       />
       <PersonMediaDialogs person={person} actions={actions} />
+      {replace.replaceMedia && canManage ? (
+        <ReplaceMediaDialog
+          personId={person.id}
+          personName={`${person.firstName} ${person.lastName}`}
+          media={replace.replaceMedia}
+          onClose={replace.closeReplace}
+        />
+      ) : null}
     </>
   )
 }

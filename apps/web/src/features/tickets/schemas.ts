@@ -69,6 +69,7 @@ export const ticketSearchSchema = z.object({
     .default(''),
   targetMediaId: z.string().catch('').default(''),
   targetPersonId: z.string().catch('').default(''),
+  oldMediaId: z.string().catch('').default(''),
 })
 
 export const ticketCreateFormSchema = z

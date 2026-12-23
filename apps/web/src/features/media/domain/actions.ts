@@ -1,5 +1,11 @@
 export type MediaActionKey =
-  'edit' | 'assign' | 'responsiva' | 'program' | 'deliver' | 'return'
+  | 'edit'
+  | 'assign'
+  | 'responsiva'
+  | 'program'
+  | 'deliver'
+  | 'return'
+  | 'replace'
 
 export type MediaActionState = {
   status: string
@@ -9,6 +15,7 @@ export type MediaActionState = {
   requiresProgramming: boolean
   requiresResponsiva: boolean
   canManage: boolean
+  canReplace: boolean
 }
 
 export function primaryMediaAction(
@@ -27,9 +34,11 @@ export function secondaryMediaActions(
   state: MediaActionState,
   primary: MediaActionKey | null,
 ): MediaActionKey[] {
-  if (!state.canManage) return []
   const actions: MediaActionKey[] = []
-  if (primary !== 'edit') actions.push('edit')
-  if (state.hasActiveAssignment) actions.push('return')
+  if (state.canManage) {
+    if (primary !== 'edit') actions.push('edit')
+    if (state.hasActiveAssignment) actions.push('return')
+  }
+  if (state.hasActiveAssignment && state.canReplace) actions.push('replace')
   return actions
 }

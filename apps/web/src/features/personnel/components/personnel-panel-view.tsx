@@ -4,7 +4,6 @@ import {
   Lock,
   LockOpen,
   Pencil,
-  RefreshCw,
   RotateCcw,
   UserX,
 } from 'lucide-react'
@@ -34,7 +33,6 @@ export type PersonnelPanelActionProps = {
   onUnblock: () => void
   onTerminate: () => void
   onReactivate: () => void
-  onReplace?: () => void
 }
 
 function PanelQuickActions({
@@ -51,13 +49,6 @@ function PanelQuickActions({
         label="Editar"
         tone="neutral"
         onClick={actionProps.onEdit}
-      />
-      <QuickAction
-        icon={<RefreshCw aria-hidden="true" className="size-5" />}
-        label="Reponer"
-        tone="info"
-        disabled={pending || !actionProps.onReplace}
-        onClick={() => actionProps.onReplace?.()}
       />
       {status === 'active' ? (
         <QuickAction

@@ -203,6 +203,12 @@ function ReplacementFormFields({
   )
 }
 
+function initialOldMediaId(ticket: TicketDetail): string {
+  const requested = ticket.requestData.oldMediaId
+  if (typeof requested === 'string' && requested) return requested
+  return ticket.targetMediaId ?? ''
+}
+
 type ReplacementFormProps = {
   ticket: TicketDetail
   oldOptions: OldMediaOption[]
@@ -221,7 +227,7 @@ function ReplacementForm({
     defaultValues: {
       outcome: defaultOutcome(ticket.type),
       mediaAction: '',
-      oldMediaId: ticket.targetMediaId ?? '',
+      oldMediaId: initialOldMediaId(ticket),
       oldMediaAction: '',
       replacementMediaId: '',
     },

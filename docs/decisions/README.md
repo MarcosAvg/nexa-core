@@ -14,7 +14,7 @@ Las referencias actuales explican cómo funciona Nexa Core:
 | [0006](0006-estructura-fisica-y-organizacional-configurable.md) | Estructura física y organizacional configurable      |
 | [0007](0007-tiquetes-con-acciones-de-inventario.md)             | Tiquetes como caso único con acciones de inventario  |
 | [0008](0008-responsivas-pdf-inmutable-volumen-privado.md)       | Responsivas como PDF inmutable en volumen privado    |
-| [0011](0011-reposicion-como-accion-de-persona.md)               | Reposición como acción de persona                    |
+| [0011](0011-reposicion-desde-medio-vinculado.md)                | Reposición desde el medio vinculado a persona        |
 
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
 crea para cada cambio de pantalla.

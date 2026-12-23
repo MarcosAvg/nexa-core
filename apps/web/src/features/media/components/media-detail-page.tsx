@@ -20,7 +20,9 @@ import type { AssignmentHistory, Media, MediaType } from '../schemas'
 import { AssignDialog } from './assign-dialog'
 import { MediaDialog } from './media-dialog'
 import { MediaPanelView } from './media-detail-views'
+import { ReplaceMediaDialog } from './replace-media-dialog'
 import { ResponsivaDialog } from './responsiva-dialog'
+import { useMediaReplaceAction } from './use-media-replace-action'
 
 function useMediaDetail(id: string) {
   const canCatalogs = useAuth().can('catalogs.view')
@@ -156,6 +158,7 @@ function detailActionProps(input: {
   pending: boolean
   dialogs: ReturnType<typeof useDetailDialogs>
   actions: ReturnType<typeof useMediaActions>
+  onReplace?: () => void
 }) {
   const { media, activeAssignment, canManage, pending, dialogs, actions } =
     input
@@ -173,6 +176,7 @@ function detailActionProps(input: {
     onDeliver: () =>
       assignmentId && actions.deliverMutation.mutate(assignmentId),
     onReturn: () => assignmentId && actions.returnMutation.mutate(assignmentId),
+    onReplace: input.onReplace,
   }
 }
 
@@ -183,6 +187,7 @@ type ViewProps = {
   buildings: Building[]
   types: MediaType[]
   canManage: boolean
+  canReplace: boolean
   side: 'left' | 'right'
   onClose: () => void
 }
@@ -195,6 +200,7 @@ function MediaDetailView(props: ViewProps) {
     buildings,
     types,
     canManage,
+    canReplace,
     side,
     onClose,
   } = props
@@ -202,22 +208,38 @@ function MediaDetailView(props: ViewProps) {
     assignments.find((item) => item.endedAt === null) ?? null
   const actions = useMediaActions()
   const dialogs = useDetailDialogs()
-  const pending = isMediaPending(actions)
+  const replace = useMediaReplaceAction(
+    media,
+    activeAssignment,
+    canManage,
+    canReplace,
+  )
   const actionProps = detailActionProps({
     media,
     activeAssignment,
     canManage,
-    pending,
+    pending: isMediaPending(actions),
     dialogs,
     actions,
+    onReplace: replace.onReplace,
   })
   const overlays = (
-    <MediaDetailOverlays
-      media={media}
-      types={types}
-      activeAssignment={activeAssignment}
-      dialogs={dialogs}
-    />
+    <>
+      <MediaDetailOverlays
+        media={media}
+        types={types}
+        activeAssignment={activeAssignment}
+        dialogs={dialogs}
+      />
+      {replace.showReplace && activeAssignment && canManage ? (
+        <ReplaceMediaDialog
+          personId={activeAssignment.personId}
+          personName={activeAssignment.personName}
+          media={media}
+          onClose={replace.closeReplace}
+        />
+      ) : null}
+    </>
   )
   const view = {
     media,
@@ -240,7 +262,8 @@ export function MediaDetailPage({
   side?: 'left' | 'right'
   onClose: () => void
 }) {
-  const canManage = useAuth().can('media.manage')
+  const auth = useAuth()
+  const canManage = auth.can('media.manage')
   const data = useMediaDetail(id)
   if (data.error) return <ErrorAlert error={data.error} />
   if (!data.media.data) return <LoadingList rows={4} />
@@ -252,6 +275,7 @@ export function MediaDetailPage({
       buildings={data.buildings}
       types={data.types}
       canManage={canManage}
+      canReplace={canManage || auth.can('tickets.create')}
       side={side}
       onClose={onClose}
     />

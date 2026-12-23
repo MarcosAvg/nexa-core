@@ -11,4 +11,5 @@ export type MediaDetailActionsProps = {
   onProgram: () => void
   onDeliver: () => void
   onReturn: () => void
+  onReplace?: () => void
 }

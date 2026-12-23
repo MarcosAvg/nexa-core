@@ -10,6 +10,7 @@ const base = {
   requiresProgramming: false,
   requiresResponsiva: true,
   canManage: true,
+  canReplace: true,
 }
 
 it('prioriza programar, entregar o responsiva antes de editar', () => {
@@ -37,9 +38,27 @@ it('prioriza programar, entregar o responsiva antes de editar', () => {
 })
 
 it('oculta acciones de administración sin capacidad', () => {
-  const state = { ...base, canManage: false }
+  const state = { ...base, canManage: false, canReplace: false }
   expect(primaryMediaAction(state)).toBeNull()
   expect(secondaryMediaActions(state, null)).toEqual([])
+})
+
+it('ofrece reponer solo con asignación activa y permiso', () => {
+  expect(
+    secondaryMediaActions({ ...base, hasActiveAssignment: false }, null),
+  ).not.toContain('replace')
+  expect(
+    secondaryMediaActions(
+      { ...base, status: 'available', hasActiveAssignment: false },
+      'assign',
+    ),
+  ).not.toContain('replace')
+  expect(
+    secondaryMediaActions(
+      { ...base, canManage: false, canReplace: true },
+      null,
+    ),
+  ).toEqual(['replace'])
 })
 
 it('no ofrece desvinculación sobre un medio retirado', () => {
@@ -51,11 +70,11 @@ it('no ofrece desvinculación sobre un medio retirado', () => {
   ).toEqual([])
 })
 
-it('ofrece desvinculación cuando hay una asignación activa', () => {
+it('ofrece desvinculación y reposición cuando hay una asignación activa', () => {
   expect(
     secondaryMediaActions(
       { ...base, status: 'delivered', isDelivered: true },
       'edit',
     ),
-  ).toEqual(['return'])
+  ).toEqual(['return', 'replace'])
 })
