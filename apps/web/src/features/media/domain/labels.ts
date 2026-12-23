@@ -7,6 +7,6 @@ export const mediaStatusLabels: Record<string, string> = {
 }
 
 export const endReasonLabels: Record<string, string> = {
-  returned: 'Devuelto',
+  returned: 'Desvinculado',
   retired: 'Baja definitiva',
 }

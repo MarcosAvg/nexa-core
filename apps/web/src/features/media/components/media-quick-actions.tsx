@@ -3,9 +3,9 @@ import {
   FileText,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Settings,
-  Trash2,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -25,7 +25,6 @@ type QuickActionConfig = {
   icon: ReactNode
   label: string
   run: () => void
-  destructive?: boolean
 }
 
 function mediaActionConfig(
@@ -61,13 +60,16 @@ function mediaActionConfig(
     return { icon: icon(<Check />), label: 'Entregar', run: props.onDeliver }
   }
   if (key === 'return') {
-    return { icon: icon(<RotateCcw />), label: 'Devolver', run: props.onReturn }
+    return {
+      icon: icon(<RotateCcw />),
+      label: 'Desvincular',
+      run: props.onReturn,
+    }
   }
   return {
-    icon: icon(<Trash2 />),
-    label: 'Dar de baja',
-    run: props.onRetire,
-    destructive: true,
+    icon: icon(<RefreshCw />),
+    label: 'Reponer',
+    run: () => props.onReplace?.(),
   }
 }
 
@@ -91,7 +93,7 @@ export function MediaQuickActions({
       ...(primary ? [primary] : []),
       ...secondaryMediaActions(state, primary),
     ]),
-  ]
+  ].filter((key) => key !== 'replace' || actionProps.onReplace)
   if (keys.length === 0) return null
   return (
     <PanelSection title="Acciones rápidas" framed={false}>
@@ -103,7 +105,6 @@ export function MediaQuickActions({
               key={key}
               icon={action.icon}
               label={action.label}
-              destructive={action.destructive}
               disabled={actionProps.pending}
               onClick={action.run}
             />

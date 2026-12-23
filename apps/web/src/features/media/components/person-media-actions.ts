@@ -21,7 +21,7 @@ export function usePersonMediaActions() {
     mutationFn: (assignmentId: string) => returnAssignment(assignmentId),
     onSuccess: async () => {
       await refresh()
-      toast.success('Medio devuelto')
+      toast.success('Medio desvinculado')
       setReturnId(null)
     },
   })

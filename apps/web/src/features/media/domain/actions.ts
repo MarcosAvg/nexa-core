@@ -1,5 +1,11 @@
 export type MediaActionKey =
-  'edit' | 'assign' | 'responsiva' | 'program' | 'deliver' | 'return' | 'retire'
+  | 'edit'
+  | 'assign'
+  | 'responsiva'
+  | 'program'
+  | 'deliver'
+  | 'return'
+  | 'replace'
 
 export type MediaActionState = {
   status: string
@@ -31,6 +37,6 @@ export function secondaryMediaActions(
   const actions: MediaActionKey[] = []
   if (primary !== 'edit') actions.push('edit')
   if (state.hasActiveAssignment) actions.push('return')
-  if (state.status !== 'retired') actions.push('retire')
+  if (state.status !== 'retired') actions.push('replace')
   return actions
 }

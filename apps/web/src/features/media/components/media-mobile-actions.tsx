@@ -23,8 +23,8 @@ const actionLabels: Record<MediaActionKey, string> = {
   responsiva: 'Registrar responsiva',
   program: 'Registrar programación',
   deliver: 'Marcar entregado',
-  return: 'Devolver',
-  retire: 'Dar de baja',
+  return: 'Desvincular',
+  replace: 'Reponer',
 }
 
 function runAction(props: MediaDetailActionsProps, key: MediaActionKey) {
@@ -34,13 +34,12 @@ function runAction(props: MediaDetailActionsProps, key: MediaActionKey) {
   else if (key === 'program') props.onProgram()
   else if (key === 'deliver') props.onDeliver()
   else if (key === 'return') props.onReturn()
-  else props.onRetire()
+  else props.onReplace?.()
 }
 
 type Action = {
   key: MediaActionKey
   label: string
-  destructive?: boolean
   disabled?: boolean
   run: () => void
 }
@@ -80,13 +79,14 @@ function secondaryActions(
     },
     primary?.key ?? null,
   )
-  return keys.map((key) => ({
-    key,
-    label: actionLabels[key],
-    destructive: key === 'retire',
-    disabled: props.pending && (key === 'return' || key === 'retire'),
-    run: () => runAction(props, key),
-  }))
+  return keys
+    .filter((key) => key !== 'replace' || props.onReplace)
+    .map((key) => ({
+      key,
+      label: actionLabels[key],
+      disabled: props.pending && key === 'return',
+      run: () => runAction(props, key),
+    }))
 }
 
 export function MediaMobileActions(props: MediaDetailActionsProps) {
@@ -125,9 +125,6 @@ export function MediaMobileActions(props: MediaDetailActionsProps) {
                 <Fragment key={action.key}>
                   {index > 0 ? <DropdownMenuSeparator /> : null}
                   <DropdownMenuItem
-                    className={
-                      action.destructive ? 'text-destructive' : undefined
-                    }
                     disabled={action.disabled}
                     onSelect={action.run}
                   >

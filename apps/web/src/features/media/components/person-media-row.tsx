@@ -244,7 +244,7 @@ function PersonMediaActions({
           onClick={onReturn}
         >
           <RotateCcw aria-hidden="true" />
-          Devolver
+          Desvincular
         </Button>
       ) : null}
     </div>

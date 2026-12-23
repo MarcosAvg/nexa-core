@@ -92,7 +92,11 @@ function TicketTargetSelect({
   )
 }
 
-function useTargetTicketForm(type: TargetTicketType, onClose: () => void) {
+function useTargetTicketForm(
+  type: TargetTicketType,
+  onClose: () => void,
+  initialTargetMediaId?: string,
+) {
   const queryClient = useQueryClient()
   const options = useTargetOptions(type)
   const {
@@ -104,7 +108,7 @@ function useTargetTicketForm(type: TargetTicketType, onClose: () => void) {
     defaultValues: {
       type,
       targetPersonId: '',
-      targetMediaId: '',
+      targetMediaId: initialTargetMediaId ?? '',
       description: '',
     },
   })
@@ -134,12 +138,14 @@ function useTargetTicketForm(type: TargetTicketType, onClose: () => void) {
 
 export function TicketTargetForm({
   type,
+  initialTargetMediaId,
   onClose,
 }: {
   type: TargetTicketType
+  initialTargetMediaId?: string
   onClose: () => void
 }) {
-  const form = useTargetTicketForm(type, onClose)
+  const form = useTargetTicketForm(type, onClose, initialTargetMediaId)
   const targetError =
     form.options.kind === 'person'
       ? form.errors.targetPersonId?.message

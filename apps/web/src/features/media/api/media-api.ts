@@ -200,13 +200,6 @@ export async function updateMedia(
   return mediaSchema.parse(data)
 }
 
-export async function retireMedia(id: string): Promise<Media> {
-  const data = await apiFetch<unknown>(`/api/access-media/${id}/retire`, {
-    method: 'POST',
-  })
-  return mediaSchema.parse(data)
-}
-
 export async function assignMedia(
   mediaId: string,
   personId: string,

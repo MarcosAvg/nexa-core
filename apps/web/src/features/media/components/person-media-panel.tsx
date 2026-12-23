@@ -204,9 +204,9 @@ function PersonMediaDialogs({
       />
       <ConfirmDialog
         open={actions.returnId !== null}
-        title="Devolver medio"
+        title="Desvincular medio"
         message="El medio se desasigna de la persona y vuelve a disponible."
-        confirmLabel="Devolver"
+        confirmLabel="Desvincular"
         isPending={actions.mutation.isPending}
         error={actions.mutation.error}
         onConfirm={() =>

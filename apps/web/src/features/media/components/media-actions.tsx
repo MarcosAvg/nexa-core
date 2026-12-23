@@ -27,7 +27,7 @@ export type MediaDetailActionsProps = {
   onProgram: () => void
   onDeliver: () => void
   onReturn: () => void
-  onRetire: () => void
+  onReplace?: () => void
 }
 
 const actionLabels: Record<MediaActionKey, string> = {
@@ -36,8 +36,8 @@ const actionLabels: Record<MediaActionKey, string> = {
   responsiva: 'Registrar responsiva',
   program: 'Registrar programación',
   deliver: 'Marcar entregado',
-  return: 'Devolver',
-  retire: 'Dar de baja',
+  return: 'Desvincular',
+  replace: 'Reponer',
 }
 
 function runAction(props: MediaDetailActionsProps, key: MediaActionKey) {
@@ -47,11 +47,11 @@ function runAction(props: MediaDetailActionsProps, key: MediaActionKey) {
   else if (key === 'program') props.onProgram()
   else if (key === 'deliver') props.onDeliver()
   else if (key === 'return') props.onReturn()
-  else props.onRetire()
+  else props.onReplace?.()
 }
 
 function actionDisabled(props: MediaDetailActionsProps, key: MediaActionKey) {
-  return props.pending && (key === 'return' || key === 'retire')
+  return props.pending && key === 'return'
 }
 
 function actionState(props: MediaDetailActionsProps) {
@@ -69,7 +69,9 @@ function actionState(props: MediaDetailActionsProps) {
 export function MediaActionButtons(props: MediaDetailActionsProps) {
   const state = actionState(props)
   const primary = primaryMediaAction(state)
-  const secondary = secondaryMediaActions(state, primary)
+  const secondary = secondaryMediaActions(state, primary).filter(
+    (key) => key !== 'replace' || props.onReplace,
+  )
   if (!props.canManage || !primary) return null
   return (
     <div className="flex flex-wrap gap-2">
@@ -99,7 +101,6 @@ export function MediaActionButtons(props: MediaDetailActionsProps) {
               <Fragment key={key}>
                 {index > 0 ? <DropdownMenuSeparator /> : null}
                 <DropdownMenuItem
-                  className={key === 'retire' ? 'text-destructive' : undefined}
                   disabled={actionDisabled(props, key)}
                   onSelect={() => runAction(props, key)}
                 >

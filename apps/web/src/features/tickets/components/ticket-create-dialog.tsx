@@ -8,8 +8,16 @@ import { TICKET_TYPES, type TicketType } from '../domain/ticket-rules'
 import { TicketCreationForm } from './ticket-creation-form'
 import { TicketTargetForm } from './ticket-target-form'
 
-export function TicketCreateDialog({ onClose }: { onClose: () => void }) {
-  const [type, setType] = useState<TicketType>('modification')
+export function TicketCreateDialog({
+  onClose,
+  initialType = 'modification',
+  initialTargetMediaId,
+}: {
+  onClose: () => void
+  initialType?: TicketType
+  initialTargetMediaId?: string
+}) {
+  const [type, setType] = useState<TicketType>(initialType)
   return (
     <Modal open onClose={onClose} title="Nuevo tiquete">
       <div className="flex flex-col gap-4">
@@ -39,7 +47,12 @@ export function TicketCreateDialog({ onClose }: { onClose: () => void }) {
         {type === 'creation' ? (
           <TicketCreationForm key="creation" onClose={onClose} />
         ) : (
-          <TicketTargetForm key={type} type={type} onClose={onClose} />
+          <TicketTargetForm
+            key={type}
+            type={type}
+            initialTargetMediaId={initialTargetMediaId}
+            onClose={onClose}
+          />
         )}
       </div>
     </Modal>

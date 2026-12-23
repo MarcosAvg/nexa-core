@@ -63,6 +63,11 @@ export const ticketSearchSchema = z.object({
     .enum(['', ...TICKET_TYPES])
     .catch('')
     .default(''),
+  create: z
+    .enum(['', ...TICKET_TYPES])
+    .catch('')
+    .default(''),
+  targetMediaId: z.string().catch('').default(''),
 })
 
 export const ticketCreateFormSchema = z

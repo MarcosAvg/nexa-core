@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
 import { fetchSignedDocuments, type SignedDocument } from '@/features/documents'
@@ -15,7 +15,6 @@ import {
   fetchMediaAssignments,
   fetchMediaTypes,
   programAssignment,
-  retireMedia,
   returnAssignment,
 } from '../api/media-api'
 import type { AssignmentHistory, Media, MediaType } from '../schemas'
@@ -58,7 +57,7 @@ function useMediaDetail(id: string) {
   }
 }
 
-function useMediaActions(id: string) {
+function useMediaActions() {
   const queryClient = useQueryClient()
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: ['media'] })
@@ -68,14 +67,7 @@ function useMediaActions(id: string) {
     mutationFn: (assignmentId: string) => returnAssignment(assignmentId),
     onSuccess: async () => {
       await invalidate()
-      toast.success('Medio devuelto')
-    },
-  })
-  const retireMutation = useMutation({
-    mutationFn: () => retireMedia(id),
-    onSuccess: async () => {
-      await invalidate()
-      toast.success('Medio dado de baja')
+      toast.success('Medio desvinculado')
     },
   })
   const programMutation = useMutation({
@@ -94,7 +86,6 @@ function useMediaActions(id: string) {
   })
   return {
     returnMutation,
-    retireMutation,
     programMutation,
     deliverMutation,
   }
@@ -104,7 +95,6 @@ function useDetailDialogs() {
   const [showForm, setShowForm] = useState(false)
   const [showAssign, setShowAssign] = useState(false)
   const [showResponsiva, setShowResponsiva] = useState(false)
-  const [showRetire, setShowRetire] = useState(false)
   return {
     showForm,
     setShowForm,
@@ -112,8 +102,6 @@ function useDetailDialogs() {
     setShowAssign,
     showResponsiva,
     setShowResponsiva,
-    showRetire,
-    setShowRetire,
   }
 }
 
@@ -122,7 +110,6 @@ type OverlaysProps = {
   types: MediaType[]
   activeAssignment: AssignmentHistory | null
   dialogs: ReturnType<typeof useDetailDialogs>
-  actions: ReturnType<typeof useMediaActions>
 }
 
 function MediaDetailOverlays({
@@ -130,7 +117,6 @@ function MediaDetailOverlays({
   types,
   activeAssignment,
   dialogs,
-  actions,
 }: OverlaysProps) {
   return (
     <>
@@ -152,18 +138,63 @@ function MediaDetailOverlays({
         assignmentId={activeAssignment?.id ?? null}
         onClose={() => dialogs.setShowResponsiva(false)}
       />
-      <ConfirmDialog
-        open={dialogs.showRetire}
-        title="Dar de baja el medio"
-        message="El medio pasará a baja definitiva y no podrá reasignarse."
-        confirmLabel="Dar de baja"
-        isPending={actions.retireMutation.isPending}
-        error={actions.retireMutation.error}
-        onConfirm={() => actions.retireMutation.mutate()}
-        onClose={() => dialogs.setShowRetire(false)}
-      />
     </>
   )
+}
+
+function isMediaPending(actions: ReturnType<typeof useMediaActions>) {
+  return (
+    actions.returnMutation.isPending ||
+    actions.programMutation.isPending ||
+    actions.deliverMutation.isPending
+  )
+}
+
+function detailActionProps(input: {
+  media: Media
+  activeAssignment: AssignmentHistory | null
+  canManage: boolean
+  pending: boolean
+  dialogs: ReturnType<typeof useDetailDialogs>
+  actions: ReturnType<typeof useMediaActions>
+  onReplace?: () => void
+}) {
+  const { media, activeAssignment, canManage, pending, dialogs, actions } =
+    input
+  const assignmentId = activeAssignment?.id
+  return {
+    media,
+    activeAssignment,
+    canManage,
+    pending,
+    onEdit: () => dialogs.setShowForm(true),
+    onAssign: () => dialogs.setShowAssign(true),
+    onResponsiva: () => dialogs.setShowResponsiva(true),
+    onProgram: () =>
+      assignmentId && actions.programMutation.mutate(assignmentId),
+    onDeliver: () =>
+      assignmentId && actions.deliverMutation.mutate(assignmentId),
+    onReturn: () => assignmentId && actions.returnMutation.mutate(assignmentId),
+    onReplace: input.onReplace,
+  }
+}
+
+function useReplaceAction(mediaId: string) {
+  const navigate = useNavigate()
+  const canReplace = useAuth().can('tickets.create')
+  if (!canReplace) return undefined
+  return () => {
+    void navigate({
+      to: '/tiquetes',
+      search: {
+        page: 1,
+        status: '',
+        type: '',
+        create: 'replacement',
+        targetMediaId: mediaId,
+      },
+    })
+  }
 }
 
 type ViewProps = {
@@ -190,36 +221,25 @@ function MediaDetailView(props: ViewProps) {
   } = props
   const activeAssignment =
     assignments.find((item) => item.endedAt === null) ?? null
-  const actions = useMediaActions(media.id)
+  const actions = useMediaActions()
   const dialogs = useDetailDialogs()
-  const pending =
-    actions.returnMutation.isPending ||
-    actions.retireMutation.isPending ||
-    actions.programMutation.isPending ||
-    actions.deliverMutation.isPending
-  const assignmentId = activeAssignment?.id
-  const actionProps = {
+  const onReplace = useReplaceAction(media.id)
+  const pending = isMediaPending(actions)
+  const actionProps = detailActionProps({
     media,
     activeAssignment,
     canManage,
     pending,
-    onEdit: () => dialogs.setShowForm(true),
-    onAssign: () => dialogs.setShowAssign(true),
-    onResponsiva: () => dialogs.setShowResponsiva(true),
-    onProgram: () =>
-      assignmentId && actions.programMutation.mutate(assignmentId),
-    onDeliver: () =>
-      assignmentId && actions.deliverMutation.mutate(assignmentId),
-    onReturn: () => assignmentId && actions.returnMutation.mutate(assignmentId),
-    onRetire: () => dialogs.setShowRetire(true),
-  }
+    dialogs,
+    actions,
+    onReplace,
+  })
   const overlays = (
     <MediaDetailOverlays
       media={media}
       types={types}
       activeAssignment={activeAssignment}
       dialogs={dialogs}
-      actions={actions}
     />
   )
   const view = {

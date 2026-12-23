@@ -63,6 +63,56 @@ function TicketResults({
   )
 }
 
+function TicketCreateOverlay({
+  showCreate,
+  query,
+  onUpdate,
+  onClose,
+}: {
+  showCreate: boolean
+  query: TicketSearch
+  onUpdate: (patch: Partial<TicketSearch>) => void
+  onClose: () => void
+}) {
+  if (!showCreate && !query.create) return null
+  const close = () => {
+    onClose()
+    if (query.create || query.targetMediaId) {
+      onUpdate({ create: '', targetMediaId: '' })
+    }
+  }
+  return (
+    <TicketCreateDialog
+      initialType={query.create || 'modification'}
+      initialTargetMediaId={query.targetMediaId || undefined}
+      onClose={close}
+    />
+  )
+}
+
+function TicketsHeader({
+  canCreate,
+  onCreate,
+}: {
+  canCreate: boolean
+  onCreate: () => void
+}) {
+  return (
+    <PageHeader
+      title="Tiquetes"
+      description="Solicitudes de alta, modificación, baja, bloqueo, falla y reposición."
+      actions={
+        canCreate ? (
+          <Button type="button" className="min-h-11" onClick={onCreate}>
+            <Plus aria-hidden="true" />
+            Nuevo tiquete
+          </Button>
+        ) : undefined
+      }
+    />
+  )
+}
+
 export function TicketsPage({
   query,
   onUpdate,
@@ -80,21 +130,9 @@ export function TicketsPage({
   const data = ticketsQuery.data
   return (
     <>
-      <PageHeader
-        title="Tiquetes"
-        description="Solicitudes de alta, modificación, baja, bloqueo, falla y reposición."
-        actions={
-          canCreate ? (
-            <Button
-              type="button"
-              className="min-h-11"
-              onClick={() => setShowCreate(true)}
-            >
-              <Plus aria-hidden="true" />
-              Nuevo tiquete
-            </Button>
-          ) : undefined
-        }
+      <TicketsHeader
+        canCreate={canCreate}
+        onCreate={() => setShowCreate(true)}
       />
       <TicketsFilters query={query} onUpdate={onUpdate} />
       {ticketsQuery.error ? (
@@ -117,9 +155,12 @@ export function TicketsPage({
       {data ? (
         <TicketResults data={data} query={query} onUpdate={onUpdate} />
       ) : null}
-      {showCreate ? (
-        <TicketCreateDialog onClose={() => setShowCreate(false)} />
-      ) : null}
+      <TicketCreateOverlay
+        showCreate={showCreate}
+        query={query}
+        onUpdate={onUpdate}
+        onClose={() => setShowCreate(false)}
+      />
     </>
   )
 }
