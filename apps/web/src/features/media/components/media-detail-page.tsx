@@ -20,8 +20,8 @@ import {
 } from '../api/media-api'
 import type { AssignmentHistory, Media, MediaType } from '../schemas'
 import { AssignDialog } from './assign-dialog'
+import { MediaDialog } from './media-dialog'
 import { MediaPageView, MediaPanelView } from './media-detail-views'
-import { MediaForm } from './media-form'
 import { ResponsivaDialog } from './responsiva-dialog'
 
 function useMediaDetail(id: string) {
@@ -135,7 +135,8 @@ function MediaDetailOverlays({
   return (
     <>
       {dialogs.showForm && types.length > 0 ? (
-        <MediaForm
+        <MediaDialog
+          mode="edit"
           item={media}
           types={types}
           onClose={() => dialogs.setShowForm(false)}

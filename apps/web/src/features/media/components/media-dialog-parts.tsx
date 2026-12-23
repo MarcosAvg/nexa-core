@@ -11,15 +11,25 @@ import { getMediaColor } from '@/lib/media-colors'
 import { cn } from '@/lib/utils'
 import type { AvailableMediaOption } from '../api/media-api'
 import type { MediaType } from '../schemas'
-import { requirementsLabel } from './media-form-fields'
+
+export function mediaTypeRequirements(type: MediaType) {
+  const flags = [
+    type.requiresIdentifier ? 'Folio' : null,
+    type.requiresProgramming ? 'Programación' : null,
+    type.requiresResponsiva ? 'Responsiva' : null,
+  ].filter(Boolean)
+  return flags.length > 0 ? flags.join(' · ') : 'Sin requisitos adicionales'
+}
 
 export function MediaTypeCards({
   types,
   value,
+  allowDeselect = false,
   onChange,
 }: {
   types: MediaType[]
   value: string
+  allowDeselect?: boolean
   onChange: (value: string) => void
 }) {
   return (
@@ -42,7 +52,10 @@ export function MediaTypeCards({
                 selected && color.soft,
                 selected && 'border-primary',
               )}
-              onClick={() => onChange(selected ? '' : type.id)}
+              onClick={() => {
+                if (selected && allowDeselect) onChange('')
+                else if (!selected) onChange(type.id)
+              }}
             >
               {selected ? (
                 <Check
@@ -52,7 +65,7 @@ export function MediaTypeCards({
               ) : null}
               <span className="text-sm font-semibold">{type.name}</span>
               <span className="text-[11px] font-normal opacity-80">
-                {requirementsLabel(type)}
+                {mediaTypeRequirements(type)}
               </span>
             </Button>
           )
@@ -64,25 +77,46 @@ export function MediaTypeCards({
 
 export function FolioSearchInput({
   value,
+  label,
+  error,
+  placeholder = 'Ingresa folio para buscar o crear…',
   onChange,
 }: {
   value: string
+  label?: string
+  error?: string
+  placeholder?: string
   onChange: (value: string) => void
 }) {
   return (
-    <div className="relative">
-      <Search
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-      />
-      <Input
-        type="search"
-        aria-label="Buscar o crear folio de medio"
-        placeholder="Ingresa folio para buscar o crear…"
-        value={value}
-        className="pl-9"
-        onChange={(event) => onChange(event.target.value)}
-      />
+    <div className="flex flex-col gap-2">
+      {label ? (
+        <label htmlFor="media-folio" className="text-sm font-medium">
+          {label}
+        </label>
+      ) : null}
+      <div className="relative">
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          id="media-folio"
+          type="search"
+          aria-label={label ?? 'Buscar o crear folio de medio'}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'media-folio-error' : undefined}
+          placeholder={placeholder}
+          value={value}
+          className="pl-9"
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </div>
+      {error ? (
+        <p id="media-folio-error" className="text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -239,6 +273,29 @@ export function SelectedMediaCard({
         <Badge variant="success">Seleccionado</Badge>
       </div>
       <AccessPreview option={option} person={person} />
+    </div>
+  )
+}
+
+export function CreateAssignmentConfirmation({
+  identifier,
+  typeName,
+  personName,
+}: {
+  identifier: string
+  typeName: string
+  personName: string
+}) {
+  return (
+    <div
+      role="status"
+      className="rounded-lg border border-warning/30 bg-warning/15 p-2.5 text-xs text-warning-foreground"
+    >
+      <p className="font-semibold">Confirmar creación</p>
+      <p>
+        Se creará el folio <strong>{identifier}</strong> como {typeName} y se
+        asignará a {personName}.
+      </p>
     </div>
   )
 }

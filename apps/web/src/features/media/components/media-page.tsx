@@ -22,8 +22,8 @@ import type {
   MediaType,
 } from '../schemas'
 import { AssignDialog } from './assign-dialog'
+import { MediaDialog } from './media-dialog'
 import { MediaFilters } from './media-filters'
-import { MediaForm } from './media-form'
 import { MediaTable } from './media-table'
 
 function useMediaListData(query: MediaSearch) {
@@ -187,8 +187,9 @@ function MediaDialogs({
   return (
     <>
       {actions.form && types.length > 0 ? (
-        <MediaForm
+        <MediaDialog
           key={actions.form.item?.id ?? 'new'}
+          mode={actions.form.item ? 'edit' : 'create'}
           item={actions.form.item}
           types={types}
           onClose={() => actions.setForm(null)}

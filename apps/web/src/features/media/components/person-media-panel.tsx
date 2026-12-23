@@ -14,7 +14,7 @@ import {
 import { useAuth } from '@/features/auth'
 import type { PersonMedia, Personnel } from '@/features/personnel'
 import type { LocationNode } from '@/features/structure'
-import { AssignToPersonDialog } from './assign-to-person-dialog'
+import { MediaDialog } from './media-dialog'
 import { ResponsivaDialog } from './responsiva-dialog'
 import { usePersonMediaActions } from './person-media-actions'
 import { PersonMediaItem } from './person-media-row'
@@ -191,8 +191,8 @@ function PersonMediaDialogs({
   return (
     <>
       {actions.showAssign ? (
-        <AssignToPersonDialog
-          personId={person.id}
+        <MediaDialog
+          mode="assign"
           person={person}
           onClose={() => actions.setShowAssign(false)}
         />

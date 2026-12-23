@@ -44,20 +44,48 @@ function FeedbackCard({
   )
 }
 
-function lookupMessage(
-  exact: Media | null,
+function inUseMessage(exact: Media): {
+  tone: FeedbackTone
+  title: string
+  text: string
+} {
+  const status = mediaStatusLabels[exact.status] ?? exact.status
+  return {
+    tone: 'danger',
+    title: 'Folio en uso',
+    text: `Ya existe un medio de este tipo con ese folio en estado ${status}.`,
+  }
+}
+
+type FeedbackMessage = {
+  tone: FeedbackTone
+  title: string
+  text: string
+}
+
+function newFolioMessage(
+  mode: 'create' | 'edit' | 'assign',
   typeName: string,
   canCreate: boolean,
-): { tone: FeedbackTone; title: string; text: string } {
-  if (!exact) {
+): FeedbackMessage | null {
+  if (mode === 'edit') return null
+  if (mode === 'create') {
     return {
-      tone: 'warning',
-      title: 'Nuevo registro',
-      text: canCreate
-        ? `El folio no existe en este tipo. Se creará como ${typeName} y se asignará.`
-        : 'El folio no existe en este tipo.',
+      tone: 'success',
+      title: 'Folio nuevo',
+      text: 'Este folio está disponible y puede crearse.',
     }
   }
+  return {
+    tone: 'warning',
+    title: 'Nuevo registro',
+    text: canCreate
+      ? `El folio no existe en este tipo. Se creará como ${typeName} y se asignará.`
+      : 'El folio no existe en este tipo.',
+  }
+}
+
+function assignExistingMessage(exact: Media): FeedbackMessage {
   if (exact.status === 'available') {
     return {
       tone: 'success',
@@ -82,15 +110,29 @@ function lookupMessage(
   }
 }
 
-export function LookupFeedback({
+function lookupMessage(
+  mode: 'create' | 'edit' | 'assign',
+  exact: Media | null,
+  typeName: string,
+  canCreate: boolean,
+): FeedbackMessage | null {
+  if (!exact) return newFolioMessage(mode, typeName, canCreate)
+  return mode === 'assign' ? assignExistingMessage(exact) : inUseMessage(exact)
+}
+
+export function FolioFeedback({
+  mode,
   search,
   loading,
+  checked,
   exact,
   typeName,
   canCreate,
 }: {
+  mode: 'create' | 'edit' | 'assign'
   search: string
   loading: boolean
+  checked: boolean
   exact: Media | null
   typeName: string
   canCreate: boolean
@@ -103,7 +145,9 @@ export function LookupFeedback({
       </p>
     )
   }
-  const message = lookupMessage(exact, typeName, canCreate)
+  if (!checked) return null
+  const message = lookupMessage(mode, exact, typeName, canCreate)
+  if (!message) return null
   return (
     <FeedbackCard tone={message.tone} title={message.title}>
       {message.text}
