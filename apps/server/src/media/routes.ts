@@ -18,6 +18,7 @@ import {
 import { createAndAssignMedia } from './create-and-assign.js'
 import { listMediaAssignments } from './history.js'
 import { listPersonMedia } from './person-media.js'
+import { replacePersonMedia } from './replacement.js'
 import { createMedia, getMedia, updateMedia } from './inventory.js'
 import { findMediaByIdentifier, listMedia } from './list.js'
 import {
@@ -29,6 +30,7 @@ import {
   mediaTypeCreateSchema,
   mediaTypeUpdateSchema,
   mediaUpdateSchema,
+  replaceMediaSchema,
 } from './schemas.js'
 import {
   createMediaType,
@@ -142,6 +144,15 @@ async function registerMediaInventoryRoutes(
 
 async function registerAssignmentRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
+
+  app.post('/api/personnel/:id/replace-media', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    const input = replaceMediaSchema.parse(request.body)
+    return reply
+      .status(201)
+      .send(await replacePersonMedia(db, actor, id, input))
+  })
 
   app.post('/api/access-media/:id/assignments', async (request, reply) => {
     const actor = await requireActor(auth, request, config, 'media.manage')

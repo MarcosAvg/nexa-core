@@ -13,7 +13,7 @@ describe('reglas de tiquetes', () => {
     expect(targetKindForType('termination')).toBe('person')
     expect(targetKindForType('block')).toBe('person')
     expect(targetKindForType('failure_report')).toBe('media')
-    expect(targetKindForType('replacement')).toBe('media')
+    expect(targetKindForType('replacement')).toBe('person')
   })
 
   it('propone resultado inicial por tipo', () => {

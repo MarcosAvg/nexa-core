@@ -121,6 +121,10 @@ distinto de activo.
 - Una persona puede tener **varios medios activos** a la vez, incluso de edificios donde no
   radica. Su acceso efectivo es la unión de lo que habilitan sus medios entregados y activos.
   Cambiar o reemplazar un medio no altera los accesos autorizados del perfil.
+- La **reposición** es una acción de la persona: sustituye un medio activo por otro disponible
+  del mismo tipo y el medio anterior queda disponible o en baja definitiva. Se ejecuta directo
+  con capacidad de gestión de medios o mediante tiquete con destino persona cuando solo se
+  puede solicitar.
 
 ## 6. Responsivas
 

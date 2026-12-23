@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
+import { useAuth } from '@/features/auth'
 import { fetchSignedDocuments, type SignedDocument } from '@/features/documents'
 import {
   fetchLocationNodes,
@@ -160,25 +162,73 @@ function PanelBranch({
   )
 }
 
+type ReplaceMediaDialogRender = (input: {
+  person: Personnel
+  media: PersonMedia[]
+  onClose: () => void
+}) => ReactNode
+
+function usePersonReplaceAction(
+  person: Personnel | undefined,
+  media: PersonMedia[],
+) {
+  const auth = useAuth()
+  const navigate = useNavigate()
+  const [showReplace, setShowReplace] = useState(false)
+  const canManageMedia = auth.can('media.manage')
+  const canCreateTicket = auth.can('tickets.create')
+  const canReplace =
+    Boolean(person) &&
+    person?.administrativeStatus === 'active' &&
+    media.length > 0 &&
+    (canManageMedia || canCreateTicket)
+  const open = () => {
+    if (!person) return
+    if (canManageMedia) {
+      setShowReplace(true)
+      return
+    }
+    void navigate({
+      to: '/tiquetes',
+      search: {
+        page: 1,
+        status: '',
+        type: '',
+        create: 'replacement',
+        targetMediaId: '',
+        targetPersonId: person.id,
+      },
+    })
+  }
+  return {
+    showReplace,
+    canManageMedia,
+    closeReplace: () => setShowReplace(false),
+    onReplace: canReplace ? open : undefined,
+  }
+}
+
 export function PersonnelDetailPage({
   id,
   renderMediaSection,
+  renderReplaceDialog,
   onClose,
 }: {
   id: string
   renderMediaSection: MediaSectionRender
+  renderReplaceDialog: ReplaceMediaDialogRender
   onClose: () => void
 }) {
   const [showForm, setShowForm] = useState(false)
   const [showTerminate, setShowTerminate] = useState(false)
   const { person, media, documents, units, nodes, error } = useDetailData(id)
   const mutation = useStatusMutation(id, () => setShowTerminate(false))
+  const mediaList = media.data ?? []
+  const replace = usePersonReplaceAction(person.data, mediaList)
 
   if (error) return <ErrorAlert error={error} />
   if (!person.data) return <LoadingList rows={4} />
   const data = person.data
-  const nodeList = nodes.data ?? []
-  const unitList = units.data ?? []
   const actionProps = {
     person: data,
     pending: mutation.isPending,
@@ -187,15 +237,16 @@ export function PersonnelDetailPage({
     onUnblock: () => mutation.mutate({ kind: 'unblock' }),
     onReactivate: () => mutation.mutate({ kind: 'reactivate' }),
     onTerminate: () => setShowTerminate(true),
+    onReplace: replace.onReplace,
   }
   return (
     <>
       <PanelBranch
         person={data}
-        media={media.data ?? []}
+        media={mediaList}
         documents={documents.data ?? []}
-        nodes={nodeList}
-        units={unitList}
+        nodes={nodes.data ?? []}
+        units={units.data ?? []}
         actionProps={actionProps}
         onClose={onClose}
         renderMediaSection={renderMediaSection}
@@ -208,6 +259,13 @@ export function PersonnelDetailPage({
         onCloseForm={() => setShowForm(false)}
         onCloseTerminate={() => setShowTerminate(false)}
       />
+      {replace.showReplace && replace.canManageMedia
+        ? renderReplaceDialog({
+            person: data,
+            media: mediaList,
+            onClose: replace.closeReplace,
+          })
+        : null}
     </>
   )
 }

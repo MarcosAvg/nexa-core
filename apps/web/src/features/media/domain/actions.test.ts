@@ -42,7 +42,7 @@ it('oculta acciones de administración sin capacidad', () => {
   expect(secondaryMediaActions(state, null)).toEqual([])
 })
 
-it('no ofrece desvinculación ni reposición sobre un medio retirado', () => {
+it('no ofrece desvinculación sobre un medio retirado', () => {
   expect(
     secondaryMediaActions(
       { ...base, status: 'retired', hasActiveAssignment: false },
@@ -51,11 +51,11 @@ it('no ofrece desvinculación ni reposición sobre un medio retirado', () => {
   ).toEqual([])
 })
 
-it('ofrece desvinculación y reposición cuando hay una asignación activa', () => {
+it('ofrece desvinculación cuando hay una asignación activa', () => {
   expect(
     secondaryMediaActions(
       { ...base, status: 'delivered', isDelivered: true },
       'edit',
     ),
-  ).toEqual(['return', 'replace'])
+  ).toEqual(['return'])
 })

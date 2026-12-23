@@ -1,6 +1,8 @@
 import type { Actor } from '../auth/authorization.js'
 import type { Database } from '../db/client.js'
+import { loadMediaRow } from '../media/inventory.js'
 import { listMedia } from '../media/list.js'
+import { listPersonMedia } from '../media/person-media.js'
 import { getPersonnel, listPersonnel } from '../personnel/service.js'
 import { listLocationNodes } from '../structure/buildings.js'
 import { listOrgUnits } from '../structure/organization.js'
@@ -15,6 +17,7 @@ export type TicketOptionsDto = {
   media: Array<{
     id: string
     identifier: string | null
+    mediaTypeId: string
     mediaTypeName: string
     mediaTypeColor: string
     status: string
@@ -43,6 +46,7 @@ export async function getTicketOptions(
     media: mediaPage.items.map((media) => ({
       id: media.id,
       identifier: media.identifier,
+      mediaTypeId: media.mediaTypeId,
       mediaTypeName: media.mediaTypeName,
       mediaTypeColor: media.mediaTypeColor,
       status: media.status,
@@ -52,15 +56,54 @@ export async function getTicketOptions(
   }
 }
 
+export type TicketResolveContextDto = {
+  person: Awaited<ReturnType<typeof getPersonnel>> | null
+  media: Awaited<ReturnType<typeof listPersonMedia>>
+  targetMedia: {
+    id: string
+    identifier: string | null
+    mediaTypeId: string
+    mediaTypeName: string
+    mediaTypeColor: string
+    status: string
+  } | null
+}
+
 export async function getTicketResolveContext(
   db: Database,
   actor: Actor,
   ticketId: string,
-): Promise<{ person: Awaited<ReturnType<typeof getPersonnel>> | null }> {
+): Promise<TicketResolveContextDto> {
   const ticket = await loadTicketRow(db, ticketId)
   await requireTicketAccess(db, actor, ticket, true)
-  if (ticket.type !== 'modification' || !ticket.target_person_id) {
-    return { person: null }
+  if (ticket.type === 'modification' && ticket.target_person_id) {
+    return {
+      person: await getPersonnel(db, actor, ticket.target_person_id),
+      media: [],
+      targetMedia: null,
+    }
   }
-  return { person: await getPersonnel(db, actor, ticket.target_person_id) }
+  if (ticket.type === 'replacement' && ticket.target_person_id) {
+    return {
+      person: null,
+      media: await listPersonMedia(db, actor, ticket.target_person_id),
+      targetMedia: null,
+    }
+  }
+  if (ticket.type === 'replacement' && ticket.target_media_id) {
+    const media = await loadMediaRow(db, ticket.target_media_id)
+    return {
+      person: null,
+      media: [],
+      targetMedia: {
+        id: media.id,
+        identifier: media.identifier,
+        mediaTypeId: media.media_type_id,
+        mediaTypeName: media.media_type_name,
+        mediaTypeColor: media.media_type_color,
+        status: media.status,
+      },
+    }
+  }
+  return { person: null, media: [], targetMedia: null }
 }

@@ -103,7 +103,9 @@ async function validateTicketTarget(
     }
   }
   const scope = await loadScope(db, actor)
-  if (['modification', 'termination', 'block'].includes(input.type)) {
+  if (
+    ['modification', 'termination', 'block', 'replacement'].includes(input.type)
+  ) {
     return {
       target: await validatePersonTarget(db, scope, input),
       requestTarget: null,

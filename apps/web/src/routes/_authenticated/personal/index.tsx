@@ -1,7 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { RequireCapability } from '@/features/auth'
-import { MediaDetailPage, PersonMediaPanel } from '@/features/media'
+import {
+  MediaDetailPage,
+  PersonMediaPanel,
+  ReplaceMediaDialog,
+} from '@/features/media'
 import {
   PersonnelDetailPage,
   PersonnelPage,
@@ -50,6 +54,7 @@ function PersonalPage() {
               embedded
             />
           )}
+          renderReplaceDialog={(props) => <ReplaceMediaDialog {...props} />}
         />
       ) : null}
       {search.mediaDetailId ? (

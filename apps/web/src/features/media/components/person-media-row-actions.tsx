@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
-  RefreshCw,
   RotateCcw,
   Settings,
 } from 'lucide-react'
@@ -16,7 +15,6 @@ import type { PersonMedia } from '@/features/personnel'
 type SecondaryActionsProps = {
   item: PersonMedia
   canManage: boolean
-  onReplace?: () => void
   onReturn: () => void
 }
 
@@ -119,7 +117,6 @@ function ResponsivaAction({
 function SecondaryActions({
   item,
   canManage,
-  onReplace,
   onReturn,
 }: SecondaryActionsProps) {
   const search = useSearch({ from: '/_authenticated/personal/' })
@@ -137,14 +134,6 @@ function SecondaryActions({
           <ExternalLink aria-hidden="true" />
         </Link>
       </Button>
-      {onReplace ? (
-        <IconButton
-          label="Reponer"
-          icon={<RefreshCw aria-hidden="true" />}
-          tone="info"
-          onClick={onReplace}
-        />
-      ) : null}
       {canManage ? (
         <IconButton
           label="Desvincular"
@@ -159,7 +148,7 @@ function SecondaryActions({
 
 export function PersonMediaActions(props: PersonMediaActionsProps) {
   const { item, document, canManage, onResponsiva, onViewResponsiva } = props
-  const { onProgram, onDeliver, onReturn, onReplace } = props
+  const { onProgram, onDeliver, onReturn } = props
   return (
     <div className="flex flex-wrap items-center justify-between gap-1 border-t border-border/60 bg-background/60 p-2">
       <ResponsivaAction
@@ -180,7 +169,6 @@ export function PersonMediaActions(props: PersonMediaActionsProps) {
         <SecondaryActions
           item={item}
           canManage={canManage}
-          onReplace={onReplace}
           onReturn={onReturn}
         />
       </div>

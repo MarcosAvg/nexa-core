@@ -1,4 +1,4 @@
-import { Eye, Pencil, Plus, RefreshCw } from 'lucide-react'
+import { Eye, Pencil, Plus } from 'lucide-react'
 
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
@@ -14,17 +14,14 @@ function MediaCardActions({
   onOpen,
   onAssign,
   onEdit,
-  onReplace,
 }: {
   media: Media
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
-  onReplace?: (media: Media) => void
 }) {
   const canAssign = media.status === 'available' && Boolean(onAssign)
   const canEdit = media.status !== 'retired' && Boolean(onEdit)
-  const canReplace = media.status !== 'retired' && Boolean(onReplace)
   return (
     <div className="flex flex-wrap items-center gap-1">
       <IconButton
@@ -45,13 +42,6 @@ function MediaCardActions({
         disabled={!canEdit}
         onClick={() => onEdit?.(media)}
       />
-      <IconButton
-        icon={<RefreshCw aria-hidden="true" />}
-        label="Reponer"
-        tone="info"
-        disabled={!canReplace}
-        onClick={() => onReplace?.(media)}
-      />
     </div>
   )
 }
@@ -61,13 +51,11 @@ function MediaCard({
   onOpen,
   onAssign,
   onEdit,
-  onReplace,
 }: {
   media: Media
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
-  onReplace?: (media: Media) => void
 }) {
   const color = getMediaColor(media.mediaTypeColor)
   return (
@@ -98,7 +86,6 @@ function MediaCard({
         onOpen={onOpen}
         onAssign={onAssign}
         onEdit={onEdit}
-        onReplace={onReplace}
       />
     </article>
   )
@@ -109,13 +96,11 @@ export function MediaCards({
   onOpen,
   onAssign,
   onEdit,
-  onReplace,
 }: {
   items: Media[]
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
-  onReplace?: (media: Media) => void
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -126,7 +111,6 @@ export function MediaCards({
           onOpen={onOpen}
           onAssign={onAssign}
           onEdit={onEdit}
-          onReplace={onReplace}
         />
       ))}
     </div>

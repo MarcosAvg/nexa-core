@@ -3,7 +3,6 @@ import {
   FileText,
   Pencil,
   Plus,
-  RefreshCw,
   RotateCcw,
   Settings,
 } from 'lucide-react'
@@ -53,7 +52,6 @@ function mediaActionConfig(
       tone: 'destructive',
       icon: icon(<RotateCcw />),
     },
-    replace: { label: 'Reponer', tone: 'info', icon: icon(<RefreshCw />) },
   }
   const run: Record<MediaActionKey, () => void> = {
     edit: props.onEdit,
@@ -62,7 +60,6 @@ function mediaActionConfig(
     program: props.onProgram,
     deliver: props.onDeliver,
     return: props.onReturn,
-    replace: () => props.onReplace?.(),
   }
   return { ...meta[key], run: run[key] }
 }
@@ -87,7 +84,7 @@ export function MediaQuickActions({
       ...(primary ? [primary] : []),
       ...secondaryMediaActions(state, primary),
     ]),
-  ].filter((key) => key !== 'replace' || actionProps.onReplace)
+  ]
   if (keys.length === 0) return null
   return (
     <PanelSection title="Acciones rápidas" framed={false}>

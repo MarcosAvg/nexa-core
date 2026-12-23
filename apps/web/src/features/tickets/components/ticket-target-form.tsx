@@ -96,6 +96,7 @@ function useTargetTicketForm(
   type: TargetTicketType,
   onClose: () => void,
   initialTargetMediaId?: string,
+  initialTargetPersonId?: string,
 ) {
   const queryClient = useQueryClient()
   const options = useTargetOptions(type)
@@ -107,7 +108,7 @@ function useTargetTicketForm(
     resolver: zodResolver(ticketCreateFormSchema),
     defaultValues: {
       type,
-      targetPersonId: '',
+      targetPersonId: initialTargetPersonId ?? '',
       targetMediaId: initialTargetMediaId ?? '',
       description: '',
     },
@@ -139,13 +140,20 @@ function useTargetTicketForm(
 export function TicketTargetForm({
   type,
   initialTargetMediaId,
+  initialTargetPersonId,
   onClose,
 }: {
   type: TargetTicketType
   initialTargetMediaId?: string
+  initialTargetPersonId?: string
   onClose: () => void
 }) {
-  const form = useTargetTicketForm(type, onClose, initialTargetMediaId)
+  const form = useTargetTicketForm(
+    type,
+    onClose,
+    initialTargetMediaId,
+    initialTargetPersonId,
+  )
   const targetError =
     form.options.kind === 'person'
       ? form.errors.targetPersonId?.message

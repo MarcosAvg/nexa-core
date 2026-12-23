@@ -1,4 +1,4 @@
-import { Eye, Pencil, Plus, RefreshCw, type LucideIcon } from 'lucide-react'
+import { Eye, Pencil, Plus, type LucideIcon } from 'lucide-react'
 import type { MouseEvent } from 'react'
 
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
@@ -14,7 +14,6 @@ type MediaActions = {
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
-  onReplace?: (media: Media) => void
 }
 
 function run(event: MouseEvent, action: () => void) {
@@ -75,13 +74,6 @@ function RowActions({
         label="Editar"
         disabled={media.status === 'retired' || !actions.onEdit}
         onClick={(event) => run(event, () => actions.onEdit?.(media))}
-      />
-      <ActionButton
-        icon={RefreshCw}
-        label="Reponer"
-        tone="info"
-        disabled={media.status === 'retired' || !actions.onReplace}
-        onClick={(event) => run(event, () => actions.onReplace?.(media))}
       />
     </div>
   )
@@ -147,15 +139,13 @@ export function MediaTable({
   onOpen,
   onAssign,
   onEdit,
-  onReplace,
 }: {
   items: Media[]
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
-  onReplace?: (media: Media) => void
 }) {
-  const actions = { onOpen, onAssign, onEdit, onReplace }
+  const actions = { onOpen, onAssign, onEdit }
   return (
     <>
       <div className="hidden lg:block">
@@ -172,7 +162,6 @@ export function MediaTable({
           onOpen={onOpen}
           onAssign={onAssign}
           onEdit={onEdit}
-          onReplace={onReplace}
         />
       </div>
     </>

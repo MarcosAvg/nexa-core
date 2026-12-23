@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -157,7 +156,6 @@ function detailActionProps(input: {
   pending: boolean
   dialogs: ReturnType<typeof useDetailDialogs>
   actions: ReturnType<typeof useMediaActions>
-  onReplace?: () => void
 }) {
   const { media, activeAssignment, canManage, pending, dialogs, actions } =
     input
@@ -175,25 +173,6 @@ function detailActionProps(input: {
     onDeliver: () =>
       assignmentId && actions.deliverMutation.mutate(assignmentId),
     onReturn: () => assignmentId && actions.returnMutation.mutate(assignmentId),
-    onReplace: input.onReplace,
-  }
-}
-
-function useReplaceAction(mediaId: string) {
-  const navigate = useNavigate()
-  const canReplace = useAuth().can('tickets.create')
-  if (!canReplace) return undefined
-  return () => {
-    void navigate({
-      to: '/tiquetes',
-      search: {
-        page: 1,
-        status: '',
-        type: '',
-        create: 'replacement',
-        targetMediaId: mediaId,
-      },
-    })
   }
 }
 
@@ -223,7 +202,6 @@ function MediaDetailView(props: ViewProps) {
     assignments.find((item) => item.endedAt === null) ?? null
   const actions = useMediaActions()
   const dialogs = useDetailDialogs()
-  const onReplace = useReplaceAction(media.id)
   const pending = isMediaPending(actions)
   const actionProps = detailActionProps({
     media,
@@ -232,7 +210,6 @@ function MediaDetailView(props: ViewProps) {
     pending,
     dialogs,
     actions,
-    onReplace,
   })
   const overlays = (
     <MediaDetailOverlays

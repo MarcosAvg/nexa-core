@@ -77,14 +77,15 @@ function TicketCreateOverlay({
   if (!showCreate && !query.create) return null
   const close = () => {
     onClose()
-    if (query.create || query.targetMediaId) {
-      onUpdate({ create: '', targetMediaId: '' })
+    if (query.create || query.targetMediaId || query.targetPersonId) {
+      onUpdate({ create: '', targetMediaId: '', targetPersonId: '' })
     }
   }
   return (
     <TicketCreateDialog
       initialType={query.create || 'modification'}
       initialTargetMediaId={query.targetMediaId || undefined}
+      initialTargetPersonId={query.targetPersonId || undefined}
       onClose={close}
     />
   )

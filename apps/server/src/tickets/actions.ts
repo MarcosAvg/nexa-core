@@ -6,6 +6,10 @@ import { mediaInScope } from '../authorization/scope.js'
 import type { Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { loadMediaRow } from '../media/inventory.js'
+import {
+  activeAssignmentForMedia,
+  replaceMediaInTransaction,
+} from '../media/replacement.js'
 import { notifyScopeManagers } from '../notifications/emit.js'
 import {
   createPersonnelRecord,
@@ -21,7 +25,6 @@ import {
 } from '../personnel/status-actions.js'
 import type { ResolveTicketInput } from './schemas.js'
 import type { TicketRow, TicketTarget } from './repository.js'
-import { substituteMedia } from './substitute-media.js'
 
 type ResolutionContext = {
   tx: Executor
@@ -117,11 +120,33 @@ async function resolvePersonTicket(context: ResolutionContext): Promise<void> {
   })
 }
 
-async function resolveMediaTicket(context: ResolutionContext): Promise<void> {
-  const { tx, actor, ticket, target, input } = context
+async function replacementTarget(context: ResolutionContext): Promise<{
+  personId: string
+  oldMediaId: string
+}> {
+  const { tx, target, input } = context
+  if (target.kind === 'person') {
+    if (!input.oldMediaId) {
+      throw new AppError(422, 'old_media_required', 'Indica el medio a reponer')
+    }
+    return { personId: target.row.id, oldMediaId: input.oldMediaId }
+  }
   if (target.kind !== 'media') {
     throw new AppError(404, 'not_found', 'Medio no encontrado')
   }
+  const assignment = await activeAssignmentForMedia(tx, target.row.id)
+  if (!assignment) {
+    throw new AppError(
+      409,
+      'invalid_state',
+      'El medio no está asignado a una persona',
+    )
+  }
+  return { personId: assignment.person_id, oldMediaId: target.row.id }
+}
+
+async function resolveMediaTicket(context: ResolutionContext): Promise<void> {
+  const { tx, actor, ticket, target, input } = context
   if (ticket.type === 'replacement' || input.replacementMediaId) {
     if (!input.replacementMediaId) {
       throw new AppError(
@@ -130,14 +155,20 @@ async function resolveMediaTicket(context: ResolutionContext): Promise<void> {
         'Indica el medio de reemplazo',
       )
     }
-    await substituteMedia({
+    const replacement = await replacementTarget(context)
+    await replaceMediaInTransaction({
       tx,
       actor,
-      oldMediaId: target.row.id,
+      personId: replacement.personId,
+      oldMediaId: replacement.oldMediaId,
       replacementMediaId: input.replacementMediaId,
+      oldMediaAction: input.oldMediaAction ?? 'retire',
       ticketId: ticket.id,
     })
     return
+  }
+  if (target.kind !== 'media') {
+    throw new AppError(404, 'not_found', 'Medio no encontrado')
   }
   await recordMediaOutcome({
     tx,

@@ -12,10 +12,12 @@ export function TicketCreateDialog({
   onClose,
   initialType = 'modification',
   initialTargetMediaId,
+  initialTargetPersonId,
 }: {
   onClose: () => void
   initialType?: TicketType
   initialTargetMediaId?: string
+  initialTargetPersonId?: string
 }) {
   const [type, setType] = useState<TicketType>(initialType)
   return (
@@ -51,6 +53,7 @@ export function TicketCreateDialog({
             key={type}
             type={type}
             initialTargetMediaId={initialTargetMediaId}
+            initialTargetPersonId={initialTargetPersonId}
             onClose={onClose}
           />
         )}

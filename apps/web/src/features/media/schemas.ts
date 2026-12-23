@@ -66,6 +66,11 @@ export const assignmentHistoryResponseSchema = z.object({
   items: z.array(assignmentHistorySchema),
 })
 
+export const replaceMediaResultSchema = z.object({
+  oldAssignmentId: z.string(),
+  newAssignmentId: z.string(),
+})
+
 export const mediaSearchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
   status: z

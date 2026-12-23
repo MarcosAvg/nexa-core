@@ -23,6 +23,7 @@ import {
   type TicketDetail,
 } from '../schemas'
 import { TicketModificationResolve } from './ticket-modification-resolve'
+import { TicketReplacementResolve } from './ticket-replacement-resolve'
 
 function MediaSelect({
   ticket,
@@ -193,6 +194,8 @@ export function TicketResolveDialog({
     <Modal open onClose={onClose} title="Resolver tiquete">
       {ticket.type === 'modification' ? (
         <TicketModificationResolve ticket={ticket} onClose={onClose} />
+      ) : ticket.type === 'replacement' ? (
+        <TicketReplacementResolve ticket={ticket} onClose={onClose} />
       ) : (
         <SimpleResolveFields ticket={ticket} onClose={onClose} />
       )}

@@ -1,6 +1,10 @@
 import { z } from 'zod'
 
-import { personnelSchema, type Personnel } from '@/features/personnel'
+import {
+  personMediaSchema,
+  personnelSchema,
+  type Personnel,
+} from '@/features/personnel'
 import { apiFetch, apiFetchBlob } from '@/lib/api-client'
 import {
   ticketAttachmentSchema,
@@ -37,15 +41,38 @@ export async function fetchTicketOptions(): Promise<TicketOptions> {
   return ticketOptionsSchema.parse(data)
 }
 
+const ticketResolveTargetMediaSchema = z.object({
+  id: z.string(),
+  identifier: z.string().nullable(),
+  mediaTypeId: z.string(),
+  mediaTypeName: z.string(),
+  mediaTypeColor: z.string(),
+  status: z.string(),
+})
+
 const resolveContextSchema = z.object({
   person: personnelSchema.nullable(),
+  media: z.array(personMediaSchema),
+  targetMedia: ticketResolveTargetMediaSchema.nullable(),
 })
+
+export type TicketResolveContext = z.infer<typeof resolveContextSchema>
+
+async function fetchResolveContext(id: string): Promise<TicketResolveContext> {
+  const data = await apiFetch<unknown>(`/api/tickets/${id}/resolve-context`)
+  return resolveContextSchema.parse(data)
+}
 
 export async function fetchTicketResolveContext(
   id: string,
 ): Promise<Personnel | null> {
-  const data = await apiFetch<unknown>(`/api/tickets/${id}/resolve-context`)
-  return resolveContextSchema.parse(data).person
+  return (await fetchResolveContext(id)).person
+}
+
+export async function fetchTicketResolveMediaContext(
+  id: string,
+): Promise<TicketResolveContext> {
+  return fetchResolveContext(id)
 }
 
 export type TicketCreatePayload = {
@@ -104,6 +131,8 @@ export function rejectTicket(
 export type ResolveTicketPayload = {
   outcome: string
   mediaAction?: 'return' | 'retire'
+  oldMediaId?: string
+  oldMediaAction?: 'return' | 'retire'
   replacementMediaId?: string
   changes?: Record<string, unknown>
 }

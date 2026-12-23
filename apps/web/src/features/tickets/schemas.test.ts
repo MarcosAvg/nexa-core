@@ -122,6 +122,31 @@ describe('resolución y detalle de tiquetes', () => {
   })
 })
 
+describe('reposición de tiquetes', () => {
+  it('valida medio anterior, reemplazo y destino', () => {
+    const base = {
+      outcome: 'replaced',
+      mediaAction: '',
+      oldMediaId: '6d4f2a2e-8f53-4d68-9e26-b4a2d6a6f003',
+      oldMediaAction: 'return',
+      replacementMediaId: '6d4f2a2e-8f53-4d68-9e26-b4a2d6a6f004',
+    }
+    expect(resolveFormSchema('replacement').safeParse(base).success).toBe(true)
+    expect(
+      resolveFormSchema('replacement').safeParse({
+        ...base,
+        oldMediaAction: '',
+      }).success,
+    ).toBe(false)
+    expect(
+      resolveFormSchema('replacement').safeParse({
+        ...base,
+        oldMediaId: '',
+      }).success,
+    ).toBe(false)
+  })
+})
+
 describe('opciones de tiquetes', () => {
   it('lee opciones con estructuras y catálogos acotados', () => {
     const parsed = ticketOptionsSchema.parse({
@@ -136,6 +161,7 @@ describe('opciones de tiquetes', () => {
         {
           id: 'media-1',
           identifier: null,
+          mediaTypeId: 'type-1',
           mediaTypeName: 'Tarjeta RFID',
           mediaTypeColor: 'blue',
           status: 'available',

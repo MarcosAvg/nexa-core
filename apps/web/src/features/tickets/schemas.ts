@@ -68,6 +68,7 @@ export const ticketSearchSchema = z.object({
     .catch('')
     .default(''),
   targetMediaId: z.string().catch('').default(''),
+  targetPersonId: z.string().catch('').default(''),
 })
 
 export const ticketCreateFormSchema = z
@@ -84,7 +85,7 @@ export const ticketCreateFormSchema = z
     description: z.string().trim().max(4000),
   })
   .superRefine((values, ctx) => {
-    if (values.type === 'modification') {
+    if (['modification', 'replacement'].includes(values.type)) {
       if (!uuid.safeParse(values.targetPersonId).success) {
         ctx.addIssue({
           code: 'custom',
@@ -118,6 +119,8 @@ export const resolveFormSchema = (type: string) =>
     .object({
       outcome: z.string().trim().min(1, 'Indica el resultado').max(200),
       mediaAction: z.enum(['', 'return', 'retire']),
+      oldMediaId: z.string().optional(),
+      oldMediaAction: z.enum(['', 'return', 'retire']).optional(),
       replacementMediaId: z.string(),
     })
     .superRefine((values, ctx) => {
@@ -127,6 +130,22 @@ export const resolveFormSchema = (type: string) =>
           path: ['mediaAction'],
           message: 'Indica el destino de los medios',
         })
+      }
+      if (type === 'replacement') {
+        if (!uuid.safeParse(values.oldMediaId).success) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['oldMediaId'],
+            message: 'Selecciona el medio a reponer',
+          })
+        }
+        if (!values.oldMediaAction) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['oldMediaAction'],
+            message: 'Indica el destino del medio anterior',
+          })
+        }
       }
       if (
         type === 'replacement' &&
@@ -159,6 +178,7 @@ const ticketPersonOptionSchema = z.object({
 const ticketMediaOptionSchema = z.object({
   id: z.string(),
   identifier: z.string().nullable(),
+  mediaTypeId: z.string(),
   mediaTypeName: z.string(),
   mediaTypeColor: z.string(),
   status: z.string(),

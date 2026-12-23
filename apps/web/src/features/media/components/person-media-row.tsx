@@ -153,7 +153,6 @@ export function PersonMediaItem({
   onProgram,
   onDeliver,
   onReturn,
-  onReplace,
 }: {
   item: PersonMedia
   document?: SignedDocument
@@ -164,7 +163,6 @@ export function PersonMediaItem({
   onProgram: () => void
   onDeliver: () => void
   onReturn: () => void
-  onReplace?: () => void
 }) {
   const color = getMediaColor(item.mediaTypeColor)
   return (
@@ -184,7 +182,6 @@ export function PersonMediaItem({
         onProgram={onProgram}
         onDeliver={onDeliver}
         onReturn={onReturn}
-        onReplace={onReplace}
       />
     </article>
   )

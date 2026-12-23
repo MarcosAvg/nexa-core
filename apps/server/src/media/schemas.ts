@@ -69,6 +69,12 @@ export const mediaCreateAndAssignSchema = mediaCreateSchema.extend({
 
 export const assignSchema = z.object({ personId: z.string().uuid() })
 
+export const replaceMediaSchema = z.object({
+  oldMediaId: z.string().uuid(),
+  replacementMediaId: z.string().uuid(),
+  oldMediaAction: z.enum(['return', 'retire']),
+})
+
 export type MediaTypeCreateInput = z.infer<typeof mediaTypeCreateSchema>
 export type MediaTypeUpdateInput = z.infer<typeof mediaTypeUpdateSchema>
 export type MediaCreateInput = z.infer<typeof mediaCreateSchema>

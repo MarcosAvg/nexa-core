@@ -7,6 +7,7 @@ import {
   mediaSchema,
   mediaTypeSchema,
   mediaTypesResponseSchema,
+  replaceMediaResultSchema,
   type AssignmentHistory,
   type Media,
   type MediaPage,
@@ -208,6 +209,23 @@ export async function assignMedia(
     method: 'POST',
     body: JSON.stringify({ personId }),
   })
+}
+
+export type ReplaceMediaInput = {
+  oldMediaId: string
+  replacementMediaId: string
+  oldMediaAction: 'return' | 'retire'
+}
+
+export async function replacePersonMedia(
+  personId: string,
+  input: ReplaceMediaInput,
+): Promise<{ oldAssignmentId: string; newAssignmentId: string }> {
+  const data = await apiFetch<unknown>(
+    `/api/personnel/${personId}/replace-media`,
+    { method: 'POST', body: JSON.stringify(input) },
+  )
+  return replaceMediaResultSchema.parse(data)
 }
 
 export async function returnAssignment(assignmentId: string): Promise<void> {

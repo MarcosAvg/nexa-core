@@ -13,6 +13,7 @@ export {
 } from './domain/personnel-form'
 export { administrativeStatusLabels } from './domain/labels'
 export {
+  personMediaSchema,
   personnelFormSchema,
   personnelSchema,
   personnelSearchSchema,

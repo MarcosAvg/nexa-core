@@ -21,7 +21,9 @@ export type TargetKind = 'creation' | 'person' | 'media'
 
 export const targetKindForType = (type: TicketType): TargetKind => {
   if (type === 'creation') return 'creation'
-  if (['modification', 'termination', 'block'].includes(type)) return 'person'
+  if (['modification', 'termination', 'block', 'replacement'].includes(type)) {
+    return 'person'
+  }
   return 'media'
 }
 

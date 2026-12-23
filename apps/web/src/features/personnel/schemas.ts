@@ -57,7 +57,7 @@ export const personnelPageSchema = z.object({
   pageSize: z.number(),
 })
 
-const personMediaSchema = z.object({
+export const personMediaSchema = z.object({
   id: z.string(),
   assignmentId: z.string(),
   mediaTypeId: z.string(),
