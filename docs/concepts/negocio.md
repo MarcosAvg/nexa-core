@@ -180,8 +180,14 @@ distinto de activo.
   cancelado son terminales; si hace falta más trabajo se crea un tiquet nuevo (no hay
   reapertura). Resolver ejecuta la acción de inventario y guarda el resultado estructurado y la
   nota de resolución; en un alta, quien resuelve puede corregir los datos solicitados antes de
-  crear la persona. Rechazar y cancelar cierran sin cambiar el inventario. Pausar y rechazar
-  guardan motivo.
+  crear la persona. El resultado es un valor cerrado según el tipo: alta `created`
+  (“Persona creada”), modificación `updated` (“Información actualizada”), bloqueo `blocked`
+  (“Persona bloqueada”), baja `terminated` (“Persona dada de baja”), reposición `replaced`
+  (“Medio repuesto”) y reporte de falla `repaired` (“Falla reparada”), `no_change` (“Sin
+  cambio”) o `replaced` (“Medio repuesto”). En los tipos distintos de falla el servidor deriva
+  el resultado de la acción; en falla se elige y debe ser coherente con el medio de reemplazo.
+  La nota de resolución es opcional y de texto libre. Rechazar y cancelar cierran sin cambiar
+  el inventario. Pausar y rechazar guardan motivo.
 - Al crear una acción que genera tiquet, si ya existe otro tiquet abierto del mismo tipo y
   destino se muestra un aviso con el existente y se permite continuar.
 - Al abrir o resolver un tiquet, si el estado actual del recurso ya cambió o el cambio ya se

@@ -145,6 +145,8 @@
 - `0021`: retiro de `ticket_attachments`; los tiquets conservan solo comentarios y el resultado
   de la acción.
 - `0022`: responsable que toma el tiquet y datos estructurados de resolución.
+- `0023`: resultados de resolución estructurados y acotados por tipo; los valores históricos
+  de texto libre se conservan como nota de resolución.
 
 ## Invariantes
 

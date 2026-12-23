@@ -6,7 +6,6 @@ import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
-import { FormField } from '@/components/shared/form-field'
 import { FormSection } from '@/components/shared/form-section'
 import { ResolutionNoteField } from '@/components/shared/resolution-note-field'
 import {
@@ -21,7 +20,6 @@ import {
   type PersonnelFormValues,
 } from '@/features/personnel'
 import { resolveTicket } from '../api/tickets-api'
-import { defaultOutcome } from '../domain/ticket-rules'
 import type { TicketDetail } from '../schemas'
 import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
 
@@ -53,13 +51,8 @@ function creationInitialValues(
 function useCreationResolveMutation(ticket: TicketDetail, onClose: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: {
-      values: PersonnelFormValues
-      outcome: string
-      note: string
-    }) =>
+    mutationFn: (input: { values: PersonnelFormValues; note: string }) =>
       resolveTicket(ticket.id, {
-        outcome: input.outcome.trim(),
         changes: { ...formValuesToPayload(input.values) },
         note: input.note.trim() || undefined,
       }),
@@ -101,17 +94,10 @@ function useCreationResolve(ticket: TicketDetail, onClose: () => void) {
     () => floorsForBuilding(options.nodes, buildingId),
     [options.nodes, buildingId],
   )
-  const [outcome, setOutcome] = useState(defaultOutcome('creation'))
   const [note, setNote] = useState('')
-  const [outcomeError, setOutcomeError] = useState('')
   const mutation = useCreationResolveMutation(ticket, onClose)
   const submit = handleSubmit((values) => {
-    if (!outcome.trim()) {
-      setOutcomeError('Indica el resultado')
-      return
-    }
-    setOutcomeError('')
-    mutation.mutate({ values, outcome, note })
+    mutation.mutate({ values, note })
   })
   return {
     options,
@@ -123,10 +109,6 @@ function useCreationResolve(ticket: TicketDetail, onClose: () => void) {
     buildings,
     floors,
     duplicates,
-    outcome,
-    setOutcome,
-    outcomeError,
-    setOutcomeError,
     note,
     setNote,
     mutation,
@@ -145,18 +127,7 @@ export function TicketCreationResolve({
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={form.submit}>
       {form.options.error ? <ErrorAlert error={form.options.error} /> : null}
-      <FormSection title="Resultado" className="gap-3 p-3">
-        <FormField
-          id="ticket-resolve-outcome"
-          label="Resultado"
-          maxLength={200}
-          value={form.outcome}
-          error={form.outcomeError || undefined}
-          onChange={(event) => {
-            form.setOutcome(event.target.value)
-            form.setOutcomeError('')
-          }}
-        />
+      <FormSection title="Resolución" className="gap-3 p-3">
         <ResolutionNoteField value={form.note} onChange={form.setNote} />
       </FormSection>
       <DuplicateWarning

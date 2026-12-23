@@ -6,7 +6,6 @@ import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
-import { FormField } from '@/components/shared/form-field'
 import { FormSection } from '@/components/shared/form-section'
 import { LoadingList } from '@/components/shared/loading-list'
 import { ResolutionNoteField } from '@/components/shared/resolution-note-field'
@@ -22,7 +21,6 @@ import {
 } from '@/features/personnel'
 import { ticketsKeys } from '@/lib/query-keys'
 import { fetchTicketResolveContext, resolveTicket } from '../api/tickets-api'
-import { defaultOutcome } from '../domain/ticket-rules'
 import type { TicketDetail } from '../schemas'
 import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
 import { RequestedChangesPanel } from './requested-changes-panel'
@@ -34,13 +32,8 @@ import {
 function useModificationMutation(ticket: TicketDetail, onClose: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: {
-      values: PersonnelFormValues
-      outcome: string
-      note: string
-    }) =>
+    mutationFn: (input: { values: PersonnelFormValues; note: string }) =>
       resolveTicket(ticket.id, {
-        outcome: input.outcome.trim(),
         changes: { ...formValuesToPayload(input.values) },
         note: input.note.trim() || undefined,
       }),
@@ -98,34 +91,6 @@ function useModificationForm(
   }
 }
 
-function OutcomeSection({
-  outcome,
-  error,
-  note,
-  onChange,
-  onNoteChange,
-}: {
-  outcome: string
-  error: string
-  note: string
-  onChange: (value: string) => void
-  onNoteChange: (value: string) => void
-}) {
-  return (
-    <FormSection title="Resultado" className="gap-3 p-3">
-      <FormField
-        id="ticket-resolve-outcome"
-        label="Resultado"
-        maxLength={200}
-        value={outcome}
-        error={error || undefined}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <ResolutionNoteField value={note} onChange={onNoteChange} />
-    </FormSection>
-  )
-}
-
 function ModificationFormFields({
   ticket,
   form,
@@ -171,30 +136,16 @@ function ModificationFieldsForm({
   onClose: () => void
 }) {
   const form = useModificationForm(ticket, person, onClose)
-  const [outcome, setOutcome] = useState(defaultOutcome('modification'))
   const [note, setNote] = useState('')
-  const [outcomeError, setOutcomeError] = useState('')
   const submit = form.handleSubmit((values) => {
-    if (!outcome.trim()) {
-      setOutcomeError('Indica el resultado')
-      return
-    }
-    setOutcomeError('')
-    form.mutation.mutate({ values, outcome, note })
+    form.mutation.mutate({ values, note })
   })
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
       {form.options.error ? <ErrorAlert error={form.options.error} /> : null}
-      <OutcomeSection
-        outcome={outcome}
-        error={outcomeError}
-        note={note}
-        onNoteChange={setNote}
-        onChange={(value) => {
-          setOutcome(value)
-          setOutcomeError('')
-        }}
-      />
+      <FormSection title="Resolución" className="gap-3 p-3">
+        <ResolutionNoteField value={note} onChange={setNote} />
+      </FormSection>
       <ModificationFormFields ticket={ticket} form={form} />
       <FormActions
         error={form.mutation.error}

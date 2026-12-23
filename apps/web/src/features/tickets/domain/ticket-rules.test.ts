@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   canCancelTicket,
-  defaultOutcome,
   targetKindForType,
+  ticketOutcomeLabel,
   ticketRequiredCapability,
 } from './ticket-rules'
 
@@ -17,10 +17,11 @@ describe('reglas de tiquets', () => {
     expect(targetKindForType('replacement')).toBe('person')
   })
 
-  it('propone resultado inicial por tipo', () => {
-    expect(defaultOutcome('creation')).toBe('created')
-    expect(defaultOutcome('termination')).toBe('terminated')
-    expect(defaultOutcome('failure_report')).toBe('repaired')
+  it('etiqueta resultados estructurados', () => {
+    expect(ticketOutcomeLabel('created')).toBe('Persona creada')
+    expect(ticketOutcomeLabel('no_change')).toBe('Sin cambio')
+    expect(ticketOutcomeLabel('replaced')).toBe('Medio repuesto')
+    expect(ticketOutcomeLabel(null)).toBe('')
   })
 
   it('solo permite cancelar al solicitante mientras el tiquet sigue activo', () => {

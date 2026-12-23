@@ -96,6 +96,15 @@ it('exige destino individual y motivos en los tiquets', async () => {
       targetPersonId: base.personId,
     }),
   ).rejects.toThrow(/rejected_reason/)
+  await expect(
+    insertTicket(owner, {
+      requesterId,
+      status: 'resolved',
+      type: 'block',
+      targetPersonId: base.personId,
+      resolutionOutcome: 'repaired',
+    }),
+  ).rejects.toThrow(/resolution_outcome/)
 
   await insertTicket(owner, {
     requesterId,

@@ -9,12 +9,10 @@ import { useMemo, useState } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
-import { FormField } from '@/components/shared/form-field'
 import { FormSection } from '@/components/shared/form-section'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { defaultOutcome } from '../domain/ticket-rules'
 import {
   resolveFormSchema,
   type ResolveFormValues,
@@ -29,21 +27,6 @@ import {
   useReplacementOldMedia,
   type OldMediaOption,
 } from './ticket-replacement-hooks'
-
-function OutcomeField() {
-  const {
-    register,
-    formState: { errors },
-  } = useFormContext<ResolveFormValues>()
-  return (
-    <FormField
-      id="ticket-resolve-outcome"
-      label="Resultado"
-      error={errors.outcome?.message}
-      {...register('outcome')}
-    />
-  )
-}
 
 function OldMediaField({
   ticket,
@@ -189,7 +172,6 @@ function ReplacementFormFields({
         <ErrorAlert error={available.query.error} />
       ) : null}
       <FormSection title="Resolución">
-        <OutcomeField />
         <OldMediaField
           ticket={ticket}
           options={oldOptions}
@@ -236,7 +218,6 @@ function ReplacementForm({
   const form = useForm<ResolveFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      outcome: defaultOutcome(ticket.type),
       mediaAction: '',
       oldMediaId: initialOldMediaId(ticket),
       oldMediaAction:

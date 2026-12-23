@@ -33,6 +33,7 @@ type ResolutionContext = {
   ticket: TicketRow
   target: TicketTarget
   input: ResolveTicketInput
+  outcome: string
 }
 
 async function recordMediaOutcome(input: {
@@ -43,11 +44,12 @@ async function recordMediaOutcome(input: {
   outcome: string
 }): Promise<void> {
   const media = await loadMediaRow(input.tx, input.mediaId)
+  const actionType = input.outcome === 'no_change' ? 'no_change' : 'repair'
   const action = await input.tx.execute(sql`
     insert into public.inventory_actions (
       action_type, actor_id, target_media_id, ticket_id, payload
     ) values (
-      'repair', ${input.actor.id}, ${input.mediaId}, ${input.ticketId},
+      ${actionType}, ${input.actor.id}, ${input.mediaId}, ${input.ticketId},
       ${JSON.stringify({ outcome: input.outcome })}::jsonb
     ) returning id
   `)
@@ -56,7 +58,7 @@ async function recordMediaOutcome(input: {
     actorId: input.actor.id,
     entityType: 'access_media',
     entityId: input.mediaId,
-    action: 'repair',
+    action: actionType,
     data: { outcome: input.outcome },
     ticketId: input.ticketId,
     inventoryActionId: actionId,
@@ -281,7 +283,7 @@ async function resolveMediaTicket(
     actor,
     mediaId: target.row.id,
     ticketId: ticket.id,
-    outcome: input.outcome,
+    outcome: context.outcome,
   })
   return { mediaId: target.row.id }
 }

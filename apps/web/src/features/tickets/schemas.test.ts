@@ -42,18 +42,31 @@ describe('búsqueda de tiquets', () => {
   })
 })
 
-describe('resolución y detalle de tiquets', () => {
+describe('formulario de resolución de tiquets', () => {
   it('valida campos obligatorios para resolver según el tipo', () => {
     expect(
       resolveFormSchema('termination').safeParse({
-        outcome: 'terminated',
         mediaAction: '',
         replacementMediaId: '',
       }).success,
     ).toBe(false)
     expect(
+      resolveFormSchema('termination').safeParse({
+        mediaAction: 'return',
+        replacementMediaId: '',
+      }).success,
+    ).toBe(true)
+    expect(
       resolveFormSchema('replacement').safeParse({
-        outcome: 'replaced',
+        mediaAction: '',
+        replacementMediaId: '',
+      }).success,
+    ).toBe(false)
+  })
+
+  it('exige un resultado coherente en reportes de falla', () => {
+    expect(
+      resolveFormSchema('failure_report').safeParse({
         mediaAction: '',
         replacementMediaId: '',
       }).success,
@@ -65,8 +78,24 @@ describe('resolución y detalle de tiquets', () => {
         replacementMediaId: '',
       }).success,
     ).toBe(true)
+    expect(
+      resolveFormSchema('failure_report').safeParse({
+        outcome: 'replaced',
+        mediaAction: '',
+        replacementMediaId: '',
+      }).success,
+    ).toBe(false)
+    expect(
+      resolveFormSchema('failure_report').safeParse({
+        outcome: 'no_change',
+        mediaAction: '',
+        replacementMediaId: '6d4f2a2e-8f53-4d68-9e26-b4a2d6a6f004',
+      }).success,
+    ).toBe(false)
   })
+})
 
+describe('detalle de tiquets', () => {
   it('lee detalle con comentarios', () => {
     const parsed = ticketDetailSchema.parse({
       ...baseTicket,
@@ -102,7 +131,6 @@ describe('resolución y detalle de tiquets', () => {
 describe('reposición de tiquets', () => {
   it('valida medio anterior, reemplazo y destino', () => {
     const base = {
-      outcome: 'replaced',
       mediaAction: '',
       oldMediaId: '6d4f2a2e-8f53-4d68-9e26-b4a2d6a6f003',
       oldMediaAction: 'return',

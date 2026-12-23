@@ -23,6 +23,7 @@ import {
   requestDataEntries,
   resolutionDataEntries,
 } from '../domain/ticket-data'
+import { ticketOutcomeLabel } from '../domain/ticket-rules'
 import { ticketStatusTone } from '../domain/tone'
 import { ticketSearchSchema, type Ticket } from '../schemas'
 import { TicketDataBlock } from './ticket-data-block'
@@ -161,7 +162,7 @@ function TicketOutcomeFields({ ticket }: { ticket: Ticket }) {
       {ticket.resolutionOutcome ? (
         <p>
           <span className="text-muted-foreground">Resultado:</span>{' '}
-          {ticket.resolutionOutcome}
+          {ticketOutcomeLabel(ticket.resolutionOutcome)}
         </p>
       ) : null}
       {ticket.pauseReason ? (

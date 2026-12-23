@@ -99,7 +99,6 @@ export function replacementPayload(
   const oldMediaAction =
     values.oldMediaAction === 'return' ? 'return' : 'retire'
   return {
-    outcome: values.outcome,
     note: values.note?.trim() || undefined,
     oldMediaId: values.oldMediaId,
     oldMediaAction,

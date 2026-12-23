@@ -22,6 +22,7 @@ import {
   type TicketTarget,
 } from './repository.js'
 import type { ResolveTicketInput, TicketCreateInput } from './schemas.js'
+import { resolveTicketOutcome } from './outcomes.js'
 import { parseAccessModification, parseTicketRequestData } from './schemas.js'
 import {
   assertCanAttendTicket,
@@ -272,12 +273,14 @@ export async function resolveTicket(
     if (!['in_progress', 'paused'].includes(ticket.status)) {
       throw new AppError(409, 'invalid_transition', 'Transición no permitida')
     }
+    const outcome = resolveTicketOutcome(ticket.type, input)
     const applied = await applyTicketResolution({
       tx,
       actor,
       ticket,
       target,
       input,
+      outcome,
     })
     const resolutionData = input.note
       ? { ...applied, note: input.note }
@@ -286,7 +289,7 @@ export async function resolveTicket(
       update public.tickets
       set
         status = 'resolved',
-        resolution_outcome = ${input.outcome},
+        resolution_outcome = ${outcome},
         resolution_data = ${JSON.stringify(resolutionData)}::jsonb,
         pause_reason = null
       where id = ${id}
@@ -296,7 +299,7 @@ export async function resolveTicket(
       actor,
       ticketId: id,
       action: 'resolved',
-      data: { outcome: input.outcome, note: input.note ?? null },
+      data: { outcome, note: input.note ?? null },
     })
     await notifyRequester(tx, ticket, 'ticket.resolved')
     return loadDetail(tx, await loadTicketRow(tx, id))

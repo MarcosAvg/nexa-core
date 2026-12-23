@@ -118,7 +118,7 @@ export function rejectTicket(
 }
 
 export type ResolveTicketPayload = {
-  outcome: string
+  outcome?: 'repaired' | 'no_change' | 'replaced'
   note?: string
   access?: PersonAccessPayload
   mediaAction?: 'return' | 'retire'

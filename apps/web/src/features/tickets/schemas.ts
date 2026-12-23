@@ -79,61 +79,103 @@ export const ticketSearchSchema = z.object({
   attending: z.enum(['', 'me']).catch('').default(''),
 })
 
+const resolveFormObject = z.object({
+  outcome: z.enum(['repaired', 'no_change', 'replaced']).optional(),
+  note: z.string().trim().max(1000).optional(),
+  mediaAction: z.enum(['', 'return', 'retire']),
+  oldMediaId: z.string().optional(),
+  oldMediaAction: z.enum(['', 'return', 'retire']).optional(),
+  replacementMediaId: z.string(),
+})
+
+type ResolveFormInput = z.infer<typeof resolveFormObject>
+
+function addFailureIssues(values: ResolveFormInput, ctx: z.RefinementCtx) {
+  if (!values.outcome) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['outcome'],
+      message: 'Selecciona el resultado de la falla',
+    })
+  }
+  if (
+    values.outcome === 'replaced' &&
+    !uuid.safeParse(values.replacementMediaId).success
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['replacementMediaId'],
+      message: 'Selecciona el medio de reemplazo',
+    })
+  }
+  if (
+    values.outcome &&
+    values.outcome !== 'replaced' &&
+    values.replacementMediaId
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['replacementMediaId'],
+      message: 'Solo aplica cuando el medio se repone',
+    })
+  }
+}
+
+function addReplacementIssues(values: ResolveFormInput, ctx: z.RefinementCtx) {
+  if (!uuid.safeParse(values.oldMediaId).success) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['oldMediaId'],
+      message: 'Selecciona el medio a reponer',
+    })
+  }
+  if (!values.oldMediaAction) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['oldMediaAction'],
+      message: 'Indica el destino del medio anterior',
+    })
+  }
+  if (!uuid.safeParse(values.replacementMediaId).success) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['replacementMediaId'],
+      message: 'Selecciona el medio de reemplazo',
+    })
+  }
+}
+
+function addGeneralIssues(
+  type: string,
+  values: ResolveFormInput,
+  ctx: z.RefinementCtx,
+) {
+  if (type === 'failure_report') addFailureIssues(values, ctx)
+  if (type === 'termination' && !values.mediaAction) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['mediaAction'],
+      message: 'Indica el destino de los medios',
+    })
+  }
+  if (type === 'replacement') {
+    addReplacementIssues(values, ctx)
+  } else if (
+    values.replacementMediaId &&
+    !uuid.safeParse(values.replacementMediaId).success
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['replacementMediaId'],
+      message: 'Selecciona un medio válido',
+    })
+  }
+}
+
 export const resolveFormSchema = (type: string) =>
-  z
-    .object({
-      outcome: z.string().trim().min(1, 'Indica el resultado').max(200),
-      note: z.string().trim().max(1000).optional(),
-      mediaAction: z.enum(['', 'return', 'retire']),
-      oldMediaId: z.string().optional(),
-      oldMediaAction: z.enum(['', 'return', 'retire']).optional(),
-      replacementMediaId: z.string(),
-    })
-    .superRefine((values, ctx) => {
-      if (type === 'termination' && !values.mediaAction) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['mediaAction'],
-          message: 'Indica el destino de los medios',
-        })
-      }
-      if (type === 'replacement') {
-        if (!uuid.safeParse(values.oldMediaId).success) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['oldMediaId'],
-            message: 'Selecciona el medio a reponer',
-          })
-        }
-        if (!values.oldMediaAction) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['oldMediaAction'],
-            message: 'Indica el destino del medio anterior',
-          })
-        }
-      }
-      if (
-        type === 'replacement' &&
-        !uuid.safeParse(values.replacementMediaId).success
-      ) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['replacementMediaId'],
-          message: 'Selecciona el medio de reemplazo',
-        })
-      }
-      if (
-        values.replacementMediaId &&
-        !uuid.safeParse(values.replacementMediaId).success
-      ) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['replacementMediaId'],
-          message: 'Selecciona un medio válido',
-        })
-      }
-    })
+  resolveFormObject.superRefine((values, ctx) =>
+    addGeneralIssues(type, values, ctx),
+  )
 
 const ticketPersonOptionSchema = z.object({
   id: z.string(),

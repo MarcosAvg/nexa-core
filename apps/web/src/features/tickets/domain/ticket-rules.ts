@@ -27,17 +27,24 @@ export const targetKindForType = (type: TicketType): TargetKind => {
   return 'media'
 }
 
-const DEFAULT_OUTCOMES: Record<TicketType, string> = {
-  creation: 'created',
-  modification: 'updated',
-  termination: 'terminated',
-  block: 'blocked',
-  failure_report: 'repaired',
-  replacement: 'replaced',
+export const FAILURE_OUTCOMES = [
+  { value: 'repaired', label: 'Falla reparada' },
+  { value: 'no_change', label: 'Sin cambio' },
+  { value: 'replaced', label: 'Medio repuesto' },
+] as const
+
+const OUTCOME_LABELS: Record<string, string> = {
+  created: 'Persona creada',
+  updated: 'Información actualizada',
+  blocked: 'Persona bloqueada',
+  terminated: 'Persona dada de baja',
+  repaired: 'Falla reparada',
+  no_change: 'Sin cambio',
+  replaced: 'Medio repuesto',
 }
 
-export const defaultOutcome = (type: TicketType): string =>
-  DEFAULT_OUTCOMES[type]
+export const ticketOutcomeLabel = (outcome: string | null): string =>
+  outcome ? (OUTCOME_LABELS[outcome] ?? outcome) : ''
 
 const ACTIVE_STATUSES: string[] = ['open', 'in_progress', 'paused']
 

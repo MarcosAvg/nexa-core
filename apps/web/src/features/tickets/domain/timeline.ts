@@ -1,4 +1,5 @@
 import type { TicketTimelineEvent } from '../schemas'
+import { ticketOutcomeLabel } from './ticket-rules'
 
 const ACTION_LABELS: Record<string, string> = {
   created: 'Tiquet creado',
@@ -16,6 +17,7 @@ const ACTION_LABELS: Record<string, string> = {
   access_updated: 'Actualizó accesos',
   replacement: 'Repuso un medio',
   repair: 'Registró reparación',
+  no_change: 'Registró sin cambio',
 }
 
 const TERMINAL = new Set(['resolved', 'reject', 'cancel'])
@@ -30,7 +32,7 @@ export function timelineEventDetail(event: TicketTimelineEvent): string | null {
     parts.push(event.data.reason.trim())
   }
   if (typeof event.data.outcome === 'string' && event.data.outcome.trim()) {
-    parts.push(`Resultado: ${event.data.outcome.trim()}`)
+    parts.push(`Resultado: ${ticketOutcomeLabel(event.data.outcome.trim())}`)
   }
   if (typeof event.data.note === 'string' && event.data.note.trim()) {
     parts.push(event.data.note.trim())

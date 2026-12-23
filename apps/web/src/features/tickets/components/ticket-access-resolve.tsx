@@ -13,7 +13,6 @@ import {
 } from '@/features/personnel'
 import { resolveTicket } from '../api/tickets-api'
 import { accessDiff } from '../domain/access-diff'
-import { defaultOutcome } from '../domain/ticket-rules'
 import type { TicketDetail } from '../schemas'
 
 export function ticketAccessRequest(
@@ -80,7 +79,6 @@ function useAccessResolution(ticket: TicketDetail, onClose: () => void) {
   const mutation = useMutation({
     mutationFn: (access: PersonAccessPayload) =>
       resolveTicket(ticket.id, {
-        outcome: defaultOutcome(ticket.type),
         access,
         note: note.trim() || undefined,
       }),
