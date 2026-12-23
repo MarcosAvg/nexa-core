@@ -32,11 +32,19 @@ export function PersonBasicFields({ register, errors }: BasicProps) {
           error={errors.lastName?.message}
           {...register('lastName')}
         />
+        <div className="sm:col-span-2">
+          <FormField
+            id="person-employee-number"
+            label="Número de empleado (opcional)"
+            error={errors.employeeNumber?.message}
+            {...register('employeeNumber')}
+          />
+        </div>
         <FormField
-          id="person-employee-number"
-          label="Número de empleado (opcional)"
-          error={errors.employeeNumber?.message}
-          {...register('employeeNumber')}
+          id="person-area"
+          label="Área o equipo"
+          error={errors.areaTeam?.message}
+          {...register('areaTeam')}
         />
         <FormField
           id="person-position"
@@ -44,14 +52,6 @@ export function PersonBasicFields({ register, errors }: BasicProps) {
           error={errors.position?.message}
           {...register('position')}
         />
-        <div className="sm:col-span-2">
-          <FormField
-            id="person-area"
-            label="Área o equipo"
-            error={errors.areaTeam?.message}
-            {...register('areaTeam')}
-          />
-        </div>
       </div>
     </>
   )
