@@ -145,13 +145,13 @@ export type QuickActionTone = IconButtonTone
 
 const quickActionToneClasses: Record<QuickActionTone, string> = {
   neutral:
-    'text-muted-foreground hover:bg-card hover:text-primary hover:shadow-sm',
-  primary: 'text-primary hover:bg-card hover:shadow-sm',
-  info: 'text-info hover:bg-card hover:shadow-sm',
-  success: 'text-success hover:bg-card hover:shadow-sm',
+    'text-muted-foreground hover:bg-primary/10 hover:text-primary hover:shadow-sm',
+  primary: 'text-primary hover:bg-primary/10 hover:shadow-sm',
+  info: 'text-info hover:bg-info/10 hover:shadow-sm',
+  success: 'text-success hover:bg-success/10 hover:shadow-sm',
   warning:
-    'text-warning-foreground dark:text-warning hover:bg-card hover:shadow-sm',
-  destructive: 'text-destructive hover:bg-card hover:shadow-sm',
+    'text-warning-foreground dark:text-warning hover:bg-warning/15 hover:shadow-sm',
+  destructive: 'text-destructive hover:bg-destructive/10 hover:shadow-sm',
 }
 
 export function QuickAction({
