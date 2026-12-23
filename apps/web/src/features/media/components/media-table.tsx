@@ -1,15 +1,9 @@
-import { EllipsisIcon } from 'lucide-react'
+import type { MouseEvent } from 'react'
 
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import type { Media } from '../schemas'
@@ -19,6 +13,12 @@ type MediaActions = {
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
+  onReplace?: (media: Media) => void
+}
+
+function run(event: MouseEvent, action: () => void) {
+  event.stopPropagation()
+  action()
 }
 
 function RowActions({
@@ -29,35 +29,45 @@ function RowActions({
   actions: MediaActions
 }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <div className="flex flex-wrap justify-end gap-1.5">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={(event) => run(event, () => actions.onOpen(media.id))}
+      >
+        Ver
+      </Button>
+      {media.status === 'available' && actions.onAssign ? (
         <Button
           type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Acciones del medio"
-          className="size-11"
-          onClick={(event) => event.stopPropagation()}
+          size="sm"
+          onClick={(event) => run(event, () => actions.onAssign?.(media.id))}
         >
-          <EllipsisIcon aria-hidden="true" />
+          Asignar
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => actions.onOpen(media.id)}>
-          Ver detalle
-        </DropdownMenuItem>
-        {media.status === 'available' && actions.onAssign ? (
-          <DropdownMenuItem onSelect={() => actions.onAssign?.(media.id)}>
-            Asignar
-          </DropdownMenuItem>
-        ) : null}
-        {media.status !== 'retired' && actions.onEdit ? (
-          <DropdownMenuItem onSelect={() => actions.onEdit?.(media)}>
-            Editar
-          </DropdownMenuItem>
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      ) : null}
+      {media.status !== 'retired' && actions.onEdit ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={(event) => run(event, () => actions.onEdit?.(media))}
+        >
+          Editar
+        </Button>
+      ) : null}
+      {media.status !== 'retired' && actions.onReplace ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={(event) => run(event, () => actions.onReplace?.(media))}
+        >
+          Reponer
+        </Button>
+      ) : null}
+    </div>
   )
 }
 
@@ -121,13 +131,15 @@ export function MediaTable({
   onOpen,
   onAssign,
   onEdit,
+  onReplace,
 }: {
   items: Media[]
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
+  onReplace?: (media: Media) => void
 }) {
-  const actions = { onOpen, onAssign, onEdit }
+  const actions = { onOpen, onAssign, onEdit, onReplace }
   return (
     <>
       <div className="hidden lg:block">
@@ -144,6 +156,7 @@ export function MediaTable({
           onOpen={onOpen}
           onAssign={onAssign}
           onEdit={onEdit}
+          onReplace={onReplace}
         />
       </div>
     </>

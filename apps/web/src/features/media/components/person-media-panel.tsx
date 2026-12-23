@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router'
 import { CreditCard, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -60,6 +61,7 @@ function MediaList({
   onProgram,
   onDeliver,
   onReturn,
+  onReplace,
 }: {
   person: Personnel
   media: PersonMedia[]
@@ -69,6 +71,7 @@ function MediaList({
   onProgram: (assignmentId: string) => void
   onDeliver: (assignmentId: string) => void
   onReturn: (assignmentId: string) => void
+  onReplace?: (mediaId: string) => void
 }) {
   if (media.length === 0) {
     return <EmptyMedia person={person} />
@@ -85,6 +88,7 @@ function MediaList({
           onProgram={() => onProgram(item.assignmentId)}
           onDeliver={() => onDeliver(item.assignmentId)}
           onReturn={() => onReturn(item.assignmentId)}
+          onReplace={onReplace ? () => onReplace(item.id) : undefined}
         />
       ))}
     </div>
@@ -143,6 +147,7 @@ function PersonMediaCard({
   onProgram,
   onDeliver,
   onReturn,
+  onReplace,
 }: {
   person: Personnel
   media: PersonMedia[]
@@ -154,6 +159,7 @@ function PersonMediaCard({
   onProgram: (assignmentId: string) => void
   onDeliver: (assignmentId: string) => void
   onReturn: (assignmentId: string) => void
+  onReplace?: (mediaId: string) => void
 }) {
   const canAssign = canManage && person.administrativeStatus === 'active'
   const nodeNames = new Map(nodes.map((node) => [node.id, node.name]))
@@ -167,6 +173,7 @@ function PersonMediaCard({
       onProgram={onProgram}
       onDeliver={onDeliver}
       onReturn={onReturn}
+      onReplace={onReplace}
     />
   )
   return (
@@ -229,8 +236,25 @@ export function PersonMediaPanel({
   nodes: LocationNode[]
   embedded?: boolean
 }) {
-  const canManage = useAuth().can('media.manage')
+  const auth = useAuth()
+  const canManage = auth.can('media.manage')
+  const canReplace = auth.can('tickets.create')
+  const navigate = useNavigate()
   const actions = usePersonMediaActions()
+  const onReplace = canReplace
+    ? (mediaId: string) => {
+        void navigate({
+          to: '/tiquetes',
+          search: {
+            page: 1,
+            status: '',
+            type: '',
+            create: 'replacement',
+            targetMediaId: mediaId,
+          },
+        })
+      }
+    : undefined
   return (
     <>
       <PersonMediaCard
@@ -244,6 +268,7 @@ export function PersonMediaPanel({
         onProgram={(id) => actions.programMutation.mutate(id)}
         onDeliver={(id) => actions.deliverMutation.mutate(id)}
         onReturn={actions.setReturnId}
+        onReplace={onReplace}
       />
       <PersonMediaDialogs person={person} actions={actions} />
     </>

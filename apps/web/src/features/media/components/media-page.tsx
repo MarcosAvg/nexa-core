@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { CreditCard, Plus } from 'lucide-react'
 import { useState } from 'react'
 
@@ -115,6 +116,7 @@ function MediaResults({
   onOpen,
   onAssign,
   onEdit,
+  onReplace,
 }: {
   data: MediaPageData
   query: MediaSearch
@@ -122,6 +124,7 @@ function MediaResults({
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
+  onReplace?: (media: Media) => void
 }) {
   if (data.items.length === 0) {
     return (
@@ -151,6 +154,7 @@ function MediaResults({
         onOpen={onOpen}
         onAssign={onAssign}
         onEdit={onEdit}
+        onReplace={onReplace}
       />
       <PaginationControls
         page={query.page}
@@ -163,6 +167,8 @@ function MediaResults({
 }
 
 function useMediaPageActions(canManage: boolean) {
+  const navigate = useNavigate()
+  const canReplace = useAuth().can('tickets.create')
   const [form, setForm] = useState<{ item: Media | null } | null>(null)
   const [assignId, setAssignId] = useState<string | null>(null)
   return {
@@ -172,6 +178,20 @@ function useMediaPageActions(canManage: boolean) {
     setAssignId,
     onAssign: canManage ? setAssignId : undefined,
     onEdit: canManage ? (media: Media) => setForm({ item: media }) : undefined,
+    onReplace: canReplace
+      ? (media: Media) => {
+          void navigate({
+            to: '/tiquetes',
+            search: {
+              page: 1,
+              status: '',
+              type: '',
+              create: 'replacement',
+              targetMediaId: media.id,
+            },
+          })
+        }
+      : undefined,
   }
 }
 
@@ -245,6 +265,7 @@ export function MediaPage({
           onOpen={onOpen}
           onAssign={actions.onAssign}
           onEdit={actions.onEdit}
+          onReplace={actions.onReplace}
         />
       ) : null}
       <MediaDialogs canManage={canManage} actions={actions} types={types} />

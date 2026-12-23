@@ -12,11 +12,13 @@ function MediaCardActions({
   onOpen,
   onAssign,
   onEdit,
+  onReplace,
 }: {
   media: Media
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
+  onReplace?: (media: Media) => void
 }) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -47,6 +49,16 @@ function MediaCardActions({
           Editar
         </Button>
       ) : null}
+      {media.status !== 'retired' && onReplace ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 flex-1"
+          onClick={() => onReplace(media)}
+        >
+          Reponer
+        </Button>
+      ) : null}
     </div>
   )
 }
@@ -56,11 +68,13 @@ function MediaCard({
   onOpen,
   onAssign,
   onEdit,
+  onReplace,
 }: {
   media: Media
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
+  onReplace?: (media: Media) => void
 }) {
   const color = getMediaColor(media.mediaTypeColor)
   return (
@@ -91,6 +105,7 @@ function MediaCard({
         onOpen={onOpen}
         onAssign={onAssign}
         onEdit={onEdit}
+        onReplace={onReplace}
       />
     </article>
   )
@@ -101,11 +116,13 @@ export function MediaCards({
   onOpen,
   onAssign,
   onEdit,
+  onReplace,
 }: {
   items: Media[]
   onOpen: (id: string) => void
   onAssign?: (id: string) => void
   onEdit?: (media: Media) => void
+  onReplace?: (media: Media) => void
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -116,6 +133,7 @@ export function MediaCards({
           onOpen={onOpen}
           onAssign={onAssign}
           onEdit={onEdit}
+          onReplace={onReplace}
         />
       ))}
     </div>

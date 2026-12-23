@@ -5,6 +5,7 @@ import {
   ExternalLink,
   FileText,
   MapPin,
+  RefreshCw,
   RotateCcw,
   Settings,
   TriangleAlert,
@@ -212,6 +213,7 @@ function PersonMediaActions({
   onProgram,
   onDeliver,
   onReturn,
+  onReplace,
 }: {
   item: PersonMedia
   canManage: boolean
@@ -219,6 +221,7 @@ function PersonMediaActions({
   onProgram: () => void
   onDeliver: () => void
   onReturn: () => void
+  onReplace?: () => void
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-t border-border/60 bg-background/60 p-3">
@@ -236,6 +239,17 @@ function PersonMediaActions({
           Ver medio
         </Link>
       </Button>
+      {onReplace ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          onClick={onReplace}
+        >
+          <RefreshCw aria-hidden="true" />
+          Reponer
+        </Button>
+      ) : null}
       {canManage ? (
         <Button
           type="button"
@@ -259,6 +273,7 @@ export function PersonMediaItem({
   onProgram,
   onDeliver,
   onReturn,
+  onReplace,
 }: {
   item: PersonMedia
   nodeNames: Map<string, string>
@@ -267,6 +282,7 @@ export function PersonMediaItem({
   onProgram: () => void
   onDeliver: () => void
   onReturn: () => void
+  onReplace?: () => void
 }) {
   const color = getMediaColor(item.mediaTypeColor)
   return (
@@ -284,6 +300,7 @@ export function PersonMediaItem({
         onProgram={onProgram}
         onDeliver={onDeliver}
         onReturn={onReturn}
+        onReplace={onReplace}
       />
     </article>
   )
