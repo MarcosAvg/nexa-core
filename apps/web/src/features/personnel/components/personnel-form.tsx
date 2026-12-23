@@ -33,6 +33,30 @@ function savePerson(item: Personnel | null, values: PersonnelFormValues) {
   return item ? updatePerson(item.id, payload) : createPerson(payload)
 }
 
+type PersonnelOutcome = Awaited<ReturnType<typeof savePerson>>
+
+async function handleSavedPerson(input: {
+  queryClient: ReturnType<typeof useQueryClient>
+  item: Personnel | null
+  outcome: PersonnelOutcome
+  onClose: () => void
+  onCreated?: (person: Personnel) => void
+}) {
+  const { queryClient, item, outcome, onClose, onCreated } = input
+  await queryClient.invalidateQueries({ queryKey: ['personnel'] })
+  if (outcome.kind === 'ticket') {
+    await queryClient.invalidateQueries({ queryKey: ['tickets'] })
+    toast.success(
+      item ? 'Tiquet de modificación creado' : 'Tiquet de alta creado',
+    )
+    onClose()
+    return
+  }
+  toast.success(item ? 'Persona actualizada' : 'Persona creada')
+  onClose()
+  if (!item) onCreated?.(outcome.data)
+}
+
 function usePersonnelForm(
   item: Personnel | null,
   onClose: () => void,
@@ -65,12 +89,8 @@ function usePersonnelForm(
   )
   const mutation = useMutation({
     mutationFn: (values: PersonnelFormValues) => savePerson(item, values),
-    onSuccess: async (saved) => {
-      await queryClient.invalidateQueries({ queryKey: ['personnel'] })
-      toast.success(item ? 'Persona actualizada' : 'Persona creada')
-      onClose()
-      if (!item) onCreated?.(saved)
-    },
+    onSuccess: (outcome) =>
+      handleSavedPerson({ queryClient, item, outcome, onClose, onCreated }),
   })
   return {
     ...options,

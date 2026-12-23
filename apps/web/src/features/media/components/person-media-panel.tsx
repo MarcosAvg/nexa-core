@@ -263,7 +263,7 @@ export function PersonMediaPanel({
   const auth = useAuth()
   const canManage = auth.can('media.manage')
   const canReplace = auth.can('media.manage') || auth.can('tickets.create')
-  const replace = usePersonMediaReplace(person, canManage, canReplace)
+  const replace = usePersonMediaReplace(person, canReplace)
   const actions = usePersonMediaActions()
   const documentsQuery = useQuery({
     queryKey: documentKeys.person(person.id),
@@ -288,7 +288,7 @@ export function PersonMediaPanel({
         onReplace={replace.onReplace}
       />
       <PersonMediaDialogs person={person} actions={actions} />
-      {replace.replaceMedia && canManage ? (
+      {replace.replaceMedia ? (
         <ReplaceMediaDialog
           personId={person.id}
           personName={`${person.firstName} ${person.lastName}`}

@@ -1,3 +1,5 @@
+import type { ActionOutcome } from '@/lib/action-result'
+import { parseActionOutcome, parseTicketResponseId } from '@/lib/action-result'
 import { apiFetch } from '@/lib/api-client'
 import {
   assignmentHistoryResponseSchema,
@@ -220,12 +222,30 @@ export type ReplaceMediaInput = {
 export async function replacePersonMedia(
   personId: string,
   input: ReplaceMediaInput,
-): Promise<{ oldAssignmentId: string; newAssignmentId: string }> {
+): Promise<
+  ActionOutcome<{ oldAssignmentId: string; newAssignmentId: string }>
+> {
   const data = await apiFetch<unknown>(
     `/api/personnel/${personId}/replace-media`,
     { method: 'POST', body: JSON.stringify(input) },
   )
-  return replaceMediaResultSchema.parse(data)
+  return parseActionOutcome(data, (value) =>
+    replaceMediaResultSchema.parse(value),
+  )
+}
+
+export async function reportMediaFailure(
+  mediaId: string,
+  description: string,
+): Promise<string> {
+  const data = await apiFetch<unknown>(
+    `/api/access-media/${mediaId}/failure-report`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ description: description.trim() || null }),
+    },
+  )
+  return parseTicketResponseId(data)
 }
 
 export async function returnAssignment(assignmentId: string): Promise<void> {

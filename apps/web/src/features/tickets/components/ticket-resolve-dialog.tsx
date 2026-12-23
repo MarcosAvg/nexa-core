@@ -101,7 +101,11 @@ function useSimpleResolve(ticket: TicketDetail, onClose: () => void) {
     resolver: zodResolver(schema),
     defaultValues: {
       outcome: defaultOutcome(ticket.type),
-      mediaAction: '',
+      mediaAction:
+        ticket.requestData.mediaAction === 'return' ||
+        ticket.requestData.mediaAction === 'retire'
+          ? ticket.requestData.mediaAction
+          : '',
       replacementMediaId: '',
     },
   })

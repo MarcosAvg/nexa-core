@@ -63,57 +63,7 @@ export const ticketSearchSchema = z.object({
     .enum(['', ...TICKET_TYPES])
     .catch('')
     .default(''),
-  create: z
-    .enum(['', ...TICKET_TYPES])
-    .catch('')
-    .default(''),
-  targetMediaId: z.string().catch('').default(''),
-  targetPersonId: z.string().catch('').default(''),
-  oldMediaId: z.string().catch('').default(''),
 })
-
-export const ticketCreateFormSchema = z
-  .object({
-    type: z.enum([
-      'modification',
-      'termination',
-      'block',
-      'failure_report',
-      'replacement',
-    ]),
-    targetPersonId: z.string(),
-    targetMediaId: z.string(),
-    description: z.string().trim().max(4000),
-  })
-  .superRefine((values, ctx) => {
-    if (['modification', 'replacement'].includes(values.type)) {
-      if (!uuid.safeParse(values.targetPersonId).success) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['targetPersonId'],
-          message: 'Selecciona una persona',
-        })
-      }
-      return
-    }
-    if (['termination', 'block'].includes(values.type)) {
-      if (!uuid.safeParse(values.targetPersonId).success) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['targetPersonId'],
-          message: 'Selecciona una persona',
-        })
-      }
-      return
-    }
-    if (!uuid.safeParse(values.targetMediaId).success) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['targetMediaId'],
-        message: 'Selecciona un medio',
-      })
-    }
-  })
 
 export const resolveFormSchema = (type: string) =>
   z
@@ -224,5 +174,4 @@ export type TicketDetail = z.infer<typeof ticketDetailSchema>
 export type TicketComment = z.infer<typeof ticketCommentSchema>
 export type TicketAttachment = z.infer<typeof ticketAttachmentSchema>
 export type TicketSearch = z.infer<typeof ticketSearchSchema>
-export type TicketCreateFormValues = z.infer<typeof ticketCreateFormSchema>
 export type ResolveFormValues = z.infer<ReturnType<typeof resolveFormSchema>>

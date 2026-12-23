@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   resolveFormSchema,
-  ticketCreateFormSchema,
   ticketDetailSchema,
   ticketOptionsSchema,
   ticketSearchSchema,
@@ -26,7 +25,7 @@ const baseTicket = {
   updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
-describe('búsqueda y alta de tiquets', () => {
+describe('búsqueda de tiquets', () => {
   it('normaliza filtros inválidos de búsqueda', () => {
     expect(ticketSearchSchema.parse({})).toMatchObject({
       page: 1,
@@ -37,33 +36,6 @@ describe('búsqueda y alta de tiquets', () => {
       ticketSearchSchema.parse({ page: '2', status: 'open', type: 'block' }),
     ).toMatchObject({ page: 2, status: 'open', type: 'block' })
     expect(ticketSearchSchema.parse({ status: 'inventado' }).status).toBe('')
-  })
-
-  it('valida el destino requerido según el tipo al crear', () => {
-    expect(
-      ticketCreateFormSchema.safeParse({
-        type: 'modification',
-        targetPersonId: '',
-        targetMediaId: '',
-        description: '',
-      }).success,
-    ).toBe(false)
-    expect(
-      ticketCreateFormSchema.safeParse({
-        type: 'failure_report',
-        targetPersonId: '',
-        targetMediaId: '',
-        description: '',
-      }).success,
-    ).toBe(false)
-    expect(
-      ticketCreateFormSchema.safeParse({
-        type: 'failure_report',
-        targetPersonId: '',
-        targetMediaId: baseTicket.id,
-        description: 'No abre',
-      }).success,
-    ).toBe(true)
   })
 })
 

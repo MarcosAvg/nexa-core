@@ -11,6 +11,7 @@ const base = {
   requiresResponsiva: true,
   canManage: true,
   canReplace: true,
+  canReport: false,
 }
 
 it('prioriza programar, entregar o responsiva antes de editar', () => {
@@ -38,7 +39,12 @@ it('prioriza programar, entregar o responsiva antes de editar', () => {
 })
 
 it('oculta acciones de administración sin capacidad', () => {
-  const state = { ...base, canManage: false, canReplace: false }
+  const state = {
+    ...base,
+    canManage: false,
+    canReplace: false,
+    canReport: false,
+  }
   expect(primaryMediaAction(state)).toBeNull()
   expect(secondaryMediaActions(state, null)).toEqual([])
 })
@@ -77,4 +83,17 @@ it('ofrece desvinculación y reposición cuando hay una asignación activa', () 
       'edit',
     ),
   ).toEqual(['return', 'replace'])
+})
+
+it('ofrece reportar falla con permiso de solicitud', () => {
+  const state = {
+    ...base,
+    canManage: false,
+    canReplace: false,
+    canReport: true,
+  }
+  expect(secondaryMediaActions(state, null)).toEqual(['report'])
+  expect(secondaryMediaActions({ ...state, status: 'retired' }, null)).toEqual(
+    [],
+  )
 })

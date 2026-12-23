@@ -6,6 +6,7 @@ export type MediaActionKey =
   | 'deliver'
   | 'return'
   | 'replace'
+  | 'report'
 
 export type MediaActionState = {
   status: string
@@ -16,6 +17,7 @@ export type MediaActionState = {
   requiresResponsiva: boolean
   canManage: boolean
   canReplace: boolean
+  canReport: boolean
 }
 
 export function primaryMediaAction(
@@ -40,5 +42,6 @@ export function secondaryMediaActions(
     if (state.hasActiveAssignment) actions.push('return')
   }
   if (state.hasActiveAssignment && state.canReplace) actions.push('replace')
+  if (state.canReport && state.status !== 'retired') actions.push('report')
   return actions
 }

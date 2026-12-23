@@ -75,24 +75,6 @@ export async function fetchTicketResolveMediaContext(
   return fetchResolveContext(id)
 }
 
-export type TicketCreatePayload = {
-  type: string
-  targetPersonId?: string | null
-  targetMediaId?: string | null
-  description?: string | null
-  requestData?: Record<string, unknown>
-}
-
-export async function createTicket(
-  input: TicketCreatePayload,
-): Promise<TicketDetail> {
-  const data = await apiFetch<unknown>('/api/tickets', {
-    method: 'POST',
-    body: JSON.stringify(input),
-  })
-  return ticketDetailSchema.parse(data)
-}
-
 async function postTransition(
   id: string,
   action: string,

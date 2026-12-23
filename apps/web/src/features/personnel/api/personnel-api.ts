@@ -1,3 +1,5 @@
+import type { ActionOutcome } from '@/lib/action-result'
+import { parseActionOutcome } from '@/lib/action-result'
 import { apiFetch } from '@/lib/api-client'
 import {
   personAccessOptionsSchema,
@@ -92,25 +94,29 @@ export function formValuesToPayload(
   }
 }
 
+function parsePersonnelOutcome(data: unknown): ActionOutcome<Personnel> {
+  return parseActionOutcome(data, (value) => personnelSchema.parse(value))
+}
+
 export async function createPerson(
   payload: PersonnelPayload,
-): Promise<Personnel> {
+): Promise<ActionOutcome<Personnel>> {
   const data = await apiFetch<unknown>('/api/personnel', {
     method: 'POST',
     body: JSON.stringify(payload),
   })
-  return personnelSchema.parse(data)
+  return parsePersonnelOutcome(data)
 }
 
 export async function updatePerson(
   id: string,
   payload: PersonnelPayload,
-): Promise<Personnel> {
+): Promise<ActionOutcome<Personnel>> {
   const data = await apiFetch<unknown>(`/api/personnel/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(payload),
   })
-  return personnelSchema.parse(data)
+  return parsePersonnelOutcome(data)
 }
 
 async function postAction(id: string, action: string, body?: unknown) {
@@ -121,8 +127,20 @@ async function postAction(id: string, action: string, body?: unknown) {
   return personnelSchema.parse(data)
 }
 
-export function blockPerson(id: string): Promise<Personnel> {
-  return postAction(id, 'block')
+async function postOutcomeAction(
+  id: string,
+  action: string,
+  body?: unknown,
+): Promise<ActionOutcome<Personnel>> {
+  const data = await apiFetch<unknown>(`/api/personnel/${id}/${action}`, {
+    method: 'POST',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  return parsePersonnelOutcome(data)
+}
+
+export function blockPerson(id: string): Promise<ActionOutcome<Personnel>> {
+  return postOutcomeAction(id, 'block')
 }
 
 export function unblockPerson(id: string): Promise<Personnel> {
@@ -136,8 +154,8 @@ export function reactivatePerson(id: string): Promise<Personnel> {
 export function terminatePerson(
   id: string,
   mediaAction: 'return' | 'retire',
-): Promise<Personnel> {
-  return postAction(id, 'terminate', { mediaAction })
+): Promise<ActionOutcome<Personnel>> {
+  return postOutcomeAction(id, 'terminate', { mediaAction })
 }
 
 export async function fetchPersonAccessOptions(): Promise<

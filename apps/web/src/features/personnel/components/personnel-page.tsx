@@ -141,7 +141,8 @@ export function PersonnelPage({
   onUpdate: (patch: Partial<PersonnelSearch>) => void
   onOpen: (id: string) => void
 }) {
-  const canManage = useAuth().can('personnel.manage')
+  const auth = useAuth()
+  const canManage = auth.can('personnel.manage') || auth.can('tickets.create')
   const [form, setForm] = useState<{ item: Personnel | null } | null>(null)
   const { peopleQuery, units, nodes, error, refetch } = usePersonnelData({
     ...query,

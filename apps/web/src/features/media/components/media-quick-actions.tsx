@@ -6,6 +6,7 @@ import {
   RefreshCw,
   RotateCcw,
   Settings,
+  TriangleAlert,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -57,6 +58,11 @@ function mediaActionConfig(
       icon: icon(<RotateCcw />),
     },
     replace: { label: 'Reponer', tone: 'info', icon: icon(<RefreshCw />) },
+    report: {
+      label: 'Reportar falla',
+      tone: 'warning',
+      icon: icon(<TriangleAlert />),
+    },
   }
   const run: Record<MediaActionKey, () => void> = {
     edit: props.onEdit,
@@ -66,6 +72,7 @@ function mediaActionConfig(
     deliver: props.onDeliver,
     return: props.onReturn,
     replace: () => props.onReplace?.(),
+    report: () => props.onReportFailure?.(),
   }
   return { ...meta[key], run: run[key] }
 }
@@ -84,6 +91,7 @@ export function MediaQuickActions({
     requiresResponsiva: actionProps.media.requiresResponsiva,
     canManage: actionProps.canManage,
     canReplace: actionProps.onReplace !== undefined,
+    canReport: actionProps.canReport,
   }
   const primary = primaryMediaAction(state)
   const keys = [

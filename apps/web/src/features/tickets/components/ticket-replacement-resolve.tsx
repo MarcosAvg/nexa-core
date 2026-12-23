@@ -203,10 +203,13 @@ function ReplacementFormFields({
   )
 }
 
+function requestedString(ticket: TicketDetail, key: string): string {
+  const value = ticket.requestData[key]
+  return typeof value === 'string' ? value : ''
+}
+
 function initialOldMediaId(ticket: TicketDetail): string {
-  const requested = ticket.requestData.oldMediaId
-  if (typeof requested === 'string' && requested) return requested
-  return ticket.targetMediaId ?? ''
+  return requestedString(ticket, 'oldMediaId') || ticket.targetMediaId || ''
 }
 
 type ReplacementFormProps = {
@@ -228,8 +231,13 @@ function ReplacementForm({
       outcome: defaultOutcome(ticket.type),
       mediaAction: '',
       oldMediaId: initialOldMediaId(ticket),
-      oldMediaAction: '',
-      replacementMediaId: '',
+      oldMediaAction:
+        requestedString(ticket, 'oldMediaAction') === 'return'
+          ? 'return'
+          : requestedString(ticket, 'oldMediaAction') === 'retire'
+            ? 'retire'
+            : '',
+      replacementMediaId: requestedString(ticket, 'replacementMediaId'),
     },
   })
   const oldMediaId = useWatch({ control: form.control, name: 'oldMediaId' })

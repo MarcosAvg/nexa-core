@@ -1,6 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Plus, Ticket } from 'lucide-react'
-import { useState } from 'react'
+import { Ticket } from 'lucide-react'
 
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
@@ -8,11 +7,9 @@ import { LoadingList } from '@/components/shared/loading-list'
 import { PageHeader } from '@/components/shared/page-header'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
-import { useAuth } from '@/features/auth'
 import { ticketsKeys } from '@/lib/query-keys'
 import { fetchTickets } from '../api/tickets-api'
 import type { TicketPage, TicketSearch } from '../schemas'
-import { TicketCreateDialog } from './ticket-create-dialog'
 import { emptyTicketFilters, TicketsFilters } from './tickets-filters'
 import { TicketsTable } from './tickets-table'
 
@@ -63,64 +60,11 @@ function TicketResults({
   )
 }
 
-function TicketCreateOverlay({
-  showCreate,
-  query,
-  onUpdate,
-  onClose,
-}: {
-  showCreate: boolean
-  query: TicketSearch
-  onUpdate: (patch: Partial<TicketSearch>) => void
-  onClose: () => void
-}) {
-  if (!showCreate && !query.create) return null
-  const close = () => {
-    onClose()
-    if (
-      query.create ||
-      query.targetMediaId ||
-      query.targetPersonId ||
-      query.oldMediaId
-    ) {
-      onUpdate({
-        create: '',
-        targetMediaId: '',
-        targetPersonId: '',
-        oldMediaId: '',
-      })
-    }
-  }
-  return (
-    <TicketCreateDialog
-      initialType={query.create || 'modification'}
-      initialTargetMediaId={query.targetMediaId || undefined}
-      initialTargetPersonId={query.targetPersonId || undefined}
-      initialOldMediaId={query.oldMediaId || undefined}
-      onClose={close}
-    />
-  )
-}
-
-function TicketsHeader({
-  canCreate,
-  onCreate,
-}: {
-  canCreate: boolean
-  onCreate: () => void
-}) {
+function TicketsHeader() {
   return (
     <PageHeader
       title="Tiquets"
       description="Solicitudes de alta, modificación, baja, bloqueo, falla y reposición."
-      actions={
-        canCreate ? (
-          <Button type="button" className="min-h-11" onClick={onCreate}>
-            <Plus aria-hidden="true" />
-            Nuevo tiquet
-          </Button>
-        ) : undefined
-      }
     />
   )
 }
@@ -132,8 +76,6 @@ export function TicketsPage({
   query: TicketSearch
   onUpdate: (patch: Partial<TicketSearch>) => void
 }) {
-  const canCreate = useAuth().can('tickets.create')
-  const [showCreate, setShowCreate] = useState(false)
   const ticketsQuery = useQuery({
     queryKey: ticketsKeys.list(JSON.stringify(query)),
     queryFn: () => fetchTickets(query),
@@ -142,10 +84,7 @@ export function TicketsPage({
   const data = ticketsQuery.data
   return (
     <>
-      <TicketsHeader
-        canCreate={canCreate}
-        onCreate={() => setShowCreate(true)}
-      />
+      <TicketsHeader />
       <TicketsFilters query={query} onUpdate={onUpdate} />
       {ticketsQuery.error ? (
         <ErrorAlert
@@ -167,12 +106,6 @@ export function TicketsPage({
       {data ? (
         <TicketResults data={data} query={query} onUpdate={onUpdate} />
       ) : null}
-      <TicketCreateOverlay
-        showCreate={showCreate}
-        query={query}
-        onUpdate={onUpdate}
-        onClose={() => setShowCreate(false)}
-      />
     </>
   )
 }

@@ -4,6 +4,7 @@ export type MediaDetailActionsProps = {
   media: Media
   activeAssignment: AssignmentHistory | null
   canManage: boolean
+  canReport: boolean
   pending: boolean
   onEdit: () => void
   onAssign: () => void
@@ -12,4 +13,5 @@ export type MediaDetailActionsProps = {
   onDeliver: () => void
   onReturn: () => void
   onReplace?: () => void
+  onReportFailure?: () => void
 }

@@ -4,12 +4,14 @@ import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
+import { useAuth } from '@/features/auth'
 import { fetchSignedDocuments, type SignedDocument } from '@/features/documents'
 import {
   fetchLocationNodes,
   fetchOrganizationalUnits,
   type LocationNode,
 } from '@/features/structure'
+import type { ActionOutcome } from '@/lib/action-result'
 import { documentKeys, personnelKeys, structureKeys } from '@/lib/query-keys'
 import {
   blockPerson,
@@ -33,11 +35,18 @@ type Action =
   | { kind: 'reactivate' }
   | { kind: 'terminate'; mediaAction: 'return' | 'retire' }
 
-function runAction(id: string, action: Action): Promise<Personnel> {
+async function runAction(
+  id: string,
+  action: Action,
+): Promise<ActionOutcome<Personnel>> {
   if (action.kind === 'block') return blockPerson(id)
-  if (action.kind === 'unblock') return unblockPerson(id)
-  if (action.kind === 'reactivate') return reactivatePerson(id)
-  return terminatePerson(id, action.mediaAction)
+  if (action.kind === 'terminate') {
+    return terminatePerson(id, action.mediaAction)
+  }
+  if (action.kind === 'unblock') {
+    return { kind: 'direct', data: await unblockPerson(id) }
+  }
+  return { kind: 'direct', data: await reactivatePerson(id) }
 }
 
 function useDetailData(id: string) {
@@ -86,10 +95,15 @@ function useStatusMutation(id: string, onSuccess: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (action: Action) => runAction(id, action),
-    onSuccess: async () => {
+    onSuccess: async (outcome) => {
       await queryClient.invalidateQueries({ queryKey: ['personnel'] })
       await queryClient.invalidateQueries({ queryKey: ['media'] })
-      toast.success('Estado actualizado')
+      if (outcome.kind === 'ticket') {
+        await queryClient.invalidateQueries({ queryKey: ['tickets'] })
+        toast.success('Tiquet creado')
+      } else {
+        toast.success('Estado actualizado')
+      }
       onSuccess()
     },
   })
@@ -135,6 +149,8 @@ function PanelBranch({
   nodes,
   units,
   actionProps,
+  canManage,
+  canRequest,
   onClose,
   renderMediaSection,
 }: {
@@ -144,6 +160,8 @@ function PanelBranch({
   nodes: LocationNode[]
   units: Parameters<typeof PersonnelPanelView>[0]['units']
   actionProps: PersonnelPanelActionProps
+  canManage: boolean
+  canRequest: boolean
   onClose: () => void
   renderMediaSection: MediaSectionRender
 }) {
@@ -155,6 +173,8 @@ function PanelBranch({
       nodes={nodes}
       units={units}
       actionProps={actionProps}
+      canManage={canManage}
+      canRequest={canRequest}
       onClose={onClose}
     />
   )
@@ -169,6 +189,9 @@ export function PersonnelDetailPage({
   renderMediaSection: MediaSectionRender
   onClose: () => void
 }) {
+  const auth = useAuth()
+  const canManage = auth.can('personnel.manage')
+  const canRequest = auth.can('tickets.create')
   const [showForm, setShowForm] = useState(false)
   const [showTerminate, setShowTerminate] = useState(false)
   const { person, media, documents, units, nodes, error } = useDetailData(id)
@@ -196,6 +219,8 @@ export function PersonnelDetailPage({
         nodes={nodes.data ?? []}
         units={units.data ?? []}
         actionProps={actionProps}
+        canManage={canManage}
+        canRequest={canRequest}
         onClose={onClose}
         renderMediaSection={renderMediaSection}
       />

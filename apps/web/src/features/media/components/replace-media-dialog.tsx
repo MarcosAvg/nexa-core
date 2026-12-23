@@ -8,6 +8,7 @@ import { FormSection } from '@/components/shared/form-section'
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/features/auth'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import {
   fetchAvailableMediaPage,
@@ -57,13 +58,18 @@ function useReplaceMutation(personId: string, onClose: () => void) {
   return useMutation({
     mutationFn: (input: ReplaceMediaInput) =>
       replacePersonMedia(personId, input),
-    onSuccess: async () => {
+    onSuccess: async (outcome) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['personnel'] }),
         queryClient.invalidateQueries({ queryKey: ['media'] }),
         queryClient.invalidateQueries({ queryKey: ['documents'] }),
+        queryClient.invalidateQueries({ queryKey: ['tickets'] }),
       ])
-      toast.success('Medio repuesto')
+      toast.success(
+        outcome.kind === 'ticket'
+          ? 'Tiquet de reposición creado'
+          : 'Medio repuesto',
+      )
       onClose()
     },
   })
@@ -221,6 +227,8 @@ export function ReplaceMediaDialog({
   onClose,
 }: ReplaceMediaDialogProps) {
   const dialog = useReplaceMediaDialog(media, personId, onClose)
+  const auth = useAuth()
+  const canManage = auth.can('media.manage')
   const submit = (event: FormEvent) => {
     event.preventDefault()
     dialog.submit()
@@ -253,8 +261,8 @@ export function ReplaceMediaDialog({
           error={dialog.mutation.error}
           isPending={dialog.mutation.isPending}
           disabled={!dialog.canSubmit}
-          submitLabel="Reponer"
-          pendingLabel="Reponiendo…"
+          submitLabel={canManage ? 'Reponer' : 'Solicitar reposición'}
+          pendingLabel={canManage ? 'Reponiendo…' : 'Enviando solicitud…'}
           onCancel={onClose}
         />
       </form>

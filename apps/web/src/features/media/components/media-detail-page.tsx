@@ -18,6 +18,7 @@ import {
 } from '../api/media-api'
 import type { AssignmentHistory, Media, MediaType } from '../schemas'
 import { AssignDialog } from './assign-dialog'
+import { FailureReportDialog } from './failure-report-dialog'
 import { MediaDialog } from './media-dialog'
 import { MediaPanelView } from './media-detail-views'
 import { ReplaceMediaDialog } from './replace-media-dialog'
@@ -96,6 +97,7 @@ function useDetailDialogs() {
   const [showForm, setShowForm] = useState(false)
   const [showAssign, setShowAssign] = useState(false)
   const [showResponsiva, setShowResponsiva] = useState(false)
+  const [showFailure, setShowFailure] = useState(false)
   return {
     showForm,
     setShowForm,
@@ -103,6 +105,8 @@ function useDetailDialogs() {
     setShowAssign,
     showResponsiva,
     setShowResponsiva,
+    showFailure,
+    setShowFailure,
   }
 }
 
@@ -139,6 +143,13 @@ function MediaDetailOverlays({
         assignmentId={activeAssignment?.id ?? null}
         onClose={() => dialogs.setShowResponsiva(false)}
       />
+      {dialogs.showFailure ? (
+        <FailureReportDialog
+          mediaId={media.id}
+          mediaLabel={`${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`}
+          onClose={() => dialogs.setShowFailure(false)}
+        />
+      ) : null}
     </>
   )
 }
@@ -155,18 +166,27 @@ function detailActionProps(input: {
   media: Media
   activeAssignment: AssignmentHistory | null
   canManage: boolean
+  canReport: boolean
   pending: boolean
   dialogs: ReturnType<typeof useDetailDialogs>
   actions: ReturnType<typeof useMediaActions>
   onReplace?: () => void
 }) {
-  const { media, activeAssignment, canManage, pending, dialogs, actions } =
-    input
+  const {
+    media,
+    activeAssignment,
+    canManage,
+    canReport,
+    pending,
+    dialogs,
+    actions,
+  } = input
   const assignmentId = activeAssignment?.id
   return {
     media,
     activeAssignment,
     canManage,
+    canReport,
     pending,
     onEdit: () => dialogs.setShowForm(true),
     onAssign: () => dialogs.setShowAssign(true),
@@ -177,6 +197,7 @@ function detailActionProps(input: {
       assignmentId && actions.deliverMutation.mutate(assignmentId),
     onReturn: () => assignmentId && actions.returnMutation.mutate(assignmentId),
     onReplace: input.onReplace,
+    onReportFailure: () => dialogs.setShowFailure(true),
   }
 }
 
@@ -188,6 +209,7 @@ type ViewProps = {
   types: MediaType[]
   canManage: boolean
   canReplace: boolean
+  canReport: boolean
   onClose: () => void
 }
 
@@ -200,22 +222,19 @@ function MediaDetailView(props: ViewProps) {
     types,
     canManage,
     canReplace,
+    canReport,
     onClose,
   } = props
   const activeAssignment =
     assignments.find((item) => item.endedAt === null) ?? null
   const actions = useMediaActions()
   const dialogs = useDetailDialogs()
-  const replace = useMediaReplaceAction(
-    media,
-    activeAssignment,
-    canManage,
-    canReplace,
-  )
+  const replace = useMediaReplaceAction(activeAssignment, canReplace)
   const actionProps = detailActionProps({
     media,
     activeAssignment,
     canManage,
+    canReport,
     pending: isMediaPending(actions),
     dialogs,
     actions,
@@ -229,7 +248,7 @@ function MediaDetailView(props: ViewProps) {
         activeAssignment={activeAssignment}
         dialogs={dialogs}
       />
-      {replace.showReplace && activeAssignment && canManage ? (
+      {replace.showReplace && activeAssignment ? (
         <ReplaceMediaDialog
           personId={activeAssignment.personId}
           personName={activeAssignment.personName}
@@ -272,6 +291,7 @@ export function MediaDetailPage({
       types={data.types}
       canManage={canManage}
       canReplace={canManage || auth.can('tickets.create')}
+      canReport={auth.can('tickets.create')}
       onClose={onClose}
     />
   )

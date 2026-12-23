@@ -35,15 +35,34 @@ export type PersonnelPanelActionProps = {
   onReactivate: () => void
 }
 
-function PanelQuickActions({
+function hasQuickActions(
+  person: PersonnelPanelActionProps['person'],
+  canManage: boolean,
+  canRequest: boolean,
+): boolean {
+  return (
+    canManage || (canRequest && person.administrativeStatus !== 'terminated')
+  )
+}
+
+function canRequestChange(canManage: boolean, canRequest: boolean) {
+  return canManage || canRequest
+}
+
+function RequestChangeActions({
   actionProps,
+  canManage,
+  canRequest,
 }: {
   actionProps: PersonnelPanelActionProps
+  canManage: boolean
+  canRequest: boolean
 }) {
   const { person, pending } = actionProps
+  if (!canRequestChange(canManage, canRequest)) return null
   const status = person.administrativeStatus
   return (
-    <QuickActionGrid>
+    <>
       <QuickAction
         icon={<Pencil aria-hidden="true" className="size-5" />}
         label="Editar"
@@ -59,24 +78,7 @@ function PanelQuickActions({
           onClick={actionProps.onBlock}
         />
       ) : null}
-      {status === 'blocked' ? (
-        <QuickAction
-          icon={<LockOpen aria-hidden="true" className="size-5" />}
-          label="Desbloquear"
-          tone="success"
-          disabled={pending}
-          onClick={actionProps.onUnblock}
-        />
-      ) : null}
-      {status === 'terminated' ? (
-        <QuickAction
-          icon={<RotateCcw aria-hidden="true" className="size-5" />}
-          label="Reactivar"
-          tone="success"
-          disabled={pending}
-          onClick={actionProps.onReactivate}
-        />
-      ) : (
+      {status !== 'terminated' ? (
         <QuickAction
           icon={<UserX aria-hidden="true" className="size-5" />}
           label="Dar de baja"
@@ -84,7 +86,66 @@ function PanelQuickActions({
           disabled={pending}
           onClick={actionProps.onTerminate}
         />
-      )}
+      ) : null}
+    </>
+  )
+}
+
+function ManagedStatusAction({
+  actionProps,
+  status,
+}: {
+  actionProps: PersonnelPanelActionProps
+  status: string
+}) {
+  const { pending } = actionProps
+  if (status === 'blocked') {
+    return (
+      <QuickAction
+        icon={<LockOpen aria-hidden="true" className="size-5" />}
+        label="Desbloquear"
+        tone="success"
+        disabled={pending}
+        onClick={actionProps.onUnblock}
+      />
+    )
+  }
+  if (status === 'terminated') {
+    return (
+      <QuickAction
+        icon={<RotateCcw aria-hidden="true" className="size-5" />}
+        label="Reactivar"
+        tone="success"
+        disabled={pending}
+        onClick={actionProps.onReactivate}
+      />
+    )
+  }
+  return null
+}
+
+function PanelQuickActions({
+  actionProps,
+  canManage,
+  canRequest,
+}: {
+  actionProps: PersonnelPanelActionProps
+  canManage: boolean
+  canRequest: boolean
+}) {
+  return (
+    <QuickActionGrid>
+      <RequestChangeActions
+        actionProps={actionProps}
+        canManage={canManage}
+        canRequest={canRequest}
+      />
+      {canManage ? (
+        <ManagedStatusAction
+          actionProps={actionProps}
+          status={actionProps.person.administrativeStatus}
+        />
+      ) : null}
     </QuickActionGrid>
   )
 }
@@ -187,6 +248,8 @@ export function PersonnelPanelView({
   nodes,
   units,
   actionProps,
+  canManage,
+  canRequest,
   onClose,
 }: {
   person: Personnel
@@ -195,6 +258,8 @@ export function PersonnelPanelView({
   nodes: LocationNode[]
   units: OrganizationalUnit[]
   actionProps: PersonnelPanelActionProps
+  canManage: boolean
+  canRequest: boolean
   onClose: () => void
 }) {
   return (
@@ -214,9 +279,15 @@ export function PersonnelPanelView({
             <PersonnelBadges person={person} />
           </InfoBlock>
         </InfoCard>
-        <PanelSection title="Acciones rápidas" framed={false}>
-          <PanelQuickActions actionProps={actionProps} />
-        </PanelSection>
+        {hasQuickActions(person, canManage, canRequest) ? (
+          <PanelSection title="Acciones rápidas" framed={false}>
+            <PanelQuickActions
+              actionProps={actionProps}
+              canManage={canManage}
+              canRequest={canRequest}
+            />
+          </PanelSection>
+        ) : null}
         {mediaSection}
         <SignedDocumentsPanel
           title="Historial de responsivas"
