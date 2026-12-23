@@ -3,7 +3,6 @@ import { Check, Search } from 'lucide-react'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { PaginationControls } from '@/components/shared/pagination-controls'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { Personnel } from '@/features/personnel'
@@ -76,24 +75,17 @@ export function MediaTypeCards({
 
 export function FolioSearchInput({
   value,
-  label,
   error,
   placeholder = 'Ingresa folio para buscar o crear…',
   onChange,
 }: {
   value: string
-  label?: string
   error?: string
   placeholder?: string
   onChange: (value: string) => void
 }) {
   return (
     <div className="flex flex-col gap-2">
-      {label ? (
-        <label htmlFor="media-folio" className="text-sm font-medium">
-          {label}
-        </label>
-      ) : null}
       <div className="relative">
         <Search
           aria-hidden="true"
@@ -102,7 +94,7 @@ export function FolioSearchInput({
         <Input
           id="media-folio"
           type="search"
-          aria-label={label ?? 'Buscar o crear folio de medio'}
+          aria-label="Folio"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? 'media-folio-error' : undefined}
           placeholder={placeholder}
@@ -248,9 +240,11 @@ function AccessPreview({
 export function SelectedMediaCard({
   option,
   person,
+  onClear,
 }: {
   option: AvailableMediaOption
   person: Personnel
+  onClear: () => void
 }) {
   const color = getMediaColor(option.mediaTypeColor)
   return (
@@ -268,7 +262,15 @@ export function SelectedMediaCard({
             variant="badge"
           />
         </div>
-        <Badge variant="success">Seleccionado</Badge>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="min-h-11"
+          onClick={onClear}
+        >
+          Cambiar medio
+        </Button>
       </div>
       <AccessPreview option={option} person={person} />
     </div>

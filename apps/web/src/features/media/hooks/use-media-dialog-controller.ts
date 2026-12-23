@@ -151,6 +151,10 @@ function useDialogFormState(props: MediaDialogProps) {
     })
     setConfirmCreate(false)
   }
+  const clearSelection = () => {
+    form.setValue('identifier', '', { shouldDirty: true })
+    resetSearch()
+  }
   return {
     item,
     providedTypes,
@@ -165,6 +169,7 @@ function useDialogFormState(props: MediaDialogProps) {
     resetSearch,
     changeType,
     selectOption,
+    clearSelection,
   }
 }
 
@@ -243,6 +248,7 @@ export function useMediaDialogController(props: MediaDialogProps) {
     resetSearch: state.resetSearch,
     changeType: state.changeType,
     selectOption: state.selectOption,
+    clearSelection: state.clearSelection,
     submit,
     disabled: dialogDisabled(props.mode, state.mediaTypeId, selection, data),
     submitLabel: dialogSubmitLabel(

@@ -16,13 +16,6 @@ import { FolioFeedback } from './media-folio-feedback'
 
 type Dialog = ReturnType<typeof useMediaDialogController>
 
-function folioLabel(mode: Dialog['mode'], type: Dialog['type']) {
-  if (mode === 'assign') return undefined
-  return type?.requiresIdentifier
-    ? 'Folio o identificador'
-    : 'Folio o identificador (opcional)'
-}
-
 function folioPlaceholder(mode: Dialog['mode']) {
   return mode === 'assign'
     ? 'Ingresa folio para buscar o crear…'
@@ -45,7 +38,6 @@ function FolioSection({ dialog }: { dialog: Dialog }) {
         render={({ field, fieldState }) => (
           <FolioSearchInput
             value={field.value}
-            label={folioLabel(mode, type)}
             error={fieldState.error?.message}
             placeholder={folioPlaceholder(mode)}
             onChange={(value) => {
@@ -55,25 +47,29 @@ function FolioSection({ dialog }: { dialog: Dialog }) {
           />
         )}
       />
-      <FolioFeedback
-        mode={mode}
-        search={data.trimmed}
-        loading={data.checking}
-        checked={data.checked}
-        exact={feedbackExact(mode, data)}
-        typeName={typeName}
-        canCreate={data.canCreate}
-      />
       {mode === 'assign' && selection && person ? (
-        <SelectedMediaCard option={selection} person={person} />
-      ) : null}
-      {mode === 'assign' && confirmCreate && !selection ? (
+        <SelectedMediaCard
+          option={selection}
+          person={person}
+          onClear={dialog.clearSelection}
+        />
+      ) : mode === 'assign' && confirmCreate ? (
         <CreateAssignmentConfirmation
           identifier={data.trimmed}
           typeName={typeName}
           personName={personName}
         />
-      ) : null}
+      ) : (
+        <FolioFeedback
+          mode={mode}
+          search={data.trimmed}
+          loading={data.checking}
+          checked={data.checked}
+          exact={feedbackExact(mode, data)}
+          typeName={typeName}
+          canCreate={data.canCreate}
+        />
+      )}
     </FormSection>
   )
 }
@@ -89,6 +85,7 @@ function availableView(available: Dialog['data']['available']) {
 }
 
 function AssignResultsSection({ dialog }: { dialog: Dialog }) {
+  if (dialog.data.checking) return null
   const available = dialog.data.available
   const view = availableView(available)
   return (
@@ -137,7 +134,10 @@ export function MediaDialog(
         ) : (
           <FolioSection dialog={dialog} />
         )}
-        {mode === 'assign' && mediaTypeId ? (
+        {mode === 'assign' &&
+        mediaTypeId &&
+        !dialog.selection &&
+        !dialog.confirmCreate ? (
           <AssignResultsSection dialog={dialog} />
         ) : null}
         <FormActions
