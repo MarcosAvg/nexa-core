@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2 } from 'lucide-react'
+import type { FormEvent } from 'react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { ButtonGrid } from '@/components/shared/button-grid'
-import { ErrorAlert } from '@/components/shared/error-alert'
+import { FormActions } from '@/components/shared/form-actions'
+import { FormSection } from '@/components/shared/form-section'
+import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
@@ -14,24 +15,30 @@ import {
   type AvailableMediaPage,
   type ReplaceMediaInput,
 } from '../api/media-api'
-import {
-  DestinationSection,
-  LockedTypeSection,
-  ReplacementBanner,
-  ReplacementInventoryList,
-  ReplacementSearchInput,
-  type Destination,
-  type ReplaceableMedia,
-} from './replace-media-dialog-parts'
+import { AvailableMediaResults, FolioSearchInput } from './media-dialog-parts'
 
-function useAvailableReplacement(mediaTypeId: string, search: string) {
+type Destination = 'return' | 'retire'
+
+type ReplaceableMedia = {
+  id: string
+  identifier: string | null
+  mediaTypeId: string
+  mediaTypeName: string
+  mediaTypeColor: string
+}
+
+function useAvailableReplacement(
+  mediaTypeId: string,
+  search: string,
+  page: number,
+) {
   const debouncedSearch = useDebouncedValue(search, 300)
   return useQuery({
-    queryKey: ['media', 'available', mediaTypeId, debouncedSearch],
+    queryKey: ['media', 'available', mediaTypeId, debouncedSearch, page],
     queryFn: () =>
       fetchAvailableMediaPage({
         search: debouncedSearch,
-        page: 1,
+        page,
         mediaTypeId,
       }),
     enabled: Boolean(mediaTypeId),
@@ -70,10 +77,12 @@ function useReplaceMediaDialog(
   const [oldMediaAction, setOldMediaAction] = useState<Destination>('retire')
   const [replacementId, setReplacementId] = useState('')
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const mutation = useReplaceMutation(personId, onClose)
-  const available = useAvailableReplacement(media.mediaTypeId, search)
+  const available = useAvailableReplacement(media.mediaTypeId, search, page)
   const changeSearch = (value: string) => {
     setSearch(value)
+    setPage(1)
     setReplacementId('')
   }
   const submit = () => {
@@ -92,49 +101,109 @@ function useReplaceMediaDialog(
     canSubmit: Boolean(replacementId) && !mutation.isPending,
     changeSearch,
     setOldMediaAction,
+    setPage,
     setReplacementId,
     submit,
   }
 }
 
-function ReplaceFooter({
-  disabled,
-  pending,
-  error,
-  onCancel,
-  onSubmit,
+function OldMediaSection({
+  media,
+  action,
+  onActionChange,
 }: {
-  disabled: boolean
-  pending: boolean
-  error: unknown
-  onCancel: () => void
-  onSubmit: () => void
+  media: ReplaceableMedia
+  action: Destination
+  onActionChange: (value: Destination) => void
 }) {
   return (
-    <div className="flex flex-col gap-3">
-      {error ? <ErrorAlert error={error} /> : null}
-      <ButtonGrid columns={2} className="lg:justify-end">
-        <Button
-          type="button"
-          variant="ghost"
-          className="min-h-11"
-          onClick={onCancel}
-        >
-          Cancelar
-        </Button>
-        <Button
-          type="button"
-          className="min-h-11 min-w-[120px] px-8"
-          disabled={disabled}
-          onClick={onSubmit}
-        >
-          {pending ? (
-            <Loader2 aria-hidden="true" className="animate-spin" />
-          ) : null}
-          {pending ? 'Reponiendo…' : 'Reponer'}
-        </Button>
-      </ButtonGrid>
-    </div>
+    <FormSection title="Medio a reponer">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 p-3">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs text-muted-foreground">Reponiendo</span>
+          <span className="font-semibold">
+            {media.identifier ?? 'Sin folio'}
+          </span>
+        </div>
+        <MediaTypeLabel
+          name={media.mediaTypeName}
+          color={media.mediaTypeColor}
+          variant="badge"
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium">Estado del medio anterior</span>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            type="button"
+            variant={action === 'retire' ? 'destructive' : 'outline'}
+            aria-pressed={action === 'retire'}
+            className="h-auto min-h-16 flex-col gap-0.5 px-3 py-2 whitespace-normal"
+            onClick={() => onActionChange('retire')}
+          >
+            <span className="text-xs font-bold">Baja definitiva</span>
+            <span className="text-[10px] font-normal opacity-75">
+              Bloquear (robo/extravío)
+            </span>
+          </Button>
+          <Button
+            type="button"
+            variant={action === 'return' ? 'success' : 'outline'}
+            aria-pressed={action === 'return'}
+            className="h-auto min-h-16 flex-col gap-0.5 px-3 py-2 whitespace-normal"
+            onClick={() => onActionChange('return')}
+          >
+            <span className="text-xs font-bold">Disponible</span>
+            <span className="text-[10px] font-normal opacity-75">
+              Regresar a inventario
+            </span>
+          </Button>
+        </div>
+      </div>
+    </FormSection>
+  )
+}
+
+function ReplacementSection({
+  mediaTypeName,
+  available,
+  replacementId,
+  search,
+  onSearch,
+  onPage,
+  onSelect,
+}: {
+  mediaTypeName: string
+  available: ReturnType<typeof useAvailableReplacement>
+  replacementId: string
+  search: string
+  onSearch: (value: string) => void
+  onPage: (page: number) => void
+  onSelect: (id: string) => void
+}) {
+  const view = availableView(available.data)
+  return (
+    <FormSection
+      title="Medio de reemplazo"
+      description={`Busca un medio disponible del tipo ${mediaTypeName}.`}
+    >
+      <FolioSearchInput
+        value={search}
+        placeholder="Ingresa folio para buscar…"
+        onChange={onSearch}
+      />
+      <AvailableMediaResults
+        items={view.items}
+        total={view.total}
+        page={view.page}
+        pageSize={view.pageSize}
+        loading={available.isFetching}
+        error={available.error}
+        selectedId={replacementId}
+        onSelect={(option) => onSelect(option.id)}
+        onPageChange={onPage}
+      />
+    </FormSection>
   )
 }
 
@@ -152,7 +221,10 @@ export function ReplaceMediaDialog({
   onClose,
 }: ReplaceMediaDialogProps) {
   const dialog = useReplaceMediaDialog(media, personId, onClose)
-  const view = availableView(dialog.available.data)
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    dialog.submit()
+  }
   return (
     <Modal
       open
@@ -162,36 +234,30 @@ export function ReplaceMediaDialog({
       className="max-w-xl"
       fullScreenOnMobile
     >
-      <div className="flex flex-col gap-6">
-        <ReplacementBanner media={media} />
-        <LockedTypeSection media={media} />
-        <DestinationSection
-          value={dialog.oldMediaAction}
-          onChange={dialog.setOldMediaAction}
+      <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
+        <OldMediaSection
+          media={media}
+          action={dialog.oldMediaAction}
+          onActionChange={dialog.setOldMediaAction}
         />
-        <div className="flex flex-col gap-3">
-          <ReplacementSearchInput
-            value={dialog.search}
-            onChange={dialog.changeSearch}
-          />
-          <ReplacementInventoryList
-            mediaTypeName={media.mediaTypeName}
-            items={view.items}
-            total={view.total}
-            loading={dialog.available.isFetching}
-            error={dialog.available.error}
-            selectedId={dialog.replacementId}
-            onSelect={(item) => dialog.setReplacementId(item.id)}
-          />
-        </div>
-        <ReplaceFooter
-          disabled={!dialog.canSubmit}
-          pending={dialog.mutation.isPending}
+        <ReplacementSection
+          mediaTypeName={media.mediaTypeName}
+          available={dialog.available}
+          replacementId={dialog.replacementId}
+          search={dialog.search}
+          onSearch={dialog.changeSearch}
+          onPage={dialog.setPage}
+          onSelect={dialog.setReplacementId}
+        />
+        <FormActions
           error={dialog.mutation.error}
+          isPending={dialog.mutation.isPending}
+          disabled={!dialog.canSubmit}
+          submitLabel="Reponer"
+          pendingLabel="Reponiendo…"
           onCancel={onClose}
-          onSubmit={dialog.submit}
         />
-      </div>
+      </form>
     </Modal>
   )
 }

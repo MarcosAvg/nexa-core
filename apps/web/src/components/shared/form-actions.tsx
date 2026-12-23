@@ -8,6 +8,7 @@ export function FormActions({
   isPending,
   disabled = false,
   submitLabel = 'Guardar',
+  pendingLabel = 'Guardando…',
   onCancel,
   className,
 }: {
@@ -15,6 +16,7 @@ export function FormActions({
   isPending: boolean
   disabled?: boolean
   submitLabel?: string
+  pendingLabel?: string
   onCancel: () => void
   className?: string
 }) {
@@ -41,7 +43,7 @@ export function FormActions({
           className="min-h-11"
           disabled={isPending || disabled}
         >
-          {isPending ? 'Guardando…' : submitLabel}
+          {isPending ? pendingLabel : submitLabel}
         </Button>
       </ButtonGrid>
     </>
