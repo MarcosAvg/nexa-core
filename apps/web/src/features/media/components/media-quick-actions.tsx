@@ -34,7 +34,7 @@ function mediaActionConfig(
   props: MediaDetailActionsProps,
 ): QuickActionConfig {
   const icon = (name: ReactNode) => (
-    <span aria-hidden="true" className="[&>svg]:size-4">
+    <span aria-hidden="true" className="[&>svg]:size-5">
       {name}
     </span>
   )

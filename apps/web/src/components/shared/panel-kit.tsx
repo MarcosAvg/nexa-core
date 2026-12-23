@@ -2,7 +2,8 @@ import { Copy } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 
-import { IconButton, type IconButtonTone } from '@/components/ui/icon-button'
+import { Button } from '@/components/ui/button'
+import type { IconButtonTone } from '@/components/ui/icon-button'
 import { cn } from '@/lib/utils'
 
 export function PanelSection({
@@ -133,10 +134,25 @@ export function DetailRow({
 }
 
 export function QuickActionGrid({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap items-center gap-1">{children}</div>
+  return (
+    <div className="flex flex-wrap items-stretch gap-1.5 rounded-xl border bg-muted/30 p-2">
+      {children}
+    </div>
+  )
 }
 
 export type QuickActionTone = IconButtonTone
+
+const quickActionToneClasses: Record<QuickActionTone, string> = {
+  neutral:
+    'text-muted-foreground hover:bg-card hover:text-primary hover:shadow-sm',
+  primary: 'text-primary hover:bg-card hover:shadow-sm',
+  info: 'text-info hover:bg-card hover:shadow-sm',
+  success: 'text-success hover:bg-card hover:shadow-sm',
+  warning:
+    'text-warning-foreground dark:text-warning hover:bg-card hover:shadow-sm',
+  destructive: 'text-destructive hover:bg-card hover:shadow-sm',
+}
 
 export function QuickAction({
   icon,
@@ -153,13 +169,22 @@ export function QuickAction({
   destructive?: boolean
   tone?: QuickActionTone
 }) {
+  const resolvedTone = destructive ? 'destructive' : (tone ?? 'neutral')
   return (
-    <IconButton
-      label={label}
-      icon={icon}
-      tone={destructive ? 'destructive' : (tone ?? 'neutral')}
+    <Button
+      type="button"
+      variant="ghost"
       disabled={disabled}
       onClick={onClick}
-    />
+      className={cn(
+        'h-auto min-h-16 flex-1 basis-[4.5rem] flex-col gap-1.5 rounded-lg px-2 py-3 [&_svg]:size-5',
+        quickActionToneClasses[resolvedTone],
+      )}
+    >
+      {icon}
+      <span className="text-center text-[10px] leading-tight font-bold tracking-wide uppercase">
+        {label}
+      </span>
+    </Button>
   )
 }

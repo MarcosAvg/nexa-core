@@ -45,14 +45,14 @@ function PanelQuickActions({
   return (
     <QuickActionGrid>
       <QuickAction
-        icon={<Pencil aria-hidden="true" className="size-4" />}
+        icon={<Pencil aria-hidden="true" className="size-5" />}
         label="Editar"
         tone="neutral"
         onClick={actionProps.onEdit}
       />
       {status === 'active' ? (
         <QuickAction
-          icon={<Lock aria-hidden="true" className="size-4" />}
+          icon={<Lock aria-hidden="true" className="size-5" />}
           label="Bloquear"
           tone="warning"
           disabled={pending}
@@ -61,7 +61,7 @@ function PanelQuickActions({
       ) : null}
       {status === 'blocked' ? (
         <QuickAction
-          icon={<LockOpen aria-hidden="true" className="size-4" />}
+          icon={<LockOpen aria-hidden="true" className="size-5" />}
           label="Desbloquear"
           tone="success"
           disabled={pending}
@@ -70,7 +70,7 @@ function PanelQuickActions({
       ) : null}
       {status === 'terminated' ? (
         <QuickAction
-          icon={<RotateCcw aria-hidden="true" className="size-4" />}
+          icon={<RotateCcw aria-hidden="true" className="size-5" />}
           label="Reactivar"
           tone="success"
           disabled={pending}
@@ -78,7 +78,7 @@ function PanelQuickActions({
         />
       ) : (
         <QuickAction
-          icon={<UserX aria-hidden="true" className="size-4" />}
+          icon={<UserX aria-hidden="true" className="size-5" />}
           label="Dar de baja"
           tone="destructive"
           disabled={pending}
