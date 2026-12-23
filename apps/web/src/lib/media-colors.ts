@@ -1,11 +1,29 @@
 // Los anillos fuertes se reservan para marcar atención requerida por tiquetes.
+const surfaceClass =
+  'bg-[color-mix(in_oklab,var(--media-color)_12%,var(--popover))]'
+const subtleClass =
+  'bg-[color-mix(in_oklab,var(--media-color)_6%,var(--popover))]'
+const softClass =
+  'border-[color-mix(in_oklab,var(--media-color)_45%,var(--border))] bg-[color-mix(in_oklab,var(--media-color)_16%,var(--popover))] text-[color-mix(in_oklab,var(--media-color)_55%,var(--foreground))]'
+const selectedHoverClass =
+  'hover:bg-[color-mix(in_oklab,var(--media-color)_22%,var(--popover))]'
+const selectedClass = `${softClass} ${selectedHoverClass}`
+
+const slateVar = '[--media-color:var(--media-slate)]'
+const blueVar = '[--media-color:var(--media-blue)]'
+const emeraldVar = '[--media-color:var(--media-emerald)]'
+const amberVar = '[--media-color:var(--media-amber)]'
+const roseVar = '[--media-color:var(--media-rose)]'
+const violetVar = '[--media-color:var(--media-violet)]'
+
 const slate = {
   id: 'slate',
   label: 'Gris',
   dot: 'bg-slate-500',
-  surface: 'bg-slate-100/80 dark:bg-slate-900/60',
-  subtle: 'bg-slate-50/60 dark:bg-slate-900/30',
-  soft: 'border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200',
+  surface: `${slateVar} ${surfaceClass}`,
+  subtle: `${slateVar} ${subtleClass}`,
+  soft: `${slateVar} ${softClass}`,
+  selected: `${slateVar} ${selectedClass}`,
 }
 
 export const MEDIA_COLORS = [
@@ -14,41 +32,46 @@ export const MEDIA_COLORS = [
     id: 'blue',
     label: 'Azul',
     dot: 'bg-blue-500',
-    surface: 'bg-blue-100/70 dark:bg-blue-950/60',
-    subtle: 'bg-blue-50/50 dark:bg-blue-950/30',
-    soft: 'border-blue-300 bg-blue-100 text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200',
+    surface: `${blueVar} ${surfaceClass}`,
+    subtle: `${blueVar} ${subtleClass}`,
+    soft: `${blueVar} ${softClass}`,
+    selected: `${blueVar} ${selectedClass}`,
   },
   {
     id: 'emerald',
     label: 'Esmeralda',
     dot: 'bg-emerald-500',
-    surface: 'bg-emerald-100/70 dark:bg-emerald-950/60',
-    subtle: 'bg-emerald-50/50 dark:bg-emerald-950/30',
-    soft: 'border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+    surface: `${emeraldVar} ${surfaceClass}`,
+    subtle: `${emeraldVar} ${subtleClass}`,
+    soft: `${emeraldVar} ${softClass}`,
+    selected: `${emeraldVar} ${selectedClass}`,
   },
   {
     id: 'amber',
     label: 'Ámbar',
     dot: 'bg-amber-500',
-    surface: 'bg-amber-100/70 dark:bg-amber-950/60',
-    subtle: 'bg-amber-50/50 dark:bg-amber-950/30',
-    soft: 'border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200',
+    surface: `${amberVar} ${surfaceClass}`,
+    subtle: `${amberVar} ${subtleClass}`,
+    soft: `${amberVar} ${softClass}`,
+    selected: `${amberVar} ${selectedClass}`,
   },
   {
     id: 'rose',
     label: 'Rosa',
     dot: 'bg-rose-500',
-    surface: 'bg-rose-100/70 dark:bg-rose-950/60',
-    subtle: 'bg-rose-50/50 dark:bg-rose-950/30',
-    soft: 'border-rose-300 bg-rose-100 text-rose-800 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-200',
+    surface: `${roseVar} ${surfaceClass}`,
+    subtle: `${roseVar} ${subtleClass}`,
+    soft: `${roseVar} ${softClass}`,
+    selected: `${roseVar} ${selectedClass}`,
   },
   {
     id: 'violet',
     label: 'Violeta',
     dot: 'bg-violet-500',
-    surface: 'bg-violet-100/70 dark:bg-violet-950/60',
-    subtle: 'bg-violet-50/50 dark:bg-violet-950/30',
-    soft: 'border-violet-300 bg-violet-100 text-violet-800 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-200',
+    surface: `${violetVar} ${surfaceClass}`,
+    subtle: `${violetVar} ${subtleClass}`,
+    soft: `${violetVar} ${softClass}`,
+    selected: `${violetVar} ${selectedClass}`,
   },
 ] as const
 

@@ -24,7 +24,7 @@ export function FormActions({
       <ButtonGrid
         columns={2}
         className={cn(
-          'sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 rounded-b-xl border-t bg-card/95 p-4 backdrop-blur',
+          'sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 rounded-b-xl border-t border-border/60 bg-popover/95 p-4 backdrop-blur',
           className,
         )}
       >
