@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils'
 import {
   accessSituationLabels,
   administrativeStatusLabels,
-  mediaStatusLabels,
 } from '../domain/labels'
 import { accessSituationTone, personnelStatusTone } from '../domain/tone'
 import type { Personnel } from '../schemas'
@@ -19,15 +18,14 @@ export function PersonnelMediaSummary({ person }: { person: Personnel }) {
     <div className="flex flex-wrap gap-1">
       {person.media.map((item, index) => (
         <Badge
-          key={`${item.mediaTypeName}-${item.status}-${index}`}
+          key={`${item.mediaTypeName}-${index}`}
           variant="outline"
-          className={cn('gap-1', getMediaColor(item.mediaTypeColor).soft)}
+          className={cn(getMediaColor(item.mediaTypeColor).soft)}
         >
           <MediaTypeLabel
             name={item.mediaTypeName}
             color={item.mediaTypeColor}
           />
-          <span>· {mediaStatusLabels[item.status] ?? item.status}</span>
         </Badge>
       ))}
     </div>
