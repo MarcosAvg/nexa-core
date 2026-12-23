@@ -73,7 +73,7 @@ function AccessDialogFooter({
   onSave: () => void
 }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 flex flex-col gap-2 rounded-b-2xl border-t bg-muted/30 p-3 backdrop-blur sm:-mx-5 sm:-mb-5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 flex flex-col gap-2 rounded-b-xl border-t bg-card/95 p-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
       <p aria-live="polite" className="text-xs text-muted-foreground">
         {summaryLabel(summary)}
       </p>
@@ -257,7 +257,12 @@ export function PersonAccessDialog({
     queryFn: fetchPersonAccessOptions,
   })
   return (
-    <Modal open onClose={onClose} title="Accesos autorizados" size="xl">
+    <Modal
+      open
+      onClose={onClose}
+      title="Accesos autorizados"
+      className="max-w-3xl"
+    >
       {query.error ? <ErrorAlert error={query.error} /> : null}
       {query.isLoading ? <LoadingList rows={3} /> : null}
       {query.data ? (

@@ -17,6 +17,7 @@ export const structureKeys = {
   locationNodes: ['structure', 'location-nodes'] as const,
   orgTypes: ['structure', 'org-types'] as const,
   organizationalUnits: ['structure', 'organizational-units'] as const,
+  schedules: ['structure', 'schedules'] as const,
 }
 
 export const mediaKeys = {

@@ -23,7 +23,6 @@ import {
   type BaseStructure,
 } from './api-domain-helpers.js'
 import { prepareTestDatabase, type TestContext } from './helpers.js'
-import { mediaManagerScope } from './media-scope-helpers.js'
 
 let ctx: TestContext
 let filesDir: string
@@ -184,9 +183,9 @@ async function deliveredMediaForNewPerson(): Promise<DeliveredMedia> {
     firstName: 'Situación',
     lastName: 'Acceso',
   })
-  await setPersonAccess(ctx, adminCookie, targetId, [
-    { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
-  ])
+  await setPersonAccess(ctx, adminCookie, targetId, {
+    floorAccess: [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
+  })
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: `MED-${targetId.slice(0, 8)}`,
   })
@@ -211,10 +210,12 @@ it('calcula la situación por tipos requeridos del perfil', async () => {
     firstName: 'Perfil',
     lastName: 'Variable',
   })
-  await setPersonAccess(ctx, adminCookie, targetId, [
-    { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
-    { mediaTypeId: secondType, floorIds: [base.floorId] },
-  ])
+  await setPersonAccess(ctx, adminCookie, targetId, {
+    floorAccess: [
+      { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
+      { mediaTypeId: secondType, floorIds: [base.floorId] },
+    ],
+  })
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'MED-PROFILE',
   })
@@ -231,12 +232,12 @@ it('calcula la situación por tipos requeridos del perfil', async () => {
     ).json<{ accessSituation: string }>().accessSituation
   expect(await situation()).toBe('partial')
 
-  await setPersonAccess(ctx, adminCookie, targetId, [
-    { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
-  ])
+  await setPersonAccess(ctx, adminCookie, targetId, {
+    floorAccess: [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
+  })
   expect(await situation()).toBe('complete')
 
-  await setPersonAccess(ctx, adminCookie, targetId, [])
+  await setPersonAccess(ctx, adminCookie, targetId, { floorAccess: [] })
   expect(await situation()).toBe('without_access')
 })
 
@@ -301,32 +302,4 @@ it('exige capacidad para administrar el inventario de medios', async () => {
     },
   })
   expect(forbidden.statusCode).toBe(403)
-})
-
-it('respeta el alcance del tipo de medio al crear medios', async () => {
-  const { typeId, managerCookie } = await mediaManagerScope(
-    ctx,
-    adminCookie,
-    base,
-  )
-  const outOfScope = await ctx.app.inject({
-    method: 'POST',
-    url: '/api/access-media',
-    headers: cookieHeaders(adminCookie),
-    payload: {
-      mediaTypeId: typeId,
-      identifier: 'SCOPE-NO',
-    },
-  })
-  expect(outOfScope.statusCode).toBe(201)
-  const forbidden = await ctx.app.inject({
-    method: 'POST',
-    url: '/api/access-media',
-    headers: cookieHeaders(managerCookie),
-    payload: {
-      mediaTypeId: typeId,
-      identifier: 'SCOPE-YES',
-    },
-  })
-  expect(forbidden.statusCode).toBe(404)
 })

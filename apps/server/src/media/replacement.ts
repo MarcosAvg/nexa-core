@@ -13,7 +13,7 @@ import { notifyScopeManagers } from '../notifications/emit.js'
 import { loadPersonnelRow, personScopeTarget } from '../personnel/repository.js'
 import { loadMediaRow, type MediaRow } from './inventory.js'
 
-export type OldMediaAction = 'return' | 'retire'
+type OldMediaAction = 'return' | 'retire'
 
 export type ReplacementMediaInput = {
   oldMediaId: string

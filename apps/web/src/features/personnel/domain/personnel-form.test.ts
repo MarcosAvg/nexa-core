@@ -11,8 +11,9 @@ describe('valores iniciales de personal', () => {
     const values = emptyPersonnelFormValues()
     expect(values.scheduleStartTime).toBe('08:00')
     expect(values.scheduleEndTime).toBe('17:00')
-    expect(values.scheduleDays).toEqual([1, 2, 3, 4, 5])
+    expect(values.scheduleId).toBe('')
     expect(values.employeeNumber).toBe('')
+    expect(values.email).toBe('')
   })
 
   it('traslada el registro existente al formulario', () => {
@@ -21,6 +22,7 @@ describe('valores iniciales de personal', () => {
       firstName: 'Ana',
       lastName: 'Pérez',
       employeeNumber: null,
+      email: 'ana@example.com',
       organizationalUnitId: 'unit-1',
       areaTeam: 'Seguridad',
       position: 'Guardia',
@@ -28,7 +30,9 @@ describe('valores iniciales de personal', () => {
       baseFloorId: 'floor-1',
       scheduleStartTime: '09:00',
       scheduleEndTime: '18:00',
-      scheduleDays: [1, 3, 5],
+      scheduleId: 'schedule-1',
+      scheduleName: 'Lunes a viernes',
+      scheduleDays: [1, 2, 3, 4, 5],
       administrativeStatus: 'active',
       userId: null,
       accessSituation: 'without_access',
@@ -40,7 +44,8 @@ describe('valores iniciales de personal', () => {
       updatedAt: '2026-01-01T00:00:00.000Z',
     })
     expect(values.employeeNumber).toBe('')
-    expect(values.scheduleDays).toEqual([1, 3, 5])
+    expect(values.email).toBe('ana@example.com')
+    expect(values.scheduleId).toBe('schedule-1')
     expect(values.userId).toBe('')
   })
 

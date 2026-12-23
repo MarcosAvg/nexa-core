@@ -187,9 +187,13 @@ describe('opciones de tiquetes', () => {
           isActive: true,
         },
       ],
+      schedules: [
+        { id: 'schedule-1', name: 'Lunes a viernes', days: [1, 2, 3, 4, 5] },
+      ],
     })
     expect(parsed.people).toHaveLength(1)
     expect(parsed.locationNodes[0]?.name).toBe('Edificio Central')
     expect(parsed.organizationalUnits[0]?.name).toBe('Dirección')
+    expect(parsed.schedules[0]?.name).toBe('Lunes a viernes')
   })
 })

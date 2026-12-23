@@ -7,7 +7,11 @@ import type {
 } from 'react-hook-form'
 
 import { FormSection } from '@/components/shared/form-section'
-import type { LocationNode, OrganizationalUnit } from '@/features/structure'
+import type {
+  LocationNode,
+  OrganizationalUnit,
+  Schedule,
+} from '@/features/structure'
 import type { PersonnelFormValues } from '../schemas'
 import {
   PersonAccountField,
@@ -26,6 +30,7 @@ export function PersonnelFields({
   buildings,
   floors,
   accounts,
+  schedules,
 }: {
   register: UseFormRegister<PersonnelFormValues>
   errors: FieldErrors<PersonnelFormValues>
@@ -36,6 +41,7 @@ export function PersonnelFields({
   buildings: LocationNode[]
   floors: LocationNode[]
   accounts: Array<{ id: string; fullName: string; email: string }>
+  schedules: Schedule[]
 }) {
   return (
     <>
@@ -58,6 +64,7 @@ export function PersonnelFields({
           register={register}
           errors={errors}
           control={control}
+          schedules={schedules}
         />
       </FormSection>
       <AccountSection register={register} accounts={accounts} />

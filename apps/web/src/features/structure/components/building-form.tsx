@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { ButtonGrid } from '@/components/shared/button-grid'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
@@ -11,39 +10,6 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { createBuilding, updateBuilding } from '../api/structure-api'
 import type { Building } from '../schemas'
-
-function BuildingFooter({
-  isPending,
-  canSave,
-  onSave,
-  onClose,
-}: {
-  isPending: boolean
-  canSave: boolean
-  onSave: () => void
-  onClose: () => void
-}) {
-  return (
-    <ButtonGrid columns={2} className="lg:justify-end">
-      <Button
-        type="button"
-        variant="outline"
-        className="min-h-11"
-        onClick={onClose}
-      >
-        Cancelar
-      </Button>
-      <Button
-        type="button"
-        className="min-h-11"
-        disabled={!canSave || isPending}
-        onClick={onSave}
-      >
-        {isPending ? 'Guardando…' : 'Guardar'}
-      </Button>
-    </ButtonGrid>
-  )
-}
 
 export function BuildingForm({
   item,
@@ -68,19 +34,7 @@ export function BuildingForm({
     },
   })
   return (
-    <Modal
-      open
-      onClose={onClose}
-      title={item ? item.name : 'Nuevo edificio'}
-      footer={
-        <BuildingFooter
-          isPending={mutation.isPending}
-          canSave={Boolean(name.trim())}
-          onSave={() => mutation.mutate()}
-          onClose={onClose}
-        />
-      }
-    >
+    <Modal open onClose={onClose} title={item ? item.name : 'Nuevo edificio'}>
       <div className="flex flex-col gap-4">
         <FormSection title="Edificio">
           <label htmlFor="building-name" className="text-sm font-medium">
@@ -101,6 +55,18 @@ export function BuildingForm({
           </div>
         </FormSection>
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            disabled={!name.trim() || mutation.isPending}
+            onClick={() => mutation.mutate()}
+          >
+            {mutation.isPending ? 'Guardando…' : 'Guardar'}
+          </Button>
+        </div>
       </div>
     </Modal>
   )

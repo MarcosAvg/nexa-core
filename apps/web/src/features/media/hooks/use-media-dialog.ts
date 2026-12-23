@@ -17,7 +17,7 @@ import type { Media } from '../schemas'
 
 export type MediaDialogMode = 'create' | 'edit' | 'assign'
 
-export type MediaDialogAction =
+type MediaDialogAction =
   | { kind: 'create'; mediaTypeId: string; identifier: string | null }
   | {
       kind: 'update'

@@ -33,6 +33,12 @@ import {
   updateOrgType,
 } from './organization-types.js'
 import {
+  createSchedule,
+  deleteSchedule,
+  listSchedules,
+  updateSchedule,
+} from './schedules.js'
+import {
   buildingCreateSchema,
   buildingUpdateSchema,
   floorCreateSchema,
@@ -41,6 +47,8 @@ import {
   orgTypeUpdateSchema,
   orgUnitCreateSchema,
   orgUnitUpdateSchema,
+  scheduleCreateSchema,
+  scheduleUpdateSchema,
 } from './schemas.js'
 
 type RouteDeps = {
@@ -190,6 +198,39 @@ async function registerOrgUnitRoutes(app: FastifyInstance, deps: RouteDeps) {
   })
 }
 
+async function registerScheduleRoutes(app: FastifyInstance, deps: RouteDeps) {
+  const { db, auth, config } = deps
+
+  app.get('/api/schedules', async (request) => {
+    await requireActor(auth, request, config, 'structure.view')
+    return { items: await listSchedules(db) }
+  })
+
+  app.post('/api/schedules', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    const input = scheduleCreateSchema.parse(request.body)
+    return reply.status(201).send(await createSchedule(db, actor, input))
+  })
+
+  app.patch('/api/schedules/:id', async (request) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    return updateSchedule(
+      db,
+      actor,
+      id,
+      scheduleUpdateSchema.parse(request.body),
+    )
+  })
+
+  app.delete('/api/schedules/:id', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    await deleteSchedule(db, actor, id)
+    return reply.status(204).send()
+  })
+}
+
 export async function registerStructureRoutes(
   app: FastifyInstance,
   deps: RouteDeps,
@@ -198,4 +239,5 @@ export async function registerStructureRoutes(
   await registerChildRoutes(app, deps)
   await registerOrgTypeRoutes(app, deps)
   await registerOrgUnitRoutes(app, deps)
+  await registerScheduleRoutes(app, deps)
 }

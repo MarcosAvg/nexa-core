@@ -23,13 +23,13 @@ function SearchButton({ onOpenSearch }: { onOpenSearch: () => void }) {
       type="button"
       variant="outline"
       size="lg"
-      className="size-11 gap-2 px-0 text-muted-foreground lg:h-9 lg:w-auto lg:px-2.5"
+      className="size-11 gap-2 px-0 text-muted-foreground max-lg:rounded-xl md:w-auto md:px-2.5 lg:h-9"
       aria-label="Buscar módulos"
       onClick={onOpenSearch}
     >
       <SearchIcon aria-hidden="true" />
-      <span className="hidden lg:inline">Buscar</span>
-      <kbd className="hidden items-center rounded border bg-muted px-1.5 font-mono text-[10px] text-foreground/70 lg:inline-flex">
+      <span className="hidden md:inline">Buscar</span>
+      <kbd className="hidden items-center rounded border bg-muted px-1.5 font-mono text-[10px] text-foreground/70 md:inline-flex">
         {shortcut}
       </kbd>
     </Button>
@@ -89,7 +89,7 @@ function MobileContext({ pathname }: { pathname: string }) {
   return (
     <>
       {detail ? <BackButton pathname={pathname} /> : null}
-      <p className="min-w-0 flex-1 truncate px-1 text-sm font-semibold lg:hidden">
+      <p className="min-w-0 flex-1 truncate px-1 text-sm font-semibold md:hidden">
         {mobileHeaderTitle(pathname)}
       </p>
     </>
@@ -109,18 +109,19 @@ export function AppTopbar({
   return (
     <header
       className={cn(
-        'sticky top-[max(0.5rem,env(safe-area-inset-top))] z-30 mx-4 mt-[max(0.5rem,env(safe-area-inset-top))] flex h-14 shrink-0 items-center gap-1 rounded-2xl border border-sidebar-border bg-background/95 px-2 shadow-xs backdrop-blur',
-        'lg:top-0 lg:mx-0 lg:mt-0 lg:h-16 lg:rounded-none lg:border-0 lg:border-b lg:px-6 lg:shadow-none',
+        'sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1 bg-background/95 px-2 backdrop-blur',
+        'max-lg:top-[max(0.5rem,env(safe-area-inset-top))] max-lg:mx-4 max-lg:mt-[max(0.5rem,env(safe-area-inset-top))] max-lg:rounded-2xl max-lg:border max-lg:border-sidebar-border max-lg:shadow-xs',
+        'md:gap-3 md:px-4 lg:h-17 lg:px-6 lg:pt-3 lg:after:pointer-events-none lg:after:absolute lg:after:inset-x-6 lg:after:-bottom-px lg:after:border-b lg:after:border-sidebar-border',
       )}
     >
       <MobileContext pathname={pathname} />
       <AppBreadcrumbs pathname={pathname} />
-      <div className="ml-auto flex items-center gap-1 lg:gap-1.5">
+      <div className="ml-auto flex items-center gap-1.5">
         <SearchButton onOpenSearch={onOpenSearch} />
+        <NotificationBell unreadCount={unreadCount} />
         <div className="hidden lg:block">
           <ThemeToggle />
         </div>
-        <NotificationBell unreadCount={unreadCount} />
         <UserMenu />
       </div>
     </header>

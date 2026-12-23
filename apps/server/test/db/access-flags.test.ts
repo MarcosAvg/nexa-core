@@ -33,17 +33,39 @@ async function post(url: string, payload: Record<string, unknown>) {
   })
 }
 
-it('aplica folio, programación y responsiva según el tipo de medio', async () => {
-  const type = await post('/api/media-types', {
-    name: 'Tipo con programación',
+async function createType(name: string, flags: Record<string, unknown>) {
+  const response = await post('/api/media-types', {
+    name,
     buildingIds: [base.buildingId],
+    ...flags,
+  })
+  assertStatus(response, 201, 'create media type')
+  return response.json<{ id: string }>().id
+}
+
+async function assignedMedia(mediaTypeId: string, identifier: string) {
+  const created = await post('/api/access-media', {
+    mediaTypeId,
+    identifier,
+  })
+  assertStatus(created, 201, 'create media')
+  const mediaId = created.json<{ id: string }>().id
+  const personId = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Programa',
+  })
+  await setPersonAccess(ctx, adminCookie, personId, {
+    floorAccess: [{ mediaTypeId, floorIds: [base.floorId] }],
+  })
+  const assignmentId = await assignMedia(ctx, adminCookie, mediaId, personId)
+  return { mediaId, personId, assignmentId }
+}
+
+it('aplica folio y programación según el tipo de medio', async () => {
+  const typeId = await createType('Tipo con programación', {
     requiresProgramming: true,
     requiresResponsiva: false,
     requiresIdentifier: true,
   })
-  assertStatus(type, 201, 'create media type')
-  const typeId = type.json<{ id: string }>().id
-
   const missingIdentifier = await post('/api/access-media', {
     mediaTypeId: typeId,
     identifier: null,
@@ -53,20 +75,10 @@ it('aplica folio, programación y responsiva según el tipo de medio', async () 
     error: { code: 'identifier_required' },
   })
 
-  const created = await post('/api/access-media', {
-    mediaTypeId: typeId,
-    identifier: 'PROG-1',
-  })
-  assertStatus(created, 201, 'create media')
-  const mediaId = created.json<{ id: string }>().id
-  const personId = await createPerson(ctx, adminCookie, base, {
-    firstName: 'Programa',
-  })
-  await setPersonAccess(ctx, adminCookie, personId, [
-    { mediaTypeId: typeId, floorIds: [base.floorId] },
-  ])
-  const assignmentId = await assignMedia(ctx, adminCookie, mediaId, personId)
-
+  const { mediaId, personId, assignmentId } = await assignedMedia(
+    typeId,
+    'PROG-1',
+  )
   const beforeProgram = await post(
     `/api/assignments/${assignmentId}/deliver`,
     {},
@@ -100,21 +112,15 @@ it('aplica folio, programación y responsiva según el tipo de medio', async () 
   expect(person.json<{ accessSituation: string }>().accessSituation).toBe(
     'complete',
   )
+})
 
-  const requiresResponsiva = await post('/api/media-types', {
-    name: 'Tipo con responsiva',
-    buildingIds: [base.buildingId],
+it('exige responsiva para entregar cuando el tipo la requiere', async () => {
+  const typeId = await createType('Tipo con responsiva', {
     requiresResponsiva: true,
   })
-  const responsivaTypeId = requiresResponsiva.json<{ id: string }>().id
-  const responsivaMedia = await post('/api/access-media', {
-    mediaTypeId: responsivaTypeId,
-    identifier: 'RESP-1',
-  })
-  const mediaId2 = responsivaMedia.json<{ id: string }>().id
-  const assignmentId2 = await assignMedia(ctx, adminCookie, mediaId2, personId)
+  const { assignmentId } = await assignedMedia(typeId, 'RESP-1')
   const withoutResponsiva = await post(
-    `/api/assignments/${assignmentId2}/deliver`,
+    `/api/assignments/${assignmentId}/deliver`,
     {},
   )
   expect(withoutResponsiva.statusCode).toBe(409)

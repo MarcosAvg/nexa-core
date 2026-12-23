@@ -5,6 +5,19 @@ const description = z.string().trim().max(500).nullable().optional()
 
 const sortOrder = z.number().int().min(0).nullable().optional()
 
+const scheduleDays = z
+  .array(z.number().int().min(1).max(7))
+  .min(1)
+  .max(7)
+  .refine((days) => new Set(days).size === days.length, 'Días duplicados')
+  .transform((days) => [...days].sort((a, b) => a - b))
+
+export const scheduleCreateSchema = z.object({ name, days: scheduleDays })
+export const scheduleUpdateSchema = z.object({
+  name: name.optional(),
+  days: scheduleDays.optional(),
+})
+
 export const buildingCreateSchema = z.object({
   name,
   sortOrder,
@@ -61,3 +74,5 @@ export type OrgTypeCreateInput = z.infer<typeof orgTypeCreateSchema>
 export type OrgTypeUpdateInput = z.infer<typeof orgTypeUpdateSchema>
 export type OrgUnitCreateInput = z.infer<typeof orgUnitCreateSchema>
 export type OrgUnitUpdateInput = z.infer<typeof orgUnitUpdateSchema>
+export type ScheduleCreateInput = z.infer<typeof scheduleCreateSchema>
+export type ScheduleUpdateInput = z.infer<typeof scheduleUpdateSchema>

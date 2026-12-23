@@ -49,6 +49,7 @@ export function emptyPersonnelFormValues(): PersonnelFormValues {
     firstName: '',
     lastName: '',
     employeeNumber: '',
+    email: '',
     organizationalUnitId: '',
     areaTeam: '',
     position: '',
@@ -56,7 +57,7 @@ export function emptyPersonnelFormValues(): PersonnelFormValues {
     baseFloorId: '',
     scheduleStartTime: '08:00',
     scheduleEndTime: '17:00',
-    scheduleDays: [1, 2, 3, 4, 5],
+    scheduleId: '',
     userId: '',
   }
 }
@@ -69,6 +70,7 @@ export function personnelInitialValues(
     firstName: item.firstName,
     lastName: item.lastName,
     employeeNumber: item.employeeNumber ?? '',
+    email: item.email ?? '',
     organizationalUnitId: item.organizationalUnitId,
     areaTeam: item.areaTeam,
     position: item.position,
@@ -76,7 +78,7 @@ export function personnelInitialValues(
     baseFloorId: item.baseFloorId,
     scheduleStartTime: item.scheduleStartTime,
     scheduleEndTime: item.scheduleEndTime,
-    scheduleDays: item.scheduleDays,
+    scheduleId: item.scheduleId ?? '',
     userId: item.userId ?? '',
   }
 }

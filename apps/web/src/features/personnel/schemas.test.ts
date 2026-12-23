@@ -6,6 +6,7 @@ const base = {
   firstName: 'Ana',
   lastName: 'Pérez',
   employeeNumber: '',
+  email: 'ana@example.com',
   organizationalUnitId: '7f2f7a8a-3a5d-4b5e-9a1b-1d2e3f4a5b6c',
   areaTeam: 'Seguridad',
   position: 'Guardia',
@@ -13,7 +14,7 @@ const base = {
   baseFloorId: '7f2f7a8a-3a5d-4b5e-9a1b-1d2e3f4a5b6e',
   scheduleStartTime: '08:00',
   scheduleEndTime: '17:00',
-  scheduleDays: [1, 2, 3, 4, 5],
+  scheduleId: '7f2f7a8a-3a5d-4b5e-9a1b-1d2e3f4a5b6f',
   userId: '',
 }
 
@@ -25,7 +26,16 @@ describe('esquemas de personal', () => {
         .success,
     ).toBe(false)
     expect(
-      personnelFormSchema.safeParse({ ...base, scheduleDays: [] }).success,
+      personnelFormSchema.safeParse({ ...base, scheduleId: '' }).success,
+    ).toBe(false)
+  })
+
+  it('valida el correo electrónico opcional', () => {
+    expect(personnelFormSchema.safeParse({ ...base, email: '' }).success).toBe(
+      true,
+    )
+    expect(
+      personnelFormSchema.safeParse({ ...base, email: 'no-es-correo' }).success,
     ).toBe(false)
   })
 

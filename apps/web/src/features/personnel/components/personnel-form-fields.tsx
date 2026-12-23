@@ -6,9 +6,8 @@ import {
 } from 'react-hook-form'
 
 import { FormField } from '@/components/shared/form-field'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Select } from '@/components/ui/select'
-import { dayLabels } from '../domain/labels'
+import type { Schedule } from '@/features/structure'
 import type { PersonnelFormValues } from '../schemas'
 
 type BasicProps = {
@@ -52,6 +51,15 @@ export function PersonBasicFields({ register, errors }: BasicProps) {
           error={errors.position?.message}
           {...register('position')}
         />
+        <div className="sm:col-span-2">
+          <FormField
+            id="person-email"
+            type="email"
+            label="Correo electrónico (opcional)"
+            error={errors.email?.message}
+            {...register('email')}
+          />
+        </div>
       </div>
     </>
   )
@@ -83,50 +91,41 @@ export function PersonAccountField({
   )
 }
 
-function ScheduleDaysField({
+function ScheduleField({
   control,
+  schedules,
 }: {
   control: Control<PersonnelFormValues>
+  schedules: Schedule[]
 }) {
   return (
     <Controller
       control={control}
-      name="scheduleDays"
+      name="scheduleId"
       render={({ field, fieldState }) => (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">Días laborables</legend>
-          <div className="flex flex-wrap gap-2">
-            {[1, 2, 3, 4, 5, 6, 7].map((day) => {
-              const inputId = `schedule-day-${day}`
-              return (
-                <div
-                  key={day}
-                  className="flex min-h-11 items-center gap-2 rounded-md border px-3"
-                >
-                  <Checkbox
-                    id={inputId}
-                    checked={field.value.includes(day)}
-                    onChange={(event) => {
-                      field.onChange(
-                        event.target.checked
-                          ? [...field.value, day]
-                          : field.value.filter((value) => value !== day),
-                      )
-                    }}
-                  />
-                  <label htmlFor={inputId} className="text-sm">
-                    {dayLabels[day]}
-                  </label>
-                </div>
-              )
-            })}
-          </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="person-schedule" className="text-sm font-medium">
+            Horario
+          </label>
+          <Select
+            id="person-schedule"
+            aria-invalid={Boolean(fieldState.error)}
+            value={field.value}
+            onChange={field.onChange}
+          >
+            <option value="">Selecciona un horario</option>
+            {schedules.map((schedule) => (
+              <option key={schedule.id} value={schedule.id}>
+                {schedule.name}
+              </option>
+            ))}
+          </Select>
           {fieldState.error ? (
             <p className="text-xs text-destructive">
               {fieldState.error.message}
             </p>
           ) : null}
-        </fieldset>
+        </div>
       )}
     />
   )
@@ -136,10 +135,14 @@ export function PersonScheduleFields({
   register,
   errors,
   control,
-}: BasicProps & { control: Control<PersonnelFormValues> }) {
+  schedules,
+}: BasicProps & {
+  control: Control<PersonnelFormValues>
+  schedules: Schedule[]
+}) {
   return (
     <div className="flex flex-col gap-3">
-      <ScheduleDaysField control={control} />
+      <ScheduleField control={control} schedules={schedules} />
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField
           id="schedule-start"

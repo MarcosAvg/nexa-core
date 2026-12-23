@@ -20,7 +20,7 @@ interfaz y documentación, en español es-MX.
 | **Dependencia**              | Nombre usual de una unidad organizacional en algunas instancias; el tipo y su etiqueta son configurables.                      |
 | **Persona / personal**       | Registro del inventario de personal operativo, con o sin cuenta vinculada.                                                     |
 | **Número de empleado**       | Identificador opcional de una persona.                                                                                         |
-| **Horario**                  | Estructura de días seleccionados con hora de entrada y salida de una persona.                                                  |
+| **Horario**                  | Jornada con días laborables preestablecidos en un catálogo y hora de entrada y salida de una persona.                          |
 | **Estado administrativo**    | Activo, bloqueado o baja de una persona; lo cambian acciones del servidor.                                                     |
 | **Situación de acceso**      | Situación derivada de una persona: sin acceso, parcial o completo.                                                             |
 | **En proceso**               | Indicador derivado de tener un tiquete abierto o un medio asignado sin entregar.                                               |

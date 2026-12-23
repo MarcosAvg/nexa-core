@@ -161,7 +161,7 @@ export function PersonnelForm({
         onClose={guard.requestClose}
         title={item ? 'Editar persona' : 'Nueva persona'}
         description={formDescription(item)}
-        size="lg"
+        className="max-w-4xl"
         fullScreenOnMobile
       >
         <form
@@ -185,6 +185,7 @@ export function PersonnelForm({
             buildings={form.buildings}
             floors={form.floors}
             accounts={form.accounts}
+            schedules={form.schedules}
           />
           <FormActions
             error={form.mutation.error}

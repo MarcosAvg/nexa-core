@@ -44,6 +44,7 @@ export type PersonnelDto = {
   firstName: string
   lastName: string
   employeeNumber: string | null
+  email: string | null
   organizationalUnitId: string
   areaTeam: string
   position: string
@@ -51,6 +52,8 @@ export type PersonnelDto = {
   baseFloorId: string
   scheduleStartTime: string
   scheduleEndTime: string
+  scheduleId: string | null
+  scheduleName: string | null
   scheduleDays: number[]
   administrativeStatus: string
   userId: string | null
@@ -88,6 +91,7 @@ function toDto(row: PersonnelRow, summary?: AccessSummary): PersonnelDto {
     firstName: row.first_name,
     lastName: row.last_name,
     employeeNumber: row.employee_number,
+    email: row.email,
     organizationalUnitId: row.organizational_unit_id,
     areaTeam: row.area_team,
     position: row.position,
@@ -95,7 +99,9 @@ function toDto(row: PersonnelRow, summary?: AccessSummary): PersonnelDto {
     baseFloorId: row.base_floor_id,
     scheduleStartTime: shortTime(row.schedule_start_time),
     scheduleEndTime: shortTime(row.schedule_end_time),
-    scheduleDays: row.schedule_days ?? [],
+    scheduleId: row.schedule_id,
+    scheduleName: row.schedule_name,
+    scheduleDays: (row.schedule_days ?? []).map(Number),
     administrativeStatus: row.administrative_status,
     userId: row.user_id,
     createdAt: toIsoTimestamp(row.created_at),
@@ -128,6 +134,7 @@ function listConditions(
       p.first_name ilike ${pattern}
       or p.last_name ilike ${pattern}
       or coalesce(p.employee_number, '') ilike ${pattern}
+      or coalesce(p.email, '') ilike ${pattern}
     )`)
   }
   if (query.administrativeStatus) {

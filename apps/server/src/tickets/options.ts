@@ -6,6 +6,7 @@ import { listPersonMedia } from '../media/person-media.js'
 import { getPersonnel, listPersonnel } from '../personnel/service.js'
 import { listLocationNodes } from '../structure/buildings.js'
 import { listOrgUnits } from '../structure/organization.js'
+import { listSchedules } from '../structure/schedules.js'
 import { loadTicketRow, requireTicketAccess } from './repository.js'
 
 export type TicketOptionsDto = {
@@ -24,18 +25,20 @@ export type TicketOptionsDto = {
   }>
   locationNodes: Awaited<ReturnType<typeof listLocationNodes>>
   organizationalUnits: Awaited<ReturnType<typeof listOrgUnits>>
+  schedules: Awaited<ReturnType<typeof listSchedules>>
 }
 
 export async function getTicketOptions(
   db: Database,
   actor: Actor,
 ): Promise<TicketOptionsDto> {
-  const [peoplePage, mediaPage, locationNodes, organizationalUnits] =
+  const [peoplePage, mediaPage, locationNodes, organizationalUnits, schedules] =
     await Promise.all([
       listPersonnel(db, actor, { page: 1, pageSize: 100 }),
       listMedia(db, actor, { page: 1, pageSize: 100 }),
       listLocationNodes(db, actor),
       listOrgUnits(db, actor),
+      listSchedules(db),
     ])
   return {
     people: peoplePage.items.map((person) => ({
@@ -53,6 +56,7 @@ export async function getTicketOptions(
     })),
     locationNodes,
     organizationalUnits,
+    schedules,
   }
 }
 

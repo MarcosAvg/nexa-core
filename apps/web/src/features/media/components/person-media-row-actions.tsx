@@ -1,4 +1,4 @@
-import { Link, useSearch } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import {
   CheckCircle2,
   ExternalLink,
@@ -12,6 +12,9 @@ import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import type { SignedDocument } from '@/features/documents'
 import type { PersonMedia } from '@/features/personnel'
+import { mediaSearchSchema } from '../schemas'
+
+const emptyMediaSearch = mediaSearchSchema.parse({})
 
 type SecondaryActionsProps = {
   item: PersonMedia
@@ -122,7 +125,6 @@ function SecondaryActions({
   onReplace,
   onReturn,
 }: SecondaryActionsProps) {
-  const search = useSearch({ from: '/_authenticated/personal/' })
   return (
     <>
       <Button
@@ -133,7 +135,7 @@ function SecondaryActions({
         title="Ver medio"
         className="size-11 border-transparent text-muted-foreground shadow-none hover:bg-muted hover:text-foreground"
       >
-        <Link to="/personal" search={{ ...search, mediaDetailId: item.id }}>
+        <Link to="/medios" search={{ ...emptyMediaSearch, detailId: item.id }}>
           <ExternalLink aria-hidden="true" />
         </Link>
       </Button>

@@ -46,6 +46,7 @@ type CatalogBase = {
   orgUnitId: string
   mediaTypeId: string
   templateId: string
+  scheduleId: string
 }
 
 async function createCatalogBase(
@@ -73,7 +74,11 @@ async function createCatalogBase(
     name: 'Responsiva general',
     content: 'El empleado {nombre} recibe el medio {folio}.',
   })
-  return { orgTypeId, orgUnitId, mediaTypeId, templateId }
+  const scheduleId = await postId(ctx, cookie, '/api/schedules', {
+    name: 'Lunes a viernes',
+    days: [1, 2, 3, 4, 5],
+  })
+  return { orgTypeId, orgUnitId, mediaTypeId, templateId, scheduleId }
 }
 
 export type BaseStructure = LocationBase & CatalogBase
@@ -94,6 +99,7 @@ export function personPayload(
   return {
     firstName: 'Ana',
     lastName: 'Pérez',
+    email: 'ana@example.com',
     organizationalUnitId: base.orgUnitId,
     areaTeam: 'Seguridad',
     position: 'Guardia',
@@ -101,7 +107,7 @@ export function personPayload(
     baseFloorId: base.floorId,
     scheduleStartTime: '08:00',
     scheduleEndTime: '17:00',
-    scheduleDays: [1, 2, 3, 4, 5],
+    scheduleId: base.scheduleId,
     ...overrides,
   }
 }
@@ -150,14 +156,19 @@ export async function setPersonAccess(
   ctx: TestContext,
   cookie: string,
   personId: string,
-  floorAccess: Array<{ mediaTypeId: string; floorIds: string[] }>,
-  specialAccessIds: string[] = [],
+  access: {
+    floorAccess: Array<{ mediaTypeId: string; floorIds: string[] }>
+    specialAccessIds?: string[]
+  },
 ): Promise<void> {
   const response = await ctx.app.inject({
     method: 'PUT',
     url: `/api/personnel/${personId}/access`,
     headers: cookieHeaders(cookie),
-    payload: { floorAccess, specialAccessIds },
+    payload: {
+      floorAccess: access.floorAccess,
+      specialAccessIds: access.specialAccessIds ?? [],
+    },
   })
   assertStatus(response, 200, 'set person access')
 }

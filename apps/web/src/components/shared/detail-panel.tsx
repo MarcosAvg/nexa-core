@@ -1,5 +1,5 @@
 import { XIcon } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -9,76 +9,27 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 
-const panelBaseClass =
-  'inset-x-0 bottom-0 max-h-[90dvh] rounded-t-3xl sm:inset-y-0 sm:bottom-auto sm:h-full sm:max-h-none sm:w-[min(44rem,calc(100vw-4rem))] sm:max-w-none sm:rounded-none'
-
-function panelSideClass(side: 'left' | 'right') {
-  return side === 'left'
-    ? 'sm:right-auto sm:left-0 sm:border-r'
-    : 'sm:right-0 sm:left-auto sm:border-l'
-}
-
-let lockedPanels = 0
-let previousOverflow = ''
-
-function usePanelScrollLock(open: boolean) {
-  useEffect(() => {
-    if (!open) return
-    if (lockedPanels === 0) {
-      previousOverflow = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-    }
-    lockedPanels += 1
-    return () => {
-      lockedPanels -= 1
-      if (lockedPanels === 0) document.body.style.overflow = previousOverflow
-    }
-  }, [open])
-}
-
-function blockOtherPanelDismiss(event: {
-  target: EventTarget | null
-  preventDefault: () => void
-}) {
-  const target = event.target
-  if (target instanceof HTMLElement && target.closest('[data-detail-panel]')) {
-    event.preventDefault()
-  }
-}
-
-type DetailPanelProps = {
-  open: boolean
-  side?: 'left' | 'right'
-  title: string
-  subtitle?: string
-  footer?: ReactNode
-  onClose: () => void
-  children: ReactNode
-}
-
 export function DetailPanel({
   open,
-  side = 'right',
   title,
   subtitle,
   footer,
   onClose,
   children,
-}: DetailPanelProps) {
-  usePanelScrollLock(open)
+}: {
+  open: boolean
+  title: string
+  subtitle?: string
+  footer?: ReactNode
+  onClose: () => void
+  children: ReactNode
+}) {
   return (
-    <Sheet
-      open={open}
-      modal={false}
-      onOpenChange={(next) => !next && onClose()}
-    >
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       <SheetContent
         showClose={false}
-        showOverlay={side === 'right'}
         aria-describedby={undefined}
-        data-detail-panel=""
-        onInteractOutside={blockOtherPanelDismiss}
-        className={`${panelBaseClass} ${panelSideClass(side)}`}
+        className="inset-x-0 bottom-0 max-h-[90dvh] rounded-t-3xl sm:inset-y-0 sm:right-0 sm:bottom-auto sm:left-auto sm:h-full sm:max-h-none sm:w-[min(44rem,calc(100vw-4rem))] sm:max-w-none sm:rounded-none sm:border-l"
       >
         <div
           aria-hidden="true"

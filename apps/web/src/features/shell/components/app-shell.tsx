@@ -56,15 +56,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh w-full bg-background text-foreground">
       <SkipLink />
-      <aside className="sticky top-0 hidden h-svh shrink-0 py-3 pl-3 lg:flex">
+      <aside
+        className={cn(
+          'sticky top-0 hidden h-svh shrink-0 py-3 pl-3 transition-[width] duration-200 motion-reduce:transition-none lg:flex',
+          collapsed ? 'w-16' : 'w-64',
+        )}
+      >
         <AppSidebar
           collapsed={collapsed}
           onToggle={() => setCollapsed((value) => !value)}
           unreadCount={unreadCount}
-          className={cn(
-            'overflow-hidden rounded-2xl border border-sidebar-border bg-sidebar/50 shadow-xs transition-[width] duration-200 motion-reduce:transition-none',
-            collapsed ? 'w-16' : 'w-64',
-          )}
+          className="overflow-hidden rounded-2xl border border-sidebar-border bg-sidebar/50 shadow-xs"
         />
       </aside>
 
@@ -77,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main-content"
           className={cn(
-            'mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 lg:p-6',
+            'mx-auto flex w-full max-w-[1800px] flex-1 flex-col gap-6 p-4 lg:p-6',
             showTabbar && 'pb-[calc(5rem+var(--app-safe-bottom))] lg:pb-6',
           )}
         >

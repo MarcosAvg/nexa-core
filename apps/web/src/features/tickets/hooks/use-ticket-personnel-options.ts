@@ -20,6 +20,7 @@ export function useTicketPersonnelOptions() {
     units: options.data?.organizationalUnits ?? [],
     nodes: options.data?.locationNodes ?? [],
     accounts: accounts.data ?? [],
+    schedules: options.data?.schedules ?? [],
     error: options.error ?? accounts.error,
   }
 }

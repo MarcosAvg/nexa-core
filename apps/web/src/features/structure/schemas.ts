@@ -42,6 +42,12 @@ export const organizationalUnitSchema = z.object({
   isActive: z.boolean(),
 })
 
+export const scheduleSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  days: z.array(z.number()),
+})
+
 const listResponse = <T extends z.ZodType>(item: T) =>
   z.object({ items: z.array(item) })
 
@@ -51,6 +57,7 @@ export const orgTypesResponseSchema = listResponse(orgTypeSchema)
 export const organizationalUnitsResponseSchema = listResponse(
   organizationalUnitSchema,
 )
+export const schedulesResponseSchema = listResponse(scheduleSchema)
 
 export type LocationNode = z.infer<typeof locationNodeSchema>
 export type Building = z.infer<typeof buildingSchema>
@@ -58,3 +65,4 @@ export type Floor = z.infer<typeof floorSchema>
 export type SpecialAccess = Floor
 export type OrgType = z.infer<typeof orgTypeSchema>
 export type OrganizationalUnit = z.infer<typeof organizationalUnitSchema>
+export type Schedule = z.infer<typeof scheduleSchema>

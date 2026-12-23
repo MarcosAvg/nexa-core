@@ -8,6 +8,7 @@ export type PersonnelRow = {
   first_name: string
   last_name: string
   employee_number: string | null
+  email: string | null
   organizational_unit_id: string
   area_team: string
   position: string
@@ -15,11 +16,13 @@ export type PersonnelRow = {
   base_floor_id: string
   schedule_start_time: string
   schedule_end_time: string
+  schedule_id: string | null
+  schedule_name: string | null
+  schedule_days: number[] | string[] | null
   administrative_status: string
   user_id: string | null
   created_at: Date
   updated_at: Date
-  schedule_days: number[] | null
 }
 
 export const PERSONNEL_SELECT = sql`
@@ -28,6 +31,7 @@ export const PERSONNEL_SELECT = sql`
     p.first_name,
     p.last_name,
     p.employee_number,
+    p.email,
     p.organizational_unit_id,
     p.area_team,
     p.position,
@@ -35,16 +39,15 @@ export const PERSONNEL_SELECT = sql`
     p.base_floor_id,
     p.schedule_start_time::text as schedule_start_time,
     p.schedule_end_time::text as schedule_end_time,
+    p.schedule_id,
+    s.name as schedule_name,
+    coalesce(s.days, '{}') as schedule_days,
     p.administrative_status,
     p.user_id,
     p.created_at,
-    p.updated_at,
-    coalesce((
-      select array_agg(d.day_of_week order by d.day_of_week)
-      from public.personnel_schedule_days d
-      where d.personnel_id = p.id
-    ), '{}') as schedule_days
+    p.updated_at
   from public.personnel p
+  left join public.schedules s on s.id = p.schedule_id
 `
 
 export async function loadPersonnelRow(

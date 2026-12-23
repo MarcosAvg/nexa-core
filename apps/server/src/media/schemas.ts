@@ -6,7 +6,7 @@ const description = z.string().trim().max(500).nullable().optional()
 const identifier = z.string().trim().min(1).max(200).nullable().optional()
 
 const buildingIds = z.array(z.string().uuid()).max(200)
-export const mediaColorSchema = z.enum([
+const mediaColorSchema = z.enum([
   'slate',
   'blue',
   'emerald',

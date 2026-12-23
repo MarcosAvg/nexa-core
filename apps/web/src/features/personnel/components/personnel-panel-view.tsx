@@ -115,6 +115,11 @@ function GeneralRows({
         copyValue={person.employeeNumber ?? undefined}
       />
       <DetailRow
+        label="Correo electrónico"
+        value={person.email ?? '—'}
+        copyValue={person.email ?? undefined}
+      />
+      <DetailRow
         label="Unidad"
         value={unit?.name ?? '—'}
         copyValue={unit?.name}
@@ -162,13 +167,14 @@ function ScheduleBlock({ person }: { person: Personnel }) {
   const days = person.scheduleDays
     .map((day) => dayLabels[day] ?? day)
     .join(', ')
+  const label = person.scheduleName ?? (days || 'Sin horario')
   return (
     <InfoBlock
       title="Horario"
       icon={<Clock aria-hidden="true" className="size-3.5" />}
     >
       <p className="text-sm font-medium">
-        {days}: {person.scheduleStartTime} - {person.scheduleEndTime}
+        {label}: {person.scheduleStartTime} - {person.scheduleEndTime}
       </p>
     </InfoBlock>
   )

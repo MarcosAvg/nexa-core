@@ -16,6 +16,7 @@ export type SeedStructure = {
   }
   mediaTypes: Record<MediaTypeKey, string>
   templates: Record<TemplateKey, string>
+  schedules: Array<{ id: string; days: number[] }>
 }
 
 async function createLocationTree(client: SeedClient) {
@@ -122,7 +123,18 @@ async function createCatalogs(client: SeedClient, location: LocationTree) {
         'Recibo la reposición del medio {tipo} con folio {folio} en sustitución del medio anterior. Persona: {nombre}.',
     }),
   }
-  return { mediaTypes, templates }
+  const schedulePatterns = [
+    { name: 'Lunes a viernes', days: [1, 2, 3, 4, 5] },
+    { name: 'Lunes a sábado', days: [1, 2, 3, 4, 5, 6] },
+    { name: 'Martes a sábado', days: [2, 3, 4, 5, 6] },
+    { name: 'Miércoles a domingo', days: [3, 4, 5, 6, 7] },
+  ]
+  const schedules = []
+  for (const schedule of schedulePatterns) {
+    const id = await postId(client, '/api/schedules', schedule)
+    schedules.push({ id, days: schedule.days })
+  }
+  return { mediaTypes, templates, schedules }
 }
 
 export async function createSeedStructure(
@@ -136,5 +148,6 @@ export async function createSeedStructure(
     orgUnits: organization,
     mediaTypes: catalogs.mediaTypes,
     templates: catalogs.templates,
+    schedules: catalogs.schedules,
   }
 }

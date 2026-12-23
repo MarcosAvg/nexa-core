@@ -103,6 +103,41 @@ function OutcomeSection({
   )
 }
 
+function ModificationFormFields({
+  ticket,
+  form,
+}: {
+  ticket: TicketDetail
+  form: ReturnType<typeof useModificationForm>
+}) {
+  return (
+    <>
+      <RequestedChangesPanel
+        requestData={ticket.requestData}
+        control={form.control}
+        getValues={form.getValues}
+        setValue={form.setValue}
+        units={form.options.units}
+        nodes={form.options.nodes}
+        accounts={form.options.accounts}
+        schedules={form.options.schedules}
+      />
+      <PersonnelFields
+        register={form.register}
+        errors={form.errors}
+        control={form.control}
+        getValues={form.getValues}
+        setValue={form.setValue}
+        units={form.options.units}
+        buildings={form.buildings}
+        floors={form.floors}
+        accounts={form.options.accounts}
+        schedules={form.options.schedules}
+      />
+    </>
+  )
+}
+
 function ModificationFieldsForm({
   ticket,
   person,
@@ -134,26 +169,7 @@ function ModificationFieldsForm({
           setOutcomeError('')
         }}
       />
-      <RequestedChangesPanel
-        requestData={ticket.requestData}
-        control={form.control}
-        getValues={form.getValues}
-        setValue={form.setValue}
-        units={form.options.units}
-        nodes={form.options.nodes}
-        accounts={form.options.accounts}
-      />
-      <PersonnelFields
-        register={form.register}
-        errors={form.errors}
-        control={form.control}
-        getValues={form.getValues}
-        setValue={form.setValue}
-        units={form.options.units}
-        buildings={form.buildings}
-        floors={form.floors}
-        accounts={form.options.accounts}
-      />
+      <ModificationFormFields ticket={ticket} form={form} />
       <FormActions
         error={form.mutation.error}
         isPending={form.mutation.isPending}

@@ -110,19 +110,3 @@ export async function recordPersonnelAction(
     matches: (scope) => personnelInScope(scope, personScopeTarget(input.row)),
   })
 }
-
-export async function replaceScheduleDays(
-  tx: Executor,
-  personnelId: string,
-  days: number[],
-): Promise<void> {
-  await tx.execute(
-    sql`delete from public.personnel_schedule_days where personnel_id = ${personnelId}`,
-  )
-  const unique = [...new Set(days)]
-  await tx.execute(sql`
-    insert into public.personnel_schedule_days (personnel_id, day_of_week)
-    select ${personnelId},
-      jsonb_array_elements_text(${JSON.stringify(unique)}::jsonb)::smallint
-  `)
-}

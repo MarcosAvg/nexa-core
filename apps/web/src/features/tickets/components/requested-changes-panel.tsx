@@ -8,7 +8,11 @@ import { useWatch } from 'react-hook-form'
 import { FormSection } from '@/components/shared/form-section'
 import { Button } from '@/components/ui/button'
 import type { PersonnelFormValues } from '@/features/personnel'
-import type { LocationNode, OrganizationalUnit } from '@/features/structure'
+import type {
+  LocationNode,
+  OrganizationalUnit,
+  Schedule,
+} from '@/features/structure'
 import {
   getRequestedChanges,
   type RequestedChange,
@@ -18,10 +22,6 @@ const setOptions = { shouldDirty: true, shouldValidate: true }
 
 function textOrEmpty(value: string | undefined) {
   return value ?? ''
-}
-
-function daysOrEmpty(value: number[] | undefined) {
-  return value ?? []
 }
 
 function applyTextChange(
@@ -41,6 +41,9 @@ function applyTextChange(
         textOrEmpty(change.apply.employeeNumber),
         setOptions,
       )
+      return true
+    case 'email':
+      setValue('email', textOrEmpty(change.apply.email), setOptions)
       return true
     case 'areaTeam':
       setValue('areaTeam', textOrEmpty(change.apply.areaTeam), setOptions)
@@ -83,12 +86,8 @@ function applyOtherChange(
         setOptions,
       )
       break
-    case 'scheduleDays':
-      setValue(
-        'scheduleDays',
-        daysOrEmpty(change.apply.scheduleDays),
-        setOptions,
-      )
+    case 'scheduleId':
+      setValue('scheduleId', textOrEmpty(change.apply.scheduleId), setOptions)
       break
     case 'userId':
       setValue('userId', textOrEmpty(change.apply.userId), setOptions)
@@ -112,6 +111,7 @@ export function RequestedChangesPanel({
   units,
   nodes,
   accounts,
+  schedules,
 }: {
   requestData: Record<string, unknown>
   control: Control<PersonnelFormValues>
@@ -120,6 +120,7 @@ export function RequestedChangesPanel({
   units: OrganizationalUnit[]
   nodes: LocationNode[]
   accounts: Array<{ id: string; fullName: string; email: string }>
+  schedules: Schedule[]
 }) {
   useWatch({ control })
   const changes = getRequestedChanges({
@@ -128,6 +129,7 @@ export function RequestedChangesPanel({
     units,
     nodes,
     accounts,
+    schedules,
   })
   if (changes.length === 0) return null
   return (

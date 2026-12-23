@@ -8,11 +8,14 @@ import {
   organizationalUnitsResponseSchema,
   orgTypesResponseSchema,
   orgTypeSchema,
+  scheduleSchema,
+  schedulesResponseSchema,
   type Building,
   type Floor,
   type LocationNode,
   type OrganizationalUnit,
   type OrgType,
+  type Schedule,
   type SpecialAccess,
 } from '../schemas'
 
@@ -41,6 +44,10 @@ export function fetchOrganizationalUnits(): Promise<OrganizationalUnit[]> {
     '/api/organizational-units',
     organizationalUnitsResponseSchema,
   )
+}
+
+export function fetchSchedules(): Promise<Schedule[]> {
+  return fetchList('/api/schedules', schedulesResponseSchema)
 }
 
 async function mutateItem<T>(
@@ -130,6 +137,23 @@ export async function deleteOrgType(id: string): Promise<void> {
   await apiFetch<void>(`/api/organizational-unit-types/${id}`, {
     method: 'DELETE',
   })
+}
+
+type ScheduleInput = { name: string; days: number[] }
+
+export function createSchedule(input: ScheduleInput): Promise<Schedule> {
+  return mutateItem('/api/schedules', 'POST', input, scheduleSchema)
+}
+
+export function updateSchedule(
+  id: string,
+  input: Partial<ScheduleInput>,
+): Promise<Schedule> {
+  return mutateItem(`/api/schedules/${id}`, 'PATCH', input, scheduleSchema)
+}
+
+export async function deleteSchedule(id: string): Promise<void> {
+  await apiFetch<void>(`/api/schedules/${id}`, { method: 'DELETE' })
 }
 
 type OrgUnitInput = {

@@ -2,9 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
-import type { CatalogItem } from './catalog-types'
 
-export function CatalogDeleteDialog<T extends CatalogItem>({
+export function CatalogDeleteDialog<T extends { id: string; name: string }>({
   item,
   deleteItem,
   onSaved,

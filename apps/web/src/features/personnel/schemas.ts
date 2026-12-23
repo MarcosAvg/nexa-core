@@ -9,6 +9,7 @@ export const personnelSchema = z.object({
   firstName: z.string(),
   lastName: z.string(),
   employeeNumber: z.string().nullable(),
+  email: z.string().nullable(),
   organizationalUnitId: z.string(),
   areaTeam: z.string(),
   position: z.string(),
@@ -16,6 +17,8 @@ export const personnelSchema = z.object({
   baseFloorId: z.string(),
   scheduleStartTime: z.string(),
   scheduleEndTime: z.string(),
+  scheduleId: z.string().nullable(),
+  scheduleName: z.string().nullable(),
   scheduleDays: z.array(z.number()),
   administrativeStatus: z.string(),
   userId: z.string().nullable(),
@@ -92,7 +95,6 @@ export const personnelSearchSchema = z.object({
   organizationalUnitId: z.string().catch('').default(''),
   buildingId: z.string().catch('').default(''),
   detailId: z.string().catch('').default(''),
-  mediaDetailId: z.string().catch('').default(''),
 })
 
 export const personnelFormSchema = z
@@ -100,6 +102,12 @@ export const personnelFormSchema = z
     firstName: text,
     lastName: text,
     employeeNumber: z.string().trim().max(120),
+    email: z
+      .string()
+      .trim()
+      .max(254, 'Máximo 254 caracteres')
+      .email('Correo electrónico inválido')
+      .or(z.literal('')),
     organizationalUnitId: uuid,
     areaTeam: text,
     position: text,
@@ -107,10 +115,7 @@ export const personnelFormSchema = z
     baseFloorId: uuid,
     scheduleStartTime: time,
     scheduleEndTime: time,
-    scheduleDays: z
-      .array(z.number().int().min(1).max(7))
-      .min(1, 'Selecciona al menos un día')
-      .max(7),
+    scheduleId: z.string().uuid('Selecciona un horario'),
     userId: z.union([z.literal(''), z.string().uuid()]),
   })
   .refine((values) => values.scheduleEndTime > values.scheduleStartTime, {

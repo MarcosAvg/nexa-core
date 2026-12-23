@@ -5,6 +5,7 @@ import { useAuth } from '@/features/auth'
 import {
   fetchLocationNodes,
   fetchOrganizationalUnits,
+  fetchSchedules,
 } from '@/features/structure'
 import { structureKeys } from '@/lib/query-keys'
 
@@ -23,10 +24,15 @@ export function usePersonnelFormOptions() {
     queryFn: fetchUserOptions,
     enabled: canUsers,
   })
+  const schedules = useQuery({
+    queryKey: structureKeys.schedules,
+    queryFn: fetchSchedules,
+  })
   return {
     units: units.data ?? [],
     nodes: nodes.data ?? [],
     accounts: accounts.data ?? [],
-    error: units.error ?? nodes.error ?? accounts.error,
+    schedules: schedules.data ?? [],
+    error: units.error ?? nodes.error ?? accounts.error ?? schedules.error,
   }
 }

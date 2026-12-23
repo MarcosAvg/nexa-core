@@ -188,7 +188,6 @@ type ViewProps = {
   types: MediaType[]
   canManage: boolean
   canReplace: boolean
-  side: 'left' | 'right'
   onClose: () => void
 }
 
@@ -201,7 +200,6 @@ function MediaDetailView(props: ViewProps) {
     types,
     canManage,
     canReplace,
-    side,
     onClose,
   } = props
   const activeAssignment =
@@ -250,16 +248,14 @@ function MediaDetailView(props: ViewProps) {
     overlays,
     error: actions.returnMutation.error,
   }
-  return <MediaPanelView {...view} side={side} onClose={onClose} />
+  return <MediaPanelView {...view} onClose={onClose} />
 }
 
 export function MediaDetailPage({
   id,
-  side = 'right',
   onClose,
 }: {
   id: string
-  side?: 'left' | 'right'
   onClose: () => void
 }) {
   const auth = useAuth()
@@ -276,7 +272,6 @@ export function MediaDetailPage({
       types={data.types}
       canManage={canManage}
       canReplace={canManage || auth.can('tickets.create')}
-      side={side}
       onClose={onClose}
     />
   )

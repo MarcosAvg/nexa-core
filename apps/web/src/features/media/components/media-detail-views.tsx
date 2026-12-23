@@ -195,7 +195,6 @@ function MediaPanelBody({
 type ViewProps = BodyProps & {
   actionProps: MediaDetailActionsProps
   overlays: ReactNode
-  side: 'left' | 'right'
   error?: unknown
   onClose: () => void
 }
@@ -207,7 +206,6 @@ export function MediaPanelView({
   buildings,
   actionProps,
   overlays,
-  side,
   error,
   onClose,
 }: ViewProps) {
@@ -215,7 +213,6 @@ export function MediaPanelView({
     <>
       <DetailPanel
         open
-        side={side}
         title="Detalles del medio"
         subtitle={`${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`}
         onClose={onClose}

@@ -106,35 +106,48 @@ type PersonnelInput = {
   buildingId: string
   floorId: string
   userId?: string | null
+  email?: string | null
+}
+
+async function insertSchedule(
+  client: Client,
+  name: string,
+  days: number[] = [1, 2, 3, 4, 5],
+): Promise<string> {
+  const result = await client.query<{ id: string }>(
+    'insert into public.schedules (name, days) values ($1, $2) returning id',
+    [name, days],
+  )
+  return idFromRow(result)
 }
 
 export async function insertPersonnel(
   client: Client,
   input: PersonnelInput,
 ): Promise<string> {
+  const scheduleId = await insertSchedule(
+    client,
+    `Horario ${input.firstName} ${input.lastName} ${Date.now()}-${Math.random()}`,
+  )
   const result = await client.query<{ id: string }>(
     `insert into public.personnel (
-       first_name, last_name, employee_number, organizational_unit_id,
+       first_name, last_name, employee_number, email, organizational_unit_id,
        area_team, position, building_id, base_floor_id,
-       schedule_start_time, schedule_end_time, user_id
-     ) values ($1, $2, 'EMP-1', $3, 'Security', 'Guard', $4, $5, '08:00', '17:00', $6)
+       schedule_start_time, schedule_end_time, schedule_id, user_id
+     ) values ($1, $2, 'EMP-1', $3, $4, 'Security', 'Guard', $5, $6, '08:00', '17:00', $7, $8)
      returning id`,
     [
       input.firstName,
       input.lastName,
+      input.email ?? null,
       input.orgUnitId,
       input.buildingId,
       input.floorId,
+      scheduleId,
       input.userId ?? null,
     ],
   )
-  const personnelId = idFromRow(result)
-  await client.query(
-    `insert into public.personnel_schedule_days (personnel_id, day_of_week)
-     select $1, unnest(array[1, 2, 3, 4, 5]::smallint[])`,
-    [personnelId],
-  )
-  return personnelId
+  return idFromRow(result)
 }
 
 export async function insertMediaType(

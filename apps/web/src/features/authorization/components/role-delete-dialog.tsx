@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { ButtonGrid } from '@/components/shared/button-grid'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
@@ -27,38 +26,27 @@ export function RoleDeleteDialog({
   })
 
   return (
-    <Modal
-      open={Boolean(role)}
-      onClose={onClose}
-      title="Eliminar rol"
-      size="sm"
-      footer={
-        <ButtonGrid columns={2} className="lg:justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            onClick={onClose}
-          >
+    <Modal open={Boolean(role)} onClose={onClose} title="Eliminar rol">
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-muted-foreground">
+          ¿Eliminar el rol <strong>{role?.name}</strong>? Esta acción no se
+          puede deshacer; si tiene cuentas asignadas, el servidor lo impedirá.
+        </p>
+        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
           <Button
             type="button"
             variant="destructive"
-            className="min-h-11"
             disabled={mutation.isPending}
             onClick={() => role && mutation.mutate(role.id)}
           >
             {mutation.isPending ? 'Eliminando…' : 'Eliminar'}
           </Button>
-        </ButtonGrid>
-      }
-    >
-      <p className="text-sm text-muted-foreground">
-        ¿Eliminar el rol <strong>{role?.name}</strong>? Esta acción no se puede
-        deshacer; si tiene cuentas asignadas, el servidor lo impedirá.
-      </p>
-      {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
+        </div>
+      </div>
     </Modal>
   )
 }

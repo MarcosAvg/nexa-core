@@ -80,6 +80,10 @@ async function seedDomain(request: APIRequestContext): Promise<SeedIds> {
     unitTypeId: orgTypeId,
     name: 'Dirección E2E',
   })
+  const scheduleId = await apiPostId(request, '/api/schedules', {
+    name: `Horario E2E ${suffix}`,
+    days: [1, 2, 3, 4, 5],
+  })
   const personId = await apiPostId(request, '/api/personnel', {
     firstName: 'Ana',
     lastName: 'E2E',
@@ -90,7 +94,7 @@ async function seedDomain(request: APIRequestContext): Promise<SeedIds> {
     baseFloorNodeId: floorId,
     scheduleStartTime: '08:00',
     scheduleEndTime: '17:00',
-    scheduleDays: [1, 2, 3, 4, 5],
+    scheduleId,
   })
   return { personId }
 }

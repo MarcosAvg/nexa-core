@@ -1,8 +1,4 @@
-export {
-  fetchPersonnel,
-  fetchPersonnelOptions,
-  formValuesToPayload,
-} from './api/personnel-api'
+export { fetchPersonnel, formValuesToPayload } from './api/personnel-api'
 export { PersonnelDetailPage } from './components/personnel-detail-page'
 export { PersonnelFields } from './components/personnel-fields'
 export { PersonnelPage } from './components/personnel-page'

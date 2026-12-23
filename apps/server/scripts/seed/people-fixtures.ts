@@ -200,9 +200,9 @@ export const NEW_PERSON_REQUEST = {
   firstName: 'Nuevo',
   lastName: 'Ingreso',
   employeeNumber: 'EMP-017',
+  email: 'nuevo.ingreso@nexa.example.com',
   areaTeam: 'Accesos',
   position: 'Guardia de nuevo ingreso',
   scheduleStartTime: '07:00',
   scheduleEndTime: '15:00',
-  scheduleDays: [1, 2, 3, 4, 5],
 }

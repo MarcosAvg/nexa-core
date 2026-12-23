@@ -56,10 +56,11 @@ registro de qué medio tiene qué permisos y quién lo tiene asignado.
 
 ### 4.1 Datos base
 
-Nombres, apellidos, número de empleado opcional, unidad organizacional (dependencia), área o
-equipo (texto libre), puesto o función (texto libre), edificio y piso base dentro de ese
-edificio, y horario estructurado con días seleccionados y hora de entrada y salida. El horario
-no es texto libre.
+Nombres, apellidos, número de empleado opcional, correo electrónico opcional, unidad
+organizacional (dependencia), área o equipo (texto libre), puesto o función (texto libre),
+edificio y piso base dentro de ese edificio, y horario estructurado con días laborables
+preestablecidos en un catálogo de horarios y hora de entrada y salida. El horario no es texto
+libre.
 
 ### 4.2 Estado administrativo
 

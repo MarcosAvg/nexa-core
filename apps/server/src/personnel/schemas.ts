@@ -5,17 +5,20 @@ import { paginationSchema } from '../http/pagination.js'
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Hora inválida')
 const text = z.string().trim().min(1).max(160)
 const employeeNumber = z.string().trim().min(1).max(120).nullable().optional()
-
-const scheduleDaysSchema = z
-  .array(z.number().int().min(1).max(7))
-  .min(1)
-  .max(7)
-  .refine((days) => new Set(days).size === days.length, 'Días duplicados')
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email('Correo inválido')
+  .max(254)
+  .nullable()
+  .optional()
 
 const personnelFields = {
   firstName: text,
   lastName: text,
   employeeNumber,
+  email,
   organizationalUnitId: z.string().uuid(),
   areaTeam: text,
   position: text,
@@ -23,7 +26,7 @@ const personnelFields = {
   baseFloorId: z.string().uuid(),
   scheduleStartTime: time,
   scheduleEndTime: time,
-  scheduleDays: scheduleDaysSchema,
+  scheduleId: z.string().uuid(),
   userId: z.string().uuid().nullable().optional(),
 }
 
@@ -33,6 +36,7 @@ export const personnelUpdateSchema = z.object({
   firstName: text.optional(),
   lastName: text.optional(),
   employeeNumber,
+  email,
   organizationalUnitId: z.string().uuid().optional(),
   areaTeam: text.optional(),
   position: text.optional(),
@@ -40,7 +44,7 @@ export const personnelUpdateSchema = z.object({
   baseFloorId: z.string().uuid().optional(),
   scheduleStartTime: time.optional(),
   scheduleEndTime: time.optional(),
-  scheduleDays: scheduleDaysSchema.optional(),
+  scheduleId: z.string().uuid().optional(),
   userId: z.string().uuid().nullable().optional(),
 })
 

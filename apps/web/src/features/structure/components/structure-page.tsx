@@ -7,10 +7,12 @@ import { useAuth } from '@/features/auth'
 import { MediaTypesPanel } from '@/features/media'
 import { BuildingSection } from './building-section'
 import { OrganizationSection } from './organization-section'
+import { SchedulePanel } from './schedule-panel'
 
 const TABS = [
   { id: 'locations', label: 'Edificios', catalog: false },
   { id: 'organization', label: 'Organización', catalog: false },
+  { id: 'schedules', label: 'Horarios', catalog: true },
   { id: 'media-types', label: 'Tipos de medio', catalog: true },
   { id: 'templates', label: 'Plantillas', catalog: true },
 ] as const
@@ -50,6 +52,7 @@ export function StructurePage() {
       <div role="tabpanel" className="flex flex-col gap-8">
         {tab === 'locations' ? <BuildingSection /> : null}
         {tab === 'organization' ? <OrganizationSection /> : null}
+        {tab === 'schedules' ? <SchedulePanel /> : null}
         {tab === 'media-types' ? <MediaTypesPanel /> : null}
         {tab === 'templates' ? <TemplatesPanel /> : null}
       </div>

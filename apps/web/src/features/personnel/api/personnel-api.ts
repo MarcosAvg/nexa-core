@@ -46,17 +46,6 @@ export async function fetchDuplicateCandidates(
   return personnelPageSchema.parse(data).items
 }
 
-export async function fetchPersonnelOptions(): Promise<
-  Array<{ id: string; fullName: string; administrativeStatus: string }>
-> {
-  const data = await apiFetch<unknown>('/api/personnel?page=1&pageSize=100')
-  return personnelPageSchema.parse(data).items.map((person) => ({
-    id: person.id,
-    fullName: `${person.firstName} ${person.lastName}`,
-    administrativeStatus: person.administrativeStatus,
-  }))
-}
-
 export async function fetchPerson(id: string): Promise<Personnel> {
   const data = await apiFetch<unknown>(`/api/personnel/${id}`)
   return personnelSchema.parse(data)
@@ -71,6 +60,7 @@ export type PersonnelPayload = {
   firstName: string
   lastName: string
   employeeNumber: string | null
+  email: string | null
   organizationalUnitId: string
   areaTeam: string
   position: string
@@ -78,7 +68,7 @@ export type PersonnelPayload = {
   baseFloorId: string
   scheduleStartTime: string
   scheduleEndTime: string
-  scheduleDays: number[]
+  scheduleId: string
   userId: string | null
 }
 
@@ -89,6 +79,7 @@ export function formValuesToPayload(
     firstName: values.firstName,
     lastName: values.lastName,
     employeeNumber: values.employeeNumber || null,
+    email: values.email.trim() || null,
     organizationalUnitId: values.organizationalUnitId,
     areaTeam: values.areaTeam,
     position: values.position,
@@ -96,7 +87,7 @@ export function formValuesToPayload(
     baseFloorId: values.baseFloorId,
     scheduleStartTime: values.scheduleStartTime,
     scheduleEndTime: values.scheduleEndTime,
-    scheduleDays: values.scheduleDays,
+    scheduleId: values.scheduleId,
     userId: values.userId || null,
   }
 }

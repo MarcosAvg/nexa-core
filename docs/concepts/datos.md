@@ -1,6 +1,6 @@
 # Datos
 
-> **Estado:** esquema de dominio (`0003`–`0012`), capa de servidor (servicios y rutas de
+> **Estado:** esquema de dominio (`0003`–`0018`), capa de servidor (servicios y rutas de
 > dominio) y pantallas de dominio implementados. No existe migración de datos desde la
 > aplicación anterior.
 
@@ -60,14 +60,16 @@
 
 ### Personal (`0006_create_personnel.sql`)
 
-- `personnel`: nombres, apellidos, `employee_number` opcional (no único por ahora),
-  `organizational_unit_id` obligatorio, `area_team` y `position` como texto libre,
-  `building_id` y `base_floor_id`, `schedule_start_time`/`schedule_end_time`,
+- `personnel`: nombres, apellidos, `employee_number` y `email` opcionales (no únicos por
+  ahora), `organizational_unit_id` obligatorio, `area_team` y `position` como texto libre,
+  `building_id` y `base_floor_id`, `schedule_id` al catálogo de horarios,
+  `schedule_start_time`/`schedule_end_time`,
   `administrative_status` (`active` | `blocked` | `terminated`) y `user_id` opcional y único
   (vínculo 1:1 cuenta ↔ persona). Una FK compuesta valida que el piso base pertenezca al
   edificio.
-- `personnel_schedule_days`: días seleccionados (`day_of_week` 1..7, ISO: lunes = 1) con PK
-  compuesta por persona y día; el horario actual tiene un rango diario de entrada y salida.
+- `schedules` (`0018_create_schedules.sql`): catálogo de horarios con nombre único y días
+  laborables preestablecidos (`days` 1..7, ISO: lunes = 1). La FK de `personnel` impide
+  eliminar un horario en uso; el rango de entrada y salida vive en cada persona.
 - `person_floor_access`: pisos autorizados por la persona, agrupados por tipo de medio
   (`person_id`, `floor_id`, `media_type_id`). Un trigger valida que el tipo aplique al
   edificio del piso y habilite pisos.

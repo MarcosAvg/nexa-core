@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
 import type { PersonnelFormValues } from '@/features/personnel'
-import type { LocationNode, OrganizationalUnit } from '@/features/structure'
+import type {
+  LocationNode,
+  OrganizationalUnit,
+  Schedule,
+} from '@/features/structure'
 import { getRequestedChanges } from './requested-changes'
 
 const current: PersonnelFormValues = {
   firstName: 'Ana',
   lastName: 'Pérez',
   employeeNumber: 'E-1',
+  email: 'ana@example.com',
   organizationalUnitId: 'unit-1',
   areaTeam: 'Sistemas',
   position: 'Analista',
@@ -15,7 +20,7 @@ const current: PersonnelFormValues = {
   baseFloorId: 'floor-1',
   scheduleStartTime: '08:00',
   scheduleEndTime: '17:00',
-  scheduleDays: [1, 2, 3, 4, 5],
+  scheduleId: 'schedule-1',
   userId: '',
 }
 
@@ -34,6 +39,11 @@ const units: OrganizationalUnit[] = [
     name: 'Operaciones',
     isActive: true,
   },
+]
+
+const schedules: Schedule[] = [
+  { id: 'schedule-1', name: 'Lunes a viernes', days: [1, 2, 3, 4, 5] },
+  { id: 'schedule-2', name: 'Medio tiempo', days: [1, 3, 5] },
 ]
 
 const node = (
@@ -69,23 +79,26 @@ describe('cambios solicitados en tiquete', () => {
         firstName: 'Ana María',
         lastName: 'Pérez',
         employeeNumber: 'E-2',
+        email: 'ana.maria@example.com',
         position: 'Jefa',
         buildingId: 'building-1',
         baseFloorId: 'floor-2',
         userId: 'user-1',
-        scheduleDays: [1, 3],
+        scheduleId: 'schedule-2',
       },
       current,
       units,
       nodes,
       accounts,
+      schedules,
     })
     expect(changes.map((change) => change.key)).toEqual([
       'firstName',
       'employeeNumber',
+      'email',
       'position',
       'location',
-      'scheduleDays',
+      'scheduleId',
       'userId',
     ])
     expect(changes.find((change) => change.key === 'location')).toMatchObject({
@@ -93,6 +106,31 @@ describe('cambios solicitados en tiquete', () => {
       requestedLabel: 'Central · Piso 2',
       apply: { buildingId: 'building-1', baseFloorId: 'floor-2' },
     })
+    expect(changes.find((change) => change.key === 'scheduleId')).toMatchObject(
+      {
+        label: 'Horario',
+        requestedLabel: 'Medio tiempo',
+        apply: { scheduleId: 'schedule-2' },
+      },
+    )
+  })
+
+  it('resuelve tiquetes previos que solicitan días laborables', () => {
+    const changes = getRequestedChanges({
+      requestData: { scheduleDays: [1, 3, 5] },
+      current,
+      units,
+      nodes,
+      accounts,
+      schedules,
+    })
+    expect(changes).toMatchObject([
+      {
+        key: 'scheduleId',
+        requestedLabel: 'Medio tiempo',
+        apply: { scheduleId: 'schedule-2' },
+      },
+    ])
   })
 })
 
@@ -104,6 +142,7 @@ describe('validación de cambios solicitados', () => {
       units,
       nodes,
       accounts,
+      schedules,
     })
     expect(changes).toMatchObject([
       { key: 'position', label: 'Puesto o función', requestedLabel: 'Jefa' },
@@ -117,6 +156,7 @@ describe('validación de cambios solicitados', () => {
         userId: 'user-missing',
         buildingId: 'building-2',
         baseFloorId: 'floor-1',
+        scheduleId: 'schedule-missing',
         scheduleDays: [0, 8],
         firstName: 123,
       },
@@ -124,6 +164,7 @@ describe('validación de cambios solicitados', () => {
       units,
       nodes,
       accounts,
+      schedules,
     })
     expect(changes).toEqual([])
   })

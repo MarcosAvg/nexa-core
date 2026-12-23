@@ -61,10 +61,20 @@ it('valida edificio, piso base y agenda del personal', async () => {
 
   await expect(
     owner.query(
-      'insert into public.personnel_schedule_days (personnel_id, day_of_week) values ($1, 8)',
+      `insert into public.schedules (name, days) values ('Inválido', array[8]::smallint[])`,
+    ),
+  ).rejects.toThrow(/schedules_days_valid/)
+  await expect(
+    owner.query(
+      `insert into public.schedules (name, days) values ('Vacío', '{}'::smallint[])`,
+    ),
+  ).rejects.toThrow(/schedules_days_valid/)
+  await expect(
+    owner.query(
+      `update public.personnel set email = 'no-es-correo' where id = $1`,
       [base.personId],
     ),
-  ).rejects.toThrow(/day_check/)
+  ).rejects.toThrow(/personnel_email_format/)
 })
 
 it('impide nombres duplicados dentro del edificio', async () => {

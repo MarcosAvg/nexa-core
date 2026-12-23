@@ -34,6 +34,11 @@ function creationRequest(
   lastName: string,
   employeeNumber: string,
 ) {
+  const schedule = structure.schedules.find(
+    (item) => item.days.join(',') === '1,2,3,4,5',
+  )
+  if (!schedule)
+    throw new Error('No hay horario de lunes a viernes en la semilla')
   return {
     ...NEW_PERSON_REQUEST,
     firstName,
@@ -42,6 +47,7 @@ function creationRequest(
     organizationalUnitId: structure.orgUnits.operations,
     buildingId: structure.buildings.central,
     baseFloorId: structure.floors.central1,
+    scheduleId: schedule.id,
   }
 }
 
@@ -66,6 +72,7 @@ async function createOpenRequests(input: SeedTicketInput): Promise<void> {
   const lucia = requirePerson(people, 'lucia')
   const jorge = requirePerson(people, 'jorge')
   const fernando = requirePerson(people, 'fernando')
+  const maria = requirePerson(people, 'maria')
 
   await postId(requester, '/api/tickets', {
     type: 'creation',
@@ -89,7 +96,8 @@ async function createOpenRequests(input: SeedTicketInput): Promise<void> {
   })
   await postId(admin, '/api/tickets', {
     type: 'replacement',
-    targetMediaId: requireMedia(inventory, 'availableRfid'),
+    targetPersonId: maria.id,
+    requestData: { oldMediaId: requireMedia(inventory, 'mariaRfid') },
     description: 'Reposición por extravío reportado por el usuario',
   })
 }
@@ -167,7 +175,7 @@ async function createRepairedTicket(input: SeedTicketInput): Promise<void> {
 async function createReplacementTicket(input: SeedTicketInput): Promise<void> {
   const { admin, inventory } = input
   const oldMediaId = requireMedia(inventory, 'diegoOldCredential')
-  const replacementMediaId = requireMedia(inventory, 'replacementRfid')
+  const replacementMediaId = requireMedia(inventory, 'availableCredential')
   const ticketId = await postId(admin, '/api/tickets', {
     type: 'failure_report',
     targetMediaId: oldMediaId,

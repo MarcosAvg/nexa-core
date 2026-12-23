@@ -15,23 +15,15 @@ import { UnreadBadge } from './unread-badge'
 interface NavLinkProps {
   item: NavItem
   collapsed: boolean
-  mobile: boolean
   unreadCount: number
   onNavigate?: () => void
 }
 
-function NavLink({
-  item,
-  collapsed,
-  mobile,
-  unreadCount,
-  onNavigate,
-}: NavLinkProps) {
+function NavLink({ item, collapsed, unreadCount, onNavigate }: NavLinkProps) {
   const Icon = item.icon
   const base = cn(
-    'relative flex items-center gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none',
-    mobile ? 'min-h-11' : 'min-h-9',
-    collapsed && 'justify-center px-0',
+    'relative flex items-center gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none',
+    collapsed ? 'size-10 justify-center p-0' : 'h-11 lg:h-9',
   )
   const unread = item.to === '/notificaciones' ? unreadCount : 0
   return (
@@ -42,15 +34,12 @@ function NavLink({
       aria-label={collapsed ? item.label : undefined}
       title={collapsed ? item.label : undefined}
       activeProps={{
-        className: cn(
-          base,
-          'bg-sidebar-accent font-semibold text-sidebar-accent-foreground',
-        ),
+        className: cn(base, 'bg-primary/10 font-semibold text-primary'),
       }}
       inactiveProps={{
         className: cn(
           base,
-          'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
+          'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
         ),
       }}
     >
@@ -73,13 +62,11 @@ function NavLink({
 function NavGroup({
   section,
   collapsed,
-  mobile,
   unreadCount,
   onNavigate,
 }: {
   section: NavSection
   collapsed: boolean
-  mobile: boolean
   unreadCount: number
   onNavigate?: () => void
 }) {
@@ -87,7 +74,7 @@ function NavGroup({
     <div className="flex flex-col gap-0.5">
       <h2
         className={cn(
-          'px-2.5 py-1 text-xs font-medium text-muted-foreground',
+          'mb-0.5 flex h-7 shrink-0 items-center px-3 text-xs font-medium text-sidebar-foreground/70',
           collapsed && 'sr-only',
         )}
       >
@@ -98,7 +85,6 @@ function NavGroup({
           key={item.to}
           item={item}
           collapsed={collapsed}
-          mobile={mobile}
           unreadCount={unreadCount}
           onNavigate={onNavigate}
         />
@@ -117,12 +103,12 @@ function SidebarHeader({
   return (
     <div
       className={cn(
-        'flex h-14 shrink-0 items-center border-b border-sidebar-border',
-        collapsed ? 'justify-center px-1' : 'justify-between px-4',
+        'mx-3 flex h-14 shrink-0 items-center border-b border-sidebar-border',
+        collapsed ? 'justify-center' : 'justify-between px-1',
       )}
     >
       {collapsed ? null : (
-        <span className="text-lg font-semibold tracking-tight">Nexa</span>
+        <span className="px-1 text-lg font-semibold tracking-tight">Nexa</span>
       )}
       {onToggle ? (
         <Button
@@ -164,7 +150,7 @@ export function AppSidebar({
   return (
     <div
       className={cn(
-        'flex min-h-0 min-w-0 grow flex-col bg-sidebar text-sidebar-foreground',
+        'flex min-h-0 min-w-0 grow flex-col gap-1 bg-sidebar text-sidebar-foreground',
         className,
       )}
     >
@@ -172,8 +158,8 @@ export function AppSidebar({
       <nav
         aria-label="Módulos"
         className={cn(
-          'min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-3',
-          collapsed ? 'px-1.5' : 'px-3',
+          'min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3',
+          collapsed ? 'space-y-2 px-1 pt-1' : 'space-y-3 px-3 pt-2',
           mobile && 'pb-[calc(0.75rem+var(--app-safe-bottom))]',
         )}
       >
@@ -182,7 +168,6 @@ export function AppSidebar({
             key={section.id}
             section={section}
             collapsed={collapsed}
-            mobile={mobile}
             unreadCount={unreadCount}
             onNavigate={onNavigate}
           />

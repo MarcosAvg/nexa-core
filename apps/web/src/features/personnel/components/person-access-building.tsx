@@ -159,7 +159,7 @@ function SpecialGroup({
   )
 }
 
-export function AccessBuildingChip({
+function AccessBuildingChip({
   building,
   isBase,
   isActive,

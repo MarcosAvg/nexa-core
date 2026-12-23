@@ -9,7 +9,7 @@ export function AppBreadcrumbs({ pathname }: { pathname: string }) {
   if (crumbs.length === 0) return null
 
   return (
-    <nav aria-label="Ruta" className="hidden min-w-0 lg:block">
+    <nav aria-label="Ruta" className="hidden min-w-0 md:block">
       <ol className="flex items-center gap-1.5 text-sm">
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1

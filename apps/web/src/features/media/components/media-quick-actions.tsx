@@ -9,9 +9,12 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { PanelSection } from '@/components/shared/panel-kit'
-import { Button } from '@/components/ui/button'
-import { IconButton, type IconButtonTone } from '@/components/ui/icon-button'
+import {
+  PanelSection,
+  QuickAction,
+  QuickActionGrid,
+  type QuickActionTone,
+} from '@/components/shared/panel-kit'
 import {
   primaryMediaAction,
   secondaryMediaActions,
@@ -22,7 +25,7 @@ import type { MediaDetailActionsProps } from './media-actions'
 type QuickActionConfig = {
   icon: ReactNode
   label: string
-  tone: IconButtonTone
+  tone: QuickActionTone
   run: () => void
 }
 
@@ -31,13 +34,13 @@ function mediaActionConfig(
   props: MediaDetailActionsProps,
 ): QuickActionConfig {
   const icon = (name: ReactNode) => (
-    <span aria-hidden="true" className="[&>svg]:size-4">
+    <span aria-hidden="true" className="[&>svg]:size-5">
       {name}
     </span>
   )
   const meta: Record<
     MediaActionKey,
-    { label: string; tone: IconButtonTone; icon: ReactNode }
+    { label: string; tone: QuickActionTone; icon: ReactNode }
   > = {
     edit: { label: 'Editar', tone: 'neutral', icon: icon(<Pencil />) },
     assign: { label: 'Asignar', tone: 'primary', icon: icon(<Plus />) },
@@ -92,36 +95,21 @@ export function MediaQuickActions({
   if (keys.length === 0) return null
   return (
     <PanelSection title="Acciones rápidas" framed={false}>
-      <div className="flex flex-wrap items-center justify-end gap-1 rounded-xl border bg-muted/30 p-2">
+      <QuickActionGrid>
         {keys.map((key) => {
           const action = mediaActionConfig(key, actionProps)
-          if (key === 'responsiva') {
-            return (
-              <Button
-                key={key}
-                type="button"
-                variant="ghost"
-                disabled={actionProps.pending}
-                onClick={action.run}
-                className="min-h-11 border-transparent px-3 text-xs font-bold tracking-wide text-success uppercase shadow-none hover:bg-success/10 hover:text-success"
-              >
-                {action.icon}
-                Responsiva
-              </Button>
-            )
-          }
           return (
-            <IconButton
+            <QuickAction
               key={key}
-              label={action.label}
               icon={action.icon}
+              label={action.label}
               tone={action.tone}
               disabled={actionProps.pending}
               onClick={action.run}
             />
           )
         })}
-      </div>
+      </QuickActionGrid>
     </PanelSection>
   )
 }

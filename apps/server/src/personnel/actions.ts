@@ -6,7 +6,6 @@ import { AppError } from '../http/errors.js'
 import {
   nullableUpdate,
   recordPersonnelAction,
-  replaceScheduleDays,
   requireScopedPerson,
   valueOr,
   type ActionBase,
@@ -34,19 +33,18 @@ export async function createPersonnelRecord({
   }
   const created = await tx.execute(sql`
     insert into public.personnel (
-      first_name, last_name, employee_number, organizational_unit_id,
+      first_name, last_name, employee_number, email, organizational_unit_id,
       area_team, position, building_id, base_floor_id,
-      schedule_start_time, schedule_end_time, user_id
+      schedule_start_time, schedule_end_time, schedule_id, user_id
     ) values (
       ${data.firstName}, ${data.lastName}, ${data.employeeNumber ?? null},
-      ${data.organizationalUnitId}, ${data.areaTeam}, ${data.position},
+      ${data.email ?? null}, ${data.organizationalUnitId}, ${data.areaTeam}, ${data.position},
       ${data.buildingId}, ${data.baseFloorId},
       ${data.scheduleStartTime}::time, ${data.scheduleEndTime}::time,
-      ${data.userId ?? null}
+      ${data.scheduleId}, ${data.userId ?? null}
     ) returning id
   `)
   const id = (created.rows[0] as { id: string }).id
-  await replaceScheduleDays(tx, id, data.scheduleDays)
   const row = await loadPersonnelRow(tx, id)
   await recordPersonnelAction({
     tx,
@@ -63,6 +61,7 @@ type UpdateValues = {
   firstName: string
   lastName: string
   employeeNumber: string | null | undefined
+  email: string | null | undefined
   organizationalUnitId: string
   areaTeam: string
   position: string
@@ -70,6 +69,7 @@ type UpdateValues = {
   baseFloorId: string
   scheduleStartTime: string
   scheduleEndTime: string
+  scheduleId: string | null
   userId: string | null | undefined
 }
 
@@ -81,6 +81,7 @@ function updateValues(
     firstName: valueOr(data.firstName, row.first_name),
     lastName: valueOr(data.lastName, row.last_name),
     employeeNumber: data.employeeNumber,
+    email: data.email,
     organizationalUnitId: valueOr(
       data.organizationalUnitId,
       row.organizational_unit_id,
@@ -91,6 +92,7 @@ function updateValues(
     baseFloorId: valueOr(data.baseFloorId, row.base_floor_id),
     scheduleStartTime: valueOr(data.scheduleStartTime, row.schedule_start_time),
     scheduleEndTime: valueOr(data.scheduleEndTime, row.schedule_end_time),
+    scheduleId: valueOr(data.scheduleId, row.schedule_id),
     userId: data.userId,
   }
 }
@@ -106,6 +108,7 @@ async function applyPersonnelUpdate(
       first_name = ${values.firstName},
       last_name = ${values.lastName},
       employee_number = ${nullableUpdate(values.employeeNumber, 'employee_number')},
+      email = ${nullableUpdate(values.email, 'email')},
       organizational_unit_id = ${values.organizationalUnitId},
       area_team = ${values.areaTeam},
       position = ${values.position},
@@ -113,6 +116,7 @@ async function applyPersonnelUpdate(
       base_floor_id = ${values.baseFloorId},
       schedule_start_time = ${values.scheduleStartTime}::time,
       schedule_end_time = ${values.scheduleEndTime}::time,
+      schedule_id = ${values.scheduleId},
       user_id = ${nullableUpdate(values.userId, 'user_id')}
     where id = ${id}
   `)
@@ -137,7 +141,6 @@ export async function updatePersonnelRecord({
     throw new AppError(404, 'not_found', 'Recurso fuera de alcance')
   }
   await applyPersonnelUpdate(tx, id, values)
-  if (data.scheduleDays) await replaceScheduleDays(tx, id, data.scheduleDays)
   const updated = await loadPersonnelRow(tx, id)
   await recordPersonnelAction({
     tx,

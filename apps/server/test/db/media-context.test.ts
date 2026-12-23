@@ -18,6 +18,7 @@ import {
   type BaseStructure,
 } from './api-domain-helpers.js'
 import { prepareTestDatabase, type TestContext } from './helpers.js'
+import { mediaManagerScope } from './media-scope-helpers.js'
 
 let ctx: TestContext
 let adminCookie: string
@@ -46,22 +47,30 @@ async function person(id: string) {
   }>()
 }
 
-it('expone asignación, pisos y accesos especiales del perfil', async () => {
+async function seedHolder(
+  firstName: string,
+  lastName: string,
+  identifier: string,
+) {
   const holderId = await createPerson(ctx, adminCookie, base, {
-    firstName: 'Lucía',
-    lastName: 'Rivera',
+    firstName,
+    lastName,
   })
-  await setPersonAccess(
-    ctx,
-    adminCookie,
-    holderId,
-    [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
-    [base.specialAccessId],
-  )
-  const mediaId = await createMedia(ctx, adminCookie, base, {
-    identifier: 'MED-HOLDER',
+  await setPersonAccess(ctx, adminCookie, holderId, {
+    floorAccess: [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
+    specialAccessIds: [base.specialAccessId],
   })
+  const mediaId = await createMedia(ctx, adminCookie, base, { identifier })
   const assignmentId = await assignMedia(ctx, adminCookie, mediaId, holderId)
+  return { holderId, mediaId, assignmentId }
+}
+
+it('expone asignación y nodos de acceso en la lista de medios', async () => {
+  const { holderId, mediaId, assignmentId } = await seedHolder(
+    'Lucía',
+    'Rivera',
+    'MED-HOLDER',
+  )
   const list = await ctx.app.inject({
     method: 'GET',
     url: '/api/access-media?page=1&pageSize=100',
@@ -99,10 +108,13 @@ it('expone asignación, pisos y accesos especiales del perfil', async () => {
       ]),
     }),
   ])
+})
 
+it('expone pisos y accesos especiales en el listado de personal', async () => {
+  const { holderId } = await seedHolder('Elena', 'Perfil', 'MED-PROFILE')
   const people = await ctx.app.inject({
     method: 'GET',
-    url: '/api/personnel?search=Luc%C3%ADa',
+    url: '/api/personnel?search=Elena',
     headers: cookieHeaders(adminCookie),
   })
   expect(
@@ -131,9 +143,9 @@ it('conserva el perfil al reasignar y calcula el acceso con el nuevo perfil', as
   const secondId = await createPerson(ctx, adminCookie, base, {
     firstName: 'Segunda',
   })
-  await setPersonAccess(ctx, adminCookie, firstId, [
-    { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
-  ])
+  await setPersonAccess(ctx, adminCookie, firstId, {
+    floorAccess: [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
+  })
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'MED-REASSIGN',
   })
@@ -237,4 +249,26 @@ it('actualiza datos, banderas y edificios del tipo; edita un medio retirado', as
     payload: { identifier: 'MED-RETIRED-EDIT-2' },
   })
   assertStatus(edit, 200, 'edit retired media')
+})
+
+it('respeta el alcance del tipo de medio al crear medios', async () => {
+  const { typeId, managerCookie } = await mediaManagerScope(
+    ctx,
+    adminCookie,
+    base,
+  )
+  const outOfScope = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/access-media',
+    headers: cookieHeaders(adminCookie),
+    payload: { mediaTypeId: typeId, identifier: 'SCOPE-NO' },
+  })
+  expect(outOfScope.statusCode).toBe(201)
+  const forbidden = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/access-media',
+    headers: cookieHeaders(managerCookie),
+    payload: { mediaTypeId: typeId, identifier: 'SCOPE-YES' },
+  })
+  expect(forbidden.statusCode).toBe(404)
 })

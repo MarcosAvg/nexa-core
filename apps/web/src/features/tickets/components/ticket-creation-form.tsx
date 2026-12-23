@@ -105,6 +105,7 @@ export function TicketCreationForm({ onClose }: { onClose: () => void }) {
         buildings={form.buildings}
         floors={form.floors}
         accounts={form.options.accounts}
+        schedules={form.options.schedules}
       />
       <FormActions
         error={form.mutation.error}

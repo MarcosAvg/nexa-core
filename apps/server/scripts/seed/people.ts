@@ -13,6 +13,14 @@ export type SeedPerson = {
 
 export type SeedPeople = Record<string, SeedPerson>
 
+function scheduleIdFor(days: number[], structure: SeedStructure): string {
+  const match = structure.schedules.find(
+    (schedule) => schedule.days.join(',') === days.join(','),
+  )
+  if (!match) throw new Error('No seed schedule matches the requested days')
+  return match.id
+}
+
 function personPayload(
   person: PersonSeed,
   structure: SeedStructure,
@@ -22,6 +30,7 @@ function personPayload(
     firstName: person.firstName,
     lastName: person.lastName,
     employeeNumber: person.employeeNumber,
+    email: `${person.key}@nexa.example.com`,
     organizationalUnitId: structure.orgUnits[person.unit],
     areaTeam: person.areaTeam,
     position: person.position,
@@ -29,7 +38,7 @@ function personPayload(
     baseFloorId: structure.floors[person.floor],
     scheduleStartTime: '08:00',
     scheduleEndTime: '17:00',
-    scheduleDays: person.scheduleDays,
+    scheduleId: scheduleIdFor(person.scheduleDays, structure),
     userId: person.userId ? accounts.byKey[person.userId].id : null,
   }
 }

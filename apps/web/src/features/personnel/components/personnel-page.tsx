@@ -146,7 +146,6 @@ export function PersonnelPage({
   const { peopleQuery, units, nodes, error, refetch } = usePersonnelData({
     ...query,
     detailId: '',
-    mediaDetailId: '',
   })
   const data = peopleQuery.data
 

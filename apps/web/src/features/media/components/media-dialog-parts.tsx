@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import type { AvailableMediaOption } from '../api/media-api'
 import type { MediaType } from '../schemas'
 
-export function mediaTypeRequirements(type: MediaType) {
+function mediaTypeRequirements(type: MediaType) {
   const flags = [
     type.requiresIdentifier ? 'Folio' : null,
     type.requiresProgramming ? 'Programación' : null,

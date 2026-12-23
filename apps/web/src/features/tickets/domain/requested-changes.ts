@@ -1,5 +1,9 @@
 import type { PersonnelFormValues } from '@/features/personnel'
-import type { LocationNode, OrganizationalUnit } from '@/features/structure'
+import type {
+  LocationNode,
+  OrganizationalUnit,
+  Schedule,
+} from '@/features/structure'
 
 export type RequestedChange = {
   key: string
@@ -14,10 +18,10 @@ type RequestContext = {
   units: OrganizationalUnit[]
   nodes: LocationNode[]
   accounts: Array<{ id: string; fullName: string; email: string }>
+  schedules: Schedule[]
 }
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
-const DAY_LABELS = ['', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 
 function asText(value: unknown): string | null {
   return typeof value === 'string' ? value : null
@@ -51,6 +55,7 @@ function textChanges(context: RequestContext): RequestedChange[] {
     { key: 'firstName', label: 'Nombres' },
     { key: 'lastName', label: 'Apellidos' },
     { key: 'employeeNumber', label: 'Número de empleado' },
+    { key: 'email', label: 'Correo electrónico' },
     { key: 'areaTeam', label: 'Área o equipo' },
     { key: 'position', label: 'Puesto o función' },
   ] as const
@@ -58,7 +63,9 @@ function textChanges(context: RequestContext): RequestedChange[] {
   for (const field of fields) {
     const raw = requestData[field.key]
     const requested =
-      field.key === 'employeeNumber' && raw === null ? '' : asText(raw)
+      (field.key === 'employeeNumber' || field.key === 'email') && raw === null
+        ? ''
+        : asText(raw)
     if (requested === null || sameText(current[field.key], requested)) continue
     changes.push({
       key: field.key,
@@ -151,27 +158,43 @@ function isValidDays(value: unknown): value is number[] {
   )
 }
 
-function daysChange(context: RequestContext): RequestedChange[] {
+function sameDays(left: number[], right: number[]) {
+  const normalizedLeft = [...new Set(left)].sort((a, b) => a - b)
+  const normalizedRight = [...new Set(right)].sort((a, b) => a - b)
+  return (
+    normalizedLeft.length === normalizedRight.length &&
+    normalizedLeft.every((day, index) => day === normalizedRight[index])
+  )
+}
+
+function requestedSchedule(
+  context: RequestContext,
+  schedules: Schedule[],
+): Schedule | undefined {
+  const scheduleId = asText(context.requestData.scheduleId)
+  if (scheduleId) {
+    return schedules.find((schedule) => schedule.id === scheduleId)
+  }
   const days = context.requestData.scheduleDays
-  if (!isValidDays(days)) return []
-  const requestedDays = [...new Set(days)].sort((a, b) => a - b)
-  const currentDays = [...context.current.scheduleDays].sort((a, b) => a - b)
-  const sameDays =
-    requestedDays.length === currentDays.length &&
-    requestedDays.every((day, index) => day === currentDays[index])
-  if (sameDays) return []
+  if (!isValidDays(days)) return undefined
+  return schedules.find((schedule) => sameDays(schedule.days, days))
+}
+
+function scheduleChange(context: RequestContext): RequestedChange[] {
+  const schedule = requestedSchedule(context, context.schedules)
+  if (!schedule || schedule.id === context.current.scheduleId) return []
   return [
     {
-      key: 'scheduleDays',
-      label: 'Días laborables',
-      requestedLabel: requestedDays.map((day) => DAY_LABELS[day]).join(', '),
-      apply: { scheduleDays: requestedDays },
+      key: 'scheduleId',
+      label: 'Horario',
+      requestedLabel: schedule.name,
+      apply: { scheduleId: schedule.id },
     },
   ]
 }
 
 function scheduleChanges(context: RequestContext): RequestedChange[] {
-  return [...timeChanges(context), ...daysChange(context)]
+  return [...timeChanges(context), ...scheduleChange(context)]
 }
 
 function accountChange(context: RequestContext): RequestedChange[] {
