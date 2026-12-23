@@ -57,7 +57,7 @@ function MediaTypePicker({
                     aria-pressed={selected}
                     className={cn(
                       'relative h-auto min-h-20 flex-col items-center justify-center gap-1 rounded-xl border-2 p-3 text-center whitespace-normal',
-                      selected ? color.soft : color.surface,
+                      selected && color.soft,
                       selected && 'border-primary',
                     )}
                     onClick={() => field.onChange(type.id)}

@@ -39,7 +39,7 @@ export function MediaTypeCards({
               aria-pressed={selected}
               className={cn(
                 'relative h-auto min-h-20 flex-col items-center justify-center gap-1 rounded-xl border-2 p-3 text-center whitespace-normal',
-                selected ? color.soft : color.surface,
+                selected && color.soft,
                 selected && 'border-primary',
               )}
               onClick={() => onChange(selected ? '' : type.id)}
@@ -104,7 +104,7 @@ function AvailableMediaRow({
       aria-pressed={selected}
       className={cn(
         'h-auto min-h-12 w-full justify-between rounded-lg border-2 px-3 py-2 text-left',
-        selected ? color.soft : color.surface,
+        selected && color.soft,
         selected && 'border-primary',
       )}
       onClick={() => onSelect(item)}
