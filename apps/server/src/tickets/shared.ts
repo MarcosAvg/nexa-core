@@ -8,7 +8,7 @@ import { notify, notifyScopeManagers } from '../notifications/emit.js'
 import type { TicketDetailDto } from './detail.js'
 import type { TicketRow } from './repository.js'
 
-export function ticketModuleCapability(type: string): Capability {
+function ticketModuleCapability(type: string): Capability {
   return type === 'failure_report' || type === 'replacement'
     ? 'media.manage'
     : 'personnel.manage'

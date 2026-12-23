@@ -34,7 +34,7 @@ type RouteDeps = {
   config: AppConfig
 }
 
-async function registerPersonnelCrud(app: FastifyInstance, deps: RouteDeps) {
+async function registerPersonnelReads(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
 
   app.get('/api/personnel', async (request) => {
@@ -63,6 +63,10 @@ async function registerPersonnelCrud(app: FastifyInstance, deps: RouteDeps) {
     const { id } = uuidParamSchema.parse(request.params)
     return getPersonnel(db, actor, id)
   })
+}
+
+async function registerPersonnelWrites(app: FastifyInstance, deps: RouteDeps) {
+  const { db, auth, config } = deps
 
   app.post('/api/personnel', async (request, reply) => {
     const actor = await requireActor(auth, request, config)
@@ -156,6 +160,7 @@ export async function registerPersonnelRoutes(
   app: FastifyInstance,
   deps: RouteDeps,
 ): Promise<void> {
-  await registerPersonnelCrud(app, deps)
+  await registerPersonnelReads(app, deps)
+  await registerPersonnelWrites(app, deps)
   await registerPersonnelActions(app, deps)
 }

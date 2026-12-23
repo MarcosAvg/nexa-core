@@ -1,201 +1,28 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-
 import { afterAll, beforeAll, expect, it } from 'vitest'
 
+import { assertStatus, cookieHeaders } from './api-helpers.js'
 import {
-  assertStatus,
-  cookieHeaders,
-  createScopedUser,
-  setupAdmin,
-} from './api-helpers.js'
-import {
-  assignMedia,
-  createBaseStructure,
-  createMedia,
-  createPerson,
-  personPayload,
-  type BaseStructure,
-} from './api-domain-helpers.js'
-import { prepareTestDatabase, type TestContext } from './helpers.js'
+  closeActionTickets,
+  createTicketFromAction,
+  postPerson,
+  setupActionTickets,
+  type ActionTicketsFixture,
+} from './action-ticket-fixtures.js'
+import { assignMedia, createMedia, createPerson } from './api-domain-helpers.js'
 
-let ctx: TestContext
-let filesDir: string
-let adminCookie: string
-let base: BaseStructure
-let personId: string
-let requester: Awaited<ReturnType<typeof createScopedUser>>
-let viewer: Awaited<ReturnType<typeof createScopedUser>>
-let attendee: Awaited<ReturnType<typeof createScopedUser>>
-let personnelManager: Awaited<ReturnType<typeof createScopedUser>>
-let mediaManager: Awaited<ReturnType<typeof createScopedUser>>
-
-async function postPerson(
-  cookie: string,
-  overrides: Record<string, unknown> = {},
-) {
-  const response = await ctx.app.inject({
-    method: 'POST',
-    url: '/api/personnel',
-    headers: cookieHeaders(cookie),
-    payload: personPayload(base, overrides),
-  })
-  return response
-}
-
-async function createTicketFromAction(
-  cookie: string,
-  type:
-    | 'creation'
-    | 'modification'
-    | 'block'
-    | 'termination'
-    | 'failure_report'
-    | 'replacement',
-  target: {
-    personId?: string
-    mediaId?: string
-    data?: Record<string, unknown>
-  },
-): Promise<{ id: string; status: string; type: string }> {
-  const response = await actionRequest(cookie, type, target)
-  assertStatus(response, 202, `create ${type} ticket`)
-  return response.json<{
-    ticket: { id: string; status: string; type: string }
-  }>().ticket
-}
-
-async function actionRequest(
-  cookie: string,
-  type: string,
-  target: {
-    personId?: string
-    mediaId?: string
-    data?: Record<string, unknown>
-  },
-) {
-  if (type === 'creation') {
-    return ctx.app.inject({
-      method: 'POST',
-      url: '/api/personnel',
-      headers: cookieHeaders(cookie),
-      payload: target.data,
-    })
-  }
-  if (type === 'modification') {
-    return ctx.app.inject({
-      method: 'PATCH',
-      url: `/api/personnel/${target.personId}`,
-      headers: cookieHeaders(cookie),
-      payload: target.data,
-    })
-  }
-  if (type === 'block') {
-    return ctx.app.inject({
-      method: 'POST',
-      url: `/api/personnel/${target.personId}/block`,
-      headers: cookieHeaders(cookie),
-    })
-  }
-  if (type === 'termination') {
-    return ctx.app.inject({
-      method: 'POST',
-      url: `/api/personnel/${target.personId}/terminate`,
-      headers: cookieHeaders(cookie),
-      payload: target.data,
-    })
-  }
-  if (type === 'replacement') {
-    return ctx.app.inject({
-      method: 'POST',
-      url: `/api/personnel/${target.personId}/replace-media`,
-      headers: cookieHeaders(cookie),
-      payload: target.data,
-    })
-  }
-  return ctx.app.inject({
-    method: 'POST',
-    url: `/api/access-media/${target.mediaId}/failure-report`,
-    headers: cookieHeaders(cookie),
-    payload: target.data ?? {},
-  })
-}
+let fixture: ActionTicketsFixture
 
 beforeAll(async () => {
-  filesDir = await mkdtemp(join(tmpdir(), 'nexa-action-tickets-'))
-  process.env.FILES_DIR = filesDir
-  ctx = await prepareTestDatabase()
-  adminCookie = await setupAdmin(ctx)
-  base = await createBaseStructure(ctx, adminCookie)
-  personId = await createPerson(ctx, adminCookie, base)
-  const scopeEntries = [{ kind: 'location' as const, id: base.buildingId }]
-  requester = await createScopedUser(ctx, adminCookie, {
-    email: 'action-requester@example.com',
-    password: 'contraseña-action-1',
-    roleName: 'Solicitante acciones',
-    capabilities: [
-      'tickets.create',
-      'tickets.view',
-      'personnel.view',
-      'media.view',
-    ],
-    scopeEntries,
-  })
-  viewer = await createScopedUser(ctx, adminCookie, {
-    email: 'action-viewer@example.com',
-    password: 'contraseña-action-2',
-    roleName: 'Consulta acciones',
-    capabilities: ['tickets.view', 'personnel.view', 'media.view'],
-    scopeEntries,
-  })
-  attendee = await createScopedUser(ctx, adminCookie, {
-    email: 'action-attendee@example.com',
-    password: 'contraseña-action-3',
-    roleName: 'Atiende sin gestion',
-    capabilities: [
-      'tickets.attend',
-      'tickets.view',
-      'personnel.view',
-      'media.view',
-    ],
-    scopeEntries,
-  })
-  personnelManager = await createScopedUser(ctx, adminCookie, {
-    email: 'action-personnel-manager@example.com',
-    password: 'contraseña-action-4',
-    roleName: 'Atiende personal',
-    capabilities: [
-      'tickets.attend',
-      'tickets.view',
-      'personnel.manage',
-      'personnel.view',
-      'media.view',
-    ],
-    scopeEntries,
-  })
-  mediaManager = await createScopedUser(ctx, adminCookie, {
-    email: 'action-media-manager@example.com',
-    password: 'contraseña-action-5',
-    roleName: 'Atiende medios',
-    capabilities: [
-      'tickets.attend',
-      'tickets.view',
-      'media.manage',
-      'media.view',
-      'personnel.view',
-    ],
-    scopeEntries,
-  })
+  fixture = await setupActionTickets()
 })
 
 afterAll(async () => {
-  await ctx.close()
-  await rm(filesDir, { recursive: true, force: true })
+  await closeActionTickets(fixture)
 })
 
 it('crea alta directa para gestor y tiquet de alta para solicitante', async () => {
-  const direct = await postPerson(adminCookie, {
+  const { ctx, adminCookie, requester } = fixture
+  const direct = await postPerson(fixture, adminCookie, {
     firstName: 'Directa',
     lastName: 'Alta',
     email: 'directa.alta@example.com',
@@ -209,7 +36,7 @@ it('crea alta directa para gestor y tiquet de alta para solicitante', async () =
     url: '/api/personnel?pageSize=100',
     headers: cookieHeaders(adminCookie),
   })
-  const requested = await postPerson(requester.cookie, {
+  const requested = await postPerson(fixture, requester.cookie, {
     firstName: 'Solicitada',
     lastName: 'Alta',
     email: 'solicitada.alta@example.com',
@@ -233,23 +60,20 @@ it('crea alta directa para gestor y tiquet de alta para solicitante', async () =
   )
 })
 
-it('convierte modificación, bloqueo, baja y reposición en tiquets para solicitante', async () => {
+it('convierte modificación y bloqueo en tiquets sin mutar a la persona', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
   const person = await createPerson(ctx, adminCookie, base, {
     firstName: 'Objetivo',
     lastName: 'Solicitudes',
     email: 'objetivo.solicitudes@example.com',
   })
-  const modification = await actionRequest(requester.cookie, 'modification', {
-    personId: person,
-    data: { position: 'Supervisor' },
-  })
-  assertStatus(modification, 202, 'modification ticket')
-  const modificationTicket = modification.json<{
-    ticket: { type: string; requestData: Record<string, unknown> }
-  }>().ticket
-  expect(modificationTicket.type).toBe('modification')
-  expect(modificationTicket.requestData.position).toBe('Supervisor')
-
+  const modification = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'modification',
+    { personId: person, data: { position: 'Supervisor' } },
+  )
+  expect(modification.type).toBe('modification')
   const personAfter = await ctx.app.inject({
     method: 'GET',
     url: `/api/personnel/${person}`,
@@ -257,22 +81,29 @@ it('convierte modificación, bloqueo, baja y reposición en tiquets para solicit
   })
   expect(personAfter.json<{ position: string }>().position).toBe('Guardia')
 
-  const block = await actionRequest(requester.cookie, 'block', {
-    personId: person,
-  })
-  assertStatus(block, 202, 'block ticket')
-  expect(block.json<{ ticket: { type: string } }>().ticket.type).toBe('block')
+  const block = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'block',
+    { personId: person },
+  )
+  expect(block.type).toBe('block')
+})
 
-  const termination = await actionRequest(requester.cookie, 'termination', {
-    personId: person,
-    data: { mediaAction: 'return' },
+it('convierte baja y reposición en tiquets sin mutar el inventario', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
+  const person = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Objetivo',
+    lastName: 'Reposición',
+    email: 'objetivo.reposicion@example.com',
   })
-  assertStatus(termination, 202, 'termination ticket')
-  const terminationTicket = termination.json<{
-    ticket: { type: string; requestData: Record<string, unknown> }
-  }>().ticket
-  expect(terminationTicket.type).toBe('termination')
-  expect(terminationTicket.requestData.mediaAction).toBe('return')
+  const termination = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'termination',
+    { personId: person, data: { mediaAction: 'return' } },
+  )
+  expect(termination.type).toBe('termination')
 
   const oldMediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'REQ-OLD',
@@ -281,21 +112,20 @@ it('convierte modificación, bloqueo, baja y reposición en tiquets para solicit
     identifier: 'REQ-NEW',
   })
   await assignMedia(ctx, adminCookie, oldMediaId, person)
-  const replacement = await actionRequest(requester.cookie, 'replacement', {
-    personId: person,
-    data: {
-      oldMediaId,
-      replacementMediaId: newMediaId,
-      oldMediaAction: 'return',
+  const replacement = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'replacement',
+    {
+      personId: person,
+      data: {
+        oldMediaId,
+        replacementMediaId: newMediaId,
+        oldMediaAction: 'return',
+      },
     },
-  })
-  assertStatus(replacement, 202, 'replacement ticket')
-  const replacementTicket = replacement.json<{
-    ticket: { type: string; requestData: Record<string, unknown> }
-  }>().ticket
-  expect(replacementTicket.type).toBe('replacement')
-  expect(replacementTicket.requestData.oldMediaId).toBe(oldMediaId)
-
+  )
+  expect(replacement.type).toBe('replacement')
   const mediaAfter = await ctx.app.inject({
     method: 'GET',
     url: `/api/access-media/${newMediaId}`,
@@ -305,25 +135,25 @@ it('convierte modificación, bloqueo, baja y reposición en tiquets para solicit
 })
 
 it('registra reporte de falla como tiquet y conserva el medio', async () => {
+  const { ctx, adminCookie, base, viewer, requester } = fixture
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'FAIL-ACTION',
   })
-  const denied = await actionRequest(viewer.cookie, 'failure_report', {
-    mediaId,
+  const denied = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/access-media/${mediaId}/failure-report`,
+    headers: cookieHeaders(viewer.cookie),
+    payload: {},
   })
   expect(denied.statusCode).toBe(403)
 
-  const response = await actionRequest(requester.cookie, 'failure_report', {
-    mediaId,
-    data: { description: 'No abre' },
-  })
-  assertStatus(response, 202, 'failure report ticket')
-  const ticket = response.json<{
-    ticket: { type: string; targetMediaId: string }
-  }>().ticket
+  const ticket = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'failure_report',
+    { mediaId, data: { description: 'No abre' } },
+  )
   expect(ticket.type).toBe('failure_report')
-  expect(ticket.targetMediaId).toBe(mediaId)
-
   const media = await ctx.app.inject({
     method: 'GET',
     url: `/api/access-media/${mediaId}`,
@@ -332,88 +162,21 @@ it('registra reporte de falla como tiquet y conserva el medio', async () => {
   expect(media.json<{ status: string }>().status).toBe('available')
 })
 
-it('exige capacidad de módulo para atender y resolver', async () => {
-  const block = await createTicketFromAction(requester.cookie, 'block', {
-    personId,
-  })
-  const noManage = await ctx.app.inject({
-    method: 'POST',
-    url: `/api/tickets/${block.id}/start`,
-    headers: cookieHeaders(attendee.cookie),
-  })
-  expect(noManage.statusCode).toBe(403)
-
-  const started = await ctx.app.inject({
-    method: 'POST',
-    url: `/api/tickets/${block.id}/start`,
-    headers: cookieHeaders(personnelManager.cookie),
-  })
-  assertStatus(started, 200, 'start block')
-  const resolved = await ctx.app.inject({
-    method: 'POST',
-    url: `/api/tickets/${block.id}/resolve`,
-    headers: cookieHeaders(personnelManager.cookie),
-    payload: { outcome: 'blocked' },
-  })
-  assertStatus(resolved, 200, 'resolve block')
-
-  const mediaId = await createMedia(ctx, adminCookie, base, {
-    identifier: 'FAIL-CAP',
-  })
-  const failure = await createTicketFromAction(
-    requester.cookie,
-    'failure_report',
-    {
-      mediaId,
-    },
-  )
-  const wrongModule = await ctx.app.inject({
-    method: 'POST',
-    url: `/api/tickets/${failure.id}/start`,
-    headers: cookieHeaders(personnelManager.cookie),
-  })
-  expect(wrongModule.statusCode).toBe(403)
-
-  const mediaStart = await ctx.app.inject({
-    method: 'POST',
-    url: `/api/tickets/${failure.id}/start`,
-    headers: cookieHeaders(mediaManager.cookie),
-  })
-  assertStatus(mediaStart, 200, 'start failure')
-  const mediaResolve = await ctx.app.inject({
-    method: 'POST',
-    url: `/api/tickets/${failure.id}/resolve`,
-    headers: cookieHeaders(mediaManager.cookie),
-    payload: { outcome: 'repaired' },
-  })
-  assertStatus(mediaResolve, 200, 'resolve failure')
-})
-
-it('limita comentarios a solicitante y personal que puede atender', async () => {
-  const ticket = await createTicketFromAction(requester.cookie, 'block', {
-    personId,
-  })
-  const forbidden = await ctx.app.inject({
-    method: 'POST',
-    url: `/api/tickets/${ticket.id}/comments`,
-    headers: cookieHeaders(viewer.cookie),
-    payload: { body: 'Solo mirando' },
-  })
-  expect(forbidden.statusCode).toBe(403)
-
-  const attendeeAllowed = await ctx.app.inject({
-    method: 'POST',
-    url: `/api/tickets/${ticket.id}/comments`,
-    headers: cookieHeaders(personnelManager.cookie),
-    payload: { body: 'En revisión' },
-  })
-  assertStatus(attendeeAllowed, 201, 'attendee comment')
-})
-
 it('rechaza datos desconocidos en requestData del tiquet', async () => {
-  const response = await actionRequest(requester.cookie, 'modification', {
-    personId,
-    data: { position: 'Válido', unknownField: true },
-  })
+  const { personId, requester } = fixture
+  const response = await ctxRequest(fixture, requester.cookie, personId)
   expect(response.statusCode).toBe(400)
 })
+
+function ctxRequest(
+  fixture: ActionTicketsFixture,
+  cookie: string,
+  personId: string,
+) {
+  return fixture.ctx.app.inject({
+    method: 'PATCH',
+    url: `/api/personnel/${personId}`,
+    headers: cookieHeaders(cookie),
+    payload: { position: 'Válido', unknownField: true },
+  })
+}

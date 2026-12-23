@@ -17,14 +17,6 @@ const ticketTypeSchema = z.enum([
   'replacement',
 ])
 
-export const ticketCreateSchema = z.object({
-  type: ticketTypeSchema,
-  targetPersonId: z.string().uuid().nullable().optional(),
-  targetMediaId: z.string().uuid().nullable().optional(),
-  description: z.string().trim().max(4000).nullable().optional(),
-  requestData: z.record(z.string(), z.unknown()).optional(),
-})
-
 export const ticketListQuerySchema = paginationSchema.extend({
   status: z
     .enum([
@@ -82,7 +74,13 @@ export function parseTicketRequestData(
   return ticketRequestSchemas[type].parse(data ?? {}) as Record<string, unknown>
 }
 
-export type TicketCreateInput = z.infer<typeof ticketCreateSchema>
+export type TicketCreateInput = {
+  type: z.infer<typeof ticketTypeSchema>
+  targetPersonId?: string | null
+  targetMediaId?: string | null
+  description?: string | null
+  requestData?: Record<string, unknown>
+}
 export type TicketListQuery = z.infer<typeof ticketListQuerySchema>
 export type ResolveTicketInput = z.infer<typeof resolveSchema>
 export type AttachmentInput = z.infer<typeof attachmentSchema>

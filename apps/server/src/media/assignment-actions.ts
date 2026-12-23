@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 
 import type { Actor } from '../auth/authorization.js'
 import { personnelInScope } from '../authorization/scope.js'
-import type { Database } from '../db/client.js'
+import type { Database, Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import {
   loadAssignment,
@@ -13,6 +13,29 @@ import {
   type AssignmentDto,
 } from './assignments.js'
 
+async function requireScopedAssignment(
+  tx: Executor,
+  actor: Actor,
+  assignment: Awaited<ReturnType<typeof loadAssignment>>,
+) {
+  const { media, scope } = await requireMediaForActor(
+    tx,
+    actor,
+    assignment.media_id,
+  )
+  const person = await loadPersonForScope(tx, assignment.person_id)
+  if (
+    !personnelInScope(scope, {
+      buildingId: person.building_id,
+      baseFloorId: person.base_floor_id,
+      organizationalUnitId: person.organizational_unit_id,
+    })
+  ) {
+    throw new AppError(404, 'not_found', 'Asignación no encontrada')
+  }
+  return { media, person }
+}
+
 export async function programAssignment(
   db: Database,
   actor: Actor,
@@ -20,21 +43,11 @@ export async function programAssignment(
 ): Promise<AssignmentDto> {
   return db.transaction(async (tx) => {
     const assignment = await loadAssignment(tx, assignmentId)
-    const { media, scope } = await requireMediaForActor(
+    const { media, person } = await requireScopedAssignment(
       tx,
       actor,
-      assignment.media_id,
+      assignment,
     )
-    const person = await loadPersonForScope(tx, assignment.person_id)
-    if (
-      !personnelInScope(scope, {
-        buildingId: person.building_id,
-        baseFloorId: person.base_floor_id,
-        organizationalUnitId: person.organizational_unit_id,
-      })
-    ) {
-      throw new AppError(404, 'not_found', 'Asignación no encontrada')
-    }
     if (assignment.ended_at) {
       throw new AppError(409, 'invalid_state', 'La asignación ya terminó')
     }
@@ -71,21 +84,11 @@ export async function deliverAssignmentWithoutResponsiva(
 ): Promise<AssignmentDto> {
   return db.transaction(async (tx) => {
     const assignment = await loadAssignment(tx, assignmentId)
-    const { media, scope } = await requireMediaForActor(
+    const { media, person } = await requireScopedAssignment(
       tx,
       actor,
-      assignment.media_id,
+      assignment,
     )
-    const person = await loadPersonForScope(tx, assignment.person_id)
-    if (
-      !personnelInScope(scope, {
-        buildingId: person.building_id,
-        baseFloorId: person.base_floor_id,
-        organizationalUnitId: person.organizational_unit_id,
-      })
-    ) {
-      throw new AppError(404, 'not_found', 'Asignación no encontrada')
-    }
     if (assignment.ended_at) {
       throw new AppError(409, 'invalid_state', 'La asignación ya terminó')
     }

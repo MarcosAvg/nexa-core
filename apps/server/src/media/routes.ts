@@ -9,12 +9,8 @@ import {
   deliverAssignmentWithoutResponsiva,
   programAssignment,
 } from './assignment-actions.js'
-import {
-  assignMedia,
-  retireAssignment,
-  retireMedia,
-  returnAssignment,
-} from './assignments.js'
+import { assignMedia, retireMedia } from './assignments.js'
+import { retireAssignment, returnAssignment } from './assignment-close.js'
 import { createAndAssignMedia } from './create-and-assign.js'
 import { listMediaAssignments } from './history.js'
 import { listPersonMedia } from './person-media.js'
