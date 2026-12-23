@@ -123,30 +123,27 @@ function AvailableMediaRow({
 }) {
   const color = getMediaColor(item.mediaTypeColor)
   return (
-    <Button
+    <button
       type="button"
-      variant="outline"
       aria-pressed={selected}
       className={cn(
-        'h-auto min-h-12 w-full justify-between rounded-lg border-2 bg-transparent px-3 py-2 text-left hover:bg-muted/40',
+        'flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition-colors outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
         selected && color.selected,
       )}
       onClick={() => onSelect(item)}
     >
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-semibold">
+      <span className="flex min-w-0 items-baseline gap-2">
+        <span className="truncate font-medium">
           {item.identifier ?? 'Sin folio'}
         </span>
-        <MediaTypeLabel
-          name={item.mediaTypeName}
-          color={item.mediaTypeColor}
-          variant="badge"
-        />
+        <span className="truncate text-xs text-muted-foreground">
+          {item.mediaTypeName}
+        </span>
       </span>
       <span className="shrink-0 text-xs font-normal text-success">
         Disponible
       </span>
-    </Button>
+    </button>
   )
 }
 
@@ -186,16 +183,17 @@ export function AvailableMediaResults({
         </p>
       ) : null}
       {items.length > 0 ? (
-        <div className="flex max-h-52 flex-col gap-1.5 overflow-y-auto pr-1">
+        <ul className="flex max-h-52 flex-col divide-y overflow-y-auto rounded-lg border bg-popover/50">
           {items.map((item) => (
-            <AvailableMediaRow
-              key={item.id}
-              item={item}
-              selected={selectedId === item.id}
-              onSelect={onSelect}
-            />
+            <li key={item.id}>
+              <AvailableMediaRow
+                item={item}
+                selected={selectedId === item.id}
+                onSelect={onSelect}
+              />
+            </li>
           ))}
-        </div>
+        </ul>
       ) : null}
       {total > pageSize ? (
         <PaginationControls
