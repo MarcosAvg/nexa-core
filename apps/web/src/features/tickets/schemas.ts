@@ -216,12 +216,23 @@ const ticketScheduleSchema = z.object({
   days: z.array(z.number()),
 })
 
+const ticketMediaTypeOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  color: z.string(),
+  isActive: z.boolean(),
+  requiresProgramming: z.boolean(),
+  requiresResponsiva: z.boolean(),
+  requiresIdentifier: z.boolean(),
+})
+
 export const ticketOptionsSchema = z.object({
   people: z.array(ticketPersonOptionSchema),
   media: z.array(ticketMediaOptionSchema),
   locationNodes: z.array(ticketLocationNodeSchema),
   organizationalUnits: z.array(ticketOrgUnitSchema),
   schedules: z.array(ticketScheduleSchema),
+  mediaTypes: z.array(ticketMediaTypeOptionSchema),
 })
 
 export type Ticket = z.infer<typeof ticketSchema>

@@ -5,6 +5,7 @@ export const ticketTypeLabels: Record<string, string> = {
   block: 'Bloqueo',
   failure_report: 'Reporte de falla',
   replacement: 'Reposición',
+  assignment: 'Asignación de medio',
 }
 
 export const ticketStatusLabels: Record<string, string> = {

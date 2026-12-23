@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
+import { useConfirmAction } from '@/components/shared/use-confirm-action'
 import { useAuth } from '@/features/auth'
 import { notifyTicketCreated } from '@/lib/ticket-notice'
 import { fetchSignedDocuments, type SignedDocument } from '@/features/documents'
@@ -27,6 +28,7 @@ import {
   PersonnelPanelView,
   type PersonnelPanelActionProps,
 } from './personnel-panel-view'
+import { buildPersonnelActionProps } from './personnel-detail-actions'
 import { PersonnelForm } from './personnel-form'
 import { TerminateDialog } from './terminate-dialog'
 
@@ -115,6 +117,7 @@ type DetailDialogsProps = {
   person: Personnel
   showForm: boolean
   showTerminate: boolean
+  ticketRequested: boolean
   mutation: ReturnType<typeof useStatusMutation>
   onCloseForm: () => void
   onCloseTerminate: () => void
@@ -124,6 +127,7 @@ function DetailDialogs({
   person,
   showForm,
   showTerminate,
+  ticketRequested,
   mutation,
   onCloseForm,
   onCloseTerminate,
@@ -135,6 +139,7 @@ function DetailDialogs({
         open={showTerminate}
         isPending={mutation.isPending}
         error={mutation.error}
+        ticketRequested={ticketRequested}
         onClose={onCloseTerminate}
         onConfirm={(mediaAction) =>
           mutation.mutate({ kind: 'terminate', mediaAction })
@@ -197,21 +202,25 @@ export function PersonnelDetailPage({
   const [showForm, setShowForm] = useState(false)
   const [showTerminate, setShowTerminate] = useState(false)
   const { person, media, documents, units, nodes, error } = useDetailData(id)
-  const mutation = useStatusMutation(id, () => setShowTerminate(false))
+  const confirm = useConfirmAction()
+  const mutation = useStatusMutation(id, () => {
+    setShowTerminate(false)
+    confirm.close()
+  })
   const mediaList = media.data ?? []
 
   if (error) return <ErrorAlert error={error} />
   if (!person.data) return <LoadingList rows={4} />
   const data = person.data
-  const actionProps = {
-    person: data,
+  const actionProps = buildPersonnelActionProps({
+    data,
+    canManage,
     pending: mutation.isPending,
-    onEdit: () => setShowForm(true),
-    onBlock: () => mutation.mutate({ kind: 'block' }),
-    onUnblock: () => mutation.mutate({ kind: 'unblock' }),
-    onReactivate: () => mutation.mutate({ kind: 'reactivate' }),
-    onTerminate: () => setShowTerminate(true),
-  }
+    mutate: (action) => mutation.mutate({ kind: action }),
+    confirm,
+    setShowForm,
+    setShowTerminate,
+  })
   return (
     <>
       <PanelBranch
@@ -230,10 +239,12 @@ export function PersonnelDetailPage({
         person={data}
         showForm={showForm}
         showTerminate={showTerminate}
+        ticketRequested={!canManage}
         mutation={mutation}
         onCloseForm={() => setShowForm(false)}
         onCloseTerminate={() => setShowTerminate(false)}
       />
+      {confirm.dialog}
     </>
   )
 }

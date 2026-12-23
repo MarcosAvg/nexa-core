@@ -125,6 +125,8 @@ export type ResolveTicketPayload = {
   oldMediaId?: string
   oldMediaAction?: 'return' | 'retire'
   replacementMediaId?: string
+  mediaId?: string
+  newMediaIdentifier?: string
   changes?: Record<string, unknown>
 }
 

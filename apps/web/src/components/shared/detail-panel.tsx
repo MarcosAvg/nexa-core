@@ -29,7 +29,7 @@ export function DetailPanel({
       <SheetContent
         showClose={false}
         aria-describedby={undefined}
-        className="inset-x-0 bottom-0 max-h-[90dvh] rounded-t-3xl sm:inset-y-0 sm:right-0 sm:bottom-auto sm:left-auto sm:h-full sm:max-h-none sm:w-[min(44rem,calc(100vw-4rem))] sm:max-w-none sm:rounded-none sm:border-l"
+        className="inset-x-0 bottom-0 max-h-[90dvh] rounded-t-3xl sm:inset-y-0 sm:right-0 sm:bottom-auto sm:left-auto sm:h-full sm:max-h-none sm:w-[min(36rem,calc(100vw-4rem))] sm:max-w-none sm:rounded-none sm:border-l"
       >
         <div
           aria-hidden="true"

@@ -9,7 +9,9 @@ import type { TicketDetailDto } from './detail.js'
 import type { TicketRow } from './repository.js'
 
 export function ticketModuleCapability(type: string): Capability {
-  return type === 'failure_report' || type === 'replacement'
+  return type === 'failure_report' ||
+    type === 'replacement' ||
+    type === 'assignment'
     ? 'media.manage'
     : 'personnel.manage'
 }

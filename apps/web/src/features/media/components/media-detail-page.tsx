@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
+import { useConfirmAction } from '@/components/shared/use-confirm-action'
 import { fetchSignedDocuments, type SignedDocument } from '@/features/documents'
 import { useAuth } from '@/features/auth'
 import { fetchBuildings, type Building } from '@/features/structure'
@@ -20,6 +21,7 @@ import type { AssignmentHistory, Media, MediaType } from '../schemas'
 import { AssignDialog } from './assign-dialog'
 import { FailureReportDialog } from './failure-report-dialog'
 import { MediaDialog } from './media-dialog'
+import { mediaDetailActionProps } from './media-detail-action-props'
 import { MediaPanelView } from './media-detail-views'
 import { ReplaceMediaDialog } from './replace-media-dialog'
 import { ResponsivaDialog } from './responsiva-dialog'
@@ -115,6 +117,7 @@ type OverlaysProps = {
   types: MediaType[]
   activeAssignment: AssignmentHistory | null
   dialogs: ReturnType<typeof useDetailDialogs>
+  confirmDialog: ReactNode
 }
 
 function MediaDetailOverlays({
@@ -122,6 +125,7 @@ function MediaDetailOverlays({
   types,
   activeAssignment,
   dialogs,
+  confirmDialog,
 }: OverlaysProps) {
   return (
     <>
@@ -150,6 +154,7 @@ function MediaDetailOverlays({
           onClose={() => dialogs.setShowFailure(false)}
         />
       ) : null}
+      {confirmDialog}
     </>
   )
 }
@@ -160,45 +165,6 @@ function isMediaPending(actions: ReturnType<typeof useMediaActions>) {
     actions.programMutation.isPending ||
     actions.deliverMutation.isPending
   )
-}
-
-function detailActionProps(input: {
-  media: Media
-  activeAssignment: AssignmentHistory | null
-  canManage: boolean
-  canReport: boolean
-  pending: boolean
-  dialogs: ReturnType<typeof useDetailDialogs>
-  actions: ReturnType<typeof useMediaActions>
-  onReplace?: () => void
-}) {
-  const {
-    media,
-    activeAssignment,
-    canManage,
-    canReport,
-    pending,
-    dialogs,
-    actions,
-  } = input
-  const assignmentId = activeAssignment?.id
-  return {
-    media,
-    activeAssignment,
-    canManage,
-    canReport,
-    pending,
-    onEdit: () => dialogs.setShowForm(true),
-    onAssign: () => dialogs.setShowAssign(true),
-    onResponsiva: () => dialogs.setShowResponsiva(true),
-    onProgram: () =>
-      assignmentId && actions.programMutation.mutate(assignmentId),
-    onDeliver: () =>
-      assignmentId && actions.deliverMutation.mutate(assignmentId),
-    onReturn: () => assignmentId && actions.returnMutation.mutate(assignmentId),
-    onReplace: input.onReplace,
-    onReportFailure: () => dialogs.setShowFailure(true),
-  }
 }
 
 type ViewProps = {
@@ -229,8 +195,9 @@ function MediaDetailView(props: ViewProps) {
     assignments.find((item) => item.endedAt === null) ?? null
   const actions = useMediaActions()
   const dialogs = useDetailDialogs()
+  const confirm = useConfirmAction()
   const replace = useMediaReplaceAction(activeAssignment, canReplace)
-  const actionProps = detailActionProps({
+  const actionProps = mediaDetailActionProps({
     media,
     activeAssignment,
     canManage,
@@ -238,6 +205,7 @@ function MediaDetailView(props: ViewProps) {
     pending: isMediaPending(actions),
     dialogs,
     actions,
+    confirm,
     onReplace: replace.onReplace,
   })
   const overlays = (
@@ -247,6 +215,7 @@ function MediaDetailView(props: ViewProps) {
         types={types}
         activeAssignment={activeAssignment}
         dialogs={dialogs}
+        confirmDialog={confirm.dialog}
       />
       {replace.showReplace && activeAssignment ? (
         <ReplaceMediaDialog

@@ -79,6 +79,13 @@ export const replaceMediaSchema = z.object({
   oldMediaAction: z.enum(['return', 'retire']),
 })
 
+export const mediaAssignmentRequestSchema = z
+  .object({
+    mediaTypeId: z.string().uuid(),
+    description: z.string().trim().max(2000).nullable().optional(),
+  })
+  .strict()
+
 export type MediaTypeCreateInput = z.infer<typeof mediaTypeCreateSchema>
 export type MediaTypeUpdateInput = z.infer<typeof mediaTypeUpdateSchema>
 export type MediaCreateInput = z.infer<typeof mediaCreateSchema>

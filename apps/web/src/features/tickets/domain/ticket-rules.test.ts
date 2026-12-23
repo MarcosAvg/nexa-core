@@ -15,12 +15,14 @@ describe('reglas de tiquets', () => {
     expect(targetKindForType('block')).toBe('person')
     expect(targetKindForType('failure_report')).toBe('media')
     expect(targetKindForType('replacement')).toBe('person')
+    expect(targetKindForType('assignment')).toBe('person')
   })
 
   it('etiqueta resultados estructurados', () => {
     expect(ticketOutcomeLabel('created')).toBe('Persona creada')
     expect(ticketOutcomeLabel('no_change')).toBe('Sin cambio')
     expect(ticketOutcomeLabel('replaced')).toBe('Medio repuesto')
+    expect(ticketOutcomeLabel('assigned')).toBe('Medio asignado')
     expect(ticketOutcomeLabel(null)).toBe('')
   })
 
@@ -39,4 +41,5 @@ it('asigna la capacidad de módulo según el tipo de tiquet', () => {
   expect(ticketRequiredCapability('block')).toBe('personnel.manage')
   expect(ticketRequiredCapability('failure_report')).toBe('media.manage')
   expect(ticketRequiredCapability('replacement')).toBe('media.manage')
+  expect(ticketRequiredCapability('assignment')).toBe('media.manage')
 })

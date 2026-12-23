@@ -116,14 +116,15 @@ export async function recordMediaChange(
     auditEntityType: string
     auditEntityId: string
     auditAction: string
+    ticketId?: string | null
   },
 ): Promise<void> {
   const action = await tx.execute(sql`
     insert into public.inventory_actions (
-      action_type, actor_id, target_media_id, payload
+      action_type, actor_id, target_media_id, ticket_id, payload
     ) values (
       ${input.actionType}, ${input.actor.id}, ${input.media.id},
-      ${JSON.stringify(input.payload)}::jsonb
+      ${input.ticketId ?? null}, ${JSON.stringify(input.payload)}::jsonb
     ) returning id
   `)
   const actionId = (action.rows[0] as { id: string }).id
@@ -133,6 +134,7 @@ export async function recordMediaChange(
     entityId: input.auditEntityId,
     action: input.auditAction,
     data: input.payload,
+    ticketId: input.ticketId ?? null,
     inventoryActionId: actionId,
   })
   await notifyScopeManagers(tx, {
@@ -158,44 +160,60 @@ export async function requireMediaForActor(
   return { scope, media }
 }
 
+type AssignMediaInput = {
+  mediaId: string
+  personId: string
+  ticketId?: string | null
+}
+
+export async function assignMediaInTransaction(
+  tx: Executor,
+  actor: Actor,
+  input: AssignMediaInput,
+): Promise<AssignmentDto> {
+  const { mediaId, personId } = input
+  const { scope, media } = await requireMediaForActor(tx, actor, mediaId)
+  const person = await loadPersonForScope(tx, personId)
+  if (!personnelInScope(scope, personTarget(person))) {
+    throw new AppError(404, 'not_found', 'Persona no encontrada')
+  }
+  if (media.status !== 'available') {
+    throw new AppError(409, 'invalid_state', 'El medio no está disponible')
+  }
+  if (person.administrative_status !== 'active') {
+    throw new AppError(409, 'invalid_state', 'La persona no está activa')
+  }
+  const created = await tx.execute(sql`
+    insert into public.media_assignments (media_id, person_id)
+    values (${mediaId}, ${personId}) returning id
+  `)
+  const assignmentId = (created.rows[0] as { id: string }).id
+  await tx.execute(sql`
+    update public.access_media set status = 'assigned' where id = ${mediaId}
+  `)
+  await recordMediaChange(tx, {
+    actor,
+    media,
+    person,
+    actionType: 'assignment',
+    payload: { assignmentId, personId },
+    auditEntityType: 'access_media',
+    auditEntityId: mediaId,
+    auditAction: 'assigned',
+    ticketId: input.ticketId ?? null,
+  })
+  return toAssignmentDto(await loadAssignment(tx, assignmentId))
+}
+
 export async function assignMedia(
   db: Database,
   actor: Actor,
   mediaId: string,
   personId: string,
 ): Promise<AssignmentDto> {
-  return db.transaction(async (tx) => {
-    const { scope, media } = await requireMediaForActor(tx, actor, mediaId)
-    const person = await loadPersonForScope(tx, personId)
-    if (!personnelInScope(scope, personTarget(person))) {
-      throw new AppError(404, 'not_found', 'Persona no encontrada')
-    }
-    if (media.status !== 'available') {
-      throw new AppError(409, 'invalid_state', 'El medio no está disponible')
-    }
-    if (person.administrative_status !== 'active') {
-      throw new AppError(409, 'invalid_state', 'La persona no está activa')
-    }
-    const created = await tx.execute(sql`
-      insert into public.media_assignments (media_id, person_id)
-      values (${mediaId}, ${personId}) returning id
-    `)
-    const assignmentId = (created.rows[0] as { id: string }).id
-    await tx.execute(sql`
-      update public.access_media set status = 'assigned' where id = ${mediaId}
-    `)
-    await recordMediaChange(tx, {
-      actor,
-      media,
-      person,
-      actionType: 'assignment',
-      payload: { assignmentId, personId },
-      auditEntityType: 'access_media',
-      auditEntityId: mediaId,
-      auditAction: 'assigned',
-    })
-    return toAssignmentDto(await loadAssignment(tx, assignmentId))
-  })
+  return db.transaction((tx) =>
+    assignMediaInTransaction(tx, actor, { mediaId, personId }),
+  )
 }
 
 export async function retireMedia(

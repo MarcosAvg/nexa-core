@@ -16,6 +16,7 @@ const ACTION_LABELS: Record<string, string> = {
   termination: 'Dio de baja a la persona',
   access_updated: 'Actualizó accesos',
   replacement: 'Repuso un medio',
+  assigned: 'Asignó un medio',
   repair: 'Registró reparación',
   no_change: 'Registró sin cambio',
 }

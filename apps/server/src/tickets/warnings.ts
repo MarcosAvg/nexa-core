@@ -185,6 +185,12 @@ async function personWarnings(
   if (ticket.type === 'modification') {
     warnings.push(...(await modificationWarnings(db, ticket, person)))
   }
+  if (
+    ticket.type === 'assignment' &&
+    person.administrative_status !== 'active'
+  ) {
+    warnings.push('La persona no está activa.')
+  }
   return warnings
 }
 

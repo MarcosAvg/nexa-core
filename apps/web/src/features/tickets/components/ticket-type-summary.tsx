@@ -1,0 +1,281 @@
+import { useQuery } from '@tanstack/react-query'
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { useAuth } from '@/features/auth'
+import { fetchPersonAccessOptions } from '@/features/personnel'
+import { ticketsKeys } from '@/lib/query-keys'
+import { fetchTicketResolveContext } from '../api/tickets-api'
+import {
+  requestDataEntries,
+  resolutionDataEntries,
+  type TicketDataLabels,
+} from '../domain/ticket-data'
+import { ticketRequiredCapability } from '../domain/ticket-rules'
+import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
+import type { TicketDetail } from '../schemas'
+import { TicketAccessSummary } from './ticket-access-summary'
+import { TicketChangesSummary } from './ticket-changes-summary'
+import { TicketCreationDuplicateReview } from './ticket-creation-duplicates'
+import { TicketDataBlock } from './ticket-data-block'
+import { TicketPersonImpact } from './ticket-person-impact'
+
+const SUMMARY_COPY: Record<string, { title: string; description: string }> = {
+  creation: {
+    title: 'Alta solicitada',
+    description: 'Datos capturados en la solicitud de alta.',
+  },
+  modification: {
+    title: 'Modificación solicitada',
+    description: 'Diferencias entre los datos actuales y lo solicitado.',
+  },
+  termination: {
+    title: 'Baja solicitada',
+    description: 'Efecto de la baja sobre la persona y sus medios.',
+  },
+  block: {
+    title: 'Bloqueo solicitado',
+    description: 'Efecto del bloqueo sobre la persona y sus medios.',
+  },
+  failure_report: {
+    title: 'Reporte de falla',
+    description: 'Detalle del medio y la falla reportada.',
+  },
+  replacement: {
+    title: 'Reposición solicitada',
+    description: 'Medio a reponer y destino solicitado.',
+  },
+  assignment: {
+    title: 'Asignación de medio solicitada',
+    description: 'Tipo de medio solicitado y medios actuales de la persona.',
+  },
+}
+
+function useSummaryQueries(ticket: TicketDetail) {
+  const { can } = useAuth()
+  const canOptions = can('tickets.create') || can('tickets.attend')
+  const options = useTicketPersonnelOptions(canOptions)
+  const canAttend =
+    can('tickets.attend') && can(ticketRequiredCapability(ticket.type))
+  const isPersonTarget = [
+    'modification',
+    'block',
+    'termination',
+    'replacement',
+    'assignment',
+  ].includes(ticket.type)
+  const person = useQuery({
+    queryKey: ticketsKeys.resolveContext(ticket.id),
+    queryFn: () => fetchTicketResolveContext(ticket.id),
+    enabled: canAttend && isPersonTarget,
+  })
+  const isAccess =
+    ticket.type === 'modification' && 'access' in ticket.requestData
+  const canAccessOptions = can('personnel.view') || canOptions
+  const accessOptions = useQuery({
+    queryKey: ['personnel', 'access-options'],
+    queryFn: fetchPersonAccessOptions,
+    enabled: isAccess && canAccessOptions,
+  })
+  const labels: TicketDataLabels = {
+    units: options.units,
+    nodes: options.nodes,
+    schedules: options.schedules,
+    accounts: options.accounts,
+    media: options.media,
+    mediaTypes: options.mediaTypes,
+    access: accessOptions.data,
+  }
+  return {
+    isAccess,
+    accessOptions,
+    labels,
+    person: person.data ?? null,
+    personLoading: person.isLoading,
+  }
+}
+
+type SummaryQueries = ReturnType<typeof useSummaryQueries>
+
+function ModificationSummary({
+  ticket,
+  queries,
+}: {
+  ticket: TicketDetail
+  queries: SummaryQueries
+}) {
+  if (queries.isAccess) {
+    return (
+      <TicketAccessSummary
+        ticket={ticket}
+        person={queries.person}
+        options={queries.accessOptions.data}
+        labels={queries.labels}
+        loading={queries.personLoading || queries.accessOptions.isLoading}
+      />
+    )
+  }
+  return (
+    <TicketChangesSummary
+      ticket={ticket}
+      person={queries.person}
+      labels={queries.labels}
+      loading={queries.personLoading}
+    />
+  )
+}
+
+const ACTIVE_STATUSES = ['open', 'in_progress', 'paused']
+
+function requestText(
+  requestData: Record<string, unknown>,
+  key: string,
+): string {
+  return typeof requestData[key] === 'string' ? requestData[key] : ''
+}
+
+function CreationSummary({
+  ticket,
+  queries,
+}: {
+  ticket: TicketDetail
+  queries: SummaryQueries
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <TicketDataBlock
+        title="Datos solicitados"
+        entries={requestDataEntries(
+          ticket.type,
+          ticket.requestData,
+          queries.labels,
+        )}
+      />
+      {ACTIVE_STATUSES.includes(ticket.status) ? (
+        <TicketCreationDuplicateReview
+          firstName={requestText(ticket.requestData, 'firstName')}
+          lastName={requestText(ticket.requestData, 'lastName')}
+          units={queries.labels.units ?? []}
+          nodes={queries.labels.nodes ?? []}
+          label="Revisión de duplicados"
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function SummaryBody({
+  ticket,
+  queries,
+}: {
+  ticket: TicketDetail
+  queries: SummaryQueries
+}) {
+  switch (ticket.type) {
+    case 'creation':
+      return <CreationSummary ticket={ticket} queries={queries} />
+    case 'modification':
+      return <ModificationSummary ticket={ticket} queries={queries} />
+    case 'block':
+    case 'termination':
+    case 'assignment':
+      return (
+        <div className="flex flex-col gap-3">
+          {ticket.type === 'assignment' ? (
+            <TicketDataBlock
+              title="Medio solicitado"
+              entries={requestDataEntries(
+                ticket.type,
+                ticket.requestData,
+                queries.labels,
+              )}
+            />
+          ) : null}
+          <TicketPersonImpact ticket={ticket} person={queries.person} />
+        </div>
+      )
+    case 'replacement':
+      return (
+        <div className="flex flex-col gap-3">
+          <TicketDataBlock
+            title="Reposición solicitada"
+            entries={requestDataEntries(
+              ticket.type,
+              ticket.requestData,
+              queries.labels,
+            )}
+          />
+          <TicketPersonImpact ticket={ticket} person={queries.person} />
+        </div>
+      )
+    case 'failure_report':
+      return ticket.description ? null : (
+        <p className="text-sm text-muted-foreground">
+          Este reporte no incluye descripción adicional.
+        </p>
+      )
+    default:
+      return null
+  }
+}
+
+function DescriptionField({ ticket }: { ticket: TicketDetail }) {
+  if (!ticket.description) return null
+  const label =
+    ticket.type === 'failure_report'
+      ? 'Descripción del reporte'
+      : 'Descripción de la solicitud'
+  return (
+    <p className="whitespace-pre-wrap text-sm">
+      <span className="text-muted-foreground">{label}:</span>{' '}
+      {ticket.description}
+    </p>
+  )
+}
+
+export function TicketTypeSummary({ ticket }: { ticket: TicketDetail }) {
+  const queries = useSummaryQueries(ticket)
+  const copy = SUMMARY_COPY[ticket.type] ?? {
+    title: 'Resumen del tiquet',
+    description: 'Datos de la solicitud.',
+  }
+  const resolutionEntries = resolutionDataEntries(
+    ticket.resolutionData,
+    queries.labels,
+  )
+  return (
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>{copy.title}</CardTitle>
+          <CardDescription>{copy.description}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4 text-sm">
+          <DescriptionField ticket={ticket} />
+          <SummaryBody ticket={ticket} queries={queries} />
+        </CardContent>
+      </Card>
+      {resolutionEntries.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Resolución registrada</CardTitle>
+            <CardDescription>
+              Resultado y datos guardados al cerrar el tiquet.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <TicketDataBlock
+              title="Datos de resolución"
+              entries={resolutionEntries}
+            />
+          </CardContent>
+        </Card>
+      ) : null}
+    </>
+  )
+}

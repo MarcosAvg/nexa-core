@@ -26,6 +26,7 @@ import {
 } from '../personnel/status-actions.js'
 import { parseAccessModification, type ResolveTicketInput } from './schemas.js'
 import type { TicketRow, TicketTarget } from './repository.js'
+import { resolveAssignmentTicket } from './assignment-resolution.js'
 
 type ResolutionContext = {
   tx: Executor
@@ -298,6 +299,9 @@ export async function applyTicketResolution(
       context.ticket,
       context.input,
     )
+  }
+  if (context.ticket.type === 'assignment') {
+    return resolveAssignmentTicket(context)
   }
   if (['modification', 'block', 'termination'].includes(context.ticket.type)) {
     return resolvePersonTicket(context)

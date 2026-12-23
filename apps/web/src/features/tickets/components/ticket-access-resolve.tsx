@@ -12,61 +12,14 @@ import {
   type Personnel,
 } from '@/features/personnel'
 import { resolveTicket } from '../api/tickets-api'
-import { accessDiff } from '../domain/access-diff'
 import type { TicketDetail } from '../schemas'
+import { TicketAccessSummary } from './ticket-access-summary'
 
 export function ticketAccessRequest(
   ticket: TicketDetail,
 ): PersonAccessPayload | null {
   const parsed = personAccessPayloadSchema.safeParse(ticket.requestData.access)
   return parsed.success ? parsed.data : null
-}
-
-function DiffList({ label, items }: { label: string; items: string[] }) {
-  if (items.length === 0) return null
-  return (
-    <p>
-      <span className="font-medium">{label}:</span> {items.join(', ')}
-    </p>
-  )
-}
-
-function AccessRequestSummary({
-  person,
-  requested,
-  options,
-}: {
-  person: Personnel
-  requested: PersonAccessPayload
-  options: Parameters<typeof accessDiff>[2]
-}) {
-  const diff = accessDiff(person, requested, options)
-  const total =
-    diff.addedFloors.length +
-    diff.removedFloors.length +
-    diff.addedSpecials.length +
-    diff.removedSpecials.length
-  return (
-    <div className="rounded-lg border bg-muted/40 p-3 text-xs">
-      {total === 0 ? (
-        <p className="text-muted-foreground">
-          La solicitud coincide con los accesos actuales.
-        </p>
-      ) : (
-        <div className="flex flex-col gap-1">
-          <p className="font-medium">Cambios solicitados</p>
-          <DiffList
-            label="Agregar"
-            items={[...diff.addedFloors, ...diff.addedSpecials]}
-          />
-          <DiffList
-            label="Quitar"
-            items={[...diff.removedFloors, ...diff.removedSpecials]}
-          />
-        </div>
-      )}
-    </div>
-  )
 }
 
 function useAccessResolution(ticket: TicketDetail, onClose: () => void) {
@@ -114,10 +67,12 @@ export function TicketAccessResolve({
   return (
     <>
       {requested ? (
-        <AccessRequestSummary
+        <TicketAccessSummary
+          ticket={ticket}
           person={person}
-          requested={requested}
           options={query.data}
+          labels={{ access: query.data }}
+          loading={false}
         />
       ) : null}
       <PersonAccessForm

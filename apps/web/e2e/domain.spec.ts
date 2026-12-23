@@ -136,6 +136,7 @@ test('@smoke tiquets, notificaciones y auditoría', async ({ page }) => {
   await page.getByRole('button', { name: 'Resolver' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
+  await dialog.getByLabel('Resultado de la falla').selectOption('no_change')
   await dialog.getByRole('button', { name: 'Resolver' }).click()
   await expect(
     page.getByText('Resuelto', { exact: true }).first(),

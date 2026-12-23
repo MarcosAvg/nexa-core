@@ -149,7 +149,8 @@ distinto de activo.
 
 - "Solicitud" y "tiquet" son el mismo concepto; en interfaz se usa **tiquet**.
 - Cada tiquet es **individual**: se refiere a una persona o a un medio, no a varios.
-- Tipos (motivo inmutable): alta, modificación, baja, bloqueo, reporte de falla y reposición.
+- Tipos (motivo inmutable): alta, modificación, baja, bloqueo, asignación de medio,
+  reporte de falla y reposición.
 - El **motivo** (lo que se pide) y el **resultado** (lo que se hace) están separados. Al
   atender el tiquet se ejecutan acciones de inventario; un reporte de falla puede resolverse
   como reparado, sin cambio o con una reposición dentro del mismo tiquet, sin crear otro.
@@ -157,11 +158,13 @@ distinto de activo.
   crea un tiquet nuevo.
 - Un cambio de inventario puede hacerse **directo** o **vía tiquet** según las capacidades del
   rol del usuario. El tiquet se crea desde la acción original (alta, modificación, bloqueo o
-  baja de persona; reporte de falla o reposición de medio): el servidor ejecuta directo si la
-  cuenta tiene la capacidad de gestión y, si solo tiene `tickets.create`, registra el tiquet
-  con los mismos datos validados. No hay creación manual genérica de tiquets. Un administrador
-  tiene control absoluto del inventario; si cambia inventario que gestiona otro usuario, se
-  notifica al gestor.
+  baja de persona; asignación de medio a persona; reporte de falla o reposición de medio): el
+  servidor ejecuta directo si la cuenta tiene la capacidad de gestión y, si solo tiene
+  `tickets.create`, registra el tiquet con los mismos datos validados. La asignación directa
+  de un medio concreto sigue disponible para `media.manage`; el reporte de falla y la
+  solicitud de asignación siempre crean tiquet. No hay creación manual genérica de tiquets. Un
+  administrador tiene control absoluto del inventario; si cambia inventario que gestiona otro
+  usuario, se notifica al gestor.
 - Quien atiende el tiquet necesita `tickets.attend`, la capacidad de gestión del módulo
   (`personnel.manage` para personas; `media.manage` para medios) y alcance sobre el recurso,
   incluidas las altas contra los datos solicitados; no hay cadena de aprobación de varios
@@ -172,9 +175,14 @@ distinto de activo.
 - La edición de **accesos autorizados** del perfil de una persona también puede solicitarse
   con `tickets.create`: se registra como tiquet de modificación y quien lo atiende con
   `tickets.attend` + `personnel.manage` lo resuelve.
-- Asignar, programar, entregar, devolver, retirar medios, registrar responsivas, catálogos,
-  estructura, cuentas y roles quedan fuera del flujo de tiquets y requieren su capacidad
-  específica.
+- La **asignación de medio** a una persona activa puede solicitarse con `tickets.create`: se
+  registra como tiquet de asignación con el tipo de medio solicitado y sirve tanto para una
+  persona sin medios como para un medio adicional. Quien lo atiende con `tickets.attend` +
+  `media.manage` y alcance sobre la persona y el medio elige un medio disponible del tipo
+  solicitado o crea uno nuevo con folio y ejecuta la asignación.
+- Asignar directamente un medio concreto, programar, entregar, devolver, retirar medios,
+  registrar responsivas, catálogos, estructura, cuentas y roles quedan fuera del flujo de
+  tiquets y requieren su capacidad específica.
 - Estados y transiciones: **abierto** → en atención, rechazado o cancelado; **en atención** ↔
   pausado; en atención o pausado → resuelto, rechazado o cancelado. Resuelto, rechazado y
   cancelado son terminales; si hace falta más trabajo se crea un tiquet nuevo (no hay
@@ -182,10 +190,11 @@ distinto de activo.
   nota de resolución; en un alta, quien resuelve puede corregir los datos solicitados antes de
   crear la persona. El resultado es un valor cerrado según el tipo: alta `created`
   (“Persona creada”), modificación `updated` (“Información actualizada”), bloqueo `blocked`
-  (“Persona bloqueada”), baja `terminated` (“Persona dada de baja”), reposición `replaced`
-  (“Medio repuesto”) y reporte de falla `repaired` (“Falla reparada”), `no_change` (“Sin
-  cambio”) o `replaced` (“Medio repuesto”). En los tipos distintos de falla el servidor deriva
-  el resultado de la acción; en falla se elige y debe ser coherente con el medio de reemplazo.
+  (“Persona bloqueada”), baja `terminated` (“Persona dada de baja”), asignación `assigned`
+  (“Medio asignado”), reposición `replaced` (“Medio repuesto”) y reporte de falla `repaired`
+  (“Falla reparada”), `no_change` (“Sin cambio”) o `replaced` (“Medio repuesto”). En los tipos
+  distintos de falla el servidor deriva el resultado de la acción; en falla se elige y debe ser
+  coherente con el medio de reemplazo.
   La nota de resolución es opcional y de texto libre. Rechazar y cancelar cierran sin cambiar
   el inventario. Pausar y rechazar guardan motivo.
 - Al crear una acción que genera tiquet, si ya existe otro tiquet abierto del mismo tipo y
@@ -211,7 +220,7 @@ tiquet. No hay correo.
 | Tiquet nuevo                                                 | Cuentas con capacidad de atender ese tipo y alcance       |
 | Tiquet en atención, pausado, reanudado, resuelto o rechazado | Solicitante                                               |
 | Tiquet cancelado por el solicitante                          | Quien lo tenga en atención                                |
-| Comentario o respuesta nuevo en tiquet                        | La contraparte (solicitante o quien atiende)              |
+| Comentario o respuesta nuevo en tiquet                       | La contraparte (solicitante o quien atiende)              |
 | Cambio de rol o alcance de una cuenta                        | Cuenta afectada                                           |
 
 ## 9. Auditoría

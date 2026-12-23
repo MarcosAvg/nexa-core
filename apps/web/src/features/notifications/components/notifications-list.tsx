@@ -2,8 +2,7 @@ import { Link } from '@tanstack/react-router'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { mediaSearchSchema } from '@/features/media'
-import { personnelSearchSchema } from '@/features/personnel'
+import { useDetailPanel } from '@/lib/detail-panel'
 import {
   formatNotificationDate,
   notificationEventLabel,
@@ -13,9 +12,6 @@ import {
 import { useMarkNotificationOnOpen } from '../hooks/use-mark-notification-on-open'
 import type { NotificationItem } from '../schemas'
 
-const emptyMediaSearch = mediaSearchSchema.parse({})
-const emptyPersonnelSearch = personnelSearchSchema.parse({})
-
 function TargetLink({
   link,
   onOpen,
@@ -23,6 +19,7 @@ function TargetLink({
   link: NotificationLink
   onOpen?: () => void
 }) {
+  const { openPerson, openMedia } = useDetailPanel()
   if (link.kind === 'ticket') {
     return (
       <Button asChild variant="outline" size="sm">
@@ -34,26 +31,30 @@ function TargetLink({
   }
   if (link.kind === 'media') {
     return (
-      <Button asChild variant="outline" size="sm">
-        <Link
-          to="/medios"
-          search={{ ...emptyMediaSearch, detailId: link.id }}
-          onClick={onOpen}
-        >
-          Ver medio
-        </Link>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          openMedia(link.id)
+          onOpen?.()
+        }}
+      >
+        Ver medio
       </Button>
     )
   }
   return (
-    <Button asChild variant="outline" size="sm">
-      <Link
-        to="/personal"
-        search={{ ...emptyPersonnelSearch, detailId: link.id }}
-        onClick={onOpen}
-      >
-        Ver persona
-      </Link>
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={() => {
+        openPerson(link.id)
+        onOpen?.()
+      }}
+    >
+      Ver persona
     </Button>
   )
 }

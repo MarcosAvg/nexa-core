@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router'
 import {
   CheckCircle2,
   ExternalLink,
@@ -12,9 +11,7 @@ import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import type { SignedDocument } from '@/features/documents'
 import type { PersonMedia } from '@/features/personnel'
-import { mediaSearchSchema } from '../schemas'
-
-const emptyMediaSearch = mediaSearchSchema.parse({})
+import { useDetailPanel } from '@/lib/detail-panel'
 
 type SecondaryActionsProps = {
   item: PersonMedia
@@ -125,19 +122,19 @@ function SecondaryActions({
   onReplace,
   onReturn,
 }: SecondaryActionsProps) {
+  const { openMedia } = useDetailPanel()
   return (
     <>
       <Button
-        asChild
+        type="button"
         variant="ghost"
         size="icon"
         aria-label="Ver medio"
         title="Ver medio"
         className="size-11 border-transparent text-muted-foreground shadow-none hover:bg-muted hover:text-foreground"
+        onClick={() => openMedia(item.id)}
       >
-        <Link to="/medios" search={{ ...emptyMediaSearch, detailId: item.id }}>
-          <ExternalLink aria-hidden="true" />
-        </Link>
+        <ExternalLink aria-hidden="true" />
       </Button>
       {onReplace ? (
         <IconButton

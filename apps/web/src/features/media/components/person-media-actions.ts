@@ -12,6 +12,7 @@ import {
 export function usePersonMediaActions() {
   const queryClient = useQueryClient()
   const [showAssign, setShowAssign] = useState(false)
+  const [showRequest, setShowRequest] = useState(false)
   const [responsivaId, setResponsivaId] = useState<string | null>(null)
   const [viewDocument, setViewDocument] = useState<SignedDocument | null>(null)
   const [returnId, setReturnId] = useState<string | null>(null)
@@ -44,6 +45,8 @@ export function usePersonMediaActions() {
   return {
     showAssign,
     setShowAssign,
+    showRequest,
+    setShowRequest,
     responsivaId,
     setResponsivaId,
     viewDocument,

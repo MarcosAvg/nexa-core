@@ -152,6 +152,18 @@ describe('reposición de tiquets', () => {
   })
 })
 
+const ticketMediaTypes = [
+  {
+    id: 'type-1',
+    name: 'Tarjeta RFID',
+    color: 'blue',
+    isActive: true,
+    requiresProgramming: false,
+    requiresResponsiva: true,
+    requiresIdentifier: false,
+  },
+]
+
 describe('opciones de tiquets', () => {
   it('lee opciones con estructuras y catálogos acotados', () => {
     const parsed = ticketOptionsSchema.parse({
@@ -195,10 +207,12 @@ describe('opciones de tiquets', () => {
       schedules: [
         { id: 'schedule-1', name: 'Lunes a viernes', days: [1, 2, 3, 4, 5] },
       ],
+      mediaTypes: ticketMediaTypes,
     })
     expect(parsed.people).toHaveLength(1)
     expect(parsed.locationNodes[0]?.name).toBe('Edificio Central')
     expect(parsed.organizationalUnits[0]?.name).toBe('Dirección')
     expect(parsed.schedules[0]?.name).toBe('Lunes a viernes')
+    expect(parsed.mediaTypes[0]?.name).toBe('Tarjeta RFID')
   })
 })

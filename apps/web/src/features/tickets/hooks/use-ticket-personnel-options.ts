@@ -5,22 +5,35 @@ import { useAuth } from '@/features/auth'
 import { ticketsKeys } from '@/lib/query-keys'
 import { fetchTicketOptions } from '../api/tickets-api'
 
-export function useTicketPersonnelOptions() {
+const EMPTY_OPTIONS = {
+  organizationalUnits: [],
+  locationNodes: [],
+  schedules: [],
+  media: [],
+  mediaTypes: [],
+}
+
+export function useTicketPersonnelOptions(enabled = true) {
   const canUsers = useAuth().can('users.view')
   const options = useQuery({
     queryKey: ticketsKeys.options,
     queryFn: fetchTicketOptions,
+    enabled,
   })
   const accounts = useQuery({
     queryKey: ['authorization', 'user-options'],
     queryFn: fetchUserOptions,
-    enabled: canUsers,
+    enabled: enabled && canUsers,
   })
+  const data = options.data ?? EMPTY_OPTIONS
   return {
-    units: options.data?.organizationalUnits ?? [],
-    nodes: options.data?.locationNodes ?? [],
+    units: data.organizationalUnits,
+    nodes: data.locationNodes,
     accounts: accounts.data ?? [],
-    schedules: options.data?.schedules ?? [],
+    schedules: data.schedules,
+    media: data.media,
+    mediaTypes: data.mediaTypes,
+    isLoading: options.isLoading || accounts.isLoading,
     error: options.error ?? accounts.error,
   }
 }

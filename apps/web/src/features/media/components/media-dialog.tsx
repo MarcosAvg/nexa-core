@@ -109,45 +109,52 @@ export function MediaDialog(
   const dialog = useMediaDialogController(props)
   const { mode, mediaTypeId, types, data, mutation } = dialog
   return (
-    <Modal
-      open
-      onClose={dialog.onClose}
-      title={dialog.title}
-      description={dialog.description}
-      className="max-w-xl"
-      fullScreenOnMobile
-    >
-      <form noValidate className="flex flex-col gap-3" onSubmit={dialog.submit}>
-        {data.typesError ? <ErrorAlert error={data.typesError} /> : null}
-        {types.length > 0 ? (
-          <MediaTypeCards
-            types={types}
-            value={mediaTypeId}
-            allowDeselect={mode === 'assign'}
-            onChange={dialog.changeType}
+    <>
+      <Modal
+        open
+        onClose={dialog.onClose}
+        title={dialog.title}
+        description={dialog.description}
+        className="max-w-xl"
+        fullScreenOnMobile
+      >
+        <form
+          noValidate
+          className="flex flex-col gap-3"
+          onSubmit={dialog.submit}
+        >
+          {data.typesError ? <ErrorAlert error={data.typesError} /> : null}
+          {types.length > 0 ? (
+            <MediaTypeCards
+              types={types}
+              value={mediaTypeId}
+              allowDeselect={mode === 'assign'}
+              onChange={dialog.changeType}
+            />
+          ) : null}
+          {mode === 'assign' && !mediaTypeId ? (
+            <p className="text-xs text-muted-foreground">
+              Selecciona un tipo de medio para buscar o ver los disponibles.
+            </p>
+          ) : (
+            <FolioSection dialog={dialog} />
+          )}
+          {mode === 'assign' &&
+          mediaTypeId &&
+          !dialog.selection &&
+          !dialog.confirmCreate ? (
+            <AssignResultsSection dialog={dialog} />
+          ) : null}
+          <FormActions
+            error={mutation.error}
+            isPending={mutation.isPending}
+            disabled={dialog.disabled}
+            submitLabel={dialog.submitLabel}
+            onCancel={dialog.onClose}
           />
-        ) : null}
-        {mode === 'assign' && !mediaTypeId ? (
-          <p className="text-xs text-muted-foreground">
-            Selecciona un tipo de medio para buscar o ver los disponibles.
-          </p>
-        ) : (
-          <FolioSection dialog={dialog} />
-        )}
-        {mode === 'assign' &&
-        mediaTypeId &&
-        !dialog.selection &&
-        !dialog.confirmCreate ? (
-          <AssignResultsSection dialog={dialog} />
-        ) : null}
-        <FormActions
-          error={mutation.error}
-          isPending={mutation.isPending}
-          disabled={dialog.disabled}
-          submitLabel={dialog.submitLabel}
-          onCancel={dialog.onClose}
-        />
-      </form>
-    </Modal>
+        </form>
+      </Modal>
+      {dialog.confirmDialog}
+    </>
   )
 }

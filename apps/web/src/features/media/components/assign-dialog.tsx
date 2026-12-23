@@ -7,6 +7,7 @@ import { ErrorAlert } from '@/components/shared/error-alert'
 import { ButtonGrid } from '@/components/shared/button-grid'
 import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
+import { useConfirmAction } from '@/components/shared/use-confirm-action'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -262,6 +263,7 @@ export function AssignDialog({
 }) {
   const queryClient = useQueryClient()
   const [selected, setSelected] = useState<PersonOption | null>(null)
+  const confirm = useConfirmAction()
   const mutation = useMutation({
     mutationFn: () => assignMedia(mediaId, selected?.id ?? ''),
     onSuccess: async () => {
@@ -271,18 +273,35 @@ export function AssignDialog({
       onClose()
     },
   })
+  const assign = () => {
+    if (!selected) return
+    confirm.ask({
+      title: 'Asignar medio',
+      message: `Se asignará el medio a ${selected.name}.`,
+      confirmLabel: 'Asignar',
+      tone: 'default',
+      onConfirm: () => mutation.mutate(),
+    })
+  }
   return (
-    <Modal open={open} onClose={onClose} title="Asignar medio">
-      <div className="flex flex-col gap-4">
-        <PersonPicker enabled={open} value={selected} onChange={setSelected} />
-        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
-        <AssignFooter
-          disabled={!selected}
-          pending={mutation.isPending}
-          onCancel={onClose}
-          onConfirm={() => mutation.mutate()}
-        />
-      </div>
-    </Modal>
+    <>
+      <Modal open={open} onClose={onClose} title="Asignar medio">
+        <div className="flex flex-col gap-4">
+          <PersonPicker
+            enabled={open}
+            value={selected}
+            onChange={setSelected}
+          />
+          {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
+          <AssignFooter
+            disabled={!selected}
+            pending={mutation.isPending}
+            onCancel={onClose}
+            onConfirm={assign}
+          />
+        </div>
+      </Modal>
+      {confirm.dialog}
+    </>
   )
 }

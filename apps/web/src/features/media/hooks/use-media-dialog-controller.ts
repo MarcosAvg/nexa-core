@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 
+import { useConfirmAction } from '@/components/shared/use-confirm-action'
 import type { Personnel } from '@/features/personnel'
 import type { AvailableMediaOption } from '../api/media-api'
 import { assignActionLabel } from '../domain/assign-selection'
@@ -182,14 +183,23 @@ function runSubmit(input: {
   mutation: ReturnType<typeof useMediaDialogMutation>
   selection: AvailableMediaOption | null
   values: MediaDialogValues
+  confirm: ReturnType<typeof useConfirmAction>
 }) {
-  const { props, state, data, mutation, selection, values } = input
+  const { props, state, data, mutation, selection, values, confirm } = input
   if (props.mode === 'assign') {
+    const personName = `${props.person.firstName} ${props.person.lastName}`
     if (selection) {
-      mutation.mutate({
-        kind: 'assign',
-        mediaId: selection.id,
-        personId: props.person.id,
+      confirm.ask({
+        title: 'Asignar medio',
+        message: `Se asignará ${selection.label} a ${personName}.`,
+        confirmLabel: 'Asignar',
+        tone: 'default',
+        onConfirm: () =>
+          mutation.mutate({
+            kind: 'assign',
+            mediaId: selection.id,
+            personId: props.person.id,
+          }),
       })
       return
     }
@@ -198,11 +208,18 @@ function runSubmit(input: {
       state.setConfirmCreate(true)
       return
     }
-    mutation.mutate({
-      kind: 'create-and-assign',
-      mediaTypeId: state.mediaTypeId,
-      identifier: data.trimmed,
-      personId: props.person.id,
+    confirm.ask({
+      title: 'Crear y asignar medio',
+      message: `Se creará el folio ${data.trimmed || 'sin folio'} y se asignará a ${personName}.`,
+      confirmLabel: 'Crear y asignar',
+      tone: 'default',
+      onConfirm: () =>
+        mutation.mutate({
+          kind: 'create-and-assign',
+          mediaTypeId: state.mediaTypeId,
+          identifier: data.trimmed,
+          personId: props.person.id,
+        }),
     })
     return
   }
@@ -219,6 +236,7 @@ export function useMediaDialogController(props: MediaDialogProps) {
     item: state.item,
   })
   const mutation = useMediaDialogMutation(props.onClose)
+  const confirm = useConfirmAction()
   const types = dialogTypes(
     props.mode,
     data.types,
@@ -229,9 +247,10 @@ export function useMediaDialogController(props: MediaDialogProps) {
   const selection =
     props.mode === 'assign' ? (state.selected ?? data.exactOption) : null
   const submit = state.form.handleSubmit((values) =>
-    runSubmit({ props, state, data, mutation, selection, values }),
+    runSubmit({ props, state, data, mutation, selection, values, confirm }),
   )
   return {
+    confirmDialog: confirm.dialog,
     mode: props.mode,
     person: props.mode === 'assign' ? props.person : null,
     item: state.item,

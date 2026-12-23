@@ -7,6 +7,7 @@ import { isDetailRoute } from '../navigation'
 import { AppSidebar } from './app-sidebar'
 import { AppTabbar } from './app-tabbar'
 import { AppTopbar } from './app-topbar'
+import { DetailPanelHost } from './detail-panel-host'
 import { GlobalSearch } from './global-search'
 
 function SkipLink() {
@@ -54,41 +55,43 @@ export function AppShell({ children }: { children: ReactNode }) {
   const showTabbar = !isDetailRoute(pathname)
 
   return (
-    <div className="flex min-h-svh w-full bg-background text-foreground">
-      <SkipLink />
-      <aside
-        className={cn(
-          'sticky top-0 hidden h-svh shrink-0 py-3 pl-3 transition-[width] duration-200 motion-reduce:transition-none lg:flex',
-          collapsed ? 'w-16' : 'w-64',
-        )}
-      >
-        <AppSidebar
-          collapsed={collapsed}
-          onToggle={() => setCollapsed((value) => !value)}
-          unreadCount={unreadCount}
-          className="overflow-hidden rounded-2xl border border-sidebar-border bg-sidebar/50 shadow-xs"
-        />
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <AppTopbar
-          pathname={pathname}
-          unreadCount={unreadCount}
-          onOpenSearch={() => setSearchOpen(true)}
-        />
-        <main
-          id="main-content"
+    <DetailPanelHost>
+      <div className="flex min-h-svh w-full bg-background text-foreground">
+        <SkipLink />
+        <aside
           className={cn(
-            'mx-auto flex w-full max-w-[1800px] flex-1 flex-col gap-6 p-4 lg:p-6',
-            showTabbar && 'pb-[calc(5rem+var(--app-safe-bottom))] lg:pb-6',
+            'sticky top-0 hidden h-svh shrink-0 py-3 pl-3 transition-[width] duration-200 motion-reduce:transition-none lg:flex',
+            collapsed ? 'w-16' : 'w-64',
           )}
         >
-          {children}
-        </main>
-      </div>
+          <AppSidebar
+            collapsed={collapsed}
+            onToggle={() => setCollapsed((value) => !value)}
+            unreadCount={unreadCount}
+            className="overflow-hidden rounded-2xl border border-sidebar-border bg-sidebar/50 shadow-xs"
+          />
+        </aside>
 
-      {showTabbar ? <AppTabbar unreadCount={unreadCount} /> : null}
-      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
-    </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <AppTopbar
+            pathname={pathname}
+            unreadCount={unreadCount}
+            onOpenSearch={() => setSearchOpen(true)}
+          />
+          <main
+            id="main-content"
+            className={cn(
+              'mx-auto flex w-full max-w-[1800px] flex-1 flex-col gap-6 p-4 lg:p-6',
+              showTabbar && 'pb-[calc(5rem+var(--app-safe-bottom))] lg:pb-6',
+            )}
+          >
+            {children}
+          </main>
+        </div>
+
+        {showTabbar ? <AppTabbar unreadCount={unreadCount} /> : null}
+        <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
+      </div>
+    </DetailPanelHost>
   )
 }

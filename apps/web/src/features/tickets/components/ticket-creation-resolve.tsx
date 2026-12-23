@@ -10,18 +10,18 @@ import { FormSection } from '@/components/shared/form-section'
 import { ResolutionNoteField } from '@/components/shared/resolution-note-field'
 import {
   buildingOptions,
-  DuplicateWarning,
   floorsForBuilding,
   formValuesToPayload,
   PersonnelFields,
   personnelFormSchema,
   personnelInitialValues,
-  useDuplicatePeople,
   type PersonnelFormValues,
 } from '@/features/personnel'
 import { resolveTicket } from '../api/tickets-api'
 import type { TicketDetail } from '../schemas'
 import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
+import { TicketCreationAdjustments } from './ticket-creation-adjustments'
+import { TicketCreationDuplicateReview } from './ticket-creation-duplicates'
 
 function textValue(data: Record<string, unknown>, key: string, fallback = '') {
   return typeof data[key] === 'string' ? data[key] : fallback
@@ -77,6 +77,7 @@ function useCreationResolve(ticket: TicketDetail, onClose: () => void) {
     control,
     getValues,
     setValue,
+    reset,
     formState: { errors },
   } = useForm<PersonnelFormValues>({
     resolver: zodResolver(personnelFormSchema),
@@ -85,7 +86,6 @@ function useCreationResolve(ticket: TicketDetail, onClose: () => void) {
   const buildingId = useWatch({ control, name: 'buildingId' })
   const firstName = useWatch({ control, name: 'firstName' })
   const lastName = useWatch({ control, name: 'lastName' })
-  const { duplicates } = useDuplicatePeople(firstName, lastName)
   const buildings = useMemo(
     () => buildingOptions(options.nodes),
     [options.nodes],
@@ -105,10 +105,12 @@ function useCreationResolve(ticket: TicketDetail, onClose: () => void) {
     control,
     getValues,
     setValue,
+    reset,
     errors,
     buildings,
     floors,
-    duplicates,
+    firstName,
+    lastName,
     note,
     setNote,
     mutation,
@@ -127,13 +129,21 @@ export function TicketCreationResolve({
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={form.submit}>
       {form.options.error ? <ErrorAlert error={form.options.error} /> : null}
-      <FormSection title="Resolución" className="gap-3 p-3">
-        <ResolutionNoteField value={form.note} onChange={form.setNote} />
-      </FormSection>
-      <DuplicateWarning
-        duplicates={form.duplicates}
+      <TicketCreationDuplicateReview
+        firstName={form.firstName}
+        lastName={form.lastName}
         units={form.options.units}
         nodes={form.options.nodes}
+      />
+      <TicketCreationAdjustments
+        requestData={ticket.requestData}
+        control={form.control}
+        getValues={form.getValues}
+        units={form.options.units}
+        nodes={form.options.nodes}
+        accounts={form.options.accounts}
+        schedules={form.options.schedules}
+        onReset={() => form.reset(creationInitialValues(ticket.requestData))}
       />
       <PersonnelFields
         register={form.register}
@@ -147,6 +157,9 @@ export function TicketCreationResolve({
         accounts={form.options.accounts}
         schedules={form.options.schedules}
       />
+      <FormSection title="Resolución" className="gap-3 p-3">
+        <ResolutionNoteField value={form.note} onChange={form.setNote} />
+      </FormSection>
       <FormActions
         error={form.mutation.error}
         isPending={form.mutation.isPending}

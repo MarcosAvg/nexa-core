@@ -40,23 +40,27 @@
 ## Casos
 
 - **Cambios directos o por tiquet:** cada acción de alta, modificación, bloqueo, baja,
-  reporte de falla y reposición llama a un solo endpoint. Si la cuenta tiene la capacidad de
-  gestión del módulo, el servidor ejecuta el cambio directo; si solo tiene `tickets.create`,
-  crea el tiquet con los mismos datos validados. Tener ambas capacidades elige el cambio
-  directo; un recurso fuera de alcance responde 404 y no cae al modo tiquet. El reporte de
-  falla siempre crea tiquet y puede solicitarlo quien tenga `tickets.create` o `media.manage`.
+  asignación de medio, reporte de falla y reposición sigue su flujo. Si la cuenta tiene la
+  capacidad de gestión del módulo, el servidor ejecuta el cambio directo; si solo tiene
+  `tickets.create`, crea el tiquet con los datos validados. Tener ambas capacidades elige el
+  cambio directo; un recurso fuera de alcance responde 404 y no cae al modo tiquet. El reporte
+  de falla y la solicitud de asignación siempre crean tiquet: el reporte puede solicitarlo
+  quien tenga `tickets.create` o `media.manage`; la solicitud de asignación requiere
+  `tickets.create` y la asignación directa requiere `media.manage`.
 - **Atención de tiquets:** todas las transiciones y la resolución exigen `tickets.attend`
   más la capacidad del módulo (`personnel.manage` para personas, `media.manage` para medios)
   y alcance sobre el recurso. Las altas se evalúan contra los datos solicitados. Quien inicia
   atención queda como responsable y solo esa cuenta puede pausar, reanudar, rechazar o
   resolver el tiquet ya tomado; un tiquet abierto aún puede rechazarse por una cuenta con
   capacidad de atención. El solicitante puede cancelar su propio tiquet activo.
-- **Acciones restringidas:** editar o retirar medios, asignar, programar, entregar, devolver,
-  responsivas, catálogos, estructura, cuentas, roles y auditoría no tienen flujo de tiquet y
-  exigen su capacidad específica; las asignaciones exigen alcance sobre el medio y la persona.
-  La edición de accesos autorizados sí admite solicitud: sin `personnel.manage`, con
-  `tickets.create` se crea un tiquet de modificación que requiere `tickets.attend` +
-  `personnel.manage` y alcance para resolverse.
+- **Acciones restringidas:** editar o retirar medios, asignar directamente, programar,
+  entregar, devolver, responsivas, catálogos, estructura, cuentas, roles y auditoría no tienen
+  flujo de tiquet y exigen su capacidad específica; las asignaciones directas exigen alcance
+  sobre el medio y la persona. La edición de accesos autorizados sí admite solicitud: sin
+  `personnel.manage`, con `tickets.create` se crea un tiquet de modificación que requiere
+  `tickets.attend` + `personnel.manage` y alcance para resolverse. La solicitud de asignación
+  de medio requiere `tickets.create` y se resuelve con `tickets.attend` + `media.manage` y
+  alcance sobre la persona y el medio elegido.
 - **Comentarios:** solo pueden agregarlos el solicitante y cuentas que puedan atender el
   tiquet con su alcance.
 - **Auditoría:** solo visible con la capacidad de consulta de auditoría; la purga por periodo

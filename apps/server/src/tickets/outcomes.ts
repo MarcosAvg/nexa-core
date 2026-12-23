@@ -7,6 +7,7 @@ const DERIVED_OUTCOMES: Record<string, TicketOutcome> = {
   block: 'blocked',
   termination: 'terminated',
   replacement: 'replaced',
+  assignment: 'assigned',
 }
 
 const FAILURE_OUTCOMES = new Set<TicketOutcome>([

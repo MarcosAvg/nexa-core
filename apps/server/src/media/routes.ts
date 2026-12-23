@@ -30,6 +30,7 @@ import {
   mediaTypeUpdateSchema,
   mediaUpdateSchema,
   failureReportSchema,
+  mediaAssignmentRequestSchema,
   replaceMediaSchema,
 } from './schemas.js'
 import {
@@ -51,6 +52,19 @@ async function registerMediaTypeRoutes(app: FastifyInstance, deps: RouteDeps) {
   app.get('/api/media-types', async (request) => {
     await requireActor(auth, request, config, 'catalogs.view')
     return { items: await listMediaTypes(db) }
+  })
+
+  app.get('/api/access-media/types', async (request) => {
+    const actor = await requireActor(auth, request, config)
+    const allowed =
+      actor.capabilities.includes('media.view') ||
+      actor.capabilities.includes('tickets.create') ||
+      actor.capabilities.includes('tickets.attend')
+    if (!allowed) {
+      throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
+    }
+    const items = (await listMediaTypes(db)).filter((type) => type.isActive)
+    return { items }
   })
 
   app.post('/api/media-types', async (request, reply) => {
@@ -84,12 +98,6 @@ async function registerMediaInventoryRoutes(
     const actor = await requireActor(auth, request, config, 'media.view')
     const query = mediaListQuerySchema.parse(request.query)
     return listMedia(db, actor, query)
-  })
-
-  app.get('/api/access-media/types', async (request) => {
-    await requireActor(auth, request, config, 'media.view')
-    const items = (await listMediaTypes(db)).filter((type) => type.isActive)
-    return { items }
   })
 
   app.get('/api/access-media/lookup', async (request) => {
@@ -159,6 +167,19 @@ async function registerAssignmentRoutes(app: FastifyInstance, deps: RouteDeps) {
     }
     const result = await replacePersonMedia(db, actor, id, input)
     return reply.status(201).send(directResult(result))
+  })
+
+  app.post('/api/personnel/:id/assignment-request', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'tickets.create')
+    const { id } = uuidParamSchema.parse(request.params)
+    const input = mediaAssignmentRequestSchema.parse(request.body)
+    const { ticket, duplicates } = await createTicket(db, actor, {
+      type: 'assignment',
+      targetPersonId: id,
+      description: input.description ?? null,
+      requestData: { mediaTypeId: input.mediaTypeId },
+    })
+    return reply.status(202).send(ticketResult(ticket, duplicates))
   })
 
   app.post('/api/access-media/:id/assignments', async (request, reply) => {

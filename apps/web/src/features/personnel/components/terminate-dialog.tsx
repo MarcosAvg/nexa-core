@@ -2,19 +2,32 @@ import { useState } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
+import { TicketRequestNote } from '@/components/shared/use-confirm-action'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
+
+function TicketNotice({ ticketRequested }: { ticketRequested: boolean }) {
+  if (!ticketRequested) return null
+  return (
+    <TicketRequestNote>
+      Se creará un tiquet de baja. La persona no cambiará hasta que una persona
+      autorizada lo atienda.
+    </TicketRequestNote>
+  )
+}
 
 export function TerminateDialog({
   open,
   isPending,
   error,
+  ticketRequested = false,
   onConfirm,
   onClose,
 }: {
   open: boolean
   isPending: boolean
   error: unknown
+  ticketRequested?: boolean
   onConfirm: (mediaAction: 'return' | 'retire') => void
   onClose: () => void
 }) {
@@ -26,6 +39,7 @@ export function TerminateDialog({
           Los medios activos se desasignarán. Elige su destino; la baja puede
           revertirse después sin reasignar medios automáticamente.
         </p>
+        <TicketNotice ticketRequested={ticketRequested} />
         <div className="flex flex-col gap-2">
           <label htmlFor="terminate-media" className="text-sm font-medium">
             Destino de los medios activos

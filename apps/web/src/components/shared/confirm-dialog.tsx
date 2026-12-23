@@ -1,12 +1,25 @@
+import type { ReactNode } from 'react'
+
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
+
+export type ConfirmTone = 'default' | 'warning' | 'destructive' | 'success'
+
+function confirmVariant(tone: ConfirmTone) {
+  if (tone === 'default') return 'default'
+  return tone
+}
 
 export function ConfirmDialog({
   open,
   title,
   message,
   confirmLabel = 'Eliminar',
+  cancelLabel = 'Cancelar',
+  pendingLabel = 'Procesando…',
+  tone = 'destructive',
+  children,
   isPending,
   error,
   onConfirm,
@@ -16,6 +29,10 @@ export function ConfirmDialog({
   title: string
   message: string
   confirmLabel?: string
+  cancelLabel?: string
+  pendingLabel?: string
+  tone?: ConfirmTone
+  children?: ReactNode
   isPending: boolean
   error?: unknown
   onConfirm: () => void
@@ -25,18 +42,19 @@ export function ConfirmDialog({
     <Modal open={open} onClose={onClose} title={title}>
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{message}</p>
+        {children}
         {error ? <ErrorAlert error={error} /> : null}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
+            {cancelLabel}
           </Button>
           <Button
             type="button"
-            variant="destructive"
+            variant={confirmVariant(tone)}
             disabled={isPending}
             onClick={onConfirm}
           >
-            {isPending ? 'Procesando…' : confirmLabel}
+            {isPending ? pendingLabel : confirmLabel}
           </Button>
         </div>
       </div>

@@ -5,6 +5,7 @@ export const TICKET_TYPES = [
   'block',
   'failure_report',
   'replacement',
+  'assignment',
 ] as const
 
 export const TICKET_STATUSES = [
@@ -21,7 +22,15 @@ export type TargetKind = 'creation' | 'person' | 'media'
 
 export const targetKindForType = (type: TicketType): TargetKind => {
   if (type === 'creation') return 'creation'
-  if (['modification', 'termination', 'block', 'replacement'].includes(type)) {
+  if (
+    [
+      'modification',
+      'termination',
+      'block',
+      'replacement',
+      'assignment',
+    ].includes(type)
+  ) {
     return 'person'
   }
   return 'media'
@@ -41,6 +50,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   repaired: 'Falla reparada',
   no_change: 'Sin cambio',
   replaced: 'Medio repuesto',
+  assigned: 'Medio asignado',
 }
 
 export const ticketOutcomeLabel = (outcome: string | null): string =>
@@ -57,6 +67,6 @@ export const canCancelTicket = (
 export const ticketRequiredCapability = (
   type: TicketType,
 ): 'personnel.manage' | 'media.manage' =>
-  type === 'failure_report' || type === 'replacement'
+  type === 'failure_report' || type === 'replacement' || type === 'assignment'
     ? 'media.manage'
     : 'personnel.manage'

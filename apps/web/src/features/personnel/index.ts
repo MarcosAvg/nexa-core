@@ -3,7 +3,6 @@ export {
   fetchPersonnel,
   formValuesToPayload,
 } from './api/personnel-api'
-export { DuplicateWarning } from './components/duplicate-warning'
 export { PersonnelDetailPage } from './components/personnel-detail-page'
 export { PersonAccessForm } from './components/person-access-form'
 export { PersonnelFields } from './components/personnel-fields'

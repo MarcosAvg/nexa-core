@@ -6,10 +6,11 @@ import { ticketsKeys } from '@/lib/query-keys'
 import { fetchTicket } from '../api/tickets-api'
 import { TicketComments } from './ticket-comments'
 import { TicketDetailHeader, TicketInfoCard } from './ticket-detail-sections'
-import { TicketTimeline } from './ticket-timeline'
-import { TicketWarnings } from './ticket-warnings'
 import { TicketMobileActionBar } from './ticket-mobile-actions'
+import { TicketTimeline } from './ticket-timeline'
 import { TicketTransitionControls } from './ticket-transition-controls'
+import { TicketTypeSummary } from './ticket-type-summary'
+import { TicketWarnings } from './ticket-warnings'
 
 export function TicketDetailPage({ id }: { id: string }) {
   const ticket = useQuery({
@@ -28,6 +29,7 @@ export function TicketDetailPage({ id }: { id: string }) {
       <TicketMobileActionBar ticket={data} />
       <TicketWarnings warnings={data.warnings} />
       <TicketInfoCard ticket={data} />
+      <TicketTypeSummary ticket={data} />
       <TicketTimeline ticket={data} />
       <TicketComments ticket={data} />
     </>

@@ -3,6 +3,7 @@ import type { Database } from '../db/client.js'
 import { loadMediaRow } from '../media/inventory.js'
 import { listMedia } from '../media/list.js'
 import { listPersonMedia } from '../media/person-media.js'
+import { listMediaTypes } from '../media/types.js'
 import { getPersonnel, listPersonnel } from '../personnel/service.js'
 import { listLocationNodes } from '../structure/buildings.js'
 import { listOrgUnits } from '../structure/organization.js'
@@ -27,20 +28,28 @@ export type TicketOptionsDto = {
   locationNodes: Awaited<ReturnType<typeof listLocationNodes>>
   organizationalUnits: Awaited<ReturnType<typeof listOrgUnits>>
   schedules: Awaited<ReturnType<typeof listSchedules>>
+  mediaTypes: Awaited<ReturnType<typeof listMediaTypes>>
 }
 
 export async function getTicketOptions(
   db: Database,
   actor: Actor,
 ): Promise<TicketOptionsDto> {
-  const [peoplePage, mediaPage, locationNodes, organizationalUnits, schedules] =
-    await Promise.all([
-      listPersonnel(db, actor, { page: 1, pageSize: 100 }),
-      listMedia(db, actor, { page: 1, pageSize: 100 }),
-      listLocationNodes(db, actor),
-      listOrgUnits(db, actor),
-      listSchedules(db),
-    ])
+  const [
+    peoplePage,
+    mediaPage,
+    locationNodes,
+    organizationalUnits,
+    schedules,
+    mediaTypes,
+  ] = await Promise.all([
+    listPersonnel(db, actor, { page: 1, pageSize: 100 }),
+    listMedia(db, actor, { page: 1, pageSize: 100 }),
+    listLocationNodes(db, actor),
+    listOrgUnits(db, actor),
+    listSchedules(db),
+    listMediaTypes(db),
+  ])
   return {
     people: peoplePage.items.map((person) => ({
       id: person.id,
@@ -58,6 +67,7 @@ export async function getTicketOptions(
     locationNodes,
     organizationalUnits,
     schedules,
+    mediaTypes,
   }
 }
 
@@ -83,7 +93,9 @@ export async function getTicketResolveContext(
   await requireTicketAccess(db, actor, ticket, true)
   assertCanAttendTicket(actor, ticket.type)
   if (
-    ['modification', 'block', 'termination'].includes(ticket.type) &&
+    ['modification', 'block', 'termination', 'assignment'].includes(
+      ticket.type,
+    ) &&
     ticket.target_person_id
   ) {
     return {

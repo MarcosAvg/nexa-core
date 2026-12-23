@@ -238,6 +238,23 @@ export async function replacePersonMedia(
   )
 }
 
+export async function requestMediaAssignment(
+  personId: string,
+  input: { mediaTypeId: string; description?: string },
+): Promise<TicketCreated> {
+  const data = await apiFetch<unknown>(
+    `/api/personnel/${personId}/assignment-request`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        mediaTypeId: input.mediaTypeId,
+        description: input.description?.trim() || null,
+      }),
+    },
+  )
+  return parseCreatedTicket(data)
+}
+
 export async function reportMediaFailure(
   mediaId: string,
   description: string,

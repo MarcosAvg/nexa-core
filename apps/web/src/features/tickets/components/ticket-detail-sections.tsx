@@ -5,8 +5,7 @@ import type { ReactNode } from 'react'
 import { PageHeader } from '@/components/shared/page-header'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { useAuth } from '@/features/auth'
-import { mediaSearchSchema } from '@/features/media'
-import { personnelSearchSchema } from '@/features/personnel'
+import { useDetailPanel } from '@/lib/detail-panel'
 import {
   Card,
   CardContent,
@@ -19,18 +18,11 @@ import {
   ticketStatusLabels,
   ticketTypeLabels,
 } from '../domain/labels'
-import {
-  requestDataEntries,
-  resolutionDataEntries,
-} from '../domain/ticket-data'
 import { ticketOutcomeLabel } from '../domain/ticket-rules'
 import { ticketStatusTone } from '../domain/tone'
 import { ticketSearchSchema, type Ticket } from '../schemas'
-import { TicketDataBlock } from './ticket-data-block'
 
 const emptySearch = ticketSearchSchema.parse({})
-const emptyMediaSearch = mediaSearchSchema.parse({})
-const emptyPersonnelSearch = personnelSearchSchema.parse({})
 
 export function TicketDetailHeader({
   ticket,
@@ -68,6 +60,7 @@ export function TicketDetailHeader({
 
 function TicketTargetFields({ ticket }: { ticket: Ticket }) {
   const { can } = useAuth()
+  const { openPerson, openMedia } = useDetailPanel()
   const personId = ticket.targetPersonId
   if (personId) {
     const label = ticket.targetName ?? personId
@@ -75,13 +68,13 @@ function TicketTargetFields({ ticket }: { ticket: Ticket }) {
       <p>
         <span className="text-muted-foreground">Persona objetivo:</span>{' '}
         {can('personnel.view') ? (
-          <Link
-            to="/personal"
-            search={{ ...emptyPersonnelSearch, detailId: personId }}
+          <button
+            type="button"
             className="underline underline-offset-2"
+            onClick={() => openPerson(personId)}
           >
             {label}
-          </Link>
+          </button>
         ) : (
           label
         )}
@@ -95,13 +88,13 @@ function TicketTargetFields({ ticket }: { ticket: Ticket }) {
       <p>
         <span className="text-muted-foreground">Medio objetivo:</span>{' '}
         {can('media.view') ? (
-          <Link
-            to="/medios"
-            search={{ ...emptyMediaSearch, detailId: mediaId }}
+          <button
+            type="button"
             className="underline underline-offset-2"
+            onClick={() => openMedia(mediaId)}
           >
             {label}
-          </Link>
+          </button>
         ) : (
           label
         )}
@@ -146,12 +139,6 @@ function TicketIdentityFields({ ticket }: { ticket: Ticket }) {
         </p>
       ) : null}
       <TicketTargetFields ticket={ticket} />
-      {ticket.description ? (
-        <p className="whitespace-pre-wrap sm:col-span-2">
-          <span className="text-muted-foreground">Descripción:</span>{' '}
-          {ticket.description}
-        </p>
-      ) : null}
     </>
   )
 }
@@ -177,14 +164,6 @@ function TicketOutcomeFields({ ticket }: { ticket: Ticket }) {
           {ticket.rejectionReason}
         </p>
       ) : null}
-      <TicketDataBlock
-        title="Datos solicitados"
-        entries={requestDataEntries(ticket.type, ticket.requestData)}
-      />
-      <TicketDataBlock
-        title="Datos de resolución"
-        entries={resolutionDataEntries(ticket.resolutionData)}
-      />
     </>
   )
 }
@@ -194,15 +173,11 @@ export function TicketInfoCard({ ticket }: { ticket: Ticket }) {
     <Card>
       <CardHeader>
         <CardTitle>Detalle del tiquet</CardTitle>
-        <CardDescription>
-          Motivo, destino y resultado registrado.
-        </CardDescription>
+        <CardDescription>Estado, participantes y destino.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4 text-sm">
-        <div className="grid gap-2 sm:grid-cols-2">
-          <TicketIdentityFields ticket={ticket} />
-          <TicketOutcomeFields ticket={ticket} />
-        </div>
+      <CardContent className="grid gap-2 text-sm sm:grid-cols-2">
+        <TicketIdentityFields ticket={ticket} />
+        <TicketOutcomeFields ticket={ticket} />
       </CardContent>
     </Card>
   )

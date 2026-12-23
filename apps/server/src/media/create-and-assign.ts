@@ -81,12 +81,14 @@ async function linkAssignment({
   input,
   media,
   person,
+  ticketId,
 }: {
   tx: Executor
   actor: Actor
   input: CreateInput
   media: MediaRow
   person: Assignee
+  ticketId: string | null
 }): Promise<AssignmentDto> {
   const created = await tx.execute(sql`
     insert into public.media_assignments (media_id, person_id)
@@ -106,8 +108,31 @@ async function linkAssignment({
     auditEntityType: 'access_media',
     auditEntityId: media.id,
     auditAction: 'assigned',
+    ticketId,
   })
   return toAssignmentDto(await loadAssignment(tx, assignmentId))
+}
+
+export async function createAndAssignMediaInTransaction(
+  tx: Executor,
+  actor: Actor,
+  input: CreateInput,
+  ticketId: string | null = null,
+): Promise<{ media: MediaDto; assignment: AssignmentDto }> {
+  const person = await validateAssignee(tx, actor, input.personId)
+  const { mediaId, media } = await insertMedia(tx, actor, input)
+  const assignment = await linkAssignment({
+    tx,
+    actor,
+    input,
+    media,
+    person,
+    ticketId,
+  })
+  return {
+    media: toMediaDto(await loadMediaRow(tx, mediaId)),
+    assignment,
+  }
 }
 
 export async function createAndAssignMedia(
@@ -116,21 +141,9 @@ export async function createAndAssignMedia(
   input: CreateInput,
 ): Promise<{ media: MediaDto; assignment: AssignmentDto }> {
   try {
-    return await db.transaction(async (tx) => {
-      const person = await validateAssignee(tx, actor, input.personId)
-      const { mediaId, media } = await insertMedia(tx, actor, input)
-      const assignment = await linkAssignment({
-        tx,
-        actor,
-        input,
-        media,
-        person,
-      })
-      return {
-        media: toMediaDto(await loadMediaRow(tx, mediaId)),
-        assignment,
-      }
-    })
+    return await db.transaction((tx) =>
+      createAndAssignMediaInTransaction(tx, actor, input),
+    )
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new AppError(

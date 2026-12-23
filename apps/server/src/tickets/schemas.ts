@@ -16,6 +16,7 @@ const ticketTypeSchema = z.enum([
   'block',
   'failure_report',
   'replacement',
+  'assignment',
 ])
 
 export const ticketListQuerySchema = paginationSchema.extend({
@@ -49,6 +50,7 @@ const ticketOutcomeSchema = z.enum([
   'repaired',
   'no_change',
   'replaced',
+  'assigned',
 ])
 
 export type TicketOutcome = z.infer<typeof ticketOutcomeSchema>
@@ -61,6 +63,8 @@ export const resolveSchema = z.object({
   oldMediaId: z.string().uuid().optional(),
   oldMediaAction: z.enum(['return', 'retire']).optional(),
   replacementMediaId: z.string().uuid().optional(),
+  mediaId: z.string().uuid().optional(),
+  newMediaIdentifier: z.string().trim().max(200).optional(),
   changes: z.record(z.string(), z.unknown()).optional(),
 })
 
@@ -87,6 +91,7 @@ const ticketRequestSchemas = {
   termination: terminateSchema.strict(),
   replacement: replaceMediaSchema.strict(),
   failure_report: z.object({}).strict(),
+  assignment: z.object({ mediaTypeId: z.string().uuid() }).strict(),
 } satisfies Record<z.infer<typeof ticketTypeSchema>, z.ZodType>
 
 export function parseTicketRequestData(

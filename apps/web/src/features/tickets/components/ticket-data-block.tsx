@@ -1,35 +1,31 @@
-import { Link } from '@tanstack/react-router'
-
 import { useAuth } from '@/features/auth'
-import { mediaSearchSchema } from '@/features/media'
-import { personnelSearchSchema } from '@/features/personnel'
+import { useDetailPanel } from '@/lib/detail-panel'
 import type { TicketDataEntry } from '../domain/ticket-data'
-
-const emptyMediaSearch = mediaSearchSchema.parse({})
-const emptyPersonnelSearch = personnelSearchSchema.parse({})
 
 function EntryValue({ entry }: { entry: TicketDataEntry }) {
   const { can } = useAuth()
-  if (entry.link?.kind === 'person' && can('personnel.view')) {
+  const { openPerson, openMedia } = useDetailPanel()
+  const link = entry.link
+  if (link?.kind === 'person' && can('personnel.view')) {
     return (
-      <Link
-        to="/personal"
-        search={{ ...emptyPersonnelSearch, detailId: entry.link.id }}
+      <button
+        type="button"
         className="underline underline-offset-2"
+        onClick={() => openPerson(link.id)}
       >
         {entry.value}
-      </Link>
+      </button>
     )
   }
-  if (entry.link?.kind === 'media' && can('media.view')) {
+  if (link?.kind === 'media' && can('media.view')) {
     return (
-      <Link
-        to="/medios"
-        search={{ ...emptyMediaSearch, detailId: entry.link.id }}
+      <button
+        type="button"
         className="underline underline-offset-2"
+        onClick={() => openMedia(link.id)}
       >
         {entry.value}
-      </Link>
+      </button>
     )
   }
   return <span>{entry.value}</span>

@@ -8,12 +8,15 @@ import {
   type Scope,
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
+import { isUniqueViolation } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
 import { loadMediaRow } from '../media/inventory.js'
 import { replaceMediaSchema } from '../media/schemas.js'
 import { assertValidReplacement } from '../media/replacement.js'
 import { loadPersonnelRow, personScopeTarget } from '../personnel/repository.js'
 import { applyTicketResolution } from './actions.js'
+import { validateAssignmentRequest } from './assignment-request.js'
+import { findDuplicateTickets } from './duplicates.js'
 import { loadDetail, type TicketDetailDto } from './detail.js'
 import {
   loadTicketRow,
@@ -114,7 +117,13 @@ async function validateTicketTarget(
   }
   const scope = await loadScope(db, actor)
   if (
-    ['modification', 'termination', 'block', 'replacement'].includes(input.type)
+    [
+      'modification',
+      'termination',
+      'block',
+      'replacement',
+      'assignment',
+    ].includes(input.type)
   ) {
     return {
       target: await validatePersonTarget(db, scope, input),
@@ -157,46 +166,9 @@ async function validateTicketRequestRelations(input: {
       ...data,
     })
   }
-}
-
-async function findDuplicateTickets(
-  tx: Executor,
-  input: TicketCreateInput,
-  requestData: Record<string, unknown>,
-): Promise<DuplicateTicket[]> {
-  const activeStatuses = sql`('open', 'in_progress', 'paused')`
-  let condition: ReturnType<typeof sql>
-  if (input.type === 'creation') {
-    const firstName = String(requestData.firstName ?? '')
-    const lastName = String(requestData.lastName ?? '')
-    const email =
-      typeof requestData.email === 'string'
-        ? requestData.email.trim().toLowerCase()
-        : ''
-    condition = email
-      ? sql`lower(t.request_data->>'email') = ${email}`
-      : sql`lower(t.request_data->>'firstName') = lower(${firstName})
-          and lower(t.request_data->>'lastName') = lower(${lastName})`
-  } else if (input.targetPersonId) {
-    condition = sql`t.target_person_id = ${input.targetPersonId}`
-  } else {
-    condition = sql`t.target_media_id = ${input.targetMediaId ?? null}`
+  if (type === 'assignment') {
+    await validateAssignmentRequest({ tx, actor, target, requestData })
   }
-  const rows = await tx.execute(sql`
-    select t.id, t.status, t.created_at
-    from public.tickets t
-    where t.type = ${input.type}
-      and t.status in ${activeStatuses}
-      and ${condition}
-    order by t.created_at, t.id
-  `)
-  return (
-    rows.rows as { id: string; status: string; created_at: Date | string }[]
-  ).map((row) => ({
-    id: row.id,
-    status: row.status,
-    createdAt: new Date(row.created_at).toISOString(),
-  }))
 }
 
 export async function createTicket(
@@ -253,55 +225,73 @@ export async function createTicket(
   })
 }
 
+async function resolveTicketInTransaction(
+  tx: Executor,
+  actor: Actor,
+  id: string,
+  input: ResolveTicketInput,
+): Promise<TicketDetailDto> {
+  const ticket = await loadTicketRow(tx, id)
+  const { target } = await requireTicketAccess(tx, actor, ticket, true)
+  assertCanAttendTicket(actor, ticket.type)
+  if (ticket.attending_by && ticket.attending_by !== actor.id) {
+    throw new AppError(
+      403,
+      'forbidden',
+      'El tiquet está en atención por otra cuenta',
+    )
+  }
+  if (!['in_progress', 'paused'].includes(ticket.status)) {
+    throw new AppError(409, 'invalid_transition', 'Transición no permitida')
+  }
+  const outcome = resolveTicketOutcome(ticket.type, input)
+  const applied = await applyTicketResolution({
+    tx,
+    actor,
+    ticket,
+    target,
+    input,
+    outcome,
+  })
+  const resolutionData = input.note ? { ...applied, note: input.note } : applied
+  await tx.execute(sql`
+    update public.tickets
+    set
+      status = 'resolved',
+      resolution_outcome = ${outcome},
+      resolution_data = ${JSON.stringify(resolutionData)}::jsonb,
+      pause_reason = null
+    where id = ${id}
+  `)
+  await auditTicket({
+    tx,
+    actor,
+    ticketId: id,
+    action: 'resolved',
+    data: { outcome, note: input.note ?? null },
+  })
+  await notifyRequester(tx, ticket, 'ticket.resolved')
+  return loadDetail(tx, await loadTicketRow(tx, id))
+}
+
 export async function resolveTicket(
   db: Database,
   actor: Actor,
   id: string,
   input: ResolveTicketInput,
 ): Promise<TicketDetailDto> {
-  return db.transaction(async (tx) => {
-    const ticket = await loadTicketRow(tx, id)
-    const { target } = await requireTicketAccess(tx, actor, ticket, true)
-    assertCanAttendTicket(actor, ticket.type)
-    if (ticket.attending_by && ticket.attending_by !== actor.id) {
+  try {
+    return await db.transaction((tx) =>
+      resolveTicketInTransaction(tx, actor, id, input),
+    )
+  } catch (error) {
+    if (isUniqueViolation(error)) {
       throw new AppError(
-        403,
-        'forbidden',
-        'El tiquet está en atención por otra cuenta',
+        409,
+        'identifier_taken',
+        'Ya existe un medio con ese folio en este tipo',
       )
     }
-    if (!['in_progress', 'paused'].includes(ticket.status)) {
-      throw new AppError(409, 'invalid_transition', 'Transición no permitida')
-    }
-    const outcome = resolveTicketOutcome(ticket.type, input)
-    const applied = await applyTicketResolution({
-      tx,
-      actor,
-      ticket,
-      target,
-      input,
-      outcome,
-    })
-    const resolutionData = input.note
-      ? { ...applied, note: input.note }
-      : applied
-    await tx.execute(sql`
-      update public.tickets
-      set
-        status = 'resolved',
-        resolution_outcome = ${outcome},
-        resolution_data = ${JSON.stringify(resolutionData)}::jsonb,
-        pause_reason = null
-      where id = ${id}
-    `)
-    await auditTicket({
-      tx,
-      actor,
-      ticketId: id,
-      action: 'resolved',
-      data: { outcome, note: input.note ?? null },
-    })
-    await notifyRequester(tx, ticket, 'ticket.resolved')
-    return loadDetail(tx, await loadTicketRow(tx, id))
-  })
+    throw error
+  }
 }

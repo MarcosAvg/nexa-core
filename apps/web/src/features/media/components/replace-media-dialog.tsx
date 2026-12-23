@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { FormEvent } from 'react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -9,6 +8,7 @@ import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
+import { useReplaceMediaSubmit } from './replace-media-confirm'
 import { notifyTicketCreated } from '@/lib/ticket-notice'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import {
@@ -230,43 +230,53 @@ export function ReplaceMediaDialog({
   const dialog = useReplaceMediaDialog(media, personId, onClose)
   const auth = useAuth()
   const canManage = auth.can('media.manage')
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    dialog.submit()
-  }
+  const { submit, confirmDialog } = useReplaceMediaSubmit({
+    canManage,
+    mediaLabel: `${media.mediaTypeName} · ${media.identifier ?? 'Sin folio'}`,
+    personName,
+    destination:
+      dialog.oldMediaAction === 'return'
+        ? 'disponible'
+        : 'dado de baja definitiva',
+    canSubmit: dialog.canSubmit,
+    onConfirm: dialog.submit,
+  })
   return (
-    <Modal
-      open
-      onClose={onClose}
-      title="Reponer medio"
-      description={`Sustitución de ${media.mediaTypeName} · ${media.identifier ?? 'Sin folio'} · ${personName}`}
-      className="max-w-xl"
-      fullScreenOnMobile
-    >
-      <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
-        <OldMediaSection
-          media={media}
-          action={dialog.oldMediaAction}
-          onActionChange={dialog.setOldMediaAction}
-        />
-        <ReplacementSection
-          mediaTypeName={media.mediaTypeName}
-          available={dialog.available}
-          replacementId={dialog.replacementId}
-          search={dialog.search}
-          onSearch={dialog.changeSearch}
-          onPage={dialog.setPage}
-          onSelect={dialog.setReplacementId}
-        />
-        <FormActions
-          error={dialog.mutation.error}
-          isPending={dialog.mutation.isPending}
-          disabled={!dialog.canSubmit}
-          submitLabel={canManage ? 'Reponer' : 'Solicitar reposición'}
-          pendingLabel={canManage ? 'Reponiendo…' : 'Enviando solicitud…'}
-          onCancel={onClose}
-        />
-      </form>
-    </Modal>
+    <>
+      <Modal
+        open
+        onClose={onClose}
+        title="Reponer medio"
+        description={`Sustitución de ${media.mediaTypeName} · ${media.identifier ?? 'Sin folio'} · ${personName}`}
+        className="max-w-xl"
+        fullScreenOnMobile
+      >
+        <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
+          <OldMediaSection
+            media={media}
+            action={dialog.oldMediaAction}
+            onActionChange={dialog.setOldMediaAction}
+          />
+          <ReplacementSection
+            mediaTypeName={media.mediaTypeName}
+            available={dialog.available}
+            replacementId={dialog.replacementId}
+            search={dialog.search}
+            onSearch={dialog.changeSearch}
+            onPage={dialog.setPage}
+            onSelect={dialog.setReplacementId}
+          />
+          <FormActions
+            error={dialog.mutation.error}
+            isPending={dialog.mutation.isPending}
+            disabled={!dialog.canSubmit}
+            submitLabel={canManage ? 'Reponer' : 'Solicitar reposición'}
+            pendingLabel={canManage ? 'Reponiendo…' : 'Enviando solicitud…'}
+            onCancel={onClose}
+          />
+        </form>
+      </Modal>
+      {confirmDialog}
+    </>
   )
 }

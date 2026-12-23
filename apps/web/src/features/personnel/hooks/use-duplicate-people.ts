@@ -30,5 +30,7 @@ export function useDuplicatePeople(
   return {
     duplicates,
     isChecking: enabled && query.isFetching,
+    canCheck: canView && debouncedFirst.length > 0 && debouncedLast.length > 0,
+    checked: enabled && query.isSuccess,
   }
 }
