@@ -160,20 +160,7 @@ export function PersonMediaActions(props: PersonMediaActionsProps) {
   const { item, document, canManage, onResponsiva, onViewResponsiva } = props
   const { onProgram, onDeliver, onReturn, onReplace } = props
   return (
-    <div className="flex flex-wrap items-center justify-end gap-1 border-t border-border/60 bg-background/60 p-2">
-      {canManage ? (
-        <PersonMediaPrimary
-          action={primaryPersonAction(item)}
-          onProgram={onProgram}
-          onDeliver={onDeliver}
-        />
-      ) : null}
-      <SecondaryActions
-        item={item}
-        canManage={canManage}
-        onReplace={onReplace}
-        onReturn={onReturn}
-      />
+    <div className="flex flex-wrap items-center justify-between gap-1 border-t border-border/60 bg-background/60 p-2">
       <ResponsivaAction
         item={item}
         document={document}
@@ -181,6 +168,21 @@ export function PersonMediaActions(props: PersonMediaActionsProps) {
         onResponsiva={onResponsiva}
         onViewResponsiva={onViewResponsiva}
       />
+      <div className="ml-auto flex items-center gap-1">
+        {canManage ? (
+          <PersonMediaPrimary
+            action={primaryPersonAction(item)}
+            onProgram={onProgram}
+            onDeliver={onDeliver}
+          />
+        ) : null}
+        <SecondaryActions
+          item={item}
+          canManage={canManage}
+          onReplace={onReplace}
+          onReturn={onReturn}
+        />
+      </div>
     </div>
   )
 }
