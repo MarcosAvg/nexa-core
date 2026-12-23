@@ -22,7 +22,9 @@
 - **Roles:** subconjuntos configurables de capacidades. Se pueden crear, modificar, eliminar y
   asignar a cuentas. Un rol no incluye alcance.
 - **Alcance:** configuración por usuario, independiente del rol. Referencia edificios y/o
-  unidades organizacionales; un edificio incluye sus pisos y accesos especiales.
+  unidades organizacionales; un edificio incluye sus pisos y accesos especiales. Si la cuenta
+  tiene edificios y unidades asignados, el recurso debe cumplir ambos; dentro de cada tipo
+  basta con coincidir con alguno de los asignados. La unidad asignada cubre su subárbol.
 - **Accesos autorizados de la persona:** viven en el perfil y los administra
   `personnel.manage`; validan que el tipo de medio aplique al edificio del piso y que el
   actor tenga alcance sobre ese edificio. El alcance de gestión no otorga accesos por sí

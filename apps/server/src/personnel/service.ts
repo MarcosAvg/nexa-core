@@ -3,9 +3,8 @@ import { sql, type SQL } from 'drizzle-orm'
 import type { Actor } from '../auth/authorization.js'
 import {
   loadScope,
-  locationScopeCondition,
-  organizationalScopeCondition,
   personnelInScope,
+  personnelScopeCondition,
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
 import { fuzzySearchCondition } from '../db/search.js'
@@ -123,11 +122,11 @@ function listConditions(
   query: PersonnelListQuery,
 ): SQL {
   const conditions: SQL[] = [
-    sql`(
-      ${locationScopeCondition(scope, sql`p.building_id`)}
-      or ${locationScopeCondition(scope, sql`p.base_floor_id`)}
-      or ${organizationalScopeCondition(scope, sql`p.organizational_unit_id`)}
-    )`,
+    personnelScopeCondition(
+      scope,
+      sql`p.building_id`,
+      sql`p.organizational_unit_id`,
+    ),
   ]
   if (query.search) {
     const search = fuzzySearchCondition(

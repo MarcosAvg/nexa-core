@@ -5,8 +5,8 @@ import {
   loadScope,
   locationScopeCondition,
   mediaInScope,
-  organizationalScopeCondition,
   personnelInScope,
+  personnelScopeCondition,
   type Scope,
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
@@ -207,11 +207,11 @@ function ticketScopeCondition(actor: Actor, scope: Scope): SQL {
     exists (
       select 1 from public.personnel p
       where p.id = t.target_person_id
-        and (
-          ${locationScopeCondition(scope, sql`p.building_id`)}
-          or ${locationScopeCondition(scope, sql`p.base_floor_id`)}
-          or ${organizationalScopeCondition(scope, sql`p.organizational_unit_id`)}
-        )
+        and ${personnelScopeCondition(
+          scope,
+          sql`p.building_id`,
+          sql`p.organizational_unit_id`,
+        )}
     )
   `)
   conditions.push(sql`
@@ -224,10 +224,11 @@ function ticketScopeCondition(actor: Actor, scope: Scope): SQL {
   `)
   conditions.push(sql`
     t.type = 'creation'
-    and (
-      ${locationScopeCondition(scope, sql`(t.request_data->>'buildingId')`)}
-      or ${organizationalScopeCondition(scope, sql`(t.request_data->>'organizationalUnitId')`)}
-    )
+    and ${personnelScopeCondition(
+      scope,
+      sql`(t.request_data->>'buildingId')`,
+      sql`(t.request_data->>'organizationalUnitId')`,
+    )}
   `)
   return sql`(${sql.join(conditions, sql` or `)})`
 }

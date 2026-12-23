@@ -114,6 +114,23 @@ export function matchesOrganizationalUnit(
   return unitId != null && scope.organizationalUnitIds.has(unitId)
 }
 
+export function personnelScopeCondition(
+  scope: Scope,
+  buildingColumn: SQL,
+  organizationalUnitColumn: SQL,
+): SQL {
+  if (scope.hasGlobalScope) return sql`true`
+  const parts: SQL[] = []
+  if (scope.locationNodeIds.size > 0) {
+    parts.push(locationScopeCondition(scope, buildingColumn))
+  }
+  if (scope.organizationalUnitIds.size > 0) {
+    parts.push(organizationalScopeCondition(scope, organizationalUnitColumn))
+  }
+  if (parts.length === 0) return sql`false`
+  return sql`(${sql.join(parts, sql` and `)})`
+}
+
 export type PersonnelScopeTarget = {
   buildingId: string
   baseFloorId: string
@@ -125,10 +142,19 @@ export function personnelInScope(
   target: PersonnelScopeTarget,
 ): boolean {
   if (scope.hasGlobalScope) return true
-  return (
-    matchesLocation(scope, [target.buildingId]) ||
-    matchesOrganizationalUnit(scope, target.organizationalUnitId)
-  )
+  const hasLocation = scope.locationNodeIds.size > 0
+  const hasOrg = scope.organizationalUnitIds.size > 0
+  if (!hasLocation && !hasOrg) return false
+  if (hasLocation && !matchesLocation(scope, [target.buildingId])) {
+    return false
+  }
+  if (
+    hasOrg &&
+    !matchesOrganizationalUnit(scope, target.organizationalUnitId)
+  ) {
+    return false
+  }
+  return true
 }
 
 export function mediaInScope(scope: Scope, accessNodeIds: string[]): boolean {

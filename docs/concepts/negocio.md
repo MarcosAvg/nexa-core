@@ -28,7 +28,8 @@ registro de qué medio tiene qué permisos y quién lo tiene asignado.
   no se inventan capacidades nuevas desde la interfaz.
 - El **alcance** no forma parte del rol: se configura por usuario y delimita qué nodos
   físicos y/o unidades organizacionales puede gestionar. El alcance sobre un nodo cubre su
-  subárbol.
+  subárbol. Si la cuenta tiene edificios y unidades asignados, el recurso debe cumplir ambos
+  tipos de alcance.
 - La cuenta administradora inicial y cualquier cambio que deje la instancia sin una cuenta con
   capacidad de administrar cuentas y roles están protegidos.
 

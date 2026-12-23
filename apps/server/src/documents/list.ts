@@ -4,7 +4,7 @@ import type { Actor } from '../auth/authorization.js'
 import {
   loadScope,
   locationScopeCondition,
-  organizationalScopeCondition,
+  personnelScopeCondition,
   type Scope,
 } from '../authorization/scope.js'
 import type { Database } from '../db/client.js'
@@ -58,9 +58,11 @@ function toDto(row: DocumentRow): SignedDocumentSummaryDto {
 
 function scopeCondition(scope: Scope): SQL {
   return sql`(
-    ${locationScopeCondition(scope, sql`p.building_id`)}
-    or ${locationScopeCondition(scope, sql`p.base_floor_id`)}
-    or ${organizationalScopeCondition(scope, sql`p.organizational_unit_id`)}
+    ${personnelScopeCondition(
+      scope,
+      sql`p.building_id`,
+      sql`p.organizational_unit_id`,
+    )}
     or exists (
       select 1 from public.media_type_buildings mp
       join public.access_media am on am.media_type_id = mp.media_type_id
