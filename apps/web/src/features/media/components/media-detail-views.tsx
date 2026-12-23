@@ -16,12 +16,6 @@ import { endReasonLabels, mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import type { AssignmentHistory, Media } from '../schemas'
 import type { MediaDetailActionsProps } from './media-actions'
-import {
-  AssignmentsTable,
-  DocumentsList,
-  MediaDetailHeader,
-  MediaInfoCard,
-} from './media-detail-sections'
 import { MediaQuickActions } from './media-quick-actions'
 
 type BodyProps = {
@@ -29,18 +23,6 @@ type BodyProps = {
   assignments: AssignmentHistory[]
   documents: SignedDocument[]
   buildings: Building[]
-}
-
-function MediaBody({ media, assignments, documents, buildings }: BodyProps) {
-  return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="flex flex-col gap-4">
-        <MediaInfoCard media={media} buildings={buildings} />
-        <AssignmentsTable items={assignments} />
-      </div>
-      <DocumentsList documents={documents} />
-    </div>
-  )
 }
 
 function MediaGeneralRows({
@@ -214,7 +196,7 @@ type ViewProps = BodyProps & {
   actionProps: MediaDetailActionsProps
   overlays: ReactNode
   error?: unknown
-  onClose?: () => void
+  onClose: () => void
 }
 
 export function MediaPanelView({
@@ -225,7 +207,7 @@ export function MediaPanelView({
   actionProps,
   overlays,
   error,
-  onClose = () => {},
+  onClose,
 }: ViewProps) {
   return (
     <>
@@ -244,31 +226,6 @@ export function MediaPanelView({
           actionProps={actionProps}
         />
       </DetailPanel>
-      {overlays}
-    </>
-  )
-}
-
-export function MediaPageView({
-  media,
-  assignments,
-  documents,
-  buildings,
-  actionProps,
-  overlays,
-  error,
-}: ViewProps) {
-  return (
-    <>
-      <MediaDetailHeader {...actionProps} />
-      {error ? <ErrorAlert error={error} /> : null}
-      <MediaQuickActions actionProps={actionProps} />
-      <MediaBody
-        media={media}
-        assignments={assignments}
-        documents={documents}
-        buildings={buildings}
-      />
       {overlays}
     </>
   )

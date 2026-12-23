@@ -28,7 +28,6 @@ function MediosRoute() {
       {search.detailId ? (
         <MediaDetailPage
           id={search.detailId}
-          panel
           onClose={() => {
             void navigate({
               search: (prev) => ({ ...prev, detailId: '' }),

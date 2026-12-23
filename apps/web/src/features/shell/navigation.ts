@@ -118,8 +118,6 @@ const DETAIL_ROUTES: Record<
   { section: string; to: NavPath; title: string }
 > = {
   tiquetes: { section: 'Tiquetes', to: '/tiquetes', title: 'Tiquete' },
-  personal: { section: 'Personal', to: '/personal', title: 'Persona' },
-  medios: { section: 'Medios', to: '/medios', title: 'Medio' },
 }
 
 const ADMIN_LABELS: Record<string, string> = {

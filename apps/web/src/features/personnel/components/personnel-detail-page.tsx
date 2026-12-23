@@ -20,19 +20,11 @@ import {
   unblockPerson,
 } from '../api/personnel-api'
 import type { PersonMedia, Personnel } from '../schemas'
-import { PersonAccessCard } from './person-access-card'
-import {
-  DetailDataCard,
-  DetailHeader,
-  DetailMediaCard,
-  DetailScheduleCard,
-} from './personnel-detail-sections'
 import {
   PersonnelPanelView,
   type PersonnelPanelActionProps,
 } from './personnel-panel-view'
 import { PersonnelForm } from './personnel-form'
-import { PersonnelMobileActions } from './personnel-mobile-actions'
 import { TerminateDialog } from './terminate-dialog'
 
 type Action =
@@ -88,7 +80,6 @@ type MediaSectionRender = (
   person: Personnel,
   media: PersonMedia[],
   nodes: LocationNode[],
-  embedded?: boolean,
 ) => ReactNode
 
 function useStatusMutation(id: string, onSuccess: () => void) {
@@ -103,25 +94,6 @@ function useStatusMutation(id: string, onSuccess: () => void) {
     },
   })
 }
-
-function MediaSection({
-  person,
-  media,
-  nodes,
-  render,
-  embedded = false,
-}: {
-  person: Personnel
-  media: PersonMedia[]
-  nodes: LocationNode[]
-  render?: MediaSectionRender
-  embedded?: boolean
-}) {
-  if (render) return render(person, media, nodes, embedded)
-  return <DetailMediaCard media={media} />
-}
-
-type DetailActionProps = PersonnelPanelActionProps
 
 type DetailDialogsProps = {
   person: Personnel
@@ -156,47 +128,6 @@ function DetailDialogs({
   )
 }
 
-function PageView({
-  person,
-  media,
-  nodes,
-  units,
-  actionProps,
-  mutation,
-  showTerminate,
-  renderMediaSection,
-}: {
-  person: Personnel
-  media: PersonMedia[]
-  nodes: LocationNode[]
-  units: Parameters<typeof DetailDataCard>[0]['units']
-  actionProps: DetailActionProps
-  mutation: ReturnType<typeof useStatusMutation>
-  showTerminate: boolean
-  renderMediaSection?: MediaSectionRender
-}) {
-  return (
-    <>
-      <DetailHeader {...actionProps} />
-      <PersonnelMobileActions {...actionProps} />
-      {mutation.error && !showTerminate ? (
-        <ErrorAlert error={mutation.error} />
-      ) : null}
-      <DetailDataCard person={person} units={units} nodes={nodes} />
-      <PersonAccessCard person={person} />
-      <div className="grid gap-4 md:grid-cols-2">
-        <DetailScheduleCard person={person} />
-        <MediaSection
-          person={person}
-          media={media}
-          nodes={nodes}
-          render={renderMediaSection}
-        />
-      </div>
-    </>
-  )
-}
-
 function PanelBranch({
   person,
   media,
@@ -211,24 +142,16 @@ function PanelBranch({
   media: PersonMedia[]
   documents: SignedDocument[]
   nodes: LocationNode[]
-  units: Parameters<typeof DetailDataCard>[0]['units']
-  actionProps: DetailActionProps
+  units: Parameters<typeof PersonnelPanelView>[0]['units']
+  actionProps: PersonnelPanelActionProps
   onClose: () => void
-  renderMediaSection?: MediaSectionRender
+  renderMediaSection: MediaSectionRender
 }) {
   return (
     <PersonnelPanelView
       person={person}
       documents={documents}
-      mediaSection={
-        <MediaSection
-          person={person}
-          media={media}
-          nodes={nodes}
-          render={renderMediaSection}
-          embedded
-        />
-      }
+      mediaSection={renderMediaSection(person, media, nodes)}
       nodes={nodes}
       units={units}
       actionProps={actionProps}
@@ -240,13 +163,11 @@ function PanelBranch({
 export function PersonnelDetailPage({
   id,
   renderMediaSection,
-  panel = false,
-  onClose = () => {},
+  onClose,
 }: {
   id: string
-  renderMediaSection?: MediaSectionRender
-  panel?: boolean
-  onClose?: () => void
+  renderMediaSection: MediaSectionRender
+  onClose: () => void
 }) {
   const [showForm, setShowForm] = useState(false)
   const [showTerminate, setShowTerminate] = useState(false)
@@ -267,26 +188,18 @@ export function PersonnelDetailPage({
     onReactivate: () => mutation.mutate({ kind: 'reactivate' }),
     onTerminate: () => setShowTerminate(true),
   }
-  const shared = {
-    person: data,
-    media: media.data ?? [],
-    documents: documents.data ?? [],
-    nodes: nodeList,
-    units: unitList,
-    actionProps,
-    renderMediaSection,
-  }
   return (
     <>
-      {panel ? (
-        <PanelBranch {...shared} onClose={onClose} />
-      ) : (
-        <PageView
-          {...shared}
-          mutation={mutation}
-          showTerminate={showTerminate}
-        />
-      )}
+      <PanelBranch
+        person={data}
+        media={media.data ?? []}
+        documents={documents.data ?? []}
+        nodes={nodeList}
+        units={unitList}
+        actionProps={actionProps}
+        onClose={onClose}
+        renderMediaSection={renderMediaSection}
+      />
       <DetailDialogs
         person={data}
         showForm={showForm}

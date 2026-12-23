@@ -20,7 +20,7 @@ import {
 import type { AssignmentHistory, Media, MediaType } from '../schemas'
 import { AssignDialog } from './assign-dialog'
 import { MediaDialog } from './media-dialog'
-import { MediaPageView, MediaPanelView } from './media-detail-views'
+import { MediaPanelView } from './media-detail-views'
 import { ResponsivaDialog } from './responsiva-dialog'
 
 function useMediaDetail(id: string) {
@@ -204,8 +204,7 @@ type ViewProps = {
   buildings: Building[]
   types: MediaType[]
   canManage: boolean
-  panel?: boolean
-  onClose?: () => void
+  onClose: () => void
 }
 
 function MediaDetailView(props: ViewProps) {
@@ -216,7 +215,6 @@ function MediaDetailView(props: ViewProps) {
     buildings,
     types,
     canManage,
-    panel = false,
     onClose,
   } = props
   const activeAssignment =
@@ -251,21 +249,15 @@ function MediaDetailView(props: ViewProps) {
     overlays,
     error: actions.returnMutation.error,
   }
-  return panel ? (
-    <MediaPanelView {...view} onClose={onClose} />
-  ) : (
-    <MediaPageView {...view} />
-  )
+  return <MediaPanelView {...view} onClose={onClose} />
 }
 
 export function MediaDetailPage({
   id,
-  panel = false,
   onClose,
 }: {
   id: string
-  panel?: boolean
-  onClose?: () => void
+  onClose: () => void
 }) {
   const canManage = useAuth().can('media.manage')
   const data = useMediaDetail(id)
@@ -279,7 +271,6 @@ export function MediaDetailPage({
       buildings={data.buildings}
       types={data.types}
       canManage={canManage}
-      panel={panel}
       onClose={onClose}
     />
   )

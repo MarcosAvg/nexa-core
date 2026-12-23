@@ -61,18 +61,18 @@ describe('navegación móvil', () => {
 })
 
 describe('rutas del armazón', () => {
-  it('reconoce los detalles de persona, medio y tiquete', () => {
+  it('reconoce solo el detalle de tiquete como ruta de detalle', () => {
     expect(isDetailRoute('/tiquetes/abc')).toBe(true)
-    expect(isDetailRoute('/personal/abc')).toBe(true)
-    expect(isDetailRoute('/medios/abc')).toBe(true)
+    expect(isDetailRoute('/personal/abc')).toBe(false)
+    expect(isDetailRoute('/medios/abc')).toBe(false)
     expect(isDetailRoute('/tiquetes')).toBe(false)
     expect(isDetailRoute('/administracion/usuarios')).toBe(false)
   })
 
   it('obtiene el título de la barra móvil', () => {
     expect(mobileHeaderTitle('/tiquetes/abc')).toBe('Tiquete')
-    expect(mobileHeaderTitle('/personal/abc')).toBe('Persona')
-    expect(mobileHeaderTitle('/medios/abc')).toBe('Medio')
+    expect(mobileHeaderTitle('/personal/abc')).toBe('Nexa')
+    expect(mobileHeaderTitle('/medios/abc')).toBe('Nexa')
     expect(mobileHeaderTitle('/personal')).toBe('Nexa')
   })
 

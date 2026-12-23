@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { mediaSearchSchema } from '@/features/media'
+import { personnelSearchSchema } from '@/features/personnel'
 import {
   formatNotificationDate,
   notificationEventLabel,
@@ -10,6 +12,9 @@ import {
 } from '../domain/notifications'
 import { useMarkNotificationOnOpen } from '../hooks/use-mark-notification-on-open'
 import type { NotificationItem } from '../schemas'
+
+const emptyMediaSearch = mediaSearchSchema.parse({})
+const emptyPersonnelSearch = personnelSearchSchema.parse({})
 
 function TargetLink({
   link,
@@ -30,7 +35,11 @@ function TargetLink({
   if (link.kind === 'media') {
     return (
       <Button asChild variant="outline" size="sm">
-        <Link to="/medios/$id" params={{ id: link.id }} onClick={onOpen}>
+        <Link
+          to="/medios"
+          search={{ ...emptyMediaSearch, detailId: link.id }}
+          onClick={onOpen}
+        >
           Ver medio
         </Link>
       </Button>
@@ -38,7 +47,11 @@ function TargetLink({
   }
   return (
     <Button asChild variant="outline" size="sm">
-      <Link to="/personal/$id" params={{ id: link.id }} onClick={onOpen}>
+      <Link
+        to="/personal"
+        search={{ ...emptyPersonnelSearch, detailId: link.id }}
+        onClick={onOpen}
+      >
         Ver persona
       </Link>
     </Button>

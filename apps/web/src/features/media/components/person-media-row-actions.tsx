@@ -12,6 +12,9 @@ import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import type { SignedDocument } from '@/features/documents'
 import type { PersonMedia } from '@/features/personnel'
+import { mediaSearchSchema } from '../schemas'
+
+const emptyMediaSearch = mediaSearchSchema.parse({})
 
 type SecondaryActionsProps = {
   item: PersonMedia
@@ -132,7 +135,7 @@ function SecondaryActions({
         title="Ver medio"
         className="size-11 border-transparent text-muted-foreground shadow-none hover:bg-muted hover:text-foreground"
       >
-        <Link to="/medios/$id" params={{ id: item.id }}>
+        <Link to="/medios" search={{ ...emptyMediaSearch, detailId: item.id }}>
           <ExternalLink aria-hidden="true" />
         </Link>
       </Button>

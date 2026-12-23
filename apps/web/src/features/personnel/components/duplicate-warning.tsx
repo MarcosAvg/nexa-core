@@ -2,7 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { TriangleAlert } from 'lucide-react'
 
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
-import type { Personnel } from '../schemas'
+import { personnelSearchSchema, type Personnel } from '../schemas'
+
+const emptySearch = personnelSearchSchema.parse({})
 
 function contextLabel(
   person: Personnel,
@@ -44,8 +46,8 @@ export function DuplicateWarning({
                 className="flex flex-wrap items-center gap-x-1.5"
               >
                 <Link
-                  to="/personal/$id"
-                  params={{ id: person.id }}
+                  to="/personal"
+                  search={{ ...emptySearch, detailId: person.id }}
                   target="_blank"
                   rel="noreferrer"
                   className="font-medium underline underline-offset-2"

@@ -5,6 +5,8 @@ import type { ReactNode } from 'react'
 import { PageHeader } from '@/components/shared/page-header'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { useAuth } from '@/features/auth'
+import { mediaSearchSchema } from '@/features/media'
+import { personnelSearchSchema } from '@/features/personnel'
 import {
   Card,
   CardContent,
@@ -21,6 +23,8 @@ import { ticketStatusTone } from '../domain/tone'
 import { ticketSearchSchema, type Ticket } from '../schemas'
 
 const emptySearch = ticketSearchSchema.parse({})
+const emptyMediaSearch = mediaSearchSchema.parse({})
+const emptyPersonnelSearch = personnelSearchSchema.parse({})
 
 export function TicketDetailHeader({
   ticket,
@@ -78,8 +82,8 @@ function TicketTargetFields({ ticket }: { ticket: Ticket }) {
         <span className="text-muted-foreground">Persona objetivo:</span>{' '}
         {can('personnel.view') ? (
           <Link
-            to="/personal/$id"
-            params={{ id: personId }}
+            to="/personal"
+            search={{ ...emptyPersonnelSearch, detailId: personId }}
             className="underline underline-offset-2"
           >
             {label}
@@ -98,8 +102,8 @@ function TicketTargetFields({ ticket }: { ticket: Ticket }) {
         <span className="text-muted-foreground">Medio objetivo:</span>{' '}
         {can('media.view') ? (
           <Link
-            to="/medios/$id"
-            params={{ id: mediaId }}
+            to="/medios"
+            search={{ ...emptyMediaSearch, detailId: mediaId }}
             className="underline underline-offset-2"
           >
             {label}

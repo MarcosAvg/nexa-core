@@ -10,14 +10,6 @@ export const accessSituationLabels: Record<string, string> = {
   complete: 'Completo',
 }
 
-export const mediaStatusLabels: Record<string, string> = {
-  available: 'Disponible',
-  assigned: 'Asignado',
-  delivered: 'Entregado',
-  blocked: 'Bloqueado',
-  retired: 'Baja',
-}
-
 export const dayLabels: Record<number, string> = {
   1: 'Lun',
   2: 'Mar',
