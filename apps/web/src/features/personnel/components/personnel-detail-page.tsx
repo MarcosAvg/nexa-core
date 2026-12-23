@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
 import { useAuth } from '@/features/auth'
+import { notifyTicketCreated } from '@/lib/ticket-notice'
 import { fetchSignedDocuments, type SignedDocument } from '@/features/documents'
 import {
   fetchLocationNodes,
@@ -101,7 +102,7 @@ function useStatusMutation(id: string, onSuccess: () => void) {
       await queryClient.invalidateQueries({ queryKey: ['media'] })
       if (outcome.kind === 'ticket') {
         await queryClient.invalidateQueries({ queryKey: ['tickets'] })
-        toast.success('Tiquet creado')
+        notifyTicketCreated('Tiquet creado', outcome.duplicates)
       } else {
         toast.success('Estado actualizado')
       }

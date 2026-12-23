@@ -150,12 +150,12 @@ async function registerAssignmentRoutes(app: FastifyInstance, deps: RouteDeps) {
     const { id } = uuidParamSchema.parse(request.params)
     const input = replaceMediaSchema.strict().parse(request.body)
     if (actionModeFor(actor, 'media.manage') === 'ticket') {
-      const ticket = await createTicket(db, actor, {
+      const { ticket, duplicates } = await createTicket(db, actor, {
         type: 'replacement',
         targetPersonId: id,
         requestData: input,
       })
-      return reply.status(202).send(ticketResult(ticket))
+      return reply.status(202).send(ticketResult(ticket, duplicates))
     }
     const result = await replacePersonMedia(db, actor, id, input)
     return reply.status(201).send(directResult(result))
@@ -209,13 +209,13 @@ async function registerFailureReportRoute(
     }
     const { id } = uuidParamSchema.parse(request.params)
     const input = failureReportSchema.strict().parse(request.body)
-    const ticket = await createTicket(db, actor, {
+    const { ticket, duplicates } = await createTicket(db, actor, {
       type: 'failure_report',
       targetMediaId: id,
       description: input.description ?? null,
       requestData: {},
     })
-    return reply.status(202).send(ticketResult(ticket))
+    return reply.status(202).send(ticketResult(ticket, duplicates))
   })
 }
 

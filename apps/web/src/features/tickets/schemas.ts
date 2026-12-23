@@ -55,6 +55,7 @@ const ticketTimelineEventSchema = z.object({
 export const ticketDetailSchema = ticketSchema.extend({
   comments: z.array(ticketCommentSchema),
   timeline: z.array(ticketTimelineEventSchema),
+  warnings: z.array(z.string()),
 })
 
 export const ticketSearchSchema = z.object({

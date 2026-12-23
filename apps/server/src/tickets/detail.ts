@@ -10,6 +10,7 @@ import {
   type TicketDto,
   type TicketRow,
 } from './repository.js'
+import { ticketWarnings } from './warnings.js'
 
 type CommentDto = {
   id: string
@@ -32,6 +33,7 @@ type TicketTimelineEventDto = {
 export type TicketDetailDto = TicketDto & {
   comments: CommentDto[]
   timeline: TicketTimelineEventDto[]
+  warnings: string[]
 }
 
 export async function loadDetail(
@@ -44,6 +46,7 @@ export async function loadDetail(
     where ticket_id = ${ticket.id}
     order by created_at, id
   `)
+  const warnings = await ticketWarnings(db, ticket)
   const timeline = await db.execute(sql`
     select ae.id, ae.action, ae.actor_id, u.full_name as actor_name,
       ae.entity_type, ae.data, ae.created_at
@@ -88,6 +91,7 @@ export async function loadDetail(
       data: row.data,
       createdAt: toIsoTimestamp(row.created_at),
     })),
+    warnings,
   }
 }
 

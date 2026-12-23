@@ -1,0 +1,32 @@
+# 0014 — Avisos de duplicados y estado desactualizado
+
+## Contexto
+
+Las acciones de personal y medios generan tiquets sin formulario de registro previo. Podían
+crearse varios tiquets abiertos del mismo tipo para el mismo destino, y un cambio directo
+podía dejar un tiquet obsoleto sin que quien lo abriera o resolviera lo supiera.
+
+## Decisión
+
+- Al crear un tiquet, el servidor busca tiquets activos del mismo tipo y destino y los
+  devuelve como `duplicates` en la respuesta de la acción. La interfaz muestra un aviso, pero
+  permite continuar.
+- El detalle del tiquet expone `warnings` calculados contra el estado actual: persona ya
+  bloqueada o dada de baja, cambios o accesos ya aplicados, medios de reposición cambiados o
+  medio retirado, y alta con datos similares ya existentes.
+- La resolución de bloqueo y baja es idempotente cuando el estado final ya se alcanzó y
+  guarda `alreadyApplied` en `resolution_data`; los demás tipos conservan sus validaciones.
+- No hay cierres automáticos ni fusión de tiquets: quien tiene capacidad decide continuar,
+  resolver sin cambio, rechazar o cancelar.
+
+## Alternativas y consecuencias
+
+Se descartó bloquear la creación de duplicados porque el aviso debe orientar, no impedir una
+segunda gestión legítima. Se descartó cerrar tiquets automáticamente al detectar un cambio
+directo porque borraría la decisión del solicitante y del resolutor; el aviso mantiene la
+trazabilidad y deja la decisión explícita.
+
+## Reversión
+
+Retirar el cálculo de `warnings` y `duplicates` de las respuestas y volver a las validaciones
+estrictas de bloqueo/baja. No requiere migración de datos.

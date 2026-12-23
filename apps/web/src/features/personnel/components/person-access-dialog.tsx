@@ -5,6 +5,7 @@ import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
 import { Modal } from '@/components/shared/modal'
 import { useAuth } from '@/features/auth'
+import { notifyTicketCreated } from '@/lib/ticket-notice'
 import {
   fetchPersonAccessOptions,
   replacePersonAccess,
@@ -22,7 +23,7 @@ function useSaveAccess(person: Personnel, onClose: () => void) {
       await queryClient.invalidateQueries({ queryKey: ['media'] })
       if (outcome.kind === 'ticket') {
         await queryClient.invalidateQueries({ queryKey: ['tickets'] })
-        toast.success('Tiquet de modificación creado')
+        notifyTicketCreated('Tiquet de modificación creado', outcome.duplicates)
       } else {
         toast.success('Accesos autorizados actualizados')
       }

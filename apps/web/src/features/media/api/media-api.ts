@@ -1,5 +1,9 @@
 import type { ActionOutcome } from '@/lib/action-result'
-import { parseActionOutcome, parseTicketResponseId } from '@/lib/action-result'
+import {
+  parseActionOutcome,
+  parseCreatedTicket,
+  type TicketCreated,
+} from '@/lib/action-result'
 import { apiFetch } from '@/lib/api-client'
 import {
   assignmentHistoryResponseSchema,
@@ -237,7 +241,7 @@ export async function replacePersonMedia(
 export async function reportMediaFailure(
   mediaId: string,
   description: string,
-): Promise<string> {
+): Promise<TicketCreated> {
   const data = await apiFetch<unknown>(
     `/api/access-media/${mediaId}/failure-report`,
     {
@@ -245,7 +249,7 @@ export async function reportMediaFailure(
       body: JSON.stringify({ description: description.trim() || null }),
     },
   )
-  return parseTicketResponseId(data)
+  return parseCreatedTicket(data)
 }
 
 export async function returnAssignment(assignmentId: string): Promise<void> {

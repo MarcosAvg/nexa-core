@@ -80,11 +80,11 @@ async function registerPersonnelWrites(app: FastifyInstance, deps: RouteDeps) {
     const actor = await requireActor(auth, request, config)
     const input = personnelCreateSchema.strict().parse(request.body)
     if (actionModeFor(actor, 'personnel.manage') === 'ticket') {
-      const ticket = await createTicket(db, actor, {
+      const { ticket, duplicates } = await createTicket(db, actor, {
         type: 'creation',
         requestData: input,
       })
-      return reply.status(202).send(ticketResult(ticket))
+      return reply.status(202).send(ticketResult(ticket, duplicates))
     }
     const person = await createPersonnel(db, actor, input)
     return reply.status(201).send(directResult(person))
@@ -95,12 +95,12 @@ async function registerPersonnelWrites(app: FastifyInstance, deps: RouteDeps) {
     const { id } = uuidParamSchema.parse(request.params)
     const input = personnelUpdateSchema.strict().parse(request.body)
     if (actionModeFor(actor, 'personnel.manage') === 'ticket') {
-      const ticket = await createTicket(db, actor, {
+      const { ticket, duplicates } = await createTicket(db, actor, {
         type: 'modification',
         targetPersonId: id,
         requestData: input,
       })
-      return reply.status(202).send(ticketResult(ticket))
+      return reply.status(202).send(ticketResult(ticket, duplicates))
     }
     const person = await updatePersonnel(db, actor, id, input)
     return directResult(person)
@@ -111,12 +111,12 @@ async function registerPersonnelWrites(app: FastifyInstance, deps: RouteDeps) {
     const { id } = uuidParamSchema.parse(request.params)
     const input = personAccessUpdateSchema.strict().parse(request.body)
     if (actionModeFor(actor, 'personnel.manage') === 'ticket') {
-      const ticket = await createTicket(db, actor, {
+      const { ticket, duplicates } = await createTicket(db, actor, {
         type: 'modification',
         targetPersonId: id,
         requestData: { access: input },
       })
-      return reply.status(202).send(ticketResult(ticket))
+      return reply.status(202).send(ticketResult(ticket, duplicates))
     }
     const person = await replacePersonAccess(db, actor, id, input)
     return directResult(person)
@@ -130,12 +130,12 @@ async function registerPersonnelActions(app: FastifyInstance, deps: RouteDeps) {
     const actor = await requireActor(auth, request, config)
     const { id } = uuidParamSchema.parse(request.params)
     if (actionModeFor(actor, 'personnel.manage') === 'ticket') {
-      const ticket = await createTicket(db, actor, {
+      const { ticket, duplicates } = await createTicket(db, actor, {
         type: 'block',
         targetPersonId: id,
         requestData: {},
       })
-      return reply.status(202).send(ticketResult(ticket))
+      return reply.status(202).send(ticketResult(ticket, duplicates))
     }
     return directResult(await blockPersonnel(db, actor, id))
   })
@@ -151,12 +151,12 @@ async function registerPersonnelActions(app: FastifyInstance, deps: RouteDeps) {
     const { id } = uuidParamSchema.parse(request.params)
     const { mediaAction } = terminateSchema.strict().parse(request.body)
     if (actionModeFor(actor, 'personnel.manage') === 'ticket') {
-      const ticket = await createTicket(db, actor, {
+      const { ticket, duplicates } = await createTicket(db, actor, {
         type: 'termination',
         targetPersonId: id,
         requestData: { mediaAction },
       })
-      return reply.status(202).send(ticketResult(ticket))
+      return reply.status(202).send(ticketResult(ticket, duplicates))
     }
     return directResult(await terminatePersonnel(db, actor, id, mediaAction))
   })

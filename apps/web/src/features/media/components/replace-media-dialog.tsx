@@ -9,6 +9,7 @@ import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { Modal } from '@/components/shared/modal'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
+import { notifyTicketCreated } from '@/lib/ticket-notice'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import {
   fetchAvailableMediaPage,
@@ -65,11 +66,11 @@ function useReplaceMutation(personId: string, onClose: () => void) {
         queryClient.invalidateQueries({ queryKey: ['documents'] }),
         queryClient.invalidateQueries({ queryKey: ['tickets'] }),
       ])
-      toast.success(
-        outcome.kind === 'ticket'
-          ? 'Tiquet de reposición creado'
-          : 'Medio repuesto',
-      )
+      if (outcome.kind === 'ticket') {
+        notifyTicketCreated('Tiquet de reposición creado', outcome.duplicates)
+      } else {
+        toast.success('Medio repuesto')
+      }
       onClose()
     },
   })

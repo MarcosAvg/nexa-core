@@ -17,6 +17,7 @@ Las referencias actuales explican cómo funciona Nexa Core:
 | [0011](0011-reposicion-desde-medio-vinculado.md)                | Reposición desde el medio vinculado a persona        |
 | [0012](0012-acciones-generan-tiquets.md)                        | Las acciones generan tiquets según la capacidad      |
 | [0013](0013-datos-de-resolucion-de-tiquets.md)                  | Datos de resolución y responsable del tiquet         |
+| [0014](0014-avisos-de-duplicados-y-estado-desactualizado.md)    | Avisos de duplicados y estado desactualizado         |
 
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
 crea para cada cambio de pantalla.

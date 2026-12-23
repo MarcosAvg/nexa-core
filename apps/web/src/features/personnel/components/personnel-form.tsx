@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
+import { notifyTicketCreated } from '@/lib/ticket-notice'
+
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
@@ -46,8 +48,9 @@ async function handleSavedPerson(input: {
   await queryClient.invalidateQueries({ queryKey: ['personnel'] })
   if (outcome.kind === 'ticket') {
     await queryClient.invalidateQueries({ queryKey: ['tickets'] })
-    toast.success(
+    notifyTicketCreated(
       item ? 'Tiquet de modificación creado' : 'Tiquet de alta creado',
+      outcome.duplicates,
     )
     onClose()
     return

@@ -90,6 +90,7 @@ describe('resolución y detalle de tiquets', () => {
           createdAt: baseTicket.createdAt,
         },
       ],
+      warnings: [],
     })
     expect(parsed.comments).toHaveLength(1)
     expect(parsed.timeline).toHaveLength(1)

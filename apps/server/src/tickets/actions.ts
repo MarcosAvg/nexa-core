@@ -118,6 +118,9 @@ async function resolvePersonTicket(
     return { changes: data }
   }
   if (ticket.type === 'block') {
+    if (target.row.administrative_status === 'blocked') {
+      return { alreadyApplied: true }
+    }
     await blockPersonnelRecord({
       tx,
       actor,
@@ -126,12 +129,25 @@ async function resolvePersonTicket(
     })
     return {}
   }
+  return resolveTerminationTicket(context)
+}
+
+async function resolveTerminationTicket(
+  context: ResolutionContext,
+): Promise<Record<string, unknown>> {
+  const { tx, actor, ticket, target, input } = context
+  if (target.kind !== 'person') {
+    throw new AppError(404, 'not_found', 'Persona no encontrada')
+  }
   if (!input.mediaAction) {
     throw new AppError(
       422,
       'media_action_required',
       'Indica el destino de los medios',
     )
+  }
+  if (target.row.administrative_status === 'terminated') {
+    return { alreadyApplied: true, mediaAction: input.mediaAction }
   }
   await terminatePersonnelRecord({
     tx,

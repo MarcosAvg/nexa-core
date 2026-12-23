@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
-import { toast } from 'sonner'
 
 import { FormActions } from '@/components/shared/form-actions'
 import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { Textarea } from '@/components/ui/textarea'
+import { notifyTicketCreated } from '@/lib/ticket-notice'
 import { reportMediaFailure } from '../api/media-api'
 
 export function FailureReportDialog({
@@ -22,9 +22,12 @@ export function FailureReportDialog({
   const [description, setDescription] = useState('')
   const mutation = useMutation({
     mutationFn: () => reportMediaFailure(mediaId, description),
-    onSuccess: async () => {
+    onSuccess: async (created) => {
       await queryClient.invalidateQueries({ queryKey: ['tickets'] })
-      toast.success('Tiquet de reporte de falla creado')
+      notifyTicketCreated(
+        'Tiquet de reporte de falla creado',
+        created.duplicates,
+      )
       onClose()
     },
   })

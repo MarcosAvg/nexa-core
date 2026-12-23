@@ -28,6 +28,7 @@ import {
   auditTicket,
   notifyRequester,
   notifyResolvers,
+  type DuplicateTicket,
 } from './shared.js'
 
 export { listTickets } from './repository.js'
@@ -157,11 +158,51 @@ async function validateTicketRequestRelations(input: {
   }
 }
 
+async function findDuplicateTickets(
+  tx: Executor,
+  input: TicketCreateInput,
+  requestData: Record<string, unknown>,
+): Promise<DuplicateTicket[]> {
+  const activeStatuses = sql`('open', 'in_progress', 'paused')`
+  let condition: ReturnType<typeof sql>
+  if (input.type === 'creation') {
+    const firstName = String(requestData.firstName ?? '')
+    const lastName = String(requestData.lastName ?? '')
+    const email =
+      typeof requestData.email === 'string'
+        ? requestData.email.trim().toLowerCase()
+        : ''
+    condition = email
+      ? sql`lower(t.request_data->>'email') = ${email}`
+      : sql`lower(t.request_data->>'firstName') = lower(${firstName})
+          and lower(t.request_data->>'lastName') = lower(${lastName})`
+  } else if (input.targetPersonId) {
+    condition = sql`t.target_person_id = ${input.targetPersonId}`
+  } else {
+    condition = sql`t.target_media_id = ${input.targetMediaId ?? null}`
+  }
+  const rows = await tx.execute(sql`
+    select t.id, t.status, t.created_at
+    from public.tickets t
+    where t.type = ${input.type}
+      and t.status in ${activeStatuses}
+      and ${condition}
+    order by t.created_at, t.id
+  `)
+  return (
+    rows.rows as { id: string; status: string; created_at: Date | string }[]
+  ).map((row) => ({
+    id: row.id,
+    status: row.status,
+    createdAt: new Date(row.created_at).toISOString(),
+  }))
+}
+
 export async function createTicket(
   db: Database,
   actor: Actor,
   input: TicketCreateInput,
-): Promise<TicketDetailDto> {
+): Promise<{ ticket: TicketDetailDto; duplicates: DuplicateTicket[] }> {
   return db.transaction(async (tx) => {
     const requestData = parseTicketRequestData(input.type, input.requestData)
     const { target, requestTarget } = await validateTicketTarget(
@@ -176,6 +217,7 @@ export async function createTicket(
       requestData,
       target,
     })
+    const duplicates = await findDuplicateTickets(tx, input, requestData)
     const created = await tx.execute(sql`
       insert into public.tickets (
         type, requester_id, target_person_id, target_media_id,
@@ -205,7 +247,8 @@ export async function createTicket(
         return target ? targetMatchesScope(scope, target) : false
       },
     })
-    return loadDetail(tx, await loadTicketRow(tx, ticketId))
+    const ticket = await loadDetail(tx, await loadTicketRow(tx, ticketId))
+    return { ticket, duplicates }
   })
 }
 

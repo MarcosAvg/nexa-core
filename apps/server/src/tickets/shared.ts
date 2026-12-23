@@ -92,9 +92,19 @@ export function directResult<T extends object>(
   return { ...data, result: 'direct' }
 }
 
-export function ticketResult(ticket: TicketDetailDto): {
+export type DuplicateTicket = {
+  id: string
+  status: string
+  createdAt: string
+}
+
+export function ticketResult(
+  ticket: TicketDetailDto,
+  duplicates: DuplicateTicket[] = [],
+): {
   result: 'ticket'
   ticket: TicketDetailDto
+  duplicates: DuplicateTicket[]
 } {
-  return { result: 'ticket', ticket }
+  return { result: 'ticket', ticket, duplicates }
 }

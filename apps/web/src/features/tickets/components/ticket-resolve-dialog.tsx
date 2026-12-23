@@ -27,6 +27,7 @@ import {
 import { TicketCreationResolve } from './ticket-creation-resolve'
 import { TicketModificationResolve } from './ticket-modification-resolve'
 import { TicketReplacementResolve } from './ticket-replacement-resolve'
+import { TicketWarnings } from './ticket-warnings'
 
 function MediaSelect({
   ticket,
@@ -259,15 +260,18 @@ export function TicketResolveDialog({
 }) {
   return (
     <Modal open onClose={onClose} title="Resolver tiquet">
-      {ticket.type === 'creation' ? (
-        <TicketCreationResolve ticket={ticket} onClose={onClose} />
-      ) : ticket.type === 'modification' ? (
-        <TicketModificationResolve ticket={ticket} onClose={onClose} />
-      ) : ticket.type === 'replacement' ? (
-        <TicketReplacementResolve ticket={ticket} onClose={onClose} />
-      ) : (
-        <SimpleResolveFields ticket={ticket} onClose={onClose} />
-      )}
+      <div className="flex flex-col gap-4">
+        <TicketWarnings warnings={ticket.warnings} />
+        {ticket.type === 'creation' ? (
+          <TicketCreationResolve ticket={ticket} onClose={onClose} />
+        ) : ticket.type === 'modification' ? (
+          <TicketModificationResolve ticket={ticket} onClose={onClose} />
+        ) : ticket.type === 'replacement' ? (
+          <TicketReplacementResolve ticket={ticket} onClose={onClose} />
+        ) : (
+          <SimpleResolveFields ticket={ticket} onClose={onClose} />
+        )}
+      </div>
     </Modal>
   )
 }

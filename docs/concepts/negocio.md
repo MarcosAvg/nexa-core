@@ -182,6 +182,11 @@ distinto de activo.
   nota de resolución; en un alta, quien resuelve puede corregir los datos solicitados antes de
   crear la persona. Rechazar y cancelar cierran sin cambiar el inventario. Pausar y rechazar
   guardan motivo.
+- Al crear una acción que genera tiquet, si ya existe otro tiquet abierto del mismo tipo y
+  destino se muestra un aviso con el existente y se permite continuar.
+- Al abrir o resolver un tiquet, si el estado actual del recurso ya cambió o el cambio ya se
+  aplicó directamente, se muestra un aviso y se permite continuar, resolver sin cambio,
+  rechazar o cancelar. No hay cierres automáticos de tiquets.
 - Un tiquet puede llevar comentarios/respuestas; solo participan el solicitante y cuentas que
   puedan atenderlo con su alcance.
 
