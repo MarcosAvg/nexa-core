@@ -13,7 +13,10 @@ import {
   resumeTicket,
   startTicket,
 } from '../api/tickets-api'
-import { canCancelTicket } from '../domain/ticket-rules'
+import {
+  canCancelTicket,
+  ticketRequiredCapability,
+} from '../domain/ticket-rules'
 import type { TicketDetail } from '../schemas'
 import { TicketReasonDialog } from './ticket-reason-dialog'
 import { TicketResolveDialog } from './ticket-resolve-dialog'
@@ -243,7 +246,8 @@ export function TicketTransitionControls({ ticket }: { ticket: TicketDetail }) {
       setShowCancel(false)
     },
   })
-  const canAttend = can('tickets.attend')
+  const canAttend =
+    can('tickets.attend') && can(ticketRequiredCapability(ticket.type))
   const canCancel = canCancelTicket(ticket.status, ticket.requesterId, user?.id)
   const closeDialog = () => {
     setDialog(null)

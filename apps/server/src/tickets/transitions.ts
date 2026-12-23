@@ -3,11 +3,10 @@ import { sql } from 'drizzle-orm'
 import type { Actor } from '../auth/authorization.js'
 import type { Database, Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
-import { loadMediaRow } from '../media/inventory.js'
-import { loadPersonnelRow } from '../personnel/repository.js'
 import { loadDetail, type TicketDetailDto } from './detail.js'
 import {
   loadTicketRow,
+  loadTicketTarget,
   requireTicketAccess,
   targetMatchesScope,
   type TicketRow,
@@ -37,20 +36,14 @@ async function targetForNotify(
   tx: Executor,
   ticket: TicketRow,
 ): Promise<TicketTarget | null> {
-  if (ticket.type === 'creation') return null
-  if (ticket.target_person_id) {
-    return {
-      kind: 'person',
-      row: await loadPersonnelRow(tx, ticket.target_person_id),
-    }
+  if (
+    ticket.type !== 'creation' &&
+    !ticket.target_person_id &&
+    !ticket.target_media_id
+  ) {
+    return null
   }
-  if (ticket.target_media_id) {
-    return {
-      kind: 'media',
-      row: await loadMediaRow(tx, ticket.target_media_id),
-    }
-  }
-  return null
+  return loadTicketTarget(tx, ticket)
 }
 
 type TransitionInput = {
@@ -104,8 +97,10 @@ export async function transitionTicket(
         tx,
         actor,
         ticketId: ticket.id,
+        ticketType: ticket.type,
         eventType: 'ticket.cancelled',
-        matches: (scope) => (target ? targetMatchesScope(scope, target) : true),
+        matches: (scope) =>
+          target ? targetMatchesScope(scope, target) : false,
       })
     } else {
       await notifyRequester(tx, ticket, `ticket.${rule.to}`)

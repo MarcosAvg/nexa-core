@@ -4,6 +4,7 @@ import { requireActor } from '../authorization/guards.js'
 import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
+import { AppError } from '../http/errors.js'
 import { uuidParamSchema } from '../http/pagination.js'
 import {
   deliverAssignmentWithoutResponsiva,
@@ -160,19 +161,6 @@ async function registerAssignmentRoutes(app: FastifyInstance, deps: RouteDeps) {
     return reply.status(201).send(directResult(result))
   })
 
-  app.post('/api/access-media/:id/failure-report', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'tickets.create')
-    const { id } = uuidParamSchema.parse(request.params)
-    const input = failureReportSchema.strict().parse(request.body)
-    const ticket = await createTicket(db, actor, {
-      type: 'failure_report',
-      targetMediaId: id,
-      description: input.description ?? null,
-      requestData: {},
-    })
-    return reply.status(202).send(ticketResult(ticket))
-  })
-
   app.post('/api/access-media/:id/assignments', async (request, reply) => {
     const actor = await requireActor(auth, request, config, 'media.manage')
     const { id } = uuidParamSchema.parse(request.params)
@@ -205,6 +193,32 @@ async function registerAssignmentRoutes(app: FastifyInstance, deps: RouteDeps) {
   })
 }
 
+async function registerFailureReportRoute(
+  app: FastifyInstance,
+  deps: RouteDeps,
+) {
+  const { db, auth, config } = deps
+
+  app.post('/api/access-media/:id/failure-report', async (request, reply) => {
+    const actor = await requireActor(auth, request, config)
+    const allowed =
+      actor.capabilities.includes('tickets.create') ||
+      actor.capabilities.includes('media.manage')
+    if (!allowed) {
+      throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
+    }
+    const { id } = uuidParamSchema.parse(request.params)
+    const input = failureReportSchema.strict().parse(request.body)
+    const ticket = await createTicket(db, actor, {
+      type: 'failure_report',
+      targetMediaId: id,
+      description: input.description ?? null,
+      requestData: {},
+    })
+    return reply.status(202).send(ticketResult(ticket))
+  })
+}
+
 export async function registerMediaRoutes(
   app: FastifyInstance,
   deps: RouteDeps,
@@ -212,4 +226,5 @@ export async function registerMediaRoutes(
   await registerMediaTypeRoutes(app, deps)
   await registerMediaInventoryRoutes(app, deps)
   await registerAssignmentRoutes(app, deps)
+  await registerFailureReportRoute(app, deps)
 }

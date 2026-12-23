@@ -8,7 +8,7 @@ import { notify, notifyScopeManagers } from '../notifications/emit.js'
 import type { TicketDetailDto } from './detail.js'
 import type { TicketRow } from './repository.js'
 
-function ticketModuleCapability(type: string): Capability {
+export function ticketModuleCapability(type: string): Capability {
   return type === 'failure_report' || type === 'replacement'
     ? 'media.manage'
     : 'personnel.manage'
@@ -48,12 +48,14 @@ export async function notifyResolvers(input: {
   tx: Executor
   actor: Actor
   ticketId: string
+  ticketType: string
   eventType: string
   matches: (scope: Scope) => boolean
 }): Promise<void> {
   await notifyScopeManagers(input.tx, {
     actorId: input.actor.id,
     capability: 'tickets.attend',
+    requiredCapability: ticketModuleCapability(input.ticketType),
     eventType: input.eventType,
     resourceType: 'ticket',
     resourceId: input.ticketId,

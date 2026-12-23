@@ -145,6 +145,64 @@ async function replacementTarget(context: ResolutionContext): Promise<{
   return { personId: assignment.person_id, oldMediaId: target.row.id }
 }
 
+function assertRequestedOldMedia(
+  requested: Record<string, unknown>,
+  oldMediaId: string,
+): void {
+  if (
+    typeof requested.oldMediaId === 'string' &&
+    requested.oldMediaId !== oldMediaId
+  ) {
+    throw new AppError(
+      422,
+      'invalid_replacement',
+      'El medio a reponer no coincide con la solicitud',
+    )
+  }
+}
+
+function assertRequestedNewMedia(
+  requested: Record<string, unknown>,
+  replacementMediaId: string | undefined,
+): void {
+  if (
+    typeof requested.replacementMediaId === 'string' &&
+    requested.replacementMediaId !== replacementMediaId
+  ) {
+    throw new AppError(
+      422,
+      'invalid_replacement',
+      'El medio de reemplazo no coincide con la solicitud',
+    )
+  }
+}
+
+function assertRequestedAction(
+  requested: Record<string, unknown>,
+  oldMediaAction: 'return' | 'retire' | undefined,
+): void {
+  const action = requested.oldMediaAction
+  if (action !== 'return' && action !== 'retire') return
+  if (action !== (oldMediaAction ?? 'retire')) {
+    throw new AppError(
+      422,
+      'invalid_replacement',
+      'El destino del medio anterior no coincide con la solicitud',
+    )
+  }
+}
+
+function assertRequestedReplacement(
+  ticket: TicketRow,
+  input: ResolveTicketInput,
+  oldMediaId: string,
+): void {
+  if (ticket.type !== 'replacement') return
+  assertRequestedOldMedia(ticket.request_data, oldMediaId)
+  assertRequestedNewMedia(ticket.request_data, input.replacementMediaId)
+  assertRequestedAction(ticket.request_data, input.oldMediaAction)
+}
+
 async function resolveMediaTicket(context: ResolutionContext): Promise<void> {
   const { tx, actor, ticket, target, input } = context
   if (ticket.type === 'replacement' || input.replacementMediaId) {
@@ -156,6 +214,7 @@ async function resolveMediaTicket(context: ResolutionContext): Promise<void> {
       )
     }
     const replacement = await replacementTarget(context)
+    assertRequestedReplacement(ticket, input, replacement.oldMediaId)
     await replaceMediaInTransaction({
       tx,
       actor,

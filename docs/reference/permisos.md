@@ -41,7 +41,8 @@
   reporte de falla y reposición llama a un solo endpoint. Si la cuenta tiene la capacidad de
   gestión del módulo, el servidor ejecuta el cambio directo; si solo tiene `tickets.create`,
   crea el tiquet con los mismos datos validados. Tener ambas capacidades elige el cambio
-  directo; un recurso fuera de alcance responde 404 y no cae al modo tiquet.
+  directo; un recurso fuera de alcance responde 404 y no cae al modo tiquet. El reporte de
+  falla siempre crea tiquet y puede solicitarlo quien tenga `tickets.create` o `media.manage`.
 - **Atención de tiquets:** todas las transiciones y la resolución exigen `tickets.attend`
   más la capacidad del módulo (`personnel.manage` para personas, `media.manage` para medios)
   y alcance sobre el recurso. Las altas se evalúan contra los datos solicitados. El

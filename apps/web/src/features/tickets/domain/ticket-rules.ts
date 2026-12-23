@@ -46,3 +46,10 @@ export const canCancelTicket = (
   requesterId: string,
   actorId: string | undefined,
 ): boolean => ACTIVE_STATUSES.includes(status) && actorId === requesterId
+
+export const ticketRequiredCapability = (
+  type: TicketType,
+): 'personnel.manage' | 'media.manage' =>
+  type === 'failure_report' || type === 'replacement'
+    ? 'media.manage'
+    : 'personnel.manage'

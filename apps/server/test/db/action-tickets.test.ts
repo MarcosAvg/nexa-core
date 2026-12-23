@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 
 import { assertStatus, cookieHeaders } from './api-helpers.js'
 import {
+  actionRequest,
   closeActionTickets,
   createTicketFromAction,
   postPerson,
@@ -147,6 +148,14 @@ it('registra reporte de falla como tiquet y conserva el medio', async () => {
   })
   expect(denied.statusCode).toBe(403)
 
+  const managerTicket = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/access-media/${mediaId}/failure-report`,
+    headers: cookieHeaders(fixture.mediaManager.cookie),
+    payload: {},
+  })
+  assertStatus(managerTicket, 202, 'media manager failure report')
+
   const ticket = await createTicketFromAction(
     fixture,
     requester.cookie,
@@ -180,3 +189,92 @@ function ctxRequest(
     payload: { position: 'Válido', unknownField: true },
   })
 }
+
+it('valida la reposición solicitada al crear el tiquet', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
+  const person = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Reposición',
+    lastName: 'Invalida',
+    email: 'reposicion.invalida@example.com',
+  })
+  const oldMediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'VALID-OLD',
+  })
+  const newMediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'VALID-NEW',
+  })
+  await assignMedia(ctx, adminCookie, oldMediaId, person)
+  const unassigned = await createMedia(ctx, adminCookie, base, {
+    identifier: 'VALID-UNASSIGNED',
+  })
+  const invalidCreate = await actionRequest(
+    fixture,
+    requester.cookie,
+    'replacement',
+    {
+      personId: person,
+      data: {
+        oldMediaId: unassigned,
+        replacementMediaId: newMediaId,
+        oldMediaAction: 'return',
+      },
+    },
+  )
+  expect(invalidCreate.statusCode).toBe(409)
+})
+
+it('rechaza resolver una reposición con un medio distinto al solicitado', async () => {
+  const { ctx, adminCookie, base, requester, mediaManager } = fixture
+  const person = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Reposición',
+    lastName: 'Validada',
+    email: 'reposicion.validada@example.com',
+  })
+  const oldMediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'VALID-OLD-2',
+  })
+  const newMediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'VALID-NEW-2',
+  })
+  await assignMedia(ctx, adminCookie, oldMediaId, person)
+  const ticket = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'replacement',
+    {
+      personId: person,
+      data: {
+        oldMediaId,
+        replacementMediaId: newMediaId,
+        oldMediaAction: 'return',
+      },
+    },
+  )
+  const otherReplacement = await createMedia(ctx, adminCookie, base, {
+    identifier: 'VALID-OTHER',
+  })
+  const start = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticket.id}/start`,
+    headers: cookieHeaders(mediaManager.cookie),
+  })
+  assertStatus(start, 200, 'start replacement')
+  const mismatch = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticket.id}/resolve`,
+    headers: cookieHeaders(mediaManager.cookie),
+    payload: {
+      outcome: 'replaced',
+      oldMediaId,
+      oldMediaAction: 'return',
+      replacementMediaId: otherReplacement,
+    },
+  })
+  expect(mismatch.statusCode).toBe(422)
+  const media = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/access-media/${newMediaId}`,
+    headers: cookieHeaders(adminCookie),
+  })
+  expect(media.json<{ status: string }>().status).toBe('available')
+})

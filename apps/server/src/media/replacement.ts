@@ -161,6 +161,12 @@ async function recordReplacement(input: RecordReplacementInput): Promise<void> {
   })
 }
 
+export async function assertValidReplacement(
+  input: ReplacementTransactionInput,
+): Promise<void> {
+  await validateReplacement(input)
+}
+
 export async function replaceMediaInTransaction(
   input: ReplacementTransactionInput,
 ): Promise<ReplacementResult> {

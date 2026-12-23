@@ -22,7 +22,8 @@ duplica endpoints y validaciones.
 - Cada acción con tipo de tiquet existente usa su endpoint de siempre (`POST /api/personnel`,
   `PATCH /api/personnel/:id`, `block`, `terminate`, `replace-media` y el nuevo
   `POST /api/access-media/:id/failure-report`). El servidor ejecuta directo si la cuenta tiene
-  la capacidad del módulo y crea el tiquet si solo tiene `tickets.create`.
+  la capacidad del módulo y crea el tiquet si solo tiene `tickets.create`; el reporte de falla
+  siempre crea tiquet y acepta `tickets.create` o `media.manage`.
 - Los endpoints de doble modo responden con `{ result: 'direct', ... }` o
   `{ result: 'ticket', ticket }`; la creación de tiquet responde 202.
 - Se retira `POST /api/tickets` como creación manual.

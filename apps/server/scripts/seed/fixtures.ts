@@ -90,6 +90,7 @@ export const DEMO_ROLES: Record<
     capabilities: [
       'structure.view',
       'personnel.view',
+      'media.view',
       'tickets.view',
       'tickets.create',
     ],

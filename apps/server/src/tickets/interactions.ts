@@ -15,7 +15,7 @@ import {
   targetMatchesScope,
   type TicketRow,
 } from './repository.js'
-import { canAttendTicket } from './shared.js'
+import { canAttendTicket, ticketModuleCapability } from './shared.js'
 import type { AttachmentInput } from './schemas.js'
 
 type CommentRow = {
@@ -93,6 +93,7 @@ async function notifyCounterpart(
     await notifyScopeManagers(db, {
       actorId: actor.id,
       capability: 'tickets.attend',
+      requiredCapability: ticketModuleCapability(ticket.type),
       eventType,
       resourceType: 'ticket',
       resourceId: ticket.id,

@@ -291,7 +291,7 @@ export function MediaDetailPage({
       types={data.types}
       canManage={canManage}
       canReplace={canManage || auth.can('tickets.create')}
-      canReport={auth.can('tickets.create')}
+      canReport={auth.can('tickets.create') || canManage}
       onClose={onClose}
     />
   )

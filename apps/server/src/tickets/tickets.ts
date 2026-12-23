@@ -9,6 +9,8 @@ import {
 import type { Database, Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { loadMediaRow } from '../media/inventory.js'
+import { replaceMediaSchema } from '../media/schemas.js'
+import { assertValidReplacement } from '../media/replacement.js'
 import { loadPersonnelRow, personScopeTarget } from '../personnel/repository.js'
 import { applyTicketResolution } from './actions.js'
 import { loadDetail, type TicketDetailDto } from './detail.js'
@@ -134,6 +136,16 @@ export async function createTicket(
       actor,
       input,
     )
+    if (input.type === 'replacement' && target?.kind === 'person') {
+      const data = replaceMediaSchema.parse(requestData)
+      await assertValidReplacement({
+        tx,
+        actor,
+        personId: target.row.id,
+        ticketId: null,
+        ...data,
+      })
+    }
     const created = await tx.execute(sql`
       insert into public.tickets (
         type, requester_id, target_person_id, target_media_id,
@@ -156,6 +168,7 @@ export async function createTicket(
       tx,
       actor,
       ticketId,
+      ticketType: input.type,
       eventType: 'ticket.created',
       matches: (scope) => {
         if (requestTarget) return personnelInScope(scope, requestTarget)

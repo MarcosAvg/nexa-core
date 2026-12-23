@@ -10,6 +10,8 @@ const admin = {
 
 type SeedIds = {
   personId: string
+  mediaId: string
+  mediaIdentifier: string
 }
 
 async function apiPost(
@@ -54,24 +56,12 @@ async function ensureAdmin(request: APIRequestContext): Promise<void> {
 
 async function seedDomain(request: APIRequestContext): Promise<SeedIds> {
   const suffix = Date.now().toString()
-  const buildingTypeId = await apiPostId(request, '/api/location-node-types', {
-    semanticKind: 'building',
-    name: `Edificio tipo ${suffix}`,
-  })
-  const floorTypeId = await apiPostId(request, '/api/location-node-types', {
-    semanticKind: 'floor',
-    name: `Piso tipo ${suffix}`,
-  })
-  const buildingId = await apiPostId(request, '/api/location-nodes', {
-    nodeTypeId: buildingTypeId,
+  const buildingId = await apiPostId(request, '/api/buildings', {
     name: 'Edificio E2E',
-    hasAccessControl: true,
   })
-  const floorId = await apiPostId(request, '/api/location-nodes', {
-    nodeTypeId: floorTypeId,
+  const floorId = await apiPostId(request, '/api/floors', {
+    buildingId,
     name: 'Piso E2E',
-    parentId: buildingId,
-    hasAccessControl: true,
   })
   const orgTypeId = await apiPostId(request, '/api/organizational-unit-types', {
     name: `Unidad tipo ${suffix}`,
@@ -90,13 +80,22 @@ async function seedDomain(request: APIRequestContext): Promise<SeedIds> {
     organizationalUnitId: orgUnitId,
     areaTeam: 'Seguridad',
     position: 'Guardia',
-    buildingNodeId: buildingId,
-    baseFloorNodeId: floorId,
+    buildingId,
+    baseFloorId: floorId,
     scheduleStartTime: '08:00',
     scheduleEndTime: '17:00',
     scheduleId,
   })
-  return { personId }
+  const mediaTypeId = await apiPostId(request, '/api/media-types', {
+    name: `Tipo E2E ${suffix}`,
+    buildingIds: [buildingId],
+  })
+  const mediaIdentifier = `MED-E2E-${suffix}`
+  const mediaId = await apiPostId(request, '/api/access-media', {
+    mediaTypeId,
+    identifier: mediaIdentifier,
+  })
+  return { personId, mediaId, mediaIdentifier }
 }
 
 let ids: SeedIds
@@ -113,16 +112,21 @@ test('@smoke tiquets, notificaciones y auditoría', async ({ page }) => {
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page).toHaveURL(/\/$/)
 
+  await page.goto(`/medios?detailId=${ids.mediaId}`)
+  await page.getByRole('button', { name: 'Reportar falla' }).click()
+  const failureDialog = page.getByRole('dialog')
+  await failureDialog
+    .getByLabel('¿Qué falla presenta el medio?')
+    .fill('Falla E2E')
+  await failureDialog.getByRole('button', { name: 'Enviar reporte' }).click()
   await page.goto('/tiquets')
-  await page.getByRole('button', { name: 'Nuevo tiquet' }).click()
-  await page.getByLabel('Persona').selectOption(ids.personId)
-  await page.getByLabel('Descripción (opcional)').fill('Cambio E2E')
-  await page.getByRole('button', { name: 'Crear tiquet' }).click()
-  await expect(page.getByText('Ana E2E').first()).toBeVisible()
+  await expect(page.getByText(ids.mediaIdentifier).first()).toBeVisible()
   await page.getByRole('link', { name: 'Ver' }).first().click()
   await expect(page).toHaveURL(/\/tiquets\//)
-  await expect(page.getByRole('heading', { name: /Tiquet ·/ })).toBeVisible()
-  await expect(page.getByText('Cambio E2E').first()).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: /Tiquet · Reporte de falla/ }),
+  ).toBeVisible()
+  await expect(page.getByText('Falla E2E').first()).toBeVisible()
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Atender' }).click()

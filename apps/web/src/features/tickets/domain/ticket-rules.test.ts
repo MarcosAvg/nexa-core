@@ -4,6 +4,7 @@ import {
   canCancelTicket,
   defaultOutcome,
   targetKindForType,
+  ticketRequiredCapability,
 } from './ticket-rules'
 
 describe('reglas de tiquets', () => {
@@ -28,4 +29,13 @@ describe('reglas de tiquets', () => {
     expect(canCancelTicket('open', 'user-1', 'user-2')).toBe(false)
     expect(canCancelTicket('resolved', 'user-1', 'user-1')).toBe(false)
   })
+})
+
+it('asigna la capacidad de módulo según el tipo de tiquet', () => {
+  expect(ticketRequiredCapability('creation')).toBe('personnel.manage')
+  expect(ticketRequiredCapability('modification')).toBe('personnel.manage')
+  expect(ticketRequiredCapability('termination')).toBe('personnel.manage')
+  expect(ticketRequiredCapability('block')).toBe('personnel.manage')
+  expect(ticketRequiredCapability('failure_report')).toBe('media.manage')
+  expect(ticketRequiredCapability('replacement')).toBe('media.manage')
 })

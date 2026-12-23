@@ -32,6 +32,7 @@ export async function notify(
 export type ScopeNotificationInput = {
   actorId: string
   capability: Capability
+  requiredCapability?: Capability
   eventType: string
   resourceType: string
   resourceId: string
@@ -44,6 +45,13 @@ export async function notifyScopeManagers(
   tx: Executor,
   input: ScopeNotificationInput,
 ): Promise<void> {
+  const required = input.requiredCapability
+    ? sql`and exists (
+        select 1 from public.role_capabilities rc2
+        where rc2.role_id = r.id
+          and rc2.capability_code = ${input.requiredCapability}
+      )`
+    : sql``
   const result = await tx.execute(sql`
     select distinct u.id, u.has_global_scope
     from public.users u
@@ -51,6 +59,7 @@ export async function notifyScopeManagers(
     join public.role_capabilities rc
       on rc.role_id = r.id and rc.capability_code = ${input.capability}
     where u.is_active and u.id <> ${input.actorId}
+      ${required}
   `)
 
   for (const row of result.rows as CandidateRow[]) {

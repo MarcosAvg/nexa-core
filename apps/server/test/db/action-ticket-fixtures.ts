@@ -149,7 +149,7 @@ export function postPerson(
   })
 }
 
-function actionRequest(
+export function actionRequest(
   fixture: ActionTicketsFixture,
   cookie: string,
   type: string,

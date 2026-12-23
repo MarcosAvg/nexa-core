@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FileField } from '@/components/shared/file-field'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/features/auth'
 import {
   Card,
   CardContent,
@@ -19,6 +20,7 @@ import {
   downloadTicketAttachment,
 } from '../api/tickets-api'
 import { formatBytes, formatDateTime } from '../domain/labels'
+import { ticketRequiredCapability } from '../domain/ticket-rules'
 import type { TicketAttachment, TicketDetail } from '../schemas'
 
 function fileToBase64(file: File): Promise<string> {
@@ -45,10 +47,12 @@ function triggerDownload(blob: Blob, attachment: TicketAttachment) {
 function AttachmentList({
   attachments,
   pending,
+  canParticipate,
   onDownload,
 }: {
   attachments: TicketAttachment[]
   pending: boolean
+  canParticipate: boolean
   onDownload: (attachment: TicketAttachment) => void
 }) {
   if (attachments.length === 0) {
@@ -73,15 +77,17 @@ function AttachmentList({
               {formatDateTime(attachment.createdAt)}
             </p>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            disabled={pending}
-            onClick={() => onDownload(attachment)}
-          >
-            Descargar
-          </Button>
+          {canParticipate ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              disabled={pending}
+              onClick={() => onDownload(attachment)}
+            >
+              Descargar
+            </Button>
+          ) : null}
         </div>
       ))}
     </div>
@@ -131,6 +137,10 @@ function AttachmentUpload({ ticketId }: { ticketId: string }) {
 }
 
 export function TicketAttachments({ ticket }: { ticket: TicketDetail }) {
+  const { user, can } = useAuth()
+  const canParticipate =
+    user?.id === ticket.requesterId ||
+    (can('tickets.attend') && can(ticketRequiredCapability(ticket.type)))
   const downloadMutation = useMutation({
     mutationFn: async (attachment: TicketAttachment) => {
       const blob = await downloadTicketAttachment(attachment.id)
@@ -149,12 +159,13 @@ export function TicketAttachments({ ticket }: { ticket: TicketDetail }) {
         <AttachmentList
           attachments={ticket.attachments}
           pending={downloadMutation.isPending}
+          canParticipate={canParticipate}
           onDownload={(attachment) => downloadMutation.mutate(attachment)}
         />
         {downloadMutation.error ? (
           <ErrorAlert error={downloadMutation.error} />
         ) : null}
-        <AttachmentUpload ticketId={ticket.id} />
+        {canParticipate ? <AttachmentUpload ticketId={ticket.id} /> : null}
       </CardContent>
     </Card>
   )
