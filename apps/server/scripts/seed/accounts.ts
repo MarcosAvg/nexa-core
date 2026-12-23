@@ -50,11 +50,7 @@ function scopesFor(key: DemoUserKey, structure: SeedStructure): ScopeEntry[] {
     ]
   }
   if (key === 'requester') {
-    return [
-      { kind: 'organizational', id: structure.orgUnits.operations },
-      { kind: 'location', id: structure.buildings.central },
-      { kind: 'location', id: structure.buildings.north },
-    ]
+    return [{ kind: 'organizational', id: structure.orgUnits.operations }]
   }
   return []
 }

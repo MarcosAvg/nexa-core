@@ -79,11 +79,10 @@ function attachPng(client: SeedClient, ticketId: string, fileName: string) {
 }
 
 async function createOpenRequests(input: SeedTicketInput): Promise<void> {
-  const { requester, structure, people, inventory } = input
+  const { admin, requester, structure, people, inventory } = input
   const lucia = requirePerson(people, 'lucia')
   const jorge = requirePerson(people, 'jorge')
-  const fernando = requirePerson(people, 'fernando')
-  const maria = requirePerson(people, 'maria')
+  const luis = requirePerson(people, 'luis')
 
   await requestTicket(
     requester,
@@ -104,17 +103,16 @@ async function createOpenRequests(input: SeedTicketInput): Promise<void> {
   )
   await requestTicket(
     requester,
-    requester.post(`/api/personnel/${fernando.id}/terminate`, {
+    requester.post(`/api/personnel/${luis.id}/terminate`, {
       mediaAction: 'return',
     }),
   )
   await requestTicket(
-    requester,
-    requester.post(`/api/personnel/${maria.id}/replace-media`, {
-      oldMediaId: requireMedia(inventory, 'mariaRfid'),
-      replacementMediaId: requireMedia(inventory, 'availableRfid'),
-      oldMediaAction: 'retire',
-    }),
+    admin,
+    admin.post(
+      `/api/access-media/${requireMedia(inventory, 'elenaCredential')}/failure-report`,
+      { description: 'Credencial sin lectura en el acceso norte' },
+    ),
   )
 }
 
@@ -180,8 +178,8 @@ async function createResolvedModification(
 async function createRepairedTicket(input: SeedTicketInput): Promise<void> {
   const { admin, inventory } = input
   const ticketId = await requestTicket(
-    input.requester,
-    input.requester.post(
+    admin,
+    admin.post(
       `/api/access-media/${requireMedia(inventory, 'anaRfid')}/failure-report`,
       {
         description: 'Tarjeta con lectura intermitente en el acceso principal',
@@ -202,8 +200,8 @@ async function createReplacementTicket(input: SeedTicketInput): Promise<void> {
   const oldMediaId = requireMedia(inventory, 'diegoOldCredential')
   const replacementMediaId = requireMedia(inventory, 'availableCredential')
   const ticketId = await requestTicket(
-    input.requester,
-    input.requester.post(`/api/access-media/${oldMediaId}/failure-report`, {
+    admin,
+    admin.post(`/api/access-media/${oldMediaId}/failure-report`, {
       description: 'Credencial extraviada; se solicita reposición',
     }),
   )
@@ -216,11 +214,11 @@ async function createReplacementTicket(input: SeedTicketInput): Promise<void> {
 
 async function createRejectedTicket(input: SeedTicketInput): Promise<void> {
   const { admin, people } = input
-  const maria = requirePerson(people, 'maria')
+  const ana = requirePerson(people, 'ana')
   const ticketId = await requestTicket(
     input.requester,
-    input.requester.patch(`/api/personnel/${maria.id}`, {
-      areaTeam: 'Nómina',
+    input.requester.patch(`/api/personnel/${ana.id}`, {
+      areaTeam: 'Monitoreo',
     }),
   )
   await start(admin, ticketId)
@@ -232,8 +230,8 @@ async function createRejectedTicket(input: SeedTicketInput): Promise<void> {
 async function createPausedTicket(input: SeedTicketInput): Promise<void> {
   const { admin, inventory } = input
   const ticketId = await requestTicket(
-    input.requester,
-    input.requester.post(
+    admin,
+    admin.post(
       `/api/access-media/${requireMedia(inventory, 'luisCredential')}/failure-report`,
       {
         description: 'Credencial deteriorada en el lector del estacionamiento',
@@ -249,8 +247,8 @@ async function createPausedTicket(input: SeedTicketInput): Promise<void> {
 async function createInProgressTicket(input: SeedTicketInput): Promise<void> {
   const { admin, inventory } = input
   const ticketId = await requestTicket(
-    input.requester,
-    input.requester.post(
+    admin,
+    admin.post(
       `/api/access-media/${requireMedia(inventory, 'carlosQr')}/failure-report`,
       { description: 'El código QR no abre el acceso del Piso 1' },
     ),

@@ -43,7 +43,7 @@ Las cuentas de la seed comparten la contraseña `NexaDemo2026!`:
 | `gestor@nexa.example.com`      | Gestor de accesos   | Edificio Central         |
 | `operador@nexa.example.com`    | Operador de tiquets | Edificio Central y Norte |
 | `consulta@nexa.example.com`    | Consulta            | Global, solo lectura     |
-| `solicitante@nexa.example.com` | Solicitante         | Operaciones y edificios Central y Norte |
+| `solicitante@nexa.example.com` | Solicitante         | Dirección de Operaciones |
 
 ## Pruebas
 

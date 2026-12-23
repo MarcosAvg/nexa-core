@@ -265,9 +265,11 @@ export function PersonMediaPanel({
   const canReplace = auth.can('media.manage') || auth.can('tickets.create')
   const replace = usePersonMediaReplace(person, canReplace)
   const actions = usePersonMediaActions()
+  const canDocuments = auth.can('responsives.view')
   const documentsQuery = useQuery({
     queryKey: documentKeys.person(person.id),
     queryFn: () => fetchSignedDocuments({ personId: person.id }),
+    enabled: canDocuments,
   })
   const documents = documentsQuery.data ?? []
   return (

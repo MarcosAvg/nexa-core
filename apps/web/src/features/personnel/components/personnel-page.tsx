@@ -28,6 +28,7 @@ import { PersonnelForm } from './personnel-form'
 import { PersonnelTable } from './personnel-table'
 
 function usePersonnelData(query: PersonnelSearch) {
+  const canStructure = useAuth().can('structure.view')
   const peopleQuery = useQuery({
     queryKey: personnelKeys.list(JSON.stringify(query)),
     queryFn: () => fetchPersonnel(query),
@@ -36,21 +37,25 @@ function usePersonnelData(query: PersonnelSearch) {
   const unitsQuery = useQuery({
     queryKey: structureKeys.organizationalUnits,
     queryFn: fetchOrganizationalUnits,
+    enabled: canStructure,
   })
   const nodesQuery = useQuery({
     queryKey: structureKeys.locationNodes,
     queryFn: fetchLocationNodes,
+    enabled: canStructure,
   })
   const refetch = () => {
     void peopleQuery.refetch()
-    void unitsQuery.refetch()
-    void nodesQuery.refetch()
+    if (canStructure) {
+      void unitsQuery.refetch()
+      void nodesQuery.refetch()
+    }
   }
   return {
     peopleQuery,
     units: unitsQuery.data ?? [],
     nodes: nodesQuery.data ?? [],
-    error: peopleQuery.error ?? unitsQuery.error ?? nodesQuery.error,
+    error: peopleQuery.error,
     refetch,
   }
 }

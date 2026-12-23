@@ -50,6 +50,9 @@ async function runAction(
 }
 
 function useDetailData(id: string) {
+  const { can } = useAuth()
+  const canStructure = can('structure.view')
+  const canDocuments = can('responsives.view')
   const person = useQuery({
     queryKey: personnelKeys.detail(id),
     queryFn: () => fetchPerson(id),
@@ -61,14 +64,17 @@ function useDetailData(id: string) {
   const units = useQuery({
     queryKey: structureKeys.organizationalUnits,
     queryFn: fetchOrganizationalUnits,
+    enabled: canStructure,
   })
   const nodes = useQuery({
     queryKey: structureKeys.locationNodes,
     queryFn: fetchLocationNodes,
+    enabled: canStructure,
   })
   const documents = useQuery({
     queryKey: documentKeys.person(id),
     queryFn: () => fetchSignedDocuments({ personId: id }),
+    enabled: canDocuments,
   })
   return {
     person,
@@ -76,12 +82,7 @@ function useDetailData(id: string) {
     units,
     nodes,
     documents,
-    error:
-      person.error ??
-      media.error ??
-      units.error ??
-      nodes.error ??
-      documents.error,
+    error: person.error ?? media.error,
   }
 }
 
