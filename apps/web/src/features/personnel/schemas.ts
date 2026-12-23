@@ -92,6 +92,7 @@ export const personnelSearchSchema = z.object({
   organizationalUnitId: z.string().catch('').default(''),
   buildingId: z.string().catch('').default(''),
   detailId: z.string().catch('').default(''),
+  mediaDetailId: z.string().catch('').default(''),
 })
 
 export const personnelFormSchema = z

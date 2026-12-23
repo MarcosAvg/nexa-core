@@ -9,27 +9,41 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 
-export function DetailPanel({
-  open,
-  title,
-  subtitle,
-  footer,
-  onClose,
-  children,
-}: {
+const panelBaseClass =
+  'inset-x-0 bottom-0 max-h-[90dvh] rounded-t-3xl sm:inset-y-0 sm:bottom-auto sm:h-full sm:max-h-none sm:w-[min(44rem,calc(100vw-4rem))] sm:max-w-none sm:rounded-none'
+
+function panelSideClass(side: 'left' | 'right') {
+  return side === 'left'
+    ? 'sm:right-auto sm:left-0 sm:border-r'
+    : 'sm:right-0 sm:left-auto sm:border-l'
+}
+
+type DetailPanelProps = {
   open: boolean
+  side?: 'left' | 'right'
   title: string
   subtitle?: string
   footer?: ReactNode
   onClose: () => void
   children: ReactNode
-}) {
+}
+
+export function DetailPanel({
+  open,
+  side = 'right',
+  title,
+  subtitle,
+  footer,
+  onClose,
+  children,
+}: DetailPanelProps) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       <SheetContent
         showClose={false}
+        showOverlay={side === 'right'}
         aria-describedby={undefined}
-        className="inset-x-0 bottom-0 max-h-[90dvh] rounded-t-3xl sm:inset-y-0 sm:right-0 sm:bottom-auto sm:left-auto sm:h-full sm:max-h-none sm:w-[min(44rem,calc(100vw-4rem))] sm:max-w-none sm:rounded-none sm:border-l"
+        className={`${panelBaseClass} ${panelSideClass(side)}`}
       >
         <div
           aria-hidden="true"

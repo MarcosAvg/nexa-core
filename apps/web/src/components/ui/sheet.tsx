@@ -19,16 +19,20 @@ function SheetContent({
   className,
   children,
   showClose = true,
+  showOverlay = true,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   showClose?: boolean
+  showOverlay?: boolean
 }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay
-        data-slot="sheet-overlay"
-        className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px]"
-      />
+      {showOverlay ? (
+        <SheetPrimitive.Overlay
+          data-slot="sheet-overlay"
+          className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px]"
+        />
+      ) : null}
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(

@@ -204,6 +204,7 @@ type ViewProps = {
   buildings: Building[]
   types: MediaType[]
   canManage: boolean
+  side: 'left' | 'right'
   onClose: () => void
 }
 
@@ -215,6 +216,7 @@ function MediaDetailView(props: ViewProps) {
     buildings,
     types,
     canManage,
+    side,
     onClose,
   } = props
   const activeAssignment =
@@ -249,14 +251,16 @@ function MediaDetailView(props: ViewProps) {
     overlays,
     error: actions.returnMutation.error,
   }
-  return <MediaPanelView {...view} onClose={onClose} />
+  return <MediaPanelView {...view} side={side} onClose={onClose} />
 }
 
 export function MediaDetailPage({
   id,
+  side = 'right',
   onClose,
 }: {
   id: string
+  side?: 'left' | 'right'
   onClose: () => void
 }) {
   const canManage = useAuth().can('media.manage')
@@ -271,6 +275,7 @@ export function MediaDetailPage({
       buildings={data.buildings}
       types={data.types}
       canManage={canManage}
+      side={side}
       onClose={onClose}
     />
   )

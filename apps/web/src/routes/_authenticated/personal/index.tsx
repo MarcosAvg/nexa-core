@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { RequireCapability } from '@/features/auth'
-import { PersonMediaPanel } from '@/features/media'
+import { MediaDetailPage, PersonMediaPanel } from '@/features/media'
 import {
   PersonnelDetailPage,
   PersonnelPage,
@@ -18,7 +18,7 @@ function PersonalPage() {
   const navigate = Route.useNavigate()
   const closeDetail = () => {
     void navigate({
-      search: (prev) => ({ ...prev, detailId: '' }),
+      search: (prev) => ({ ...prev, detailId: '', mediaDetailId: '' }),
       replace: true,
     })
   }
@@ -27,7 +27,9 @@ function PersonalPage() {
       <PersonnelPage
         query={search}
         onOpen={(detailId) => {
-          void navigate({ search: (prev) => ({ ...prev, detailId }) })
+          void navigate({
+            search: (prev) => ({ ...prev, detailId, mediaDetailId: '' }),
+          })
         }}
         onUpdate={(patch) => {
           void navigate({
@@ -48,6 +50,18 @@ function PersonalPage() {
               embedded
             />
           )}
+        />
+      ) : null}
+      {search.mediaDetailId ? (
+        <MediaDetailPage
+          id={search.mediaDetailId}
+          side="left"
+          onClose={() => {
+            void navigate({
+              search: (prev) => ({ ...prev, mediaDetailId: '' }),
+              replace: true,
+            })
+          }}
         />
       ) : null}
     </RequireCapability>
