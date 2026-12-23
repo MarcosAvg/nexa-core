@@ -167,12 +167,14 @@ export async function fetchPersonAccessOptions(): Promise<
 
 export async function replacePersonAccess(
   id: string,
-  floorAccess: Array<{ mediaTypeId: string; floorIds: string[] }>,
-  specialAccessIds: string[],
-): Promise<Personnel> {
+  input: {
+    floorAccess: Array<{ mediaTypeId: string; floorIds: string[] }>
+    specialAccessIds: string[]
+  },
+): Promise<ActionOutcome<Personnel>> {
   const data = await apiFetch<unknown>(`/api/personnel/${id}/access`, {
     method: 'PUT',
-    body: JSON.stringify({ floorAccess, specialAccessIds }),
+    body: JSON.stringify(input),
   })
-  return personnelSchema.parse(data)
+  return parsePersonnelOutcome(data)
 }

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 
+import { validatePersonAccess } from '../access/nodes.js'
 import type { Actor } from '../auth/authorization.js'
 import {
   loadScope,
@@ -21,7 +22,7 @@ import {
   type TicketTarget,
 } from './repository.js'
 import type { ResolveTicketInput, TicketCreateInput } from './schemas.js'
-import { parseTicketRequestData } from './schemas.js'
+import { parseAccessModification, parseTicketRequestData } from './schemas.js'
 import {
   assertCanAttendTicket,
   auditTicket,
@@ -124,6 +125,38 @@ async function validateTicketTarget(
   }
 }
 
+async function validateTicketRequestRelations(input: {
+  tx: Executor
+  actor: Actor
+  type: TicketCreateInput['type']
+  requestData: Record<string, unknown>
+  target: TicketTarget | null
+}): Promise<void> {
+  const { tx, actor, type, requestData, target } = input
+  if (type === 'modification') {
+    const access = parseAccessModification(requestData)
+    if (access) {
+      const scope = await loadScope(tx, actor)
+      await validatePersonAccess(
+        tx,
+        scope,
+        access.floorAccess,
+        access.specialAccessIds,
+      )
+    }
+  }
+  if (type === 'replacement' && target?.kind === 'person') {
+    const data = replaceMediaSchema.parse(requestData)
+    await assertValidReplacement({
+      tx,
+      actor,
+      personId: target.row.id,
+      ticketId: null,
+      ...data,
+    })
+  }
+}
+
 export async function createTicket(
   db: Database,
   actor: Actor,
@@ -136,16 +169,13 @@ export async function createTicket(
       actor,
       input,
     )
-    if (input.type === 'replacement' && target?.kind === 'person') {
-      const data = replaceMediaSchema.parse(requestData)
-      await assertValidReplacement({
-        tx,
-        actor,
-        personId: target.row.id,
-        ticketId: null,
-        ...data,
-      })
-    }
+    await validateTicketRequestRelations({
+      tx,
+      actor,
+      type: input.type,
+      requestData,
+      target,
+    })
     const created = await tx.execute(sql`
       insert into public.tickets (
         type, requester_id, target_person_id, target_media_id,

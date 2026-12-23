@@ -25,6 +25,10 @@ import { defaultOutcome } from '../domain/ticket-rules'
 import type { TicketDetail } from '../schemas'
 import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
 import { RequestedChangesPanel } from './requested-changes-panel'
+import {
+  TicketAccessResolve,
+  ticketAccessRequest,
+} from './ticket-access-resolve'
 
 function useModificationForm(
   ticket: TicketDetail,
@@ -198,6 +202,15 @@ export function TicketModificationResolve({
       <ErrorAlert
         error={new Error('missing target')}
         fallback="La persona objetivo no está disponible."
+      />
+    )
+  }
+  if (ticketAccessRequest(ticket)) {
+    return (
+      <TicketAccessResolve
+        ticket={ticket}
+        person={person.data}
+        onClose={onClose}
       />
     )
   }

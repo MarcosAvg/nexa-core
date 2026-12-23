@@ -4,6 +4,7 @@ import { requireActor } from '../authorization/guards.js'
 import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
+import { AppError } from '../http/errors.js'
 import { uuidParamSchema } from '../http/pagination.js'
 import { listMediaTypes } from '../media/types.js'
 import { listBuildings } from '../structure/buildings.js'
@@ -47,7 +48,14 @@ async function registerPersonnelReads(app: FastifyInstance, deps: RouteDeps) {
   })
 
   app.get('/api/personnel/access-options', async (request) => {
-    const actor = await requireActor(auth, request, config, 'personnel.view')
+    const actor = await requireActor(auth, request, config)
+    const allowed =
+      actor.capabilities.includes('personnel.view') ||
+      actor.capabilities.includes('tickets.create') ||
+      actor.capabilities.includes('tickets.attend')
+    if (!allowed) {
+      throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
+    }
     const [buildings, mediaTypes] = await Promise.all([
       listBuildings(db, actor),
       listMediaTypes(db),
@@ -98,16 +106,20 @@ async function registerPersonnelWrites(app: FastifyInstance, deps: RouteDeps) {
     return directResult(person)
   })
 
-  app.put('/api/personnel/:id/access', async (request) => {
-    const actor = await requireActor(auth, request, config, 'personnel.manage')
+  app.put('/api/personnel/:id/access', async (request, reply) => {
+    const actor = await requireActor(auth, request, config)
     const { id } = uuidParamSchema.parse(request.params)
-    const { floorAccess, specialAccessIds } = personAccessUpdateSchema.parse(
-      request.body,
-    )
-    return replacePersonAccess(db, actor, id, {
-      floorAccess,
-      specialAccessIds,
-    })
+    const input = personAccessUpdateSchema.strict().parse(request.body)
+    if (actionModeFor(actor, 'personnel.manage') === 'ticket') {
+      const ticket = await createTicket(db, actor, {
+        type: 'modification',
+        targetPersonId: id,
+        requestData: { access: input },
+      })
+      return reply.status(202).send(ticketResult(ticket))
+    }
+    const person = await replacePersonAccess(db, actor, id, input)
+    return directResult(person)
   })
 }
 

@@ -15,6 +15,7 @@ import {
   createPersonnelRecord,
   updatePersonnelRecord,
 } from '../personnel/actions.js'
+import { replacePersonAccessInTransaction } from '../personnel/access-actions.js'
 import {
   personnelCreateSchema,
   personnelUpdateSchema,
@@ -23,7 +24,7 @@ import {
   blockPersonnelRecord,
   terminatePersonnelRecord,
 } from '../personnel/status-actions.js'
-import type { ResolveTicketInput } from './schemas.js'
+import { parseAccessModification, type ResolveTicketInput } from './schemas.js'
 import type { TicketRow, TicketTarget } from './repository.js'
 
 type ResolutionContext = {
@@ -85,6 +86,17 @@ async function resolvePersonTicket(context: ResolutionContext): Promise<void> {
     throw new AppError(404, 'not_found', 'Persona no encontrada')
   }
   if (ticket.type === 'modification') {
+    const requestedAccess = parseAccessModification(ticket.request_data)
+    if (requestedAccess) {
+      await replacePersonAccessInTransaction({
+        tx,
+        actor,
+        id: target.row.id,
+        input: input.access ?? requestedAccess,
+        ticketId: ticket.id,
+      })
+      return
+    }
     const data = personnelUpdateSchema.parse(input.changes ?? {})
     await updatePersonnelRecord({
       tx,

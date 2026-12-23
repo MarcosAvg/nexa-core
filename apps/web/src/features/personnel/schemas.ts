@@ -4,6 +4,18 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Hora inválida')
 const text = z.string().trim().min(1, 'Requerido').max(160)
 const uuid = z.string().uuid('Selecciona una opción')
 
+export const personAccessPayloadSchema = z.object({
+  floorAccess: z.array(
+    z.object({
+      mediaTypeId: z.string(),
+      floorIds: z.array(z.string()),
+    }),
+  ),
+  specialAccessIds: z.array(z.string()),
+})
+
+export type PersonAccessPayload = z.infer<typeof personAccessPayloadSchema>
+
 export const personnelSchema = z.object({
   id: z.string(),
   firstName: z.string(),

@@ -131,19 +131,22 @@ export function PersonAccessCard({
   person: Personnel
   embedded?: boolean
 }) {
-  const canManage = useAuth().can('personnel.manage')
+  const auth = useAuth()
+  const canManage = auth.can('personnel.manage')
+  const canRequest = auth.can('tickets.create')
   const [editing, setEditing] = useState(false)
-  const editButton = canManage ? (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      className="h-8 min-h-8 px-2.5"
-      onClick={() => setEditing(true)}
-    >
-      Editar accesos
-    </Button>
-  ) : null
+  const editButton =
+    canManage || canRequest ? (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="h-8 min-h-8 px-2.5"
+        onClick={() => setEditing(true)}
+      >
+        Editar accesos
+      </Button>
+    ) : null
   return (
     <>
       {embedded ? (

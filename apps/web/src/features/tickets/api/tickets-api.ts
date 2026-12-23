@@ -3,6 +3,7 @@ import { z } from 'zod'
 import {
   personMediaSchema,
   personnelSchema,
+  type PersonAccessPayload,
   type Personnel,
 } from '@/features/personnel'
 import { apiFetch, apiFetchBlob } from '@/lib/api-client'
@@ -112,6 +113,7 @@ export function rejectTicket(
 
 export type ResolveTicketPayload = {
   outcome: string
+  access?: PersonAccessPayload
   mediaAction?: 'return' | 'retire'
   oldMediaId?: string
   oldMediaAction?: 'return' | 'retire'

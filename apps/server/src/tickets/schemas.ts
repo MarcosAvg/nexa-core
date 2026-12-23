@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { paginationSchema } from '../http/pagination.js'
 import { replaceMediaSchema } from '../media/schemas.js'
 import {
+  personAccessUpdateSchema,
   personnelCreateSchema,
   personnelUpdateSchema,
   terminateSchema,
@@ -41,6 +42,7 @@ export const rejectSchema = z.object({
 
 export const resolveSchema = z.object({
   outcome: z.string().trim().min(1).max(200),
+  access: personAccessUpdateSchema.optional(),
   mediaAction: z.enum(['return', 'retire']).optional(),
   oldMediaId: z.string().uuid().optional(),
   oldMediaAction: z.enum(['return', 'retire']).optional(),
@@ -58,9 +60,21 @@ export const attachmentSchema = z.object({
   contentBase64: z.string().min(1).max(4_000_000),
 })
 
+const accessModificationRequestSchema = z
+  .object({ access: personAccessUpdateSchema.strict() })
+  .strict()
+
+export function parseAccessModification(data: unknown) {
+  const parsed = accessModificationRequestSchema.safeParse(data)
+  return parsed.success ? parsed.data.access : null
+}
+
 const ticketRequestSchemas = {
   creation: personnelCreateSchema.strict(),
-  modification: personnelUpdateSchema.strict(),
+  modification: z.union([
+    personnelUpdateSchema.strict(),
+    accessModificationRequestSchema,
+  ]),
   block: z.object({}).strict(),
   termination: terminateSchema.strict(),
   replacement: replaceMediaSchema.strict(),

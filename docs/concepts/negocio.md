@@ -166,9 +166,12 @@ distinto de activo.
   (`personnel.manage` para personas; `media.manage` para medios) y alcance sobre el recurso,
   incluidas las altas contra los datos solicitados; no hay cadena de aprobación de varios
   pasos. El solicitante puede cancelar su propio tiquet activo.
-- Asignar, programar, entregar, devolver, retirar medios, registrar responsivas, editar
-  accesos autorizados, catálogos, estructura, cuentas y roles quedan fuera del flujo de
-  tiquets y requieren su capacidad específica.
+- La edición de **accesos autorizados** del perfil de una persona también puede solicitarse
+  con `tickets.create`: se registra como tiquet de modificación y quien lo atiende con
+  `tickets.attend` + `personnel.manage` lo resuelve.
+- Asignar, programar, entregar, devolver, retirar medios, registrar responsivas, catálogos,
+  estructura, cuentas y roles quedan fuera del flujo de tiquets y requieren su capacidad
+  específica.
 - Estados y transiciones: **abierto** → en atención, rechazado o cancelado; **en atención** ↔
   pausado; en atención o pausado → resuelto, rechazado o cancelado. Resuelto, rechazado y
   cancelado son terminales; si hace falta más trabajo se crea un tiquet nuevo (no hay

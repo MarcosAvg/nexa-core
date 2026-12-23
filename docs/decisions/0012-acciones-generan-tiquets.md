@@ -30,8 +30,9 @@ duplica endpoints y validaciones.
 - `request_data` se valida con el contrato estricto de cada tipo.
 - Todas las transiciones y la resolución exigen `tickets.attend` más la capacidad del módulo y
   alcance; las altas se evalúan contra los datos solicitados.
-- Editar o retirar medios, asignar, programar, entregar, devolver, responsivas, accesos,
-  catálogos, estructura, cuentas y roles siguen siendo acciones directas solo con su capacidad.
+- Editar o retirar medios, asignar, programar, entregar, devolver, responsivas, catálogos,
+  estructura, cuentas y roles siguen siendo acciones directas solo con su capacidad. La
+  edición de accesos autorizados puede solicitarse como tiquet de modificación.
 - Las asignaciones exigen alcance sobre el medio y la persona; comentarios y adjuntos se
   limitan a solicitante y personal que puede atender.
 
