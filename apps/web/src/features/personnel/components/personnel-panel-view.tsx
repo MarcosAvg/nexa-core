@@ -47,12 +47,14 @@ function PanelQuickActions({
       <QuickAction
         icon={<Pencil aria-hidden="true" className="size-4" />}
         label="Editar"
+        tone="neutral"
         onClick={actionProps.onEdit}
       />
       {status === 'active' ? (
         <QuickAction
           icon={<Lock aria-hidden="true" className="size-4" />}
           label="Bloquear"
+          tone="warning"
           disabled={pending}
           onClick={actionProps.onBlock}
         />
@@ -61,6 +63,7 @@ function PanelQuickActions({
         <QuickAction
           icon={<LockOpen aria-hidden="true" className="size-4" />}
           label="Desbloquear"
+          tone="success"
           disabled={pending}
           onClick={actionProps.onUnblock}
         />
@@ -69,6 +72,7 @@ function PanelQuickActions({
         <QuickAction
           icon={<RotateCcw aria-hidden="true" className="size-4" />}
           label="Reactivar"
+          tone="success"
           disabled={pending}
           onClick={actionProps.onReactivate}
         />
@@ -76,7 +80,7 @@ function PanelQuickActions({
         <QuickAction
           icon={<UserX aria-hidden="true" className="size-4" />}
           label="Dar de baja"
-          destructive
+          tone="destructive"
           disabled={pending}
           onClick={actionProps.onTerminate}
         />

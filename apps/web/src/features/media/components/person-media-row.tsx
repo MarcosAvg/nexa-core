@@ -242,7 +242,7 @@ function PersonMediaActions({
       {onReplace ? (
         <Button
           type="button"
-          variant="outline"
+          variant="info"
           className="min-h-11"
           onClick={onReplace}
         >

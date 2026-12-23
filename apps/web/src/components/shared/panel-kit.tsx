@@ -134,10 +134,25 @@ export function DetailRow({
 
 export function QuickActionGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-wrap gap-2 rounded-xl border bg-muted/30 p-2">
+    <div className="flex flex-wrap gap-2 rounded-xl border bg-card/60 p-2">
       {children}
     </div>
   )
+}
+
+export type QuickActionTone =
+  'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'destructive'
+
+const quickActionVariants: Record<
+  QuickActionTone,
+  'outline' | 'default' | 'info' | 'success' | 'warning' | 'destructive'
+> = {
+  neutral: 'outline',
+  primary: 'default',
+  info: 'info',
+  success: 'success',
+  warning: 'warning',
+  destructive: 'destructive',
 }
 
 export function QuickAction({
@@ -146,25 +161,25 @@ export function QuickAction({
   onClick,
   disabled,
   destructive,
+  tone,
 }: {
   icon: ReactNode
   label: string
   onClick: () => void
   disabled?: boolean
   destructive?: boolean
+  tone?: QuickActionTone
 }) {
+  const variant =
+    quickActionVariants[destructive ? 'destructive' : (tone ?? 'neutral')]
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant={variant}
+      size="sm"
       disabled={disabled}
       onClick={onClick}
-      className={cn(
-        'h-auto min-h-16 min-w-[6.5rem] flex-1 basis-[6.5rem] flex-col gap-1.5 px-2 py-3 text-xs',
-        destructive
-          ? 'text-destructive hover:text-destructive'
-          : 'text-muted-foreground hover:text-primary',
-      )}
+      className="min-h-11 px-3"
     >
       {icon}
       <span>{label}</span>

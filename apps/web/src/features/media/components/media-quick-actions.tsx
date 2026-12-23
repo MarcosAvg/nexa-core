@@ -13,6 +13,7 @@ import {
   PanelSection,
   QuickAction,
   QuickActionGrid,
+  type QuickActionTone,
 } from '@/components/shared/panel-kit'
 import {
   primaryMediaAction,
@@ -24,6 +25,7 @@ import type { MediaDetailActionsProps } from './media-actions'
 type QuickActionConfig = {
   icon: ReactNode
   label: string
+  tone: QuickActionTone
   run: () => void
 }
 
@@ -36,41 +38,36 @@ function mediaActionConfig(
       {name}
     </span>
   )
-  if (key === 'edit') {
-    return { icon: icon(<Pencil />), label: 'Editar', run: props.onEdit }
-  }
-  if (key === 'assign') {
-    return { icon: icon(<Plus />), label: 'Asignar', run: props.onAssign }
-  }
-  if (key === 'responsiva') {
-    return {
-      icon: icon(<FileText />),
+  const meta: Record<
+    MediaActionKey,
+    { label: string; tone: QuickActionTone; icon: ReactNode }
+  > = {
+    edit: { label: 'Editar', tone: 'neutral', icon: icon(<Pencil />) },
+    assign: { label: 'Asignar', tone: 'primary', icon: icon(<Plus />) },
+    responsiva: {
       label: 'Responsiva',
-      run: props.onResponsiva,
-    }
-  }
-  if (key === 'program') {
-    return {
-      icon: icon(<Settings />),
-      label: 'Programar',
-      run: props.onProgram,
-    }
-  }
-  if (key === 'deliver') {
-    return { icon: icon(<Check />), label: 'Entregar', run: props.onDeliver }
-  }
-  if (key === 'return') {
-    return {
-      icon: icon(<RotateCcw />),
+      tone: 'success',
+      icon: icon(<FileText />),
+    },
+    program: { label: 'Programar', tone: 'info', icon: icon(<Settings />) },
+    deliver: { label: 'Entregar', tone: 'success', icon: icon(<Check />) },
+    return: {
       label: 'Desvincular',
-      run: props.onReturn,
-    }
+      tone: 'neutral',
+      icon: icon(<RotateCcw />),
+    },
+    replace: { label: 'Reponer', tone: 'info', icon: icon(<RefreshCw />) },
   }
-  return {
-    icon: icon(<RefreshCw />),
-    label: 'Reponer',
-    run: () => props.onReplace?.(),
+  const run: Record<MediaActionKey, () => void> = {
+    edit: props.onEdit,
+    assign: props.onAssign,
+    responsiva: props.onResponsiva,
+    program: props.onProgram,
+    deliver: props.onDeliver,
+    return: props.onReturn,
+    replace: () => props.onReplace?.(),
   }
+  return { ...meta[key], run: run[key] }
 }
 
 export function MediaQuickActions({
@@ -105,6 +102,7 @@ export function MediaQuickActions({
               key={key}
               icon={action.icon}
               label={action.label}
+              tone={action.tone}
               disabled={actionProps.pending}
               onClick={action.run}
             />

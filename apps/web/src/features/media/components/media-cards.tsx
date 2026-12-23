@@ -1,3 +1,5 @@
+import { Eye, Pencil, Plus, RefreshCw } from 'lucide-react'
+
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
@@ -28,6 +30,7 @@ function MediaCardActions({
         className="min-h-11 flex-1"
         onClick={() => onOpen(media.id)}
       >
+        <Eye aria-hidden="true" />
         Ver
       </Button>
       {media.status === 'available' && onAssign ? (
@@ -36,6 +39,7 @@ function MediaCardActions({
           className="min-h-11 flex-1"
           onClick={() => onAssign(media.id)}
         >
+          <Plus aria-hidden="true" />
           Asignar
         </Button>
       ) : null}
@@ -46,16 +50,18 @@ function MediaCardActions({
           className="min-h-11 flex-1"
           onClick={() => onEdit(media)}
         >
+          <Pencil aria-hidden="true" />
           Editar
         </Button>
       ) : null}
       {media.status !== 'retired' && onReplace ? (
         <Button
           type="button"
-          variant="outline"
+          variant="info"
           className="min-h-11 flex-1"
           onClick={() => onReplace(media)}
         >
+          <RefreshCw aria-hidden="true" />
           Reponer
         </Button>
       ) : null}

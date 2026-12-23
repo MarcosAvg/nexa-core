@@ -1,3 +1,4 @@
+import { Eye, Pencil, Plus, RefreshCw, type LucideIcon } from 'lucide-react'
 import type { MouseEvent } from 'react'
 
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
@@ -21,6 +22,27 @@ function run(event: MouseEvent, action: () => void) {
   action()
 }
 
+type ActionButtonProps = {
+  icon: LucideIcon
+  label: string
+  variant?: 'default' | 'outline' | 'info'
+  onClick: (event: MouseEvent) => void
+}
+
+function ActionButton({
+  icon: Icon,
+  label,
+  variant = 'outline',
+  onClick,
+}: ActionButtonProps) {
+  return (
+    <Button type="button" variant={variant} size="sm" onClick={onClick}>
+      <Icon aria-hidden="true" />
+      {label}
+    </Button>
+  )
+}
+
 function RowActions({
   media,
   actions,
@@ -30,42 +52,33 @@ function RowActions({
 }) {
   return (
     <div className="flex flex-wrap justify-end gap-1.5">
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
+      <ActionButton
+        icon={Eye}
+        label="Ver"
         onClick={(event) => run(event, () => actions.onOpen(media.id))}
-      >
-        Ver
-      </Button>
+      />
       {media.status === 'available' && actions.onAssign ? (
-        <Button
-          type="button"
-          size="sm"
+        <ActionButton
+          icon={Plus}
+          label="Asignar"
+          variant="default"
           onClick={(event) => run(event, () => actions.onAssign?.(media.id))}
-        >
-          Asignar
-        </Button>
+        />
       ) : null}
       {media.status !== 'retired' && actions.onEdit ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
+        <ActionButton
+          icon={Pencil}
+          label="Editar"
           onClick={(event) => run(event, () => actions.onEdit?.(media))}
-        >
-          Editar
-        </Button>
+        />
       ) : null}
       {media.status !== 'retired' && actions.onReplace ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
+        <ActionButton
+          icon={RefreshCw}
+          label="Reponer"
+          variant="info"
           onClick={(event) => run(event, () => actions.onReplace?.(media))}
-        >
-          Reponer
-        </Button>
+        />
       ) : null}
     </div>
   )
