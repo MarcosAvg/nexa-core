@@ -22,7 +22,6 @@ import {
   MediaDetailHeader,
   MediaInfoCard,
 } from './media-detail-sections'
-import { MediaMobileActions } from './media-mobile-actions'
 import { MediaQuickActions } from './media-quick-actions'
 
 type BodyProps = {
@@ -262,8 +261,8 @@ export function MediaPageView({
   return (
     <>
       <MediaDetailHeader {...actionProps} />
-      <MediaMobileActions {...actionProps} />
       {error ? <ErrorAlert error={error} /> : null}
+      <MediaQuickActions actionProps={actionProps} />
       <MediaBody
         media={media}
         assignments={assignments}

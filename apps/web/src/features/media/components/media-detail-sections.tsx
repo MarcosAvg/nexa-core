@@ -27,10 +27,7 @@ import {
   type AssignmentHistory,
   type Media,
 } from '../schemas'
-import {
-  MediaActionButtons,
-  type MediaDetailActionsProps,
-} from './media-actions'
+import type { MediaDetailActionsProps } from './media-actions'
 
 const emptySearch = mediaSearchSchema.parse({})
 
@@ -49,11 +46,6 @@ export function MediaDetailHeader(props: MediaDetailActionsProps) {
       <PageHeader
         title={media.identifier ?? 'Medio sin folio'}
         description={media.mediaTypeName}
-        actions={
-          <div className="hidden lg:block">
-            <MediaActionButtons {...props} />
-          </div>
-        }
       >
         <div className="pt-1">
           <StatusBadge tone={mediaStatusTone(media.status)}>
