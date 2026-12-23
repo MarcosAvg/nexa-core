@@ -37,11 +37,21 @@
 
 ## Casos
 
-- **Cambios directos o por tiquet:** un usuario con la capacidad de la acción sobre el
-  inventario puede ejecutarla directo; sin ella puede crear un tiquet para que lo atienda
-  quien tenga la capacidad y el alcance.
-- **Atención de tiquets:** requiere la capacidad de atender el tipo de tiquet y alcance
-  sobre el recurso; no hay aprobación en cadena.
+- **Cambios directos o por tiquet:** cada acción de alta, modificación, bloqueo, baja,
+  reporte de falla y reposición llama a un solo endpoint. Si la cuenta tiene la capacidad de
+  gestión del módulo, el servidor ejecuta el cambio directo; si solo tiene `tickets.create`,
+  crea el tiquet con los mismos datos validados. Tener ambas capacidades elige el cambio
+  directo; un recurso fuera de alcance responde 404 y no cae al modo tiquet.
+- **Atención de tiquets:** todas las transiciones y la resolución exigen `tickets.attend`
+  más la capacidad del módulo (`personnel.manage` para personas, `media.manage` para medios)
+  y alcance sobre el recurso. Las altas se evalúan contra los datos solicitados. El
+  solicitante puede cancelar su propio tiquet activo.
+- **Acciones restringidas:** editar o retirar medios, asignar, programar, entregar, devolver,
+  responsivas, accesos autorizados, catálogos, estructura, cuentas, roles y auditoría no
+  tienen flujo de tiquet y exigen su capacidad específica; las asignaciones exigen alcance
+  sobre el medio y la persona.
+- **Comentarios y adjuntos:** solo pueden agregarlos el solicitante y cuentas que puedan
+  atender el tiquet con su alcance; su descarga conserva la misma restricción.
 - **Auditoría:** solo visible con la capacidad de consulta de auditoría; la purga por periodo
   es una acción administrativa explícita y queda registrada.
 - **Notificaciones:** cada cuenta solo ve las suyas.

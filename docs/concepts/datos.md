@@ -111,8 +111,11 @@
   `failure_report` | `replacement`), `status` (`open` | `in_progress` | `paused` | `resolved` |
   `rejected` | `cancelled`), solicitante, un solo destino (persona o medio), `request_data`
   jsonb y motivos/resultado. Un tiquet de alta no tiene destino existente y guarda los datos
-  de la persona en `request_data`; los demás exigen exactamente una persona o un medio. Checks
-  exigen motivo al pausar/rechazar y resultado al resolver.
+  de la persona en `request_data`; los demás exigen exactamente una persona o un medio. El
+  servidor valida `request_data` con el contrato estricto de la acción (`creation`:
+  `personnelCreateSchema`; `modification`: `personnelUpdateSchema`; `termination`:
+  `mediaAction`; `replacement`: medio anterior, reemplazo y destino). Checks exigen motivo al
+  pausar/rechazar y resultado al resolver.
 - `ticket_comments` y `ticket_attachments` (solo agregar para `nexa_app`); los adjuntos guardan
   ruta relativa, tipo MIME y tamaño.
 - `inventory_actions`: acciones concretas (`action_type`, `ticket_id` opcional, actor, un solo

@@ -155,17 +155,27 @@ distinto de activo.
   No hay tiquets derivados ni vínculos entre tiquets; si surge una gestión independiente se
   crea un tiquet nuevo.
 - Un cambio de inventario puede hacerse **directo** o **vía tiquet** según las capacidades del
-  rol del usuario. Un administrador tiene control absoluto del inventario; si cambia
-  inventario que gestiona otro usuario, se notifica al gestor.
-- Quien atiende el tiquet lo resuelve si su rol tiene la capacidad y su alcance cubre el
-  recurso; no hay cadena de aprobación de varios pasos.
+  rol del usuario. El tiquet se crea desde la acción original (alta, modificación, bloqueo o
+  baja de persona; reporte de falla o reposición de medio): el servidor ejecuta directo si la
+  cuenta tiene la capacidad de gestión y, si solo tiene `tickets.create`, registra el tiquet
+  con los mismos datos validados. No hay creación manual genérica de tiquets. Un administrador
+  tiene control absoluto del inventario; si cambia inventario que gestiona otro usuario, se
+  notifica al gestor.
+- Quien atiende el tiquet necesita `tickets.attend`, la capacidad de gestión del módulo
+  (`personnel.manage` para personas; `media.manage` para medios) y alcance sobre el recurso,
+  incluidas las altas contra los datos solicitados; no hay cadena de aprobación de varios
+  pasos. El solicitante puede cancelar su propio tiquet activo.
+- Asignar, programar, entregar, devolver, retirar medios, registrar responsivas, editar
+  accesos autorizados, catálogos, estructura, cuentas y roles quedan fuera del flujo de
+  tiquets y requieren su capacidad específica.
 - Estados y transiciones: **abierto** → en atención, rechazado o cancelado; **en atención** ↔
   pausado; en atención o pausado → resuelto, rechazado o cancelado. Resuelto, rechazado y
   cancelado son terminales; si hace falta más trabajo se crea un tiquet nuevo (no hay
   reapertura). Resolver ejecuta la acción de inventario y guarda el resultado; rechazar y
   cancelar cierran sin cambiar el inventario. Pausar y rechazar guardan motivo.
-- Un tiquet puede llevar comentarios/respuestas y archivos adjuntos; los adjuntos viven en el
-  volumen privado con permisos de acceso.
+- Un tiquet puede llevar comentarios/respuestas y archivos adjuntos; solo participan el
+  solicitante y cuentas que puedan atenderlo con su alcance. Los adjuntos viven en el volumen
+  privado con permisos de acceso.
 
 ## 8. Notificaciones
 
