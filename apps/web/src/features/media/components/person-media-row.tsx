@@ -1,26 +1,15 @@
-import { Link } from '@tanstack/react-router'
-import {
-  CheckCircle2,
-  Copy,
-  ExternalLink,
-  FileText,
-  MapPin,
-  RefreshCw,
-  RotateCcw,
-  Settings,
-  TriangleAlert,
-} from 'lucide-react'
+import { Copy, MapPin, TriangleAlert } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
-import { Button } from '@/components/ui/button'
-import { IconButton } from '@/components/ui/icon-button'
+import type { SignedDocument } from '@/features/documents'
 import type { PersonMedia } from '@/features/personnel'
 import { getMediaColor } from '@/lib/media-colors'
 import { cn } from '@/lib/utils'
 import { mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
+import { PersonMediaActions } from './person-media-row-actions'
 
 function MediaAccess({
   item,
@@ -124,57 +113,6 @@ function PersonMediaStates({ item }: { item: PersonMedia }) {
   )
 }
 
-function primaryPersonAction(item: PersonMedia) {
-  if (item.deliveredAt !== null) return null
-  if (item.requiresProgramming && item.programmedAt === null) return 'program'
-  return item.requiresResponsiva ? 'responsiva' : 'deliver'
-}
-
-function PersonMediaPrimary({
-  action,
-  onResponsiva,
-  onProgram,
-  onDeliver,
-}: {
-  action: ReturnType<typeof primaryPersonAction>
-  onResponsiva: () => void
-  onProgram: () => void
-  onDeliver: () => void
-}) {
-  if (action === null) return null
-  if (action === 'program') {
-    return (
-      <IconButton
-        label="Programar"
-        icon={<Settings aria-hidden="true" />}
-        tone="info"
-        onClick={onProgram}
-      />
-    )
-  }
-  if (action === 'responsiva') {
-    return (
-      <Button
-        type="button"
-        variant="ghost"
-        className="min-h-11 gap-1.5 px-3 text-success hover:bg-success/10 hover:text-success"
-        onClick={onResponsiva}
-      >
-        <FileText aria-hidden="true" />
-        <span className="text-[10px] font-bold uppercase">Responsiva</span>
-      </Button>
-    )
-  }
-  return (
-    <IconButton
-      label="Marcar entregado"
-      icon={<CheckCircle2 aria-hidden="true" />}
-      tone="success"
-      onClick={onDeliver}
-    />
-  )
-}
-
 function PersonMediaHeader({
   item,
   nodeNames,
@@ -205,79 +143,24 @@ function PersonMediaHeader({
   )
 }
 
-function PersonMediaActions({
-  item,
-  canManage,
-  onResponsiva,
-  onProgram,
-  onDeliver,
-  onReturn,
-  onReplace,
-}: {
-  item: PersonMedia
-  canManage: boolean
-  onResponsiva: () => void
-  onProgram: () => void
-  onDeliver: () => void
-  onReturn: () => void
-  onReplace?: () => void
-}) {
-  return (
-    <div className="flex flex-wrap items-center justify-end gap-1 border-t border-border/60 bg-background/60 p-2">
-      {canManage ? (
-        <PersonMediaPrimary
-          action={primaryPersonAction(item)}
-          onResponsiva={onResponsiva}
-          onProgram={onProgram}
-          onDeliver={onDeliver}
-        />
-      ) : null}
-      <Button
-        asChild
-        variant="ghost"
-        size="icon"
-        aria-label="Ver medio"
-        title="Ver medio"
-        className="size-11 border-transparent text-muted-foreground shadow-none hover:bg-muted hover:text-foreground"
-      >
-        <Link to="/medios/$id" params={{ id: item.id }}>
-          <ExternalLink aria-hidden="true" />
-        </Link>
-      </Button>
-      {onReplace ? (
-        <IconButton
-          label="Reponer"
-          icon={<RefreshCw aria-hidden="true" />}
-          tone="info"
-          onClick={onReplace}
-        />
-      ) : null}
-      {canManage ? (
-        <IconButton
-          label="Desvincular"
-          icon={<RotateCcw aria-hidden="true" />}
-          tone="destructive"
-          onClick={onReturn}
-        />
-      ) : null}
-    </div>
-  )
-}
-
 export function PersonMediaItem({
   item,
+  document,
   nodeNames,
   canManage,
   onResponsiva,
+  onViewResponsiva,
   onProgram,
   onDeliver,
   onReturn,
   onReplace,
 }: {
   item: PersonMedia
+  document?: SignedDocument
   nodeNames: Map<string, string>
   canManage: boolean
   onResponsiva: () => void
+  onViewResponsiva: (document: SignedDocument) => void
   onProgram: () => void
   onDeliver: () => void
   onReturn: () => void
@@ -294,8 +177,10 @@ export function PersonMediaItem({
       <PersonMediaHeader item={item} nodeNames={nodeNames} />
       <PersonMediaActions
         item={item}
+        document={document}
         canManage={canManage}
         onResponsiva={onResponsiva}
+        onViewResponsiva={onViewResponsiva}
         onProgram={onProgram}
         onDeliver={onDeliver}
         onReturn={onReturn}

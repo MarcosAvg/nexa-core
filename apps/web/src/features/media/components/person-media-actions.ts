@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import type { SignedDocument } from '@/features/documents'
 import {
   deliverAssignment,
   programAssignment,
@@ -12,6 +13,7 @@ export function usePersonMediaActions() {
   const queryClient = useQueryClient()
   const [showAssign, setShowAssign] = useState(false)
   const [responsivaId, setResponsivaId] = useState<string | null>(null)
+  const [viewDocument, setViewDocument] = useState<SignedDocument | null>(null)
   const [returnId, setReturnId] = useState<string | null>(null)
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['media'] })
@@ -44,6 +46,8 @@ export function usePersonMediaActions() {
     setShowAssign,
     responsivaId,
     setResponsivaId,
+    viewDocument,
+    setViewDocument,
     returnId,
     setReturnId,
     mutation,
