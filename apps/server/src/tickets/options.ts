@@ -8,6 +8,7 @@ import { listLocationNodes } from '../structure/buildings.js'
 import { listOrgUnits } from '../structure/organization.js'
 import { listSchedules } from '../structure/schedules.js'
 import { loadTicketRow, requireTicketAccess } from './repository.js'
+import { assertCanAttendTicket } from './shared.js'
 
 export type TicketOptionsDto = {
   people: Array<{
@@ -80,6 +81,7 @@ export async function getTicketResolveContext(
 ): Promise<TicketResolveContextDto> {
   const ticket = await loadTicketRow(db, ticketId)
   await requireTicketAccess(db, actor, ticket, true)
+  assertCanAttendTicket(actor, ticket.type)
   if (ticket.type === 'modification' && ticket.target_person_id) {
     return {
       person: await getPersonnel(db, actor, ticket.target_person_id),

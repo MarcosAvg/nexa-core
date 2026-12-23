@@ -19,6 +19,7 @@ import {
   personScopeTarget,
   type PersonnelRow,
 } from '../personnel/repository.js'
+import { personnelCreateSchema } from '../personnel/schemas.js'
 import type { TicketListQuery } from './schemas.js'
 
 export type TicketRow = {
@@ -107,16 +108,39 @@ export async function loadTicketRow(
   return row
 }
 
+type CreationScopeTarget = {
+  buildingId: string
+  baseFloorId: string
+  organizationalUnitId: string
+}
+
+function creationScopeTarget(
+  requestData: Record<string, unknown>,
+): CreationScopeTarget | null {
+  const parsed = personnelCreateSchema.safeParse(requestData)
+  if (!parsed.success) return null
+  return {
+    buildingId: parsed.data.buildingId,
+    baseFloorId: parsed.data.baseFloorId,
+    organizationalUnitId: parsed.data.organizationalUnitId,
+  }
+}
+
 export type TicketTarget =
-  | { kind: 'creation' }
+  | { kind: 'creation'; requestTarget: CreationScopeTarget | null }
   | { kind: 'person'; row: PersonnelRow }
   | { kind: 'media'; row: MediaRow }
 
-async function loadTicketTarget(
+export async function loadTicketTarget(
   db: Executor,
   ticket: TicketRow,
 ): Promise<TicketTarget> {
-  if (ticket.type === 'creation') return { kind: 'creation' }
+  if (ticket.type === 'creation') {
+    return {
+      kind: 'creation',
+      requestTarget: creationScopeTarget(ticket.request_data),
+    }
+  }
   if (ticket.target_person_id) {
     return {
       kind: 'person',
@@ -136,7 +160,12 @@ export function targetMatchesScope(
   scope: Scope,
   target: TicketTarget,
 ): boolean {
-  if (target.kind === 'creation') return scope.hasGlobalScope
+  if (target.kind === 'creation') {
+    return (
+      target.requestTarget !== null &&
+      personnelInScope(scope, target.requestTarget)
+    )
+  }
   if (target.kind === 'person') {
     return personnelInScope(scope, personScopeTarget(target.row))
   }
@@ -149,15 +178,8 @@ export async function canViewTicket(
   ticket: TicketRow,
 ): Promise<boolean> {
   if (ticket.requester_id === actor.id) return true
-  if (
-    ticket.type === 'creation' &&
-    actor.capabilities.includes('tickets.attend')
-  ) {
-    return true
-  }
   const scope = await loadScope(db, actor)
   if (scope.hasGlobalScope) return true
-  if (ticket.type === 'creation') return false
   const target = await loadTicketTarget(db, ticket)
   return targetMatchesScope(scope, target)
 }
@@ -172,11 +194,7 @@ export async function requireTicketAccess(
   if (!allowed) throw new AppError(404, 'not_found', 'Tiquet no encontrado')
   const scope = await loadScope(db, actor)
   const target = await loadTicketTarget(db, ticket)
-  if (
-    requireScope &&
-    ticket.type !== 'creation' &&
-    !targetMatchesScope(scope, target)
-  ) {
+  if (requireScope && !targetMatchesScope(scope, target)) {
     throw new AppError(404, 'not_found', 'Tiquet no encontrado')
   }
   return { scope, target }
@@ -204,9 +222,13 @@ function ticketScopeCondition(actor: Actor, scope: Scope): SQL {
         and ${locationScopeCondition(scope, sql`sp.building_id`)}
     )
   `)
-  if (actor.capabilities.includes('tickets.attend')) {
-    conditions.push(sql`t.type = 'creation'`)
-  }
+  conditions.push(sql`
+    t.type = 'creation'
+    and (
+      ${locationScopeCondition(scope, sql`(t.request_data->>'buildingId')`)}
+      or ${organizationalScopeCondition(scope, sql`(t.request_data->>'organizationalUnitId')`)}
+    )
+  `)
   return sql`(${sql.join(conditions, sql` or `)})`
 }
 

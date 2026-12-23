@@ -1,6 +1,12 @@
 import { z } from 'zod'
 
 import { paginationSchema } from '../http/pagination.js'
+import { replaceMediaSchema } from '../media/schemas.js'
+import {
+  personnelCreateSchema,
+  personnelUpdateSchema,
+  terminateSchema,
+} from '../personnel/schemas.js'
 
 const ticketTypeSchema = z.enum([
   'creation',
@@ -59,6 +65,22 @@ export const attachmentSchema = z.object({
   mimeType: z.string().trim().min(1).max(120),
   contentBase64: z.string().min(1).max(4_000_000),
 })
+
+const ticketRequestSchemas = {
+  creation: personnelCreateSchema.strict(),
+  modification: personnelUpdateSchema.strict(),
+  block: z.object({}).strict(),
+  termination: terminateSchema.strict(),
+  replacement: replaceMediaSchema.strict(),
+  failure_report: z.object({}).strict(),
+} satisfies Record<z.infer<typeof ticketTypeSchema>, z.ZodType>
+
+export function parseTicketRequestData(
+  type: z.infer<typeof ticketTypeSchema>,
+  data: Record<string, unknown> | undefined,
+): Record<string, unknown> {
+  return ticketRequestSchemas[type].parse(data ?? {}) as Record<string, unknown>
+}
 
 export type TicketCreateInput = z.infer<typeof ticketCreateSchema>
 export type TicketListQuery = z.infer<typeof ticketListQuerySchema>

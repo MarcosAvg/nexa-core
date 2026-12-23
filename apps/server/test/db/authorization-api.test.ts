@@ -173,11 +173,17 @@ it('exige capacidades para administrar roles, usuarios y personal', async () => 
     'tickets.create',
     'tickets.view',
   ])
-  await createUser(ctx, adminCookie, {
+  const operatorId = await createUser(ctx, adminCookie, {
     email: 'operator@example.com',
     fullName: 'Operador Uno',
     password: 'contraseña-operador-1',
     roleId,
+  })
+  await ctx.app.inject({
+    method: 'PUT',
+    url: `/api/users/${operatorId}/scope`,
+    headers: cookieHeaders(adminCookie),
+    payload: { entries: [{ kind: 'location', id: base.buildingId }] },
   })
   const operatorCookie = await login(
     ctx,
@@ -199,13 +205,14 @@ it('exige capacidades para administrar roles, usuarios y personal', async () => 
   })
   expect(forbidden.statusCode).toBe(403)
 
-  const direct = await ctx.app.inject({
+  const requested = await ctx.app.inject({
     method: 'POST',
     url: '/api/personnel',
     headers: cookieHeaders(operatorCookie),
     payload: personPayload(base),
   })
-  expect(direct.statusCode).toBe(403)
+  expect(requested.statusCode).toBe(202)
+  expect(requested.json<{ result: string }>().result).toBe('ticket')
 
   const deleteUsed = await ctx.app.inject({
     method: 'DELETE',

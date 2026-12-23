@@ -53,6 +53,10 @@ export class SeedClient {
   put<T>(url: string, payload: Record<string, unknown>): Promise<T> {
     return this.send<T>('PUT', url, payload)
   }
+
+  patch<T>(url: string, payload: Record<string, unknown>): Promise<T> {
+    return this.send<T>('PATCH', url, payload)
+  }
 }
 
 export async function postId(

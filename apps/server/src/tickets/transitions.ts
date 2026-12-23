@@ -13,7 +13,12 @@ import {
   type TicketRow,
   type TicketTarget,
 } from './repository.js'
-import { auditTicket, notifyRequester, notifyResolvers } from './shared.js'
+import {
+  assertCanAttendTicket,
+  auditTicket,
+  notifyRequester,
+  notifyResolvers,
+} from './shared.js'
 
 type TransitionAction = 'start' | 'pause' | 'resume' | 'reject' | 'cancel'
 
@@ -65,6 +70,7 @@ export async function transitionTicket(
     if (input.action === 'cancel' && ticket.requester_id !== actor.id) {
       throw new AppError(403, 'forbidden', 'Solo el solicitante puede cancelar')
     }
+    if (input.action !== 'cancel') assertCanAttendTicket(actor, ticket.type)
     const rule = TRANSITION_RULES[input.action]
     if (!rule.from.includes(ticket.status)) {
       throw new AppError(409, 'invalid_transition', 'Transición no permitida')

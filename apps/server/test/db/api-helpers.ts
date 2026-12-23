@@ -123,13 +123,56 @@ export async function createTicket(
   ctx: TestContext,
   cookie: string,
   payload: Record<string, unknown>,
-): Promise<{ id: string; status: string }> {
-  const response = await ctx.app.inject({
-    method: 'POST',
-    url: '/api/tickets',
-    headers: cookieHeaders(cookie),
-    payload,
-  })
-  assertStatus(response, 201, 'create ticket')
-  return response.json<{ id: string; status: string }>()
+): Promise<{ id: string; status: string; type: string }> {
+  const type = String(payload.type)
+  const requestData = (payload.requestData ?? {}) as Record<string, unknown>
+  let response
+  if (type === 'creation') {
+    response = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/personnel',
+      headers: cookieHeaders(cookie),
+      payload: requestData,
+    })
+  } else if (type === 'modification') {
+    response = await ctx.app.inject({
+      method: 'PATCH',
+      url: `/api/personnel/${String(payload.targetPersonId)}`,
+      headers: cookieHeaders(cookie),
+      payload: requestData,
+    })
+  } else if (type === 'block') {
+    response = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/personnel/${String(payload.targetPersonId)}/block`,
+      headers: cookieHeaders(cookie),
+    })
+  } else if (type === 'termination') {
+    response = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/personnel/${String(payload.targetPersonId)}/terminate`,
+      headers: cookieHeaders(cookie),
+      payload: {
+        mediaAction: requestData.mediaAction ?? 'return',
+      },
+    })
+  } else if (type === 'replacement') {
+    response = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/personnel/${String(payload.targetPersonId)}/replace-media`,
+      headers: cookieHeaders(cookie),
+      payload: requestData,
+    })
+  } else {
+    response = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/access-media/${String(payload.targetMediaId)}/failure-report`,
+      headers: cookieHeaders(cookie),
+      payload: { description: payload.description ?? null },
+    })
+  }
+  assertStatus(response, 202, `create ticket ${type}`)
+  return response.json<{
+    ticket: { id: string; status: string; type: string }
+  }>().ticket
 }

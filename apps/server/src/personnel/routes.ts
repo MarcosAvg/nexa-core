@@ -7,6 +7,8 @@ import type { Database } from '../db/client.js'
 import { uuidParamSchema } from '../http/pagination.js'
 import { listMediaTypes } from '../media/types.js'
 import { listBuildings } from '../structure/buildings.js'
+import { createTicket } from '../tickets/tickets.js'
+import { actionModeFor, directResult, ticketResult } from '../tickets/shared.js'
 import { replacePersonAccess } from './access-actions.js'
 import {
   blockPersonnel,
@@ -63,16 +65,33 @@ async function registerPersonnelCrud(app: FastifyInstance, deps: RouteDeps) {
   })
 
   app.post('/api/personnel', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'personnel.manage')
-    const input = personnelCreateSchema.parse(request.body)
-    return reply.status(201).send(await createPersonnel(db, actor, input))
+    const actor = await requireActor(auth, request, config)
+    const input = personnelCreateSchema.strict().parse(request.body)
+    if (actionModeFor(actor, 'personnel.manage') === 'ticket') {
+      const ticket = await createTicket(db, actor, {
+        type: 'creation',
+        requestData: input,
+      })
+      return reply.status(202).send(ticketResult(ticket))
+    }
+    const person = await createPersonnel(db, actor, input)
+    return reply.status(201).send(directResult(person))
   })
 
-  app.patch('/api/personnel/:id', async (request) => {
-    const actor = await requireActor(auth, request, config, 'personnel.manage')
+  app.patch('/api/personnel/:id', async (request, reply) => {
+    const actor = await requireActor(auth, request, config)
     const { id } = uuidParamSchema.parse(request.params)
-    const input = personnelUpdateSchema.parse(request.body)
-    return updatePersonnel(db, actor, id, input)
+    const input = personnelUpdateSchema.strict().parse(request.body)
+    if (actionModeFor(actor, 'personnel.manage') === 'ticket') {
+      const ticket = await createTicket(db, actor, {
+        type: 'modification',
+        targetPersonId: id,
+        requestData: input,
+      })
+      return reply.status(202).send(ticketResult(ticket))
+    }
+    const person = await updatePersonnel(db, actor, id, input)
+    return directResult(person)
   })
 
   app.put('/api/personnel/:id/access', async (request) => {
@@ -91,10 +110,18 @@ async function registerPersonnelCrud(app: FastifyInstance, deps: RouteDeps) {
 async function registerPersonnelActions(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
 
-  app.post('/api/personnel/:id/block', async (request) => {
-    const actor = await requireActor(auth, request, config, 'personnel.manage')
+  app.post('/api/personnel/:id/block', async (request, reply) => {
+    const actor = await requireActor(auth, request, config)
     const { id } = uuidParamSchema.parse(request.params)
-    return blockPersonnel(db, actor, id)
+    if (actionModeFor(actor, 'personnel.manage') === 'ticket') {
+      const ticket = await createTicket(db, actor, {
+        type: 'block',
+        targetPersonId: id,
+        requestData: {},
+      })
+      return reply.status(202).send(ticketResult(ticket))
+    }
+    return directResult(await blockPersonnel(db, actor, id))
   })
 
   app.post('/api/personnel/:id/unblock', async (request) => {
@@ -103,11 +130,19 @@ async function registerPersonnelActions(app: FastifyInstance, deps: RouteDeps) {
     return unblockPersonnel(db, actor, id)
   })
 
-  app.post('/api/personnel/:id/terminate', async (request) => {
-    const actor = await requireActor(auth, request, config, 'personnel.manage')
+  app.post('/api/personnel/:id/terminate', async (request, reply) => {
+    const actor = await requireActor(auth, request, config)
     const { id } = uuidParamSchema.parse(request.params)
-    const { mediaAction } = terminateSchema.parse(request.body)
-    return terminatePersonnel(db, actor, id, mediaAction)
+    const { mediaAction } = terminateSchema.strict().parse(request.body)
+    if (actionModeFor(actor, 'personnel.manage') === 'ticket') {
+      const ticket = await createTicket(db, actor, {
+        type: 'termination',
+        targetPersonId: id,
+        requestData: { mediaAction },
+      })
+      return reply.status(202).send(ticketResult(ticket))
+    }
+    return directResult(await terminatePersonnel(db, actor, id, mediaAction))
   })
 
   app.post('/api/personnel/:id/reactivate', async (request) => {

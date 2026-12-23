@@ -10,7 +10,6 @@ import type { Database, Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { loadMediaRow } from '../media/inventory.js'
 import { loadPersonnelRow, personScopeTarget } from '../personnel/repository.js'
-import { personnelCreateSchema } from '../personnel/schemas.js'
 import { applyTicketResolution } from './actions.js'
 import { loadDetail, type TicketDetailDto } from './detail.js'
 import {
@@ -20,7 +19,13 @@ import {
   type TicketTarget,
 } from './repository.js'
 import type { ResolveTicketInput, TicketCreateInput } from './schemas.js'
-import { auditTicket, notifyRequester, notifyResolvers } from './shared.js'
+import { parseTicketRequestData } from './schemas.js'
+import {
+  assertCanAttendTicket,
+  auditTicket,
+  notifyRequester,
+  notifyResolvers,
+} from './shared.js'
 
 export { listTickets } from './repository.js'
 export { getTicket } from './detail.js'
@@ -44,11 +49,11 @@ async function validateCreationTarget(
       'Un alta no tiene destino existente',
     )
   }
-  const data = personnelCreateSchema.parse(input.requestData ?? {})
+  const data = parseTicketRequestData('creation', input.requestData)
   const target = {
-    buildingId: data.buildingId,
-    baseFloorId: data.baseFloorId,
-    organizationalUnitId: data.organizationalUnitId,
+    buildingId: String(data.buildingId),
+    baseFloorId: String(data.baseFloorId),
+    organizationalUnitId: String(data.organizationalUnitId),
   }
   const scope = await loadScope(db, actor)
   if (!personnelInScope(scope, target)) {
@@ -123,6 +128,7 @@ export async function createTicket(
   input: TicketCreateInput,
 ): Promise<TicketDetailDto> {
   return db.transaction(async (tx) => {
+    const requestData = parseTicketRequestData(input.type, input.requestData)
     const { target, requestTarget } = await validateTicketTarget(
       tx,
       actor,
@@ -135,7 +141,7 @@ export async function createTicket(
       ) values (
         ${input.type}, ${actor.id}, ${input.targetPersonId ?? null},
         ${input.targetMediaId ?? null}, ${input.description ?? null},
-        ${JSON.stringify(input.requestData ?? {})}::jsonb
+        ${JSON.stringify(requestData)}::jsonb
       ) returning id
     `)
     const ticketId = (created.rows[0] as { id: string }).id
@@ -169,6 +175,7 @@ export async function resolveTicket(
   return db.transaction(async (tx) => {
     const ticket = await loadTicketRow(tx, id)
     const { target } = await requireTicketAccess(tx, actor, ticket, true)
+    assertCanAttendTicket(actor, ticket.type)
     if (!['in_progress', 'paused'].includes(ticket.status)) {
       throw new AppError(409, 'invalid_transition', 'Transición no permitida')
     }

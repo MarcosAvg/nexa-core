@@ -59,11 +59,13 @@ export const DEMO_ROLES: Record<
   },
   operator: {
     name: 'Operador de tiquets',
-    description: 'Atiende tiquets y consulta el inventario de su alcance.',
+    description: 'Atiende tiquets y gestiona personal y medios de su alcance.',
     capabilities: [
       'structure.view',
       'personnel.view',
+      'personnel.manage',
       'media.view',
+      'media.manage',
       'tickets.view',
       'tickets.create',
       'tickets.attend',

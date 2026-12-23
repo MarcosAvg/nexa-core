@@ -7,15 +7,15 @@ import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import type { FileStore } from '../files/store.js'
 import { notify, notifyScopeManagers } from '../notifications/emit.js'
-import { loadMediaRow } from '../media/inventory.js'
-import { loadPersonnelRow } from '../personnel/repository.js'
 import {
   canViewTicket,
   loadTicketRow,
+  loadTicketTarget,
+  requireTicketAccess,
   targetMatchesScope,
   type TicketRow,
-  type TicketTarget,
 } from './repository.js'
+import { canAttendTicket } from './shared.js'
 import type { AttachmentInput } from './schemas.js'
 
 type CommentRow = {
@@ -74,24 +74,12 @@ function toAttachment(row: AttachmentRow): AttachmentDto {
   }
 }
 
-async function ticketTarget(
-  db: Executor,
-  ticket: TicketRow,
-): Promise<TicketTarget | null> {
-  if (ticket.type === 'creation') return null
-  if (ticket.target_person_id) {
-    return {
-      kind: 'person',
-      row: await loadPersonnelRow(db, ticket.target_person_id),
-    }
+async function ticketTarget(db: Executor, ticket: TicketRow) {
+  if (ticket.type === 'creation') {
+    return loadTicketTarget(db, ticket)
   }
-  if (ticket.target_media_id) {
-    return {
-      kind: 'media',
-      row: await loadMediaRow(db, ticket.target_media_id),
-    }
-  }
-  return null
+  if (!ticket.target_person_id && !ticket.target_media_id) return null
+  return loadTicketTarget(db, ticket)
 }
 
 async function notifyCounterpart(
@@ -108,10 +96,7 @@ async function notifyCounterpart(
       eventType,
       resourceType: 'ticket',
       resourceId: ticket.id,
-      matches: (scope) => {
-        if (!target) return true
-        return targetMatchesScope(scope, target)
-      },
+      matches: (scope) => (target ? targetMatchesScope(scope, target) : false),
     })
     return
   }
@@ -128,9 +113,14 @@ async function requireTicketForActor(
   ticketId: string,
 ): Promise<TicketRow> {
   const ticket = await loadTicketRow(db, ticketId)
+  if (ticket.requester_id === actor.id) return ticket
   if (!(await canViewTicket(db, actor, ticket))) {
     throw new AppError(404, 'not_found', 'Tiquet no encontrado')
   }
+  if (!canAttendTicket(actor, ticket.type)) {
+    throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
+  }
+  await requireTicketAccess(db, actor, ticket, true)
   return ticket
 }
 

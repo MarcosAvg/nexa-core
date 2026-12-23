@@ -116,7 +116,7 @@ it('resuelve una falla con reposición dentro del mismo tiquet', async () => {
     identifier: 'FAIL-NEW',
   })
 
-  const ticket = await createTicket(ctx, adminCookie, {
+  const ticket = await createTicket(ctx, operatorCookie, {
     type: 'failure_report',
     targetMediaId: oldMediaId,
   })

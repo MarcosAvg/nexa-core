@@ -206,9 +206,16 @@ async function closeAssignment(
 ): Promise<AssignmentDto> {
   return db.transaction(async (tx) => {
     const assignment = await loadAssignment(tx, assignmentId)
-    const { media } = await requireMediaForActor(tx, actor, assignment.media_id)
+    const { media, scope } = await requireMediaForActor(
+      tx,
+      actor,
+      assignment.media_id,
+    )
     const person = await loadPersonForScope(tx, assignment.person_id)
-    if (!mediaInScope(await loadScope(tx, actor), media.type_buildings ?? [])) {
+    if (
+      !personnelInScope(scope, personTarget(person)) ||
+      !mediaInScope(scope, media.type_buildings ?? [])
+    ) {
       throw new AppError(404, 'not_found', 'Asignación no encontrada')
     }
     if (assignment.ended_at) {
@@ -260,7 +267,7 @@ export async function retireMedia(
   mediaId: string,
 ): Promise<MediaDto> {
   return db.transaction(async (tx) => {
-    const { media } = await requireMediaForActor(tx, actor, mediaId)
+    const { media, scope } = await requireMediaForActor(tx, actor, mediaId)
     if (media.status === 'retired') {
       throw new AppError(409, 'invalid_state', 'El medio ya está dado de baja')
     }
@@ -280,6 +287,9 @@ export async function retireMedia(
         where id = ${assignment.id}
       `)
       person = await loadPersonForScope(tx, assignment.person_id)
+      if (!personnelInScope(scope, personTarget(person))) {
+        throw new AppError(404, 'not_found', 'Medio no encontrado')
+      }
     } else {
       person = {
         id: media.id,

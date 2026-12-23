@@ -69,6 +69,10 @@ export const mediaCreateAndAssignSchema = mediaCreateSchema.extend({
 
 export const assignSchema = z.object({ personId: z.string().uuid() })
 
+export const failureReportSchema = z.object({
+  description: z.string().trim().max(4000).nullable().optional(),
+})
+
 export const replaceMediaSchema = z.object({
   oldMediaId: z.string().uuid(),
   replacementMediaId: z.string().uuid(),

@@ -15,11 +15,9 @@ import {
   pauseSchema,
   rejectSchema,
   resolveSchema,
-  ticketCreateSchema,
   ticketListQuerySchema,
 } from './schemas.js'
 import {
-  createTicket,
   getTicket,
   listTickets,
   resolveTicket,
@@ -62,12 +60,6 @@ async function registerTicketCrud(app: FastifyInstance, deps: RouteDeps) {
     const actor = await requireActor(auth, request, config, 'tickets.attend')
     const { id } = uuidParamSchema.parse(request.params)
     return getTicketResolveContext(db, actor, id)
-  })
-
-  app.post('/api/tickets', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'tickets.create')
-    const input = ticketCreateSchema.parse(request.body)
-    return reply.status(201).send(await createTicket(db, actor, input))
   })
 }
 

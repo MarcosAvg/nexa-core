@@ -19,6 +19,8 @@ import { createAndAssignMedia } from './create-and-assign.js'
 import { listMediaAssignments } from './history.js'
 import { listPersonMedia } from './person-media.js'
 import { replacePersonMedia } from './replacement.js'
+import { createTicket } from '../tickets/tickets.js'
+import { actionModeFor, directResult, ticketResult } from '../tickets/shared.js'
 import { createMedia, getMedia, updateMedia } from './inventory.js'
 import { findMediaByIdentifier, listMedia } from './list.js'
 import {
@@ -30,6 +32,7 @@ import {
   mediaTypeCreateSchema,
   mediaTypeUpdateSchema,
   mediaUpdateSchema,
+  failureReportSchema,
   replaceMediaSchema,
 } from './schemas.js'
 import {
@@ -146,12 +149,32 @@ async function registerAssignmentRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
 
   app.post('/api/personnel/:id/replace-media', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'media.manage')
+    const actor = await requireActor(auth, request, config)
     const { id } = uuidParamSchema.parse(request.params)
-    const input = replaceMediaSchema.parse(request.body)
-    return reply
-      .status(201)
-      .send(await replacePersonMedia(db, actor, id, input))
+    const input = replaceMediaSchema.strict().parse(request.body)
+    if (actionModeFor(actor, 'media.manage') === 'ticket') {
+      const ticket = await createTicket(db, actor, {
+        type: 'replacement',
+        targetPersonId: id,
+        requestData: input,
+      })
+      return reply.status(202).send(ticketResult(ticket))
+    }
+    const result = await replacePersonMedia(db, actor, id, input)
+    return reply.status(201).send(directResult(result))
+  })
+
+  app.post('/api/access-media/:id/failure-report', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'tickets.create')
+    const { id } = uuidParamSchema.parse(request.params)
+    const input = failureReportSchema.strict().parse(request.body)
+    const ticket = await createTicket(db, actor, {
+      type: 'failure_report',
+      targetMediaId: id,
+      description: input.description ?? null,
+      requestData: {},
+    })
+    return reply.status(202).send(ticketResult(ticket))
   })
 
   app.post('/api/access-media/:id/assignments', async (request, reply) => {

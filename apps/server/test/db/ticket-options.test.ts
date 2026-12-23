@@ -92,6 +92,7 @@ async function seedTicketUsers(): Promise<void> {
   requester = await createScopedUser(ctx, adminCookie, {
     email: 'ticket-options-requester@example.com',
     password: 'contraseña-options-1',
+    fullName: 'Solicitante opciones',
     roleName: 'Solicitante opciones',
     capabilities: ['tickets.create', 'tickets.view'],
     scopeEntries,
@@ -100,14 +101,14 @@ async function seedTicketUsers(): Promise<void> {
     email: 'ticket-options-attendee@example.com',
     password: 'contraseña-options-2',
     roleName: 'Atiende opciones',
-    capabilities: ['tickets.view', 'tickets.attend'],
+    capabilities: ['tickets.view', 'tickets.attend', 'personnel.manage'],
     scopeEntries,
   })
   outOfScopeAttendee = await createScopedUser(ctx, adminCookie, {
     email: 'ticket-options-outside@example.com',
     password: 'contraseña-options-3',
     roleName: 'Atiende fuera',
-    capabilities: ['tickets.view', 'tickets.attend'],
+    capabilities: ['tickets.view', 'tickets.attend', 'personnel.manage'],
     scopeEntries: [
       { kind: 'location', id: otherBuildingId },
       { kind: 'organizational', id: otherUnitId },
@@ -191,29 +192,29 @@ it('entrega opciones de tiquet con alcance solo con capacidad de tiquets', async
 
 it('incluye nombres de solicitante y destino en el tiquet', async () => {
   const personTicket = await ctx.app.inject({
-    method: 'POST',
-    url: '/api/tickets',
-    headers: cookieHeaders(adminCookie),
-    payload: { type: 'modification', targetPersonId: personId },
+    method: 'PATCH',
+    url: `/api/personnel/${personId}`,
+    headers: cookieHeaders(requester.cookie),
+    payload: {},
   })
-  assertStatus(personTicket, 201, 'create person ticket')
+  assertStatus(personTicket, 202, 'create person ticket')
   const personDto = personTicket.json<{
-    requesterName: string
-    targetName: string | null
-  }>()
-  expect(personDto.requesterName).toBe('Administradora Inicial')
+    ticket: { requesterName: string; targetName: string | null }
+  }>().ticket
+  expect(personDto.requesterName).toBe('Solicitante opciones')
   expect(personDto.targetName).toBe('Ana Pérez')
 
   const mediaTicket = await ctx.app.inject({
     method: 'POST',
-    url: '/api/tickets',
-    headers: cookieHeaders(adminCookie),
-    payload: { type: 'failure_report', targetMediaId: mediaId },
+    url: `/api/access-media/${mediaId}/failure-report`,
+    headers: cookieHeaders(requester.cookie),
+    payload: {},
   })
-  assertStatus(mediaTicket, 201, 'create media ticket')
-  expect(mediaTicket.json<{ targetName: string | null }>().targetName).toBe(
-    'MED-OPT',
-  )
+  assertStatus(mediaTicket, 202, 'create media ticket')
+  expect(
+    mediaTicket.json<{ ticket: { targetName: string | null } }>().ticket
+      .targetName,
+  ).toBe('MED-OPT')
 
   const list = await ctx.app.inject({
     method: 'GET',
@@ -229,13 +230,13 @@ it('incluye nombres de solicitante y destino en el tiquet', async () => {
 
 it('resuelve el contexto de un tiquet de modificación sin personal.view', async () => {
   const created = await ctx.app.inject({
-    method: 'POST',
-    url: '/api/tickets',
-    headers: cookieHeaders(adminCookie),
-    payload: { type: 'modification', targetPersonId: personId },
+    method: 'PATCH',
+    url: `/api/personnel/${personId}`,
+    headers: cookieHeaders(requester.cookie),
+    payload: {},
   })
-  assertStatus(created, 201, 'create modification ticket')
-  const ticketId = created.json<{ id: string }>().id
+  assertStatus(created, 202, 'create modification ticket')
+  const ticketId = created.json<{ ticket: { id: string } }>().ticket.id
 
   const allowed = await ctx.app.inject({
     method: 'GET',

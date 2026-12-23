@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm'
 
 import type { Actor } from '../auth/authorization.js'
+import { personnelInScope } from '../authorization/scope.js'
 import type { Database } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import {
@@ -19,8 +20,21 @@ export async function programAssignment(
 ): Promise<AssignmentDto> {
   return db.transaction(async (tx) => {
     const assignment = await loadAssignment(tx, assignmentId)
-    const { media } = await requireMediaForActor(tx, actor, assignment.media_id)
+    const { media, scope } = await requireMediaForActor(
+      tx,
+      actor,
+      assignment.media_id,
+    )
     const person = await loadPersonForScope(tx, assignment.person_id)
+    if (
+      !personnelInScope(scope, {
+        buildingId: person.building_id,
+        baseFloorId: person.base_floor_id,
+        organizationalUnitId: person.organizational_unit_id,
+      })
+    ) {
+      throw new AppError(404, 'not_found', 'Asignación no encontrada')
+    }
     if (assignment.ended_at) {
       throw new AppError(409, 'invalid_state', 'La asignación ya terminó')
     }
@@ -57,8 +71,21 @@ export async function deliverAssignmentWithoutResponsiva(
 ): Promise<AssignmentDto> {
   return db.transaction(async (tx) => {
     const assignment = await loadAssignment(tx, assignmentId)
-    const { media } = await requireMediaForActor(tx, actor, assignment.media_id)
+    const { media, scope } = await requireMediaForActor(
+      tx,
+      actor,
+      assignment.media_id,
+    )
     const person = await loadPersonForScope(tx, assignment.person_id)
+    if (
+      !personnelInScope(scope, {
+        buildingId: person.building_id,
+        baseFloorId: person.base_floor_id,
+        organizationalUnitId: person.organizational_unit_id,
+      })
+    ) {
+      throw new AppError(404, 'not_found', 'Asignación no encontrada')
+    }
     if (assignment.ended_at) {
       throw new AppError(409, 'invalid_state', 'La asignación ya terminó')
     }

@@ -113,7 +113,7 @@ it('reemplaza directamente un medio devolviendo el anterior a disponible', async
 it('valida permisos y reglas del cambio directo', async () => {
   const { oldMediaId, replacementMediaId } =
     await createAssignedPair('DIRECT-RULES')
-  const forbidden = await ctx.app.inject({
+  const requested = await ctx.app.inject({
     method: 'POST',
     url: `/api/personnel/${personId}/replace-media`,
     headers: cookieHeaders(requesterCookie),
@@ -123,7 +123,8 @@ it('valida permisos y reglas del cambio directo', async () => {
       oldMediaAction: 'retire',
     },
   })
-  expect(forbidden.statusCode).toBe(403)
+  expect(requested.statusCode).toBe(202)
+  expect(requested.json<{ result: string }>().result).toBe('ticket')
 
   const otherTypeId = (
     await ctx.app.inject({
@@ -156,6 +157,11 @@ it('crea y resuelve un tiquet de reposición con destino persona', async () => {
   const ticket = await createTicket(ctx, requesterCookie, {
     type: 'replacement',
     targetPersonId: personId,
+    requestData: {
+      oldMediaId,
+      replacementMediaId,
+      oldMediaAction: 'retire',
+    },
   })
   const start = await ctx.app.inject({
     method: 'POST',
@@ -179,7 +185,7 @@ it('crea y resuelve un tiquet de reposición con destino persona', async () => {
   expect(await mediaStatus(replacementMediaId)).toBe('assigned')
 })
 
-it('rechaza crear una reposición con destino medio', async () => {
+it('no permite crear tiquets por la ruta manual', async () => {
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'TICKET-MEDIA-TARGET',
   })
@@ -189,5 +195,5 @@ it('rechaza crear una reposición con destino medio', async () => {
     headers: cookieHeaders(requesterCookie),
     payload: { type: 'replacement', targetMediaId: mediaId },
   })
-  expect(response.statusCode).toBe(422)
+  expect(response.statusCode).toBe(404)
 })

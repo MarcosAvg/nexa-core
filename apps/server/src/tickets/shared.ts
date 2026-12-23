@@ -1,9 +1,31 @@
 import { recordAudit } from '../audit/record.js'
+import type { Capability } from '../authorization/capabilities.js'
 import type { Actor } from '../auth/authorization.js'
 import type { Scope } from '../authorization/scope.js'
 import type { Executor } from '../db/client.js'
+import { AppError } from '../http/errors.js'
 import { notify, notifyScopeManagers } from '../notifications/emit.js'
+import type { TicketDetailDto } from './detail.js'
 import type { TicketRow } from './repository.js'
+
+export function ticketModuleCapability(type: string): Capability {
+  return type === 'failure_report' || type === 'replacement'
+    ? 'media.manage'
+    : 'personnel.manage'
+}
+
+export function canAttendTicket(actor: Actor, type: string): boolean {
+  return (
+    actor.capabilities.includes('tickets.attend') &&
+    actor.capabilities.includes(ticketModuleCapability(type))
+  )
+}
+
+export function assertCanAttendTicket(actor: Actor, type: string): void {
+  if (!canAttendTicket(actor, type)) {
+    throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
+  }
+}
 
 export function auditTicket(input: {
   tx: Executor
@@ -49,4 +71,28 @@ export async function notifyRequester(
     eventType,
     ticketId: ticket.id,
   })
+}
+
+export type ActionMode = 'direct' | 'ticket'
+
+export function actionModeFor(
+  actor: Actor,
+  manageCapability: Capability,
+): ActionMode {
+  if (actor.capabilities.includes(manageCapability)) return 'direct'
+  if (actor.capabilities.includes('tickets.create')) return 'ticket'
+  throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
+}
+
+export function directResult<T extends object>(
+  data: T,
+): T & { result: 'direct' } {
+  return { ...data, result: 'direct' }
+}
+
+export function ticketResult(ticket: TicketDetailDto): {
+  result: 'ticket'
+  ticket: TicketDetailDto
+} {
+  return { result: 'ticket', ticket }
 }
