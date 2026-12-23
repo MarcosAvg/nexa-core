@@ -90,7 +90,7 @@ function ColorField({ control }: { control: Control<FormValues> }) {
                   className={cn(
                     'min-h-11 gap-2 rounded-lg border-2 px-3',
                     selected ? option.soft : option.surface,
-                    selected && 'ring-2 ring-current ring-offset-1',
+                    selected && 'border-primary',
                   )}
                   onClick={() => field.onChange(option.id)}
                 >

@@ -58,7 +58,7 @@ function MediaTypePicker({
                     className={cn(
                       'relative h-auto min-h-20 flex-col items-center justify-center gap-1 rounded-xl border-2 p-3 text-center whitespace-normal',
                       selected ? color.soft : color.surface,
-                      selected && 'ring-2 ring-current ring-offset-1',
+                      selected && 'border-primary',
                     )}
                     onClick={() => field.onChange(type.id)}
                   >
