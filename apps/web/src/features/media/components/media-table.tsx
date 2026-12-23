@@ -26,6 +26,7 @@ type ActionButtonProps = {
   icon: LucideIcon
   label: string
   tone?: IconButtonTone
+  disabled?: boolean
   onClick: (event: MouseEvent) => void
 }
 
@@ -33,6 +34,7 @@ function ActionButton({
   icon: Icon,
   label,
   tone = 'neutral',
+  disabled,
   onClick,
 }: ActionButtonProps) {
   return (
@@ -41,6 +43,7 @@ function ActionButton({
       label={label}
       tone={tone}
       size="sm"
+      disabled={disabled}
       onClick={onClick}
     />
   )
@@ -60,29 +63,26 @@ function RowActions({
         label="Ver"
         onClick={(event) => run(event, () => actions.onOpen(media.id))}
       />
-      {media.status === 'available' && actions.onAssign ? (
-        <ActionButton
-          icon={Plus}
-          label="Asignar"
-          tone="primary"
-          onClick={(event) => run(event, () => actions.onAssign?.(media.id))}
-        />
-      ) : null}
-      {media.status !== 'retired' && actions.onEdit ? (
-        <ActionButton
-          icon={Pencil}
-          label="Editar"
-          onClick={(event) => run(event, () => actions.onEdit?.(media))}
-        />
-      ) : null}
-      {media.status !== 'retired' && actions.onReplace ? (
-        <ActionButton
-          icon={RefreshCw}
-          label="Reponer"
-          tone="info"
-          onClick={(event) => run(event, () => actions.onReplace?.(media))}
-        />
-      ) : null}
+      <ActionButton
+        icon={Plus}
+        label="Asignar"
+        tone="primary"
+        disabled={media.status !== 'available' || !actions.onAssign}
+        onClick={(event) => run(event, () => actions.onAssign?.(media.id))}
+      />
+      <ActionButton
+        icon={Pencil}
+        label="Editar"
+        disabled={media.status === 'retired' || !actions.onEdit}
+        onClick={(event) => run(event, () => actions.onEdit?.(media))}
+      />
+      <ActionButton
+        icon={RefreshCw}
+        label="Reponer"
+        tone="info"
+        disabled={media.status === 'retired' || !actions.onReplace}
+        onClick={(event) => run(event, () => actions.onReplace?.(media))}
+      />
     </div>
   )
 }

@@ -45,7 +45,7 @@ export function IconButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'border-transparent shadow-none',
+        'border-transparent shadow-none disabled:pointer-events-auto disabled:cursor-not-allowed',
         size === 'sm' ? 'size-9' : 'size-11',
         toneClasses[tone],
         className,

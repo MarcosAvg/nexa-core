@@ -22,6 +22,9 @@ function MediaCardActions({
   onEdit?: (media: Media) => void
   onReplace?: (media: Media) => void
 }) {
+  const canAssign = media.status === 'available' && Boolean(onAssign)
+  const canEdit = media.status !== 'retired' && Boolean(onEdit)
+  const canReplace = media.status !== 'retired' && Boolean(onReplace)
   return (
     <div className="flex flex-wrap items-center gap-1">
       <IconButton
@@ -29,29 +32,26 @@ function MediaCardActions({
         label="Ver"
         onClick={() => onOpen(media.id)}
       />
-      {media.status === 'available' && onAssign ? (
-        <IconButton
-          icon={<Plus aria-hidden="true" />}
-          label="Asignar"
-          tone="primary"
-          onClick={() => onAssign(media.id)}
-        />
-      ) : null}
-      {media.status !== 'retired' && onEdit ? (
-        <IconButton
-          icon={<Pencil aria-hidden="true" />}
-          label="Editar"
-          onClick={() => onEdit(media)}
-        />
-      ) : null}
-      {media.status !== 'retired' && onReplace ? (
-        <IconButton
-          icon={<RefreshCw aria-hidden="true" />}
-          label="Reponer"
-          tone="info"
-          onClick={() => onReplace(media)}
-        />
-      ) : null}
+      <IconButton
+        icon={<Plus aria-hidden="true" />}
+        label="Asignar"
+        tone="primary"
+        disabled={!canAssign}
+        onClick={() => onAssign?.(media.id)}
+      />
+      <IconButton
+        icon={<Pencil aria-hidden="true" />}
+        label="Editar"
+        disabled={!canEdit}
+        onClick={() => onEdit?.(media)}
+      />
+      <IconButton
+        icon={<RefreshCw aria-hidden="true" />}
+        label="Reponer"
+        tone="info"
+        disabled={!canReplace}
+        onClick={() => onReplace?.(media)}
+      />
     </div>
   )
 }
