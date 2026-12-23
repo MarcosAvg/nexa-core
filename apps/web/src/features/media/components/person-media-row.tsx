@@ -154,12 +154,15 @@ function PersonMediaPrimary({
   }
   if (action === 'responsiva') {
     return (
-      <IconButton
-        label="Registrar responsiva"
-        icon={<FileText aria-hidden="true" />}
-        tone="success"
+      <Button
+        type="button"
+        variant="ghost"
+        className="min-h-11 gap-1.5 px-3 text-success hover:bg-success/10 hover:text-success"
         onClick={onResponsiva}
-      />
+      >
+        <FileText aria-hidden="true" />
+        <span className="text-[10px] font-bold uppercase">Responsiva</span>
+      </Button>
     )
   }
   return (
@@ -220,7 +223,7 @@ function PersonMediaActions({
   onReplace?: () => void
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1 border-t border-border/60 bg-background/60 p-2">
+    <div className="flex flex-wrap items-center justify-end gap-1 border-t border-border/60 bg-background/60 p-2">
       {canManage ? (
         <PersonMediaPrimary
           action={primaryPersonAction(item)}
