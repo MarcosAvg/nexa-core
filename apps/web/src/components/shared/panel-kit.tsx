@@ -2,7 +2,7 @@ import { Copy } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 
-import { Button } from '@/components/ui/button'
+import { IconButton, type IconButtonTone } from '@/components/ui/icon-button'
 import { cn } from '@/lib/utils'
 
 export function PanelSection({
@@ -133,27 +133,10 @@ export function DetailRow({
 }
 
 export function QuickActionGrid({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap gap-2 rounded-xl border bg-card/60 p-2">
-      {children}
-    </div>
-  )
+  return <div className="flex flex-wrap items-center gap-1">{children}</div>
 }
 
-export type QuickActionTone =
-  'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'destructive'
-
-const quickActionVariants: Record<
-  QuickActionTone,
-  'outline' | 'default' | 'info' | 'success' | 'warning' | 'destructive'
-> = {
-  neutral: 'outline',
-  primary: 'default',
-  info: 'info',
-  success: 'success',
-  warning: 'warning',
-  destructive: 'destructive',
-}
+export type QuickActionTone = IconButtonTone
 
 export function QuickAction({
   icon,
@@ -170,19 +153,13 @@ export function QuickAction({
   destructive?: boolean
   tone?: QuickActionTone
 }) {
-  const variant =
-    quickActionVariants[destructive ? 'destructive' : (tone ?? 'neutral')]
   return (
-    <Button
-      type="button"
-      variant={variant}
-      size="sm"
+    <IconButton
+      label={label}
+      icon={icon}
+      tone={destructive ? 'destructive' : (tone ?? 'neutral')}
       disabled={disabled}
       onClick={onClick}
-      className="min-h-11 px-3"
-    >
-      {icon}
-      <span>{label}</span>
-    </Button>
+    />
   )
 }

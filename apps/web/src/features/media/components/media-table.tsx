@@ -4,7 +4,7 @@ import type { MouseEvent } from 'react'
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
-import { Button } from '@/components/ui/button'
+import { IconButton, type IconButtonTone } from '@/components/ui/icon-button'
 import { mediaStatusLabels } from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import type { Media } from '../schemas'
@@ -25,21 +25,24 @@ function run(event: MouseEvent, action: () => void) {
 type ActionButtonProps = {
   icon: LucideIcon
   label: string
-  variant?: 'default' | 'outline' | 'info'
+  tone?: IconButtonTone
   onClick: (event: MouseEvent) => void
 }
 
 function ActionButton({
   icon: Icon,
   label,
-  variant = 'outline',
+  tone = 'neutral',
   onClick,
 }: ActionButtonProps) {
   return (
-    <Button type="button" variant={variant} size="sm" onClick={onClick}>
-      <Icon aria-hidden="true" />
-      {label}
-    </Button>
+    <IconButton
+      icon={<Icon aria-hidden="true" />}
+      label={label}
+      tone={tone}
+      size="sm"
+      onClick={onClick}
+    />
   )
 }
 
@@ -51,7 +54,7 @@ function RowActions({
   actions: MediaActions
 }) {
   return (
-    <div className="flex flex-wrap justify-end gap-1.5">
+    <div className="flex flex-wrap justify-end gap-0.5">
       <ActionButton
         icon={Eye}
         label="Ver"
@@ -61,7 +64,7 @@ function RowActions({
         <ActionButton
           icon={Plus}
           label="Asignar"
-          variant="default"
+          tone="primary"
           onClick={(event) => run(event, () => actions.onAssign?.(media.id))}
         />
       ) : null}
@@ -76,7 +79,7 @@ function RowActions({
         <ActionButton
           icon={RefreshCw}
           label="Reponer"
-          variant="info"
+          tone="info"
           onClick={(event) => run(event, () => actions.onReplace?.(media))}
         />
       ) : null}

@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
 import type { PersonMedia } from '@/features/personnel'
 import { getMediaColor } from '@/lib/media-colors'
 import { cn } from '@/lib/utils'
@@ -141,38 +142,33 @@ function PersonMediaPrimary({
   onDeliver: () => void
 }) {
   if (action === null) return null
-  const configs = {
-    program: {
-      label: 'Programar',
-      variant: 'info' as const,
-      icon: Settings,
-      run: onProgram,
-    },
-    responsiva: {
-      label: 'Registrar responsiva',
-      variant: 'success' as const,
-      icon: FileText,
-      run: onResponsiva,
-    },
-    deliver: {
-      label: 'Marcar entregado',
-      variant: 'success' as const,
-      icon: CheckCircle2,
-      run: onDeliver,
-    },
+  if (action === 'program') {
+    return (
+      <IconButton
+        label="Programar"
+        icon={<Settings aria-hidden="true" />}
+        tone="info"
+        onClick={onProgram}
+      />
+    )
   }
-  const config = configs[action]
-  const Icon = config.icon
+  if (action === 'responsiva') {
+    return (
+      <IconButton
+        label="Registrar responsiva"
+        icon={<FileText aria-hidden="true" />}
+        tone="success"
+        onClick={onResponsiva}
+      />
+    )
+  }
   return (
-    <Button
-      type="button"
-      variant={config.variant}
-      className="min-h-11"
-      onClick={config.run}
-    >
-      <Icon aria-hidden="true" />
-      {config.label}
-    </Button>
+    <IconButton
+      label="Marcar entregado"
+      icon={<CheckCircle2 aria-hidden="true" />}
+      tone="success"
+      onClick={onDeliver}
+    />
   )
 }
 
@@ -224,7 +220,7 @@ function PersonMediaActions({
   onReplace?: () => void
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-border/60 bg-background/60 p-3">
+    <div className="flex flex-wrap items-center gap-1 border-t border-border/60 bg-background/60 p-2">
       {canManage ? (
         <PersonMediaPrimary
           action={primaryPersonAction(item)}
@@ -233,33 +229,33 @@ function PersonMediaActions({
           onDeliver={onDeliver}
         />
       ) : null}
-      <Button asChild variant="outline" className="min-h-11">
+      <Button
+        asChild
+        variant="ghost"
+        size="icon"
+        aria-label="Ver medio"
+        title="Ver medio"
+        className="size-11 border-transparent text-muted-foreground shadow-none hover:bg-muted hover:text-foreground"
+      >
         <Link to="/medios/$id" params={{ id: item.id }}>
           <ExternalLink aria-hidden="true" />
-          Ver medio
         </Link>
       </Button>
       {onReplace ? (
-        <Button
-          type="button"
-          variant="info"
-          className="min-h-11"
+        <IconButton
+          label="Reponer"
+          icon={<RefreshCw aria-hidden="true" />}
+          tone="info"
           onClick={onReplace}
-        >
-          <RefreshCw aria-hidden="true" />
-          Reponer
-        </Button>
+        />
       ) : null}
       {canManage ? (
-        <Button
-          type="button"
-          variant="ghost"
-          className="min-h-11"
+        <IconButton
+          label="Desvincular"
+          icon={<RotateCcw aria-hidden="true" />}
+          tone="destructive"
           onClick={onReturn}
-        >
-          <RotateCcw aria-hidden="true" />
-          Desvincular
-        </Button>
+        />
       ) : null}
     </div>
   )

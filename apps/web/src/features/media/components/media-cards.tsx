@@ -2,7 +2,7 @@ import { Eye, Pencil, Plus, RefreshCw } from 'lucide-react'
 
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { StatusBadge } from '@/components/shared/status-badge'
-import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
 import { getMediaColor } from '@/lib/media-colors'
 import { cn } from '@/lib/utils'
 import { mediaStatusLabels } from '../domain/labels'
@@ -23,47 +23,34 @@ function MediaCardActions({
   onReplace?: (media: Media) => void
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        className="min-h-11 flex-1"
+    <div className="flex flex-wrap items-center gap-1">
+      <IconButton
+        icon={<Eye aria-hidden="true" />}
+        label="Ver"
         onClick={() => onOpen(media.id)}
-      >
-        <Eye aria-hidden="true" />
-        Ver
-      </Button>
+      />
       {media.status === 'available' && onAssign ? (
-        <Button
-          type="button"
-          className="min-h-11 flex-1"
+        <IconButton
+          icon={<Plus aria-hidden="true" />}
+          label="Asignar"
+          tone="primary"
           onClick={() => onAssign(media.id)}
-        >
-          <Plus aria-hidden="true" />
-          Asignar
-        </Button>
+        />
       ) : null}
       {media.status !== 'retired' && onEdit ? (
-        <Button
-          type="button"
-          variant="outline"
-          className="min-h-11 flex-1"
+        <IconButton
+          icon={<Pencil aria-hidden="true" />}
+          label="Editar"
           onClick={() => onEdit(media)}
-        >
-          <Pencil aria-hidden="true" />
-          Editar
-        </Button>
+        />
       ) : null}
       {media.status !== 'retired' && onReplace ? (
-        <Button
-          type="button"
-          variant="info"
-          className="min-h-11 flex-1"
+        <IconButton
+          icon={<RefreshCw aria-hidden="true" />}
+          label="Reponer"
+          tone="info"
           onClick={() => onReplace(media)}
-        >
-          <RefreshCw aria-hidden="true" />
-          Reponer
-        </Button>
+        />
       ) : null}
     </div>
   )

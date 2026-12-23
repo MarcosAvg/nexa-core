@@ -53,7 +53,7 @@ function mediaActionConfig(
     deliver: { label: 'Entregar', tone: 'success', icon: icon(<Check />) },
     return: {
       label: 'Desvincular',
-      tone: 'neutral',
+      tone: 'destructive',
       icon: icon(<RotateCcw />),
     },
     replace: { label: 'Reponer', tone: 'info', icon: icon(<RefreshCw />) },

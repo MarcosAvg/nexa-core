@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { PanelSection } from '@/components/shared/panel-kit'
-import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
 import {
   Card,
   CardContent,
@@ -29,10 +29,13 @@ function AssignButton({
 }) {
   if (!canAssign) return null
   return (
-    <Button type="button" size="sm" className="min-h-11" onClick={onAssign}>
-      <Plus aria-hidden="true" />
-      Asignar medio
-    </Button>
+    <IconButton
+      label="Asignar medio"
+      icon={<Plus aria-hidden="true" />}
+      tone="primary"
+      size="sm"
+      onClick={onAssign}
+    />
   )
 }
 
