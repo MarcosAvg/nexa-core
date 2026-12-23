@@ -273,7 +273,7 @@ export function PersonMediaItem({
     <article
       className={cn(
         'flex flex-col overflow-hidden rounded-xl border-2 shadow-sm',
-        color.surface,
+        color.subtle,
       )}
     >
       <PersonMediaHeader item={item} nodeNames={nodeNames} />
