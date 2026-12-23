@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { CreditCard, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
@@ -28,10 +28,26 @@ function AssignButton({
 }) {
   if (!canAssign) return null
   return (
-    <Button type="button" size="sm" className="min-h-9" onClick={onAssign}>
+    <Button type="button" size="sm" className="min-h-11" onClick={onAssign}>
       <Plus aria-hidden="true" />
       Asignar medio
     </Button>
+  )
+}
+
+function EmptyMedia({ person }: { person: Personnel }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed bg-background/50 p-5 text-center">
+      <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <CreditCard aria-hidden="true" className="size-5" />
+      </span>
+      <p className="text-sm font-medium">Sin medios asignados</p>
+      <p className="text-xs text-muted-foreground">
+        {person.administrativeStatus !== 'active'
+          ? 'La persona debe estar activa para recibir medios.'
+          : 'Asigna un medio para comenzar.'}
+      </p>
+    </div>
   )
 }
 
@@ -55,17 +71,10 @@ function MediaList({
   onReturn: (assignmentId: string) => void
 }) {
   if (media.length === 0) {
-    return (
-      <div className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">
-        Sin medios asignados.
-        {person.administrativeStatus !== 'active'
-          ? ' La persona debe estar activa para recibir medios.'
-          : ''}
-      </div>
-    )
+    return <EmptyMedia person={person} />
   }
   return (
-    <div className="flex flex-col gap-2 text-sm">
+    <div className="flex flex-col gap-3 text-sm">
       {media.map((item) => (
         <PersonMediaItem
           key={item.id}
@@ -84,19 +93,22 @@ function MediaList({
 
 function PersonMediaCardShell({
   embedded,
+  count,
   canAssign,
   onAssign,
   children,
 }: {
   embedded: boolean
+  count: number
   canAssign: boolean
   onAssign: () => void
   children: ReactNode
 }) {
+  const title = `Medios asignados${count > 0 ? ` (${count})` : ''}`
   if (embedded) {
     return (
       <PanelSection
-        title="Medios"
+        title={title}
         framed={false}
         action={<AssignButton canAssign={canAssign} onAssign={onAssign} />}
       >
@@ -108,9 +120,9 @@ function PersonMediaCardShell({
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div>
-          <CardTitle>Medios de la persona</CardTitle>
+          <CardTitle>{title}</CardTitle>
           <CardDescription>
-            Asignación, entrega y devolución sin salir del expediente.
+            Programación, responsiva, entrega y devolución del medio.
           </CardDescription>
         </div>
         <AssignButton canAssign={canAssign} onAssign={onAssign} />
@@ -160,6 +172,7 @@ function PersonMediaCard({
   return (
     <PersonMediaCardShell
       embedded={embedded}
+      count={media.length}
       canAssign={canAssign}
       onAssign={onAssign}
     >
