@@ -79,7 +79,7 @@ export async function buildApp({
   await registerPersonnelRoutes(app, routeDeps)
   await registerMediaRoutes(app, routeDeps)
   await registerDocumentRoutes(app, { ...routeDeps, files })
-  await registerTicketRoutes(app, { ...routeDeps, files })
+  await registerTicketRoutes(app, routeDeps)
   await registerNotificationRoutes(app, routeDeps)
   await registerAuditRoutes(app, routeDeps)
 

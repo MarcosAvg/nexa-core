@@ -14,7 +14,6 @@ import {
 import {
   createBaseStructure,
   createPerson,
-  TINY_PDF_BASE64,
   type BaseStructure,
 } from './api-domain-helpers.js'
 import { prepareTestDatabase, type TestContext } from './helpers.js'
@@ -117,7 +116,7 @@ it('notifica la creación, exige capacidad de atención y resuelve cambios', asy
   expect(person.json<{ position: string }>().position).toBe('Supervisor')
 })
 
-it('registra comentarios, adjuntos, pausas y reanudaciones', async () => {
+it('registra comentarios, pausas y reanudaciones', async () => {
   const ticket = await createTicket(ctx, operatorCookie, {
     type: 'block',
     targetPersonId: personId,
@@ -136,26 +135,6 @@ it('registra comentarios, adjuntos, pausas y reanudaciones', async () => {
     payload: { body: 'Revisando el bloqueo' },
   })
   assertStatus(comment, 201, 'comment')
-  const attachment = await ctx.app.inject({
-    method: 'POST',
-    url: `/api/tickets/${ticket.id}/attachments`,
-    headers: cookieHeaders(operatorCookie),
-    payload: {
-      fileName: 'evidencia.pdf',
-      mimeType: 'application/pdf',
-      contentBase64: TINY_PDF_BASE64,
-    },
-  })
-  assertStatus(attachment, 201, 'attachment')
-  const attachmentId = attachment.json<{ id: string }>().id
-  const file = await ctx.app.inject({
-    method: 'GET',
-    url: `/api/ticket-attachments/${attachmentId}/file`,
-    headers: cookieHeaders(adminCookie),
-  })
-  expect(file.statusCode).toBe(200)
-  expect(file.headers['content-type']).toContain('application/pdf')
-
   const pause = await ctx.app.inject({
     method: 'POST',
     url: `/api/tickets/${ticket.id}/pause`,
@@ -172,11 +151,9 @@ it('registra comentarios, adjuntos, pausas y reanudaciones', async () => {
   const detail = resumed.json<{
     status: string
     comments: unknown[]
-    attachments: unknown[]
   }>()
   expect(detail.status).toBe('in_progress')
   expect(detail.comments).toHaveLength(1)
-  expect(detail.attachments).toHaveLength(1)
 })
 
 it('rechaza transiciones inválidas y permite cancelar al solicitante', async () => {

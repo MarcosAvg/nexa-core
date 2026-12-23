@@ -177,9 +177,8 @@ distinto de activo.
   cancelado son terminales; si hace falta más trabajo se crea un tiquet nuevo (no hay
   reapertura). Resolver ejecuta la acción de inventario y guarda el resultado; rechazar y
   cancelar cierran sin cambiar el inventario. Pausar y rechazar guardan motivo.
-- Un tiquet puede llevar comentarios/respuestas y archivos adjuntos; solo participan el
-  solicitante y cuentas que puedan atenderlo con su alcance. Los adjuntos viven en el volumen
-  privado con permisos de acceso.
+- Un tiquet puede llevar comentarios/respuestas; solo participan el solicitante y cuentas que
+  puedan atenderlo con su alcance.
 
 ## 8. Notificaciones
 
@@ -194,7 +193,7 @@ tiquet. No hay correo.
 | Tiquet nuevo                                                 | Cuentas con capacidad de atender ese tipo y alcance       |
 | Tiquet en atención, pausado, reanudado, resuelto o rechazado | Solicitante                                               |
 | Tiquet cancelado por el solicitante                          | Quien lo tenga en atención                                |
-| Comentario, respuesta o adjunto nuevo en tiquet              | La contraparte (solicitante o quien atiende)              |
+| Comentario o respuesta nuevo en tiquet                        | La contraparte (solicitante o quien atiende)              |
 | Cambio de rol o alcance de una cuenta                        | Cuenta afectada                                           |
 
 ## 9. Auditoría
@@ -242,7 +241,7 @@ Sin implementar todavía; orden propuesto para los incrementos:
    privado inmutable, plantilla versionada y snapshot legal. Aceptación: fallo de archivo o
    registro no marca entregado; no hay edición/borrado; descarga autorizada; `file_sha256`
    verificable.
-6. **Tiquets y acciones de inventario.** Tipos, estados, comentarios, adjuntos, resolución
+6. **Tiquets y acciones de inventario.** Tipos, estados, comentarios, resolución
    con acción y resultado, y cambio directo con la misma acción. Aceptación: transiciones
    inválidas rechazadas; falla resuelta con reposición sin tiquet nuevo; cambios y evento de
    auditoría en la misma transacción; permisos positivos y negativos.

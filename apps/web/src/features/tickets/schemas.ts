@@ -39,18 +39,8 @@ export const ticketCommentSchema = z.object({
   createdAt: z.string(),
 })
 
-export const ticketAttachmentSchema = z.object({
-  id: z.string(),
-  ticketId: z.string(),
-  mimeType: z.string(),
-  byteSize: z.number(),
-  uploadedBy: z.string(),
-  createdAt: z.string(),
-})
-
 export const ticketDetailSchema = ticketSchema.extend({
   comments: z.array(ticketCommentSchema),
-  attachments: z.array(ticketAttachmentSchema),
 })
 
 export const ticketSearchSchema = z.object({
@@ -172,6 +162,5 @@ export type TicketOptions = z.infer<typeof ticketOptionsSchema>
 export type TicketPage = z.infer<typeof ticketPageSchema>
 export type TicketDetail = z.infer<typeof ticketDetailSchema>
 export type TicketComment = z.infer<typeof ticketCommentSchema>
-export type TicketAttachment = z.infer<typeof ticketAttachmentSchema>
 export type TicketSearch = z.infer<typeof ticketSearchSchema>
 export type ResolveFormValues = z.infer<ReturnType<typeof resolveFormSchema>>

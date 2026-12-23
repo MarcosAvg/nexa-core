@@ -7,7 +7,6 @@ const eventLabels: Record<string, string> = {
   'ticket.rejected': 'Tiquet rechazado',
   'ticket.cancelled': 'Tiquet cancelado',
   'ticket.commented': 'Nuevo comentario en tiquet',
-  'ticket.attachment_added': 'Nuevo adjunto en tiquet',
   'media.changed': 'Cambio en medio de acceso',
   'account.updated': 'Cambio en tu cuenta',
   'personnel.changed': 'Cambio en personal',

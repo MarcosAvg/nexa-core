@@ -64,7 +64,7 @@ describe('resolución y detalle de tiquets', () => {
     ).toBe(true)
   })
 
-  it('lee detalle con comentarios y adjuntos', () => {
+  it('lee detalle con comentarios', () => {
     const parsed = ticketDetailSchema.parse({
       ...baseTicket,
       comments: [
@@ -76,19 +76,8 @@ describe('resolución y detalle de tiquets', () => {
           createdAt: baseTicket.createdAt,
         },
       ],
-      attachments: [
-        {
-          id: 'attachment-1',
-          ticketId: baseTicket.id,
-          mimeType: 'application/pdf',
-          byteSize: 120,
-          uploadedBy: baseTicket.requesterId,
-          createdAt: baseTicket.createdAt,
-        },
-      ],
     })
     expect(parsed.comments).toHaveLength(1)
-    expect(parsed.attachments[0]?.byteSize).toBe(120)
     expect(parsed.requesterName).toBe('Administradora Inicial')
     expect(parsed.targetName).toBe('Ana Pérez')
   })

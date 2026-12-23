@@ -6,14 +6,12 @@ import {
   type PersonAccessPayload,
   type Personnel,
 } from '@/features/personnel'
-import { apiFetch, apiFetchBlob } from '@/lib/api-client'
+import { apiFetch } from '@/lib/api-client'
 import {
-  ticketAttachmentSchema,
   ticketCommentSchema,
   ticketDetailSchema,
   ticketOptionsSchema,
   ticketPageSchema,
-  type TicketAttachment,
   type TicketComment,
   type TicketDetail,
   type TicketOptions,
@@ -137,19 +135,4 @@ export async function addTicketComment(
     body: JSON.stringify({ body }),
   })
   return ticketCommentSchema.parse(data)
-}
-
-export async function addTicketAttachment(
-  id: string,
-  input: { fileName: string; mimeType: string; contentBase64: string },
-): Promise<TicketAttachment> {
-  const data = await apiFetch<unknown>(`/api/tickets/${id}/attachments`, {
-    method: 'POST',
-    body: JSON.stringify(input),
-  })
-  return ticketAttachmentSchema.parse(data)
-}
-
-export function downloadTicketAttachment(id: string): Promise<Blob> {
-  return apiFetchBlob(`/api/ticket-attachments/${id}/file`)
 }

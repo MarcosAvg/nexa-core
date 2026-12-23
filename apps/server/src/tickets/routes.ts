@@ -4,13 +4,11 @@ import { requireActor } from '../authorization/guards.js'
 import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
-import type { FileStore } from '../files/store.js'
 import { AppError } from '../http/errors.js'
 import { uuidParamSchema } from '../http/pagination.js'
-import { addAttachment, addComment, getAttachmentFile } from './interactions.js'
+import { addComment } from './interactions.js'
 import { getTicketOptions, getTicketResolveContext } from './options.js'
 import {
-  attachmentSchema,
   commentSchema,
   pauseSchema,
   rejectSchema,
@@ -28,7 +26,6 @@ type RouteDeps = {
   db: Database
   auth: AuthService
   config: AppConfig
-  files: FileStore
 }
 
 async function registerTicketCrud(app: FastifyInstance, deps: RouteDeps) {
@@ -113,32 +110,13 @@ async function registerTicketInteractions(
   app: FastifyInstance,
   deps: RouteDeps,
 ) {
-  const { db, auth, config, files } = deps
+  const { db, auth, config } = deps
 
   app.post('/api/tickets/:id/comments', async (request, reply) => {
     const actor = await requireActor(auth, request, config)
     const { id } = uuidParamSchema.parse(request.params)
     const { body } = commentSchema.parse(request.body)
     return reply.status(201).send(await addComment(db, actor, id, body))
-  })
-
-  app.post('/api/tickets/:id/attachments', async (request, reply) => {
-    const actor = await requireActor(auth, request, config)
-    const { id } = uuidParamSchema.parse(request.params)
-    const input = attachmentSchema.parse(request.body)
-    return reply
-      .status(201)
-      .send(await addAttachment({ db, files, actor, ticketId: id, input }))
-  })
-
-  app.get('/api/ticket-attachments/:id/file', async (request, reply) => {
-    const actor = await requireActor(auth, request, config)
-    const { id } = uuidParamSchema.parse(request.params)
-    const file = await getAttachmentFile(db, files, actor, id)
-    return reply
-      .type(file.mimeType)
-      .header('content-disposition', `inline; filename="${file.fileName}"`)
-      .send(file.buffer)
   })
 }
 

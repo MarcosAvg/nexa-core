@@ -41,7 +41,6 @@ interfaz y documentación, en español es-MX.
 | **Acción de inventario**    | Operación concreta que modifica inventario y genera evento; puede ejecutarse directo o al resolver un tiquet.                  |
 | **Resultado**               | Decisión de cierre de un tiquet (por ejemplo reparado, sin cambio o reposición).                                               |
 | **Comentario / respuesta**  | Nota agregada al tiquet por el solicitante o quien lo atiende.                                                                 |
-| **Adjunto**                 | Archivo asociado a un tiquet, guardado en el volumen privado.                                                                  |
 | **Evento**                  | Hecho ocurrido sobre una entidad, base de la bitácora y de la auditoría.                                                       |
 | **Bitácora / auditoría**    | Historial inmutable de eventos, de solo agregar, con actor y contexto.                                                         |
 | **Notificación**            | Aviso interno dirigido a una cuenta sobre un evento relevante, con leído/no leído.                                             |
@@ -61,5 +60,5 @@ interfaz y documentación, en español es-MX.
   transacción; la situación de acceso y el indicador de proceso son derivados y no se
   almacenan.
 - Todo dato de negocio pertenece a un alcance autorizado.
-- Los archivos (responsivas y adjuntos) viven en un volumen privado; la base guarda rutas y
+- Las responsivas viven en un volumen privado; la base guarda rutas y
   metadatos.

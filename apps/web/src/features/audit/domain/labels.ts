@@ -15,7 +15,6 @@ const auditActionLabels: Record<string, string> = {
   reactivated: 'Reactivó',
   repaired: 'Reparó',
   commented: 'Comentó',
-  attachment_added: 'Agregó adjunto',
   registered: 'Registró',
   assigned: 'Asignó',
   returned: 'Devolvió',

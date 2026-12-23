@@ -192,7 +192,7 @@ export async function assignMedia(
 export const TINY_PNG_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
-export const TINY_PDF_BASE64 = Buffer.from(
+const TINY_PDF_BASE64 = Buffer.from(
   '%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n',
 ).toString('base64')
 

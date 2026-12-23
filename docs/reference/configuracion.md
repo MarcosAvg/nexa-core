@@ -24,7 +24,7 @@ en el repositorio ni variables privadas en el bundle web.
 | `MIGRATION_DATABASE_URL`                       | migraciones | Conexión del rol dueño que ejecuta migraciones.                       |
 | `NEXA_APP_PASSWORD`                            | primera vez | Contraseña con la que el runner crea el rol `nexa_app`.               |
 | `STATIC_DIR`                                   | producción  | Directorio con el SPA compilado que sirve el servidor.                |
-| `FILES_DIR`                                    | no          | Volumen privado de responsivas y adjuntos (por defecto `data/files`). |
+| `FILES_DIR`                                    | no          | Volumen privado de responsivas (por defecto `data/files`). |
 | `LOG_LEVEL`                                    | no          | Nivel de logs de Fastify (por defecto `info`).                        |
 | `TRUST_PROXY`                                  | no          | Confiar en cabeceras del proxy inverso.                               |
 | `BODY_LIMIT_BYTES`                             | no          | Límite del cuerpo HTTP (1 MiB por defecto).                           |

@@ -33,8 +33,8 @@ duplica endpoints y validaciones.
 - Editar o retirar medios, asignar, programar, entregar, devolver, responsivas, catálogos,
   estructura, cuentas y roles siguen siendo acciones directas solo con su capacidad. La
   edición de accesos autorizados puede solicitarse como tiquet de modificación.
-- Las asignaciones exigen alcance sobre el medio y la persona; comentarios y adjuntos se
-  limitan a solicitante y personal que puede atender.
+- Las asignaciones exigen alcance sobre el medio y la persona; los comentarios se limitan a
+  solicitante y personal que puede atender.
 
 ## Consecuencias
 

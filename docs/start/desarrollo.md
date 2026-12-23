@@ -31,7 +31,7 @@ primer administrador cuando la base no tenga cuentas.
 - `pnpm db:seed` llena una base vacía con datos ficticios de prueba (estructura, personal,
   medios, responsivas, tiquets, notificaciones y auditoría). Se niega si la base ya tiene
   usuarios o si `NODE_ENV=production`; para empezar de nuevo usa
-  `pnpm db:reset && pnpm db:seed`. La seed escribe responsivas y adjuntos en `FILES_DIR`;
+  `pnpm db:reset && pnpm db:seed`. La seed escribe responsivas en `FILES_DIR`;
   reconstruir la base no borra esos archivos.
 - `pnpm db:stop` detiene la base local.
 

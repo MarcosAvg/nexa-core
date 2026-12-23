@@ -55,12 +55,12 @@
   La edición de accesos autorizados sí admite solicitud: sin `personnel.manage`, con
   `tickets.create` se crea un tiquet de modificación que requiere `tickets.attend` +
   `personnel.manage` y alcance para resolverse.
-- **Comentarios y adjuntos:** solo pueden agregarlos el solicitante y cuentas que puedan
-  atender el tiquet con su alcance; su descarga conserva la misma restricción.
+- **Comentarios:** solo pueden agregarlos el solicitante y cuentas que puedan atender el
+  tiquet con su alcance.
 - **Auditoría:** solo visible con la capacidad de consulta de auditoría; la purga por periodo
   es una acción administrativa explícita y queda registrada.
 - **Notificaciones:** cada cuenta solo ve las suyas.
-- **Responsivas y adjuntos:** descarga y registro requieren sesión, capacidad y alcance sobre
+- **Responsivas:** descarga y registro requieren sesión, capacidad y alcance sobre
   el recurso.
 - **Opciones de tiquets:** el alta y la atención cargan personas, medios y estructura con la
   capacidad de tiquets y el alcance del usuario, sin exigir capacidades de otros módulos.

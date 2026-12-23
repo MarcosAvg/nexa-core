@@ -54,12 +54,6 @@ export const commentSchema = z.object({
   body: z.string().trim().min(1).max(4000),
 })
 
-export const attachmentSchema = z.object({
-  fileName: z.string().trim().min(1).max(200),
-  mimeType: z.string().trim().min(1).max(120),
-  contentBase64: z.string().min(1).max(4_000_000),
-})
-
 const accessModificationRequestSchema = z
   .object({ access: personAccessUpdateSchema.strict() })
   .strict()
@@ -97,4 +91,3 @@ export type TicketCreateInput = {
 }
 export type TicketListQuery = z.infer<typeof ticketListQuerySchema>
 export type ResolveTicketInput = z.infer<typeof resolveSchema>
-export type AttachmentInput = z.infer<typeof attachmentSchema>

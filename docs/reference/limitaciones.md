@@ -20,7 +20,7 @@ implementarse.
 - Horarios con varios rangos o turnos partidos por persona; el esquema actual considera un
   rango diario con días seleccionados.
 - Si el número de empleado debe ser único (hoy es opcional y no único).
-- Límites y validación de archivos adjuntos y responsivas: las cargas viajan como JSON en
+- Límites y validación de responsivas: las cargas viajan como JSON en
   base64 sujetas al `BODY_LIMIT_BYTES` global (1 MiB por defecto); no hay límites por tipo MIME
   ni antivirus. Evaluar multipart/streaming si se requieren archivos mayores.
 - Administración y versionado detallado de plantillas de responsiva (el esquema guarda versión

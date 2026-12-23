@@ -13,9 +13,6 @@ type SeedTicketInput = {
   inventory: SeedInventory
 }
 
-const TINY_PNG_BASE64 =
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
-
 function requirePerson(people: SeedPeople, key: string): SeedPerson {
   const person = people[key]
   if (!person) throw new Error(`Persona desconocida: ${key}`)
@@ -68,14 +65,6 @@ function start(client: SeedClient, ticketId: string) {
 
 function comment(client: SeedClient, ticketId: string, body: string) {
   return client.post(`/api/tickets/${ticketId}/comments`, { body })
-}
-
-function attachPng(client: SeedClient, ticketId: string, fileName: string) {
-  return client.post(`/api/tickets/${ticketId}/attachments`, {
-    fileName,
-    mimeType: 'image/png',
-    contentBase64: TINY_PNG_BASE64,
-  })
 }
 
 async function createOpenRequests(input: SeedTicketInput): Promise<void> {
@@ -148,7 +137,6 @@ async function createResolvedCreation(input: SeedTicketInput): Promise<void> {
     ),
   )
   await comment(admin, ticketId, 'Alta validada con Recursos Humanos.')
-  await attachPng(admin, ticketId, 'solicitud-alta.png')
   await start(admin, ticketId)
   await admin.post(`/api/tickets/${ticketId}/resolve`, { outcome: 'created' })
 }
@@ -259,7 +247,6 @@ async function createInProgressTicket(input: SeedTicketInput): Promise<void> {
     ticketId,
     'Se revisó el lector; pendiente prueba de acceso.',
   )
-  await attachPng(admin, ticketId, 'evidencia-lector.png')
 }
 
 export async function createSeedTickets(input: SeedTicketInput): Promise<void> {

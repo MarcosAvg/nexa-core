@@ -117,8 +117,7 @@
   accesos autorizados; `termination`: `mediaAction`; `replacement`: medio anterior, reemplazo
   y destino). Checks exigen motivo al
   pausar/rechazar y resultado al resolver.
-- `ticket_comments` y `ticket_attachments` (solo agregar para `nexa_app`); los adjuntos guardan
-  ruta relativa, tipo MIME y tamaño.
+- `ticket_comments` (solo agregar para `nexa_app`).
 - `inventory_actions`: acciones concretas (`action_type`, `ticket_id` opcional, actor, un solo
   destino, `payload`, fecha); solo agregar. El cambio de inventario, la acción, el evento de
   auditoría y las notificaciones aplicables van en la misma transacción.
@@ -143,6 +142,8 @@
 - `0014`: edificios, pisos y accesos especiales; perfil de pisos por tipo de medio, accesos
   especiales, edificios aplicables por tipo, banderas funcionales y programación por
   asignación. Reemplaza el árbol genérico de ubicaciones.
+- `0021`: retiro de `ticket_attachments`; los tiquets conservan solo comentarios y el resultado
+  de la acción.
 
 ## Invariantes
 

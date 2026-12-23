@@ -32,7 +32,7 @@
 - Modify: `apps/server/src/tickets/repository.ts`, `transitions.ts`, `tickets.ts`, `interactions.ts`, `options.ts`, `schemas.ts`, `detail.ts`
 - Test: `apps/server/test/db/ticket-workflow.test.ts`, new permission tests
 
-Steps: add ticket type→module capability map; require it for start/pause/resume/reject/resolve/resolve-context; strict requestData parsers per type; scope creation tickets by requestData location/org unit; restrict comments/attachments to requester or attendees with module capability+scope; keep requester cancel. Run relevant DB tests.
+Steps: add ticket type→module capability map; require it for start/pause/resume/reject/resolve/resolve-context; strict requestData parsers per type; scope creation tickets by requestData location/org unit; restrict comments to requester or attendees with module capability+scope; keep requester cancel. Run relevant DB tests.
 
 ### Task 2: Dual-mode server endpoints
 

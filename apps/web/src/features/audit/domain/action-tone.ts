@@ -15,7 +15,6 @@ const INFO = new Set([
   'started',
   'resumed',
   'commented',
-  'attachment_added',
 ])
 const DESTRUCTIVE = new Set([
   'deleted',

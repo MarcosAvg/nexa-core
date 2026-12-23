@@ -1,7 +1,7 @@
 # Arquitectura
 
 Nexa Core es una PWA autoalojable: un servidor Fastify sirve la API y el SPA, PostgreSQL conserva
-los registros y un volumen privado conservará responsivas y adjuntos cuando se implementen. Una
+los registros y un volumen privado conservará responsivas. Una
 base corresponde a una instancia.
 
 ## Componentes y límites
@@ -65,7 +65,7 @@ bajo advisory lock; los SQL ya integrados no se editan. El runner verifica hashe
 
 ## Tiempo real y archivos
 
-El almacenamiento privado en volumen está implementado para responsivas y adjuntos de tiquets
+El almacenamiento privado en volumen está implementado para responsivas
 (`FILES_DIR`); SSE sigue previsto pero **no implementado**. La operación offline queda fuera por
 ahora; no agregues infraestructura de sincronización offline sin una decisión aprobada.
 

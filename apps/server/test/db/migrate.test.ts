@@ -27,7 +27,6 @@ const EXPECTED_TABLES = [
   'sessions',
   'signed_documents',
   'special_accesses',
-  'ticket_attachments',
   'ticket_comments',
   'tickets',
   'user_scope_assignments',
