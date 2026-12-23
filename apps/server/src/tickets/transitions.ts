@@ -73,6 +73,10 @@ export async function transitionTicket(
       update public.tickets
       set
         status = ${rule.to},
+        attending_by = case
+          when ${input.action === 'start'} then ${actor.id}::uuid
+          else attending_by
+        end,
         pause_reason = case
           when ${input.action === 'pause'} then ${reason}::text
           when ${input.action === 'resume'} then null

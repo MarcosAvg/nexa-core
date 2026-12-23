@@ -103,6 +103,36 @@ function applyChange(
   applyOtherChange(change, setValue)
 }
 
+function ChangeRow({
+  change,
+  onApply,
+}: {
+  change: RequestedChange
+  onApply: () => void
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-warning/30 bg-warning/15 px-2.5 py-2 text-xs">
+      <div className="flex min-w-0 flex-col">
+        <span className="text-muted-foreground">{change.label}</span>
+        <span className="opacity-80">Actual: {change.currentLabel}</span>
+        <span>
+          <span className="font-medium">Solicitado:</span>{' '}
+          {change.requestedLabel}
+        </span>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="[@media(pointer:coarse)]:min-h-11"
+        onClick={onApply}
+      >
+        Aplicar
+      </Button>
+    </div>
+  )
+}
+
 export function RequestedChangesPanel({
   requestData,
   control,
@@ -136,27 +166,11 @@ export function RequestedChangesPanel({
     <FormSection title="Cambios solicitados" className="gap-2 p-3">
       <div className="flex flex-col gap-2">
         {changes.map((change) => (
-          <div
+          <ChangeRow
             key={change.key}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-warning/30 bg-warning/15 px-2.5 py-2 text-xs"
-          >
-            <div className="flex min-w-0 flex-col">
-              <span className="text-muted-foreground">{change.label}</span>
-              <span>
-                <span className="font-medium">Solicitado:</span>{' '}
-                {change.requestedLabel}
-              </span>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="[@media(pointer:coarse)]:min-h-11"
-              onClick={() => applyChange(change, setValue)}
-            >
-              Aplicar
-            </Button>
-          </div>
+            change={change}
+            onApply={() => applyChange(change, setValue)}
+          />
         ))}
       </div>
     </FormSection>

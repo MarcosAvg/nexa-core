@@ -10,9 +10,11 @@ import { FormField } from '@/components/shared/form-field'
 import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { ticketsKeys } from '@/lib/query-keys'
 import {
   fetchTicketOptions,
+  fetchTicketResolveContext,
   resolveTicket,
   type ResolveTicketPayload,
 } from '../api/tickets-api'
@@ -22,6 +24,7 @@ import {
   type ResolveFormValues,
   type TicketDetail,
 } from '../schemas'
+import { TicketCreationResolve } from './ticket-creation-resolve'
 import { TicketModificationResolve } from './ticket-modification-resolve'
 import { TicketReplacementResolve } from './ticket-replacement-resolve'
 
@@ -90,6 +93,32 @@ function TerminationField({
   )
 }
 
+function useResolveQueries(ticket: TicketDetail) {
+  const needsMedia = ['replacement', 'failure_report'].includes(ticket.type)
+  const mediaQuery = useQuery({
+    queryKey: ticketsKeys.options,
+    queryFn: fetchTicketOptions,
+    enabled: needsMedia,
+  })
+  const needsPerson = ['block', 'termination'].includes(ticket.type)
+  const personQuery = useQuery({
+    queryKey: ticketsKeys.resolveContext(ticket.id),
+    queryFn: () => fetchTicketResolveContext(ticket.id),
+    enabled: needsPerson,
+  })
+  return {
+    mediaQuery,
+    personQuery,
+    needsMedia,
+    needsPerson,
+    media: (mediaQuery.data?.media ?? []).filter(
+      (item) => item.status !== 'retired',
+    ),
+    person: personQuery.data ?? null,
+    loadError: mediaQuery.error ?? personQuery.error,
+  }
+}
+
 function useSimpleResolve(ticket: TicketDetail, onClose: () => void) {
   const queryClient = useQueryClient()
   const schema = useMemo(() => resolveFormSchema(ticket.type), [ticket.type])
@@ -109,15 +138,7 @@ function useSimpleResolve(ticket: TicketDetail, onClose: () => void) {
       replacementMediaId: '',
     },
   })
-  const needsMedia = ['replacement', 'failure_report'].includes(ticket.type)
-  const mediaQuery = useQuery({
-    queryKey: ticketsKeys.options,
-    queryFn: fetchTicketOptions,
-    enabled: needsMedia,
-  })
-  const media = (mediaQuery.data?.media ?? []).filter(
-    (item) => item.status !== 'retired',
-  )
+  const queries = useResolveQueries(ticket)
   const mutation = useMutation({
     mutationFn: (values: ResolveFormValues) => {
       const payload: ResolveTicketPayload = { outcome: values.outcome }
@@ -125,10 +146,16 @@ function useSimpleResolve(ticket: TicketDetail, onClose: () => void) {
       if (values.replacementMediaId) {
         payload.replacementMediaId = values.replacementMediaId
       }
+      if (values.note?.trim()) payload.note = values.note.trim()
       return resolveTicket(ticket.id, payload)
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['tickets'] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tickets'] }),
+        queryClient.invalidateQueries({ queryKey: ['personnel'] }),
+        queryClient.invalidateQueries({ queryKey: ['media'] }),
+        queryClient.invalidateQueries({ queryKey: ['documents'] }),
+      ])
       toast.success('Tiquet resuelto')
       onClose()
     },
@@ -137,11 +164,31 @@ function useSimpleResolve(ticket: TicketDetail, onClose: () => void) {
     register,
     submit: handleSubmit((values) => mutation.mutate(values)),
     errors,
-    media,
-    loadError: mediaQuery.error,
+    ...queries,
     mutation,
-    needsMedia,
   }
+}
+
+function PersonImpactSummary({
+  ticket,
+  person,
+}: {
+  ticket: TicketDetail
+  person: NonNullable<ReturnType<typeof useSimpleResolve>['person']>
+}) {
+  return (
+    <div className="rounded-lg border bg-muted/40 p-3 text-xs">
+      <p className="font-medium">
+        {person.firstName} {person.lastName}
+      </p>
+      <p className="text-muted-foreground">
+        Medios activos: {person.media.length}
+        {ticket.type === 'block'
+          ? ' · La persona y sus medios activos pasarán a bloqueados.'
+          : ' · Los medios activos se cerrarán según el destino seleccionado.'}
+      </p>
+    </div>
+  )
 }
 
 function SimpleResolveFields({
@@ -155,6 +202,9 @@ function SimpleResolveFields({
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={form.submit}>
       {form.loadError ? <ErrorAlert error={form.loadError} /> : null}
+      {form.needsPerson && form.person ? (
+        <PersonImpactSummary ticket={ticket} person={form.person} />
+      ) : null}
       <FormSection title="Resolución">
         <FormField
           id="ticket-resolve-outcome"
@@ -176,6 +226,19 @@ function SimpleResolveFields({
             error={form.errors.replacementMediaId?.message}
           />
         ) : null}
+        <div className="flex flex-col gap-2">
+          <label
+            htmlFor="ticket-resolution-note"
+            className="text-sm font-medium"
+          >
+            Nota de resolución (opcional)
+          </label>
+          <Textarea
+            id="ticket-resolution-note"
+            maxLength={1000}
+            {...form.register('note')}
+          />
+        </div>
       </FormSection>
       <FormActions
         error={form.mutation.error}
@@ -196,7 +259,9 @@ export function TicketResolveDialog({
 }) {
   return (
     <Modal open onClose={onClose} title="Resolver tiquet">
-      {ticket.type === 'modification' ? (
+      {ticket.type === 'creation' ? (
+        <TicketCreationResolve ticket={ticket} onClose={onClose} />
+      ) : ticket.type === 'modification' ? (
         <TicketModificationResolve ticket={ticket} onClose={onClose} />
       ) : ticket.type === 'replacement' ? (
         <TicketReplacementResolve ticket={ticket} onClose={onClose} />

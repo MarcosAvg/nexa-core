@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { ResolutionNoteField } from '@/components/shared/resolution-note-field'
 import { Button } from '@/components/ui/button'
 import {
   accessBuildings,
@@ -206,6 +207,8 @@ type PersonAccessFormProps = {
   error: unknown
   submitLabel?: string
   pendingLabel?: string
+  note?: string
+  onNoteChange?: (value: string) => void
   onCancel: () => void
   onSubmit: (input: PersonAccessPayload) => void
 }
@@ -218,6 +221,8 @@ export function PersonAccessForm({
   error,
   submitLabel = 'Guardar accesos',
   pendingLabel = 'Guardando…',
+  note,
+  onNoteChange,
   onCancel,
   onSubmit,
 }: PersonAccessFormProps) {
@@ -254,6 +259,9 @@ export function PersonAccessForm({
         onFloorsChange={setFloors}
         onSpecialsChange={setSpecials}
       />
+      {onNoteChange ? (
+        <ResolutionNoteField value={note ?? ''} onChange={onNoteChange} />
+      ) : null}
       {error ? <ErrorAlert error={error} /> : null}
       <AccessFooter
         summary={summary}

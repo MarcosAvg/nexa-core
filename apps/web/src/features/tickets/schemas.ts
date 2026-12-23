@@ -17,6 +17,9 @@ const ticketSchema = z.object({
   targetMediaId: z.string().nullable(),
   description: z.string().nullable(),
   requestData: z.record(z.string(), z.unknown()),
+  resolutionData: z.record(z.string(), z.unknown()),
+  attendingById: z.string().nullable(),
+  attendingByName: z.string().nullable(),
   resolutionOutcome: z.string().nullable(),
   pauseReason: z.string().nullable(),
   rejectionReason: z.string().nullable(),
@@ -59,6 +62,7 @@ export const resolveFormSchema = (type: string) =>
   z
     .object({
       outcome: z.string().trim().min(1, 'Indica el resultado').max(200),
+      note: z.string().trim().max(1000).optional(),
       mediaAction: z.enum(['', 'return', 'retire']),
       oldMediaId: z.string().optional(),
       oldMediaAction: z.enum(['', 'return', 'retire']).optional(),

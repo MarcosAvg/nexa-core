@@ -42,6 +42,7 @@ export const rejectSchema = z.object({
 
 export const resolveSchema = z.object({
   outcome: z.string().trim().min(1).max(200),
+  note: z.string().trim().min(1).max(1000).optional(),
   access: personAccessUpdateSchema.optional(),
   mediaAction: z.enum(['return', 'retire']).optional(),
   oldMediaId: z.string().uuid().optional(),

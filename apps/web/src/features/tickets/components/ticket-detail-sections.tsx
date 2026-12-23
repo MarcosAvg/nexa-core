@@ -19,8 +19,13 @@ import {
   ticketStatusLabels,
   ticketTypeLabels,
 } from '../domain/labels'
+import {
+  requestDataEntries,
+  resolutionDataEntries,
+} from '../domain/ticket-data'
 import { ticketStatusTone } from '../domain/tone'
 import { ticketSearchSchema, type Ticket } from '../schemas'
+import { TicketDataBlock } from './ticket-data-block'
 
 const emptySearch = ticketSearchSchema.parse({})
 const emptyMediaSearch = mediaSearchSchema.parse({})
@@ -56,18 +61,6 @@ export function TicketDetailHeader({
           </StatusBadge>
         </div>
       </PageHeader>
-    </div>
-  )
-}
-
-function RequestDataBlock({ data }: { data: Record<string, unknown> }) {
-  if (Object.keys(data).length === 0) return null
-  return (
-    <div className="sm:col-span-2">
-      <p className="mb-1 text-xs text-muted-foreground">Datos solicitados</p>
-      <pre className="overflow-x-auto rounded-lg border bg-muted/40 p-3 text-xs">
-        {JSON.stringify(data, null, 2)}
-      </pre>
     </div>
   )
 }
@@ -145,6 +138,12 @@ function TicketIdentityFields({ ticket }: { ticket: Ticket }) {
         <span className="text-muted-foreground">Solicitante:</span>{' '}
         {ticket.requesterName}
       </p>
+      {ticket.attendingByName ? (
+        <p>
+          <span className="text-muted-foreground">En atención por:</span>{' '}
+          {ticket.attendingByName}
+        </p>
+      ) : null}
       <TicketTargetFields ticket={ticket} />
       {ticket.description ? (
         <p className="whitespace-pre-wrap sm:col-span-2">
@@ -177,7 +176,14 @@ function TicketOutcomeFields({ ticket }: { ticket: Ticket }) {
           {ticket.rejectionReason}
         </p>
       ) : null}
-      <RequestDataBlock data={ticket.requestData} />
+      <TicketDataBlock
+        title="Datos solicitados"
+        entries={requestDataEntries(ticket.type, ticket.requestData)}
+      />
+      <TicketDataBlock
+        title="Datos de resolución"
+        entries={resolutionDataEntries(ticket.resolutionData)}
+      />
     </>
   )
 }

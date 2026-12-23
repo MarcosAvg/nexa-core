@@ -13,6 +13,7 @@ import { FormField } from '@/components/shared/form-field'
 import { FormSection } from '@/components/shared/form-section'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { defaultOutcome } from '../domain/ticket-rules'
 import {
   resolveFormSchema,
@@ -20,7 +21,9 @@ import {
   type TicketDetail,
 } from '../schemas'
 import {
+  initialOldMediaId,
   replacementPayload,
+  requestedString,
   useAvailableReplacement,
   useReplacementMutation,
   useReplacementOldMedia,
@@ -179,6 +182,7 @@ function ReplacementFormFields({
   onSearch: (value: string) => void
   onChangeOld: () => void
 }) {
+  const { register } = useFormContext<ResolveFormValues>()
   return (
     <>
       {available.query.error ? (
@@ -198,18 +202,22 @@ function ReplacementFormFields({
           onSearch={onSearch}
         />
         <DestinationField />
+        <div className="flex flex-col gap-2">
+          <label
+            htmlFor="ticket-replacement-note"
+            className="text-sm font-medium"
+          >
+            Nota de resolución (opcional)
+          </label>
+          <Textarea
+            id="ticket-replacement-note"
+            maxLength={1000}
+            {...register('note')}
+          />
+        </div>
       </FormSection>
     </>
   )
-}
-
-function requestedString(ticket: TicketDetail, key: string): string {
-  const value = ticket.requestData[key]
-  return typeof value === 'string' ? value : ''
-}
-
-function initialOldMediaId(ticket: TicketDetail): string {
-  return requestedString(ticket, 'oldMediaId') || ticket.targetMediaId || ''
 }
 
 type ReplacementFormProps = {

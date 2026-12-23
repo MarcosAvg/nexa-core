@@ -82,7 +82,10 @@ export async function getTicketResolveContext(
   const ticket = await loadTicketRow(db, ticketId)
   await requireTicketAccess(db, actor, ticket, true)
   assertCanAttendTicket(actor, ticket.type)
-  if (ticket.type === 'modification' && ticket.target_person_id) {
+  if (
+    ['modification', 'block', 'termination'].includes(ticket.type) &&
+    ticket.target_person_id
+  ) {
     return {
       person: await getPersonnel(db, actor, ticket.target_person_id),
       media: [],

@@ -75,12 +75,21 @@ async function resolveCreation(
   tx: Executor,
   actor: Actor,
   ticket: TicketRow,
-): Promise<void> {
-  const data = personnelCreateSchema.parse(ticket.request_data)
-  await createPersonnelRecord({ tx, actor, data, ticketId: ticket.id })
+  input: ResolveTicketInput,
+): Promise<Record<string, unknown>> {
+  const data = personnelCreateSchema.parse(input.changes ?? ticket.request_data)
+  const created = await createPersonnelRecord({
+    tx,
+    actor,
+    data,
+    ticketId: ticket.id,
+  })
+  return { personId: created.id }
 }
 
-async function resolvePersonTicket(context: ResolutionContext): Promise<void> {
+async function resolvePersonTicket(
+  context: ResolutionContext,
+): Promise<Record<string, unknown>> {
   const { tx, actor, ticket, target, input } = context
   if (target.kind !== 'person') {
     throw new AppError(404, 'not_found', 'Persona no encontrada')
@@ -88,14 +97,15 @@ async function resolvePersonTicket(context: ResolutionContext): Promise<void> {
   if (ticket.type === 'modification') {
     const requestedAccess = parseAccessModification(ticket.request_data)
     if (requestedAccess) {
+      const access = input.access ?? requestedAccess
       await replacePersonAccessInTransaction({
         tx,
         actor,
         id: target.row.id,
-        input: input.access ?? requestedAccess,
+        input: access,
         ticketId: ticket.id,
       })
-      return
+      return { access }
     }
     const data = personnelUpdateSchema.parse(input.changes ?? {})
     await updatePersonnelRecord({
@@ -105,7 +115,7 @@ async function resolvePersonTicket(context: ResolutionContext): Promise<void> {
       data,
       ticketId: ticket.id,
     })
-    return
+    return { changes: data }
   }
   if (ticket.type === 'block') {
     await blockPersonnelRecord({
@@ -114,7 +124,7 @@ async function resolvePersonTicket(context: ResolutionContext): Promise<void> {
       id: target.row.id,
       ticketId: ticket.id,
     })
-    return
+    return {}
   }
   if (!input.mediaAction) {
     throw new AppError(
@@ -130,6 +140,7 @@ async function resolvePersonTicket(context: ResolutionContext): Promise<void> {
     mediaAction: input.mediaAction,
     ticketId: ticket.id,
   })
+  return { mediaAction: input.mediaAction }
 }
 
 async function replacementTarget(context: ResolutionContext): Promise<{
@@ -215,7 +226,9 @@ function assertRequestedReplacement(
   assertRequestedAction(ticket.request_data, input.oldMediaAction)
 }
 
-async function resolveMediaTicket(context: ResolutionContext): Promise<void> {
+async function resolveMediaTicket(
+  context: ResolutionContext,
+): Promise<Record<string, unknown>> {
   const { tx, actor, ticket, target, input } = context
   if (ticket.type === 'replacement' || input.replacementMediaId) {
     if (!input.replacementMediaId) {
@@ -227,16 +240,22 @@ async function resolveMediaTicket(context: ResolutionContext): Promise<void> {
     }
     const replacement = await replacementTarget(context)
     assertRequestedReplacement(ticket, input, replacement.oldMediaId)
+    const oldMediaAction = input.oldMediaAction ?? 'retire'
     await replaceMediaInTransaction({
       tx,
       actor,
       personId: replacement.personId,
       oldMediaId: replacement.oldMediaId,
       replacementMediaId: input.replacementMediaId,
-      oldMediaAction: input.oldMediaAction ?? 'retire',
+      oldMediaAction,
       ticketId: ticket.id,
     })
-    return
+    return {
+      personId: replacement.personId,
+      oldMediaId: replacement.oldMediaId,
+      replacementMediaId: input.replacementMediaId,
+      oldMediaAction,
+    }
   }
   if (target.kind !== 'media') {
     throw new AppError(404, 'not_found', 'Medio no encontrado')
@@ -248,18 +267,22 @@ async function resolveMediaTicket(context: ResolutionContext): Promise<void> {
     ticketId: ticket.id,
     outcome: input.outcome,
   })
+  return { mediaId: target.row.id }
 }
 
 export async function applyTicketResolution(
   context: ResolutionContext,
-): Promise<void> {
+): Promise<Record<string, unknown>> {
   if (context.ticket.type === 'creation') {
-    await resolveCreation(context.tx, context.actor, context.ticket)
-    return
+    return resolveCreation(
+      context.tx,
+      context.actor,
+      context.ticket,
+      context.input,
+    )
   }
   if (['modification', 'block', 'termination'].includes(context.ticket.type)) {
-    await resolvePersonTicket(context)
-    return
+    return resolvePersonTicket(context)
   }
-  await resolveMediaTicket(context)
+  return resolveMediaTicket(context)
 }

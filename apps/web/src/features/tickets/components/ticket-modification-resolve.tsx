@@ -9,6 +9,7 @@ import { FormActions } from '@/components/shared/form-actions'
 import { FormField } from '@/components/shared/form-field'
 import { FormSection } from '@/components/shared/form-section'
 import { LoadingList } from '@/components/shared/loading-list'
+import { ResolutionNoteField } from '@/components/shared/resolution-note-field'
 import {
   buildingOptions,
   floorsForBuilding,
@@ -30,12 +31,37 @@ import {
   ticketAccessRequest,
 } from './ticket-access-resolve'
 
+function useModificationMutation(ticket: TicketDetail, onClose: () => void) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: {
+      values: PersonnelFormValues
+      outcome: string
+      note: string
+    }) =>
+      resolveTicket(ticket.id, {
+        outcome: input.outcome.trim(),
+        changes: { ...formValuesToPayload(input.values) },
+        note: input.note.trim() || undefined,
+      }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tickets'] }),
+        queryClient.invalidateQueries({ queryKey: ['personnel'] }),
+        queryClient.invalidateQueries({ queryKey: ['media'] }),
+        queryClient.invalidateQueries({ queryKey: ['documents'] }),
+      ])
+      toast.success('Tiquet resuelto')
+      onClose()
+    },
+  })
+}
+
 function useModificationForm(
   ticket: TicketDetail,
   person: Personnel,
   onClose: () => void,
 ) {
-  const queryClient = useQueryClient()
   const options = useTicketPersonnelOptions()
   const {
     register,
@@ -57,19 +83,7 @@ function useModificationForm(
     () => floorsForBuilding(options.nodes, buildingId),
     [options.nodes, buildingId],
   )
-  const mutation = useMutation({
-    mutationFn: (input: { values: PersonnelFormValues; outcome: string }) =>
-      resolveTicket(ticket.id, {
-        outcome: input.outcome.trim(),
-        changes: { ...formValuesToPayload(input.values) },
-      }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['tickets'] })
-      await queryClient.invalidateQueries({ queryKey: ['personnel'] })
-      toast.success('Tiquet resuelto')
-      onClose()
-    },
-  })
+  const mutation = useModificationMutation(ticket, onClose)
   return {
     options,
     register,
@@ -87,11 +101,15 @@ function useModificationForm(
 function OutcomeSection({
   outcome,
   error,
+  note,
   onChange,
+  onNoteChange,
 }: {
   outcome: string
   error: string
+  note: string
   onChange: (value: string) => void
+  onNoteChange: (value: string) => void
 }) {
   return (
     <FormSection title="Resultado" className="gap-3 p-3">
@@ -103,6 +121,7 @@ function OutcomeSection({
         error={error || undefined}
         onChange={(event) => onChange(event.target.value)}
       />
+      <ResolutionNoteField value={note} onChange={onNoteChange} />
     </FormSection>
   )
 }
@@ -153,6 +172,7 @@ function ModificationFieldsForm({
 }) {
   const form = useModificationForm(ticket, person, onClose)
   const [outcome, setOutcome] = useState(defaultOutcome('modification'))
+  const [note, setNote] = useState('')
   const [outcomeError, setOutcomeError] = useState('')
   const submit = form.handleSubmit((values) => {
     if (!outcome.trim()) {
@@ -160,7 +180,7 @@ function ModificationFieldsForm({
       return
     }
     setOutcomeError('')
-    form.mutation.mutate({ values, outcome })
+    form.mutation.mutate({ values, outcome, note })
   })
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
@@ -168,6 +188,8 @@ function ModificationFieldsForm({
       <OutcomeSection
         outcome={outcome}
         error={outcomeError}
+        note={note}
+        onNoteChange={setNote}
         onChange={(value) => {
           setOutcome(value)
           setOutcomeError('')

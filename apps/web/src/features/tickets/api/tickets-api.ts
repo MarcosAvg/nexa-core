@@ -111,6 +111,7 @@ export function rejectTicket(
 
 export type ResolveTicketPayload = {
   outcome: string
+  note?: string
   access?: PersonAccessPayload
   mediaAction?: 'return' | 'retire'
   oldMediaId?: string

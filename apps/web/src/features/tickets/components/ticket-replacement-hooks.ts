@@ -100,6 +100,7 @@ export function replacementPayload(
     values.oldMediaAction === 'return' ? 'return' : 'retire'
   return {
     outcome: values.outcome,
+    note: values.note?.trim() || undefined,
     oldMediaId: values.oldMediaId,
     oldMediaAction,
     replacementMediaId: values.replacementMediaId,
@@ -120,4 +121,13 @@ export function useReplacementMutation(ticketId: string, onClose: () => void) {
       onClose()
     },
   })
+}
+
+export function requestedString(ticket: TicketDetail, key: string): string {
+  const value = ticket.requestData[key]
+  return typeof value === 'string' ? value : ''
+}
+
+export function initialOldMediaId(ticket: TicketDetail): string {
+  return requestedString(ticket, 'oldMediaId') || ticket.targetMediaId || ''
 }

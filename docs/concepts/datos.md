@@ -144,6 +144,7 @@
   asignación. Reemplaza el árbol genérico de ubicaciones.
 - `0021`: retiro de `ticket_attachments`; los tiquets conservan solo comentarios y el resultado
   de la acción.
+- `0022`: responsable que toma el tiquet y datos estructurados de resolución.
 
 ## Invariantes
 

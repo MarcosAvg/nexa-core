@@ -33,6 +33,9 @@ export type TicketRow = {
   target_media_id: string | null
   description: string | null
   request_data: Record<string, unknown>
+  resolution_data: Record<string, unknown>
+  attending_by: string | null
+  attending_by_name: string | null
   resolution_outcome: string | null
   pause_reason: string | null
   rejection_reason: string | null
@@ -51,6 +54,9 @@ export type TicketDto = {
   targetMediaId: string | null
   description: string | null
   requestData: Record<string, unknown>
+  resolutionData: Record<string, unknown>
+  attendingById: string | null
+  attendingByName: string | null
   resolutionOutcome: string | null
   pauseReason: string | null
   rejectionReason: string | null
@@ -61,9 +67,11 @@ export type TicketDto = {
 const TICKET_SELECT = sql`
   select
     t.id, t.type, t.status, t.requester_id, t.target_person_id,
-    t.target_media_id, t.description, t.request_data, t.resolution_outcome,
+    t.target_media_id, t.description, t.request_data, t.resolution_data,
+    t.attending_by, t.resolution_outcome,
     t.pause_reason, t.rejection_reason, t.created_at, t.updated_at,
     u.full_name as requester_name,
+    au.full_name as attending_by_name,
     case
       when p.id is not null then p.first_name || ' ' || p.last_name
       when m.id is not null then coalesce(m.identifier, mt.name)
@@ -71,6 +79,7 @@ const TICKET_SELECT = sql`
     end as target_name
   from public.tickets t
   join public.users u on u.id = t.requester_id
+  left join public.users au on au.id = t.attending_by
   left join public.personnel p on p.id = t.target_person_id
   left join public.access_media m on m.id = t.target_media_id
   left join public.media_types mt on mt.id = m.media_type_id
@@ -88,6 +97,9 @@ export function toTicketDto(row: TicketRow): TicketDto {
     targetMediaId: row.target_media_id,
     description: row.description,
     requestData: row.request_data,
+    resolutionData: row.resolution_data,
+    attendingById: row.attending_by,
+    attendingByName: row.attending_by_name,
     resolutionOutcome: row.resolution_outcome,
     pauseReason: row.pause_reason,
     rejectionReason: row.rejection_reason,

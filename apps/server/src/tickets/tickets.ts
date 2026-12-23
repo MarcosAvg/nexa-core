@@ -222,10 +222,23 @@ export async function resolveTicket(
     if (!['in_progress', 'paused'].includes(ticket.status)) {
       throw new AppError(409, 'invalid_transition', 'Transición no permitida')
     }
-    await applyTicketResolution({ tx, actor, ticket, target, input })
+    const applied = await applyTicketResolution({
+      tx,
+      actor,
+      ticket,
+      target,
+      input,
+    })
+    const resolutionData = input.note
+      ? { ...applied, note: input.note }
+      : applied
     await tx.execute(sql`
       update public.tickets
-      set status = 'resolved', resolution_outcome = ${input.outcome}, pause_reason = null
+      set
+        status = 'resolved',
+        resolution_outcome = ${input.outcome},
+        resolution_data = ${JSON.stringify(resolutionData)}::jsonb,
+        pause_reason = null
       where id = ${id}
     `)
     await auditTicket({
@@ -233,7 +246,7 @@ export async function resolveTicket(
       actor,
       ticketId: id,
       action: 'resolved',
-      data: { outcome: input.outcome },
+      data: { outcome: input.outcome, note: input.note ?? null },
     })
     await notifyRequester(tx, ticket, 'ticket.resolved')
     return loadDetail(tx, await loadTicketRow(tx, id))

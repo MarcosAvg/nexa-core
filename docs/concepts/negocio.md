@@ -175,8 +175,10 @@ distinto de activo.
 - Estados y transiciones: **abierto** → en atención, rechazado o cancelado; **en atención** ↔
   pausado; en atención o pausado → resuelto, rechazado o cancelado. Resuelto, rechazado y
   cancelado son terminales; si hace falta más trabajo se crea un tiquet nuevo (no hay
-  reapertura). Resolver ejecuta la acción de inventario y guarda el resultado; rechazar y
-  cancelar cierran sin cambiar el inventario. Pausar y rechazar guardan motivo.
+  reapertura). Resolver ejecuta la acción de inventario y guarda el resultado estructurado y la
+  nota de resolución; en un alta, quien resuelve puede corregir los datos solicitados antes de
+  crear la persona. Rechazar y cancelar cierran sin cambiar el inventario. Pausar y rechazar
+  guardan motivo.
 - Un tiquet puede llevar comentarios/respuestas; solo participan el solicitante y cuentas que
   puedan atenderlo con su alcance.
 

@@ -8,6 +8,7 @@ import type {
 export type RequestedChange = {
   key: string
   label: string
+  currentLabel: string
   requestedLabel: string
   apply: Partial<PersonnelFormValues>
 }
@@ -70,6 +71,7 @@ function textChanges(context: RequestContext): RequestedChange[] {
     changes.push({
       key: field.key,
       label: field.label,
+      currentLabel: current[field.key] || 'Sin especificar',
       requestedLabel: requested || 'Sin especificar',
       apply: { [field.key]: requested },
     })
@@ -86,14 +88,28 @@ function unitChange(context: RequestContext): RequestedChange[] {
     (item) => item.id === requestedId && item.isActive,
   )
   if (!unit) return []
+  const currentUnit = context.units.find(
+    (item) => item.id === context.current.organizationalUnitId,
+  )
   return [
     {
       key: 'organizationalUnitId',
       label: 'Dependencia o unidad',
+      currentLabel: currentUnit?.name ?? 'Sin unidad',
       requestedLabel: unit.name,
       apply: { organizationalUnitId: unit.id },
     },
   ]
+}
+
+function currentLocationLabel(context: RequestContext): string {
+  const building = context.nodes.find(
+    (node) => node.id === context.current.buildingId,
+  )
+  const floor = context.nodes.find(
+    (node) => node.id === context.current.baseFloorId,
+  )
+  return `${building?.name ?? '—'} · ${floor?.name ?? '—'}`
 }
 
 function locationChange(context: RequestContext): RequestedChange[] {
@@ -126,6 +142,7 @@ function locationChange(context: RequestContext): RequestedChange[] {
     {
       key: 'location',
       label: 'Ubicación base',
+      currentLabel: currentLocationLabel(context),
       requestedLabel: `${building.name} · ${floor.name}`,
       apply: { buildingId, baseFloorId: floorId },
     },
@@ -142,6 +159,7 @@ function timeChanges(context: RequestContext): RequestedChange[] {
     changes.push({
       key,
       label: key === 'scheduleStartTime' ? 'Hora de entrada' : 'Hora de salida',
+      currentLabel: current[key],
       requestedLabel: requested,
       apply: { [key]: requested },
     })
@@ -183,10 +201,14 @@ function requestedSchedule(
 function scheduleChange(context: RequestContext): RequestedChange[] {
   const schedule = requestedSchedule(context, context.schedules)
   if (!schedule || schedule.id === context.current.scheduleId) return []
+  const currentSchedule = context.schedules.find(
+    (item) => item.id === context.current.scheduleId,
+  )
   return [
     {
       key: 'scheduleId',
       label: 'Horario',
+      currentLabel: currentSchedule?.name ?? 'Sin horario',
       requestedLabel: schedule.name,
       apply: { scheduleId: schedule.id },
     },
@@ -212,10 +234,14 @@ function accountChange(context: RequestContext): RequestedChange[] {
     requestedLabel = account.fullName
   }
   if (context.current.userId === requestedId) return []
+  const currentAccount = context.accounts.find(
+    (item) => item.id === context.current.userId,
+  )
   return [
     {
       key: 'userId',
       label: 'Cuenta vinculada',
+      currentLabel: currentAccount?.fullName ?? 'Sin cuenta',
       requestedLabel,
       apply: { userId: requestedId },
     },
