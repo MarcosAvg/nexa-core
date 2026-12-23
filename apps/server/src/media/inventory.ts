@@ -17,7 +17,6 @@ export type MediaDto = {
   mediaTypeColor: string
   identifier: string | null
   status: string
-  notes: string | null
   typeBuildingIds: string[]
   hasFloors: boolean
   requiresProgramming: boolean
@@ -36,7 +35,6 @@ export type MediaRow = {
   media_type_color: string
   identifier: string | null
   status: string
-  notes: string | null
   type_buildings: string[] | null
   has_floors: boolean
   requires_programming: boolean
@@ -52,7 +50,7 @@ export const MEDIA_SELECT = sql`
   select
     m.id, m.media_type_id, t.name as media_type_name,
     t.color as media_type_color, m.identifier,
-    m.status, m.notes,
+    m.status,
     coalesce((
       select array_agg(b.building_id order by b.building_id)
       from public.media_type_buildings b
@@ -83,7 +81,6 @@ export function toMediaDto(row: MediaRow): MediaDto {
     mediaTypeColor: row.media_type_color,
     identifier: row.identifier,
     status: row.status,
-    notes: row.notes,
     typeBuildingIds: row.type_buildings ?? [],
     hasFloors: row.has_floors,
     requiresProgramming: row.requires_programming,
@@ -176,8 +173,8 @@ export async function createMedia(
       const type = await requireMediaType(tx, scope, input.mediaTypeId)
       validateIdentifier(type.requiresIdentifier, input.identifier)
       const result = await tx.execute(sql`
-        insert into public.access_media (media_type_id, identifier, notes)
-        values (${input.mediaTypeId}, ${input.identifier ?? null}, ${input.notes ?? null})
+        insert into public.access_media (media_type_id, identifier)
+        values (${input.mediaTypeId}, ${input.identifier ?? null})
         returning id
       `)
       const id = (result.rows[0] as { id: string }).id
@@ -227,8 +224,7 @@ export async function updateMedia(
       await tx.execute(sql`
         update public.access_media set
           media_type_id = ${input.mediaTypeId ?? current.media_type_id},
-          identifier = ${optionalText(input.identifier, sql`identifier`)},
-          notes = ${optionalText(input.notes, sql`notes`)}
+          identifier = ${optionalText(input.identifier, sql`identifier`)}
         where id = ${id}
       `)
       await recordAudit(tx, {

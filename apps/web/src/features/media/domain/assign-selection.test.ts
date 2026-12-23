@@ -15,7 +15,6 @@ function media(status: string, mediaTypeId = 'type-1'): Media {
     mediaTypeColor: 'blue',
     identifier: 'A-001',
     status,
-    notes: null,
     typeBuildingIds: ['building-1'],
     hasFloors: true,
     requiresProgramming: false,

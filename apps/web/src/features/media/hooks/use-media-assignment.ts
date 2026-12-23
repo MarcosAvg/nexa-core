@@ -35,7 +35,6 @@ async function runAssignAction(action: AssignAction) {
   await createAndAssignMedia({
     mediaTypeId: action.mediaTypeId,
     identifier: action.identifier,
-    notes: null,
     personId: action.personId,
   })
   return 'created'

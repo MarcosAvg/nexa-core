@@ -24,7 +24,6 @@ export const mediaSchema = z.object({
   mediaTypeColor: z.string(),
   identifier: z.string().nullable(),
   status: z.string(),
-  notes: z.string().nullable(),
   typeBuildingIds: z.array(z.string()),
   hasFloors: z.boolean(),
   requiresProgramming: z.boolean(),

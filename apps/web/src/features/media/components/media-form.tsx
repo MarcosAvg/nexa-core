@@ -20,7 +20,6 @@ import { MediaBasicFields, type MediaFormValues } from './media-form-fields'
 const schema = z.object({
   mediaTypeId: z.string().uuid('Selecciona un tipo de medio'),
   identifier: z.string().trim().max(200),
-  notes: z.string().trim().max(2000),
 })
 
 function initialValues(
@@ -31,13 +30,11 @@ function initialValues(
     return {
       mediaTypeId: types.find((type) => type.isActive)?.id ?? '',
       identifier: '',
-      notes: '',
     }
   }
   return {
     mediaTypeId: item.mediaTypeId,
     identifier: item.identifier ?? '',
-    notes: item.notes ?? '',
   }
 }
 
@@ -45,7 +42,6 @@ function saveMedia(item: Media | null, values: MediaFormValues) {
   const payload = {
     mediaTypeId: values.mediaTypeId,
     identifier: values.identifier || null,
-    notes: values.notes || null,
   }
   return item ? updateMedia(item.id, payload) : createMedia(payload)
 }

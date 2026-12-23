@@ -9,7 +9,6 @@ import {
 
 import { FormField } from '@/components/shared/form-field'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 import { getMediaColor } from '@/lib/media-colors'
 import { cn } from '@/lib/utils'
 import type { MediaType } from '../schemas'
@@ -17,7 +16,6 @@ import type { MediaType } from '../schemas'
 export type MediaFormValues = {
   mediaTypeId: string
   identifier: string
-  notes: string
 }
 
 export function requirementsLabel(type: MediaType) {
@@ -113,12 +111,6 @@ export function MediaBasicFields({
         error={errors.identifier?.message}
         {...register('identifier')}
       />
-      <div className="flex flex-col gap-2">
-        <label htmlFor="media-notes" className="text-sm font-medium">
-          Notas
-        </label>
-        <Textarea id="media-notes" {...register('notes')} />
-      </div>
     </>
   )
 }

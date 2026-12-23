@@ -4,7 +4,6 @@ import { paginationSchema } from '../http/pagination.js'
 
 const description = z.string().trim().max(500).nullable().optional()
 const identifier = z.string().trim().min(1).max(200).nullable().optional()
-const notes = z.string().trim().max(2000).nullable().optional()
 
 const buildingIds = z.array(z.string().uuid()).max(200)
 export const mediaColorSchema = z.enum([
@@ -42,13 +41,11 @@ export const mediaTypeUpdateSchema = z.object({
 export const mediaCreateSchema = z.object({
   mediaTypeId: z.string().uuid(),
   identifier,
-  notes,
 })
 
 export const mediaUpdateSchema = z.object({
   mediaTypeId: z.string().uuid().optional(),
   identifier,
-  notes,
 })
 
 export const mediaListQuerySchema = paginationSchema.extend({

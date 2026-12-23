@@ -108,7 +108,7 @@ distinto de activo.
 - El **tipo de medio** es un catálogo configurable y agnóstico a proveedores o tecnologías.
   Define los edificios donde aplica, si habilita pisos, si requiere programación, si requiere
   responsiva y si requiere identificador. No tiene permisos propios.
-- Un medio tiene identificador/folio, estado y notas. No tiene accesos propios.
+- Un medio tiene identificador/folio y estado. No tiene accesos propios.
 - **Acceso efectivo**: las ubicaciones autorizadas de la persona que quedan habilitadas por
   sus medios activos entregados del tipo correspondiente. Un medio bloqueado no otorga acceso.
 - **Ciclo de vida**: disponible → asignado → entregado → disponible por devolución o baja

@@ -88,7 +88,6 @@ function MediaGeneralRows({
         label="Requiere folio"
         value={media.requiresIdentifier ? 'Sí' : 'No'}
       />
-      <DetailRow label="Notas" value={media.notes ?? '—'} />
     </div>
   )
 }

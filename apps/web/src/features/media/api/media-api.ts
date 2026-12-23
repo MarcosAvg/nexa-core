@@ -41,7 +41,6 @@ export async function lookupMediaByIdentifier(input: {
 export async function createAndAssignMedia(input: {
   mediaTypeId: string
   identifier: string | null
-  notes: string | null
   personId: string
 }): Promise<Media> {
   const data = await apiFetch<unknown>('/api/access-media/create-and-assign', {
@@ -180,7 +179,6 @@ export async function fetchMediaAssignments(
 export type MediaPayload = {
   mediaTypeId: string
   identifier: string | null
-  notes: string | null
 }
 
 export async function createMedia(input: MediaPayload): Promise<Media> {

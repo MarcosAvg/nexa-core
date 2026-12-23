@@ -25,7 +25,6 @@ import {
 type CreateInput = {
   mediaTypeId: string
   identifier?: string | null
-  notes?: string | null
   personId: string
 }
 
@@ -61,12 +60,9 @@ async function insertMedia(
   const type = await requireMediaType(tx, scope, input.mediaTypeId)
   validateIdentifier(type.requiresIdentifier, input.identifier)
   const result = await tx.execute(sql`
-    insert into public.access_media (media_type_id, identifier, notes)
-    values (
-      ${input.mediaTypeId},
-      ${input.identifier ?? null},
-      ${input.notes ?? null}
-    ) returning id
+    insert into public.access_media (media_type_id, identifier)
+    values (${input.mediaTypeId}, ${input.identifier ?? null})
+    returning id
   `)
   const mediaId = (result.rows[0] as { id: string }).id
   await recordAudit(tx, {

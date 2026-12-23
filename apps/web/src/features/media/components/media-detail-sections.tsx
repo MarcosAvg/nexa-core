@@ -89,9 +89,6 @@ export function MediaInfoCard({
           <StatusBadge tone={mediaStatusTone(media.status)}>
             {mediaStatusLabels[media.status] ?? media.status}
           </StatusBadge>
-          {media.notes ? (
-            <span className="text-muted-foreground">{media.notes}</span>
-          ) : null}
         </div>
         <p className="text-muted-foreground">
           Edificios del tipo:{' '}
