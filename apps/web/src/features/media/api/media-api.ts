@@ -26,10 +26,12 @@ export async function fetchAssignableMediaTypes(): Promise<MediaType[]> {
 
 export async function lookupMediaByIdentifier(input: {
   identifier: string
-  mediaTypeId?: string
+  mediaTypeId: string
 }): Promise<Media | null> {
-  const params = new URLSearchParams({ identifier: input.identifier })
-  if (input.mediaTypeId) params.set('mediaTypeId', input.mediaTypeId)
+  const params = new URLSearchParams({
+    identifier: input.identifier,
+    mediaTypeId: input.mediaTypeId,
+  })
   const data = await apiFetch<unknown>(
     `/api/access-media/lookup?${params.toString()}`,
   )

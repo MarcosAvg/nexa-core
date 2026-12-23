@@ -54,6 +54,53 @@ async function mediaStatus(mediaId: string): Promise<string> {
   return response.json<{ status: string }>().status
 }
 
+it('permite el mismo folio en tipos distintos, pero no repetirlo en el mismo tipo', async () => {
+  const typeResponse = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/media-types',
+    headers: cookieHeaders(adminCookie),
+    payload: {
+      name: 'Tipo con folios independientes',
+      buildingIds: [],
+    },
+  })
+  assertStatus(typeResponse, 201, 'second media type')
+  const otherTypeId = typeResponse.json<{ id: string }>().id
+  const first = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/access-media',
+    headers: cookieHeaders(adminCookie),
+    payload: { mediaTypeId: base.mediaTypeId, identifier: 'DUP-001' },
+  })
+  assertStatus(first, 201, 'first scoped identifier')
+  const second = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/access-media',
+    headers: cookieHeaders(adminCookie),
+    payload: { mediaTypeId: otherTypeId, identifier: 'DUP-001' },
+  })
+  assertStatus(second, 201, 'same identifier in another type')
+  const duplicate = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/access-media',
+    headers: cookieHeaders(adminCookie),
+    payload: { mediaTypeId: otherTypeId, identifier: 'dup-001' },
+  })
+  expect(duplicate.statusCode).toBe(409)
+  expect(duplicate.json()).toMatchObject({
+    error: { code: 'identifier_taken' },
+  })
+  const lookup = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/access-media/lookup?identifier=DUP-001&mediaTypeId=${base.mediaTypeId}`,
+    headers: cookieHeaders(adminCookie),
+  })
+  expect(lookup.statusCode).toBe(200)
+  expect(
+    lookup.json<{ media: { identifier: string } | null }>().media?.identifier,
+  ).toBe('DUP-001')
+})
+
 it('asigna, entrega con responsiva adjunta y descarga el PDF', async () => {
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'MED-A',

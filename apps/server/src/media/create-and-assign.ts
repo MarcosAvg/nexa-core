@@ -140,7 +140,7 @@ export async function createAndAssignMedia(
       throw new AppError(
         409,
         'identifier_taken',
-        'Ya existe un medio con ese folio',
+        'Ya existe un medio con ese folio en este tipo',
       )
     }
     throw error

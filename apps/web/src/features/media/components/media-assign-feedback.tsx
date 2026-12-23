@@ -46,7 +46,6 @@ function FeedbackCard({
 
 function lookupMessage(
   exact: Media | null,
-  typeId: string,
   typeName: string,
   canCreate: boolean,
 ): { tone: FeedbackTone; title: string; text: string } {
@@ -55,18 +54,11 @@ function lookupMessage(
       tone: 'warning',
       title: 'Nuevo registro',
       text: canCreate
-        ? `El folio no existe. Se creará como ${typeName} y se asignará.`
-        : 'El folio no existe. Selecciona un tipo para crearlo.',
+        ? `El folio no existe en este tipo. Se creará como ${typeName} y se asignará.`
+        : 'El folio no existe en este tipo.',
     }
   }
   if (exact.status === 'available') {
-    if (typeId && exact.mediaTypeId !== typeId) {
-      return {
-        tone: 'warning',
-        title: 'Folio de otro tipo',
-        text: `Ya existe como ${exact.mediaTypeName}.`,
-      }
-    }
     return {
       tone: 'success',
       title: 'Medio disponible',
@@ -94,14 +86,12 @@ export function LookupFeedback({
   search,
   loading,
   exact,
-  typeId,
   typeName,
   canCreate,
 }: {
   search: string
   loading: boolean
   exact: Media | null
-  typeId: string
   typeName: string
   canCreate: boolean
 }) {
@@ -113,7 +103,7 @@ export function LookupFeedback({
       </p>
     )
   }
-  const message = lookupMessage(exact, typeId, typeName, canCreate)
+  const message = lookupMessage(exact, typeName, canCreate)
   return (
     <FeedbackCard tone={message.tone} title={message.title}>
       {message.text}

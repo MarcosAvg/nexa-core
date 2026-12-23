@@ -93,7 +93,6 @@ function FolioPanel({
         search={state.trimmed}
         loading={state.checking}
         exact={state.exact}
-        typeId={state.typeId}
         typeName={typeName}
         canCreate={state.canCreate}
       />

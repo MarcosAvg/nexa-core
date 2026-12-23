@@ -65,8 +65,9 @@ function useMediaAssignQueries(search: string, typeId: string, page: number) {
     queryFn: fetchAssignableMediaTypes,
   })
   const lookup = useQuery({
-    queryKey: ['media', 'lookup', debounced],
-    queryFn: () => lookupMediaByIdentifier({ identifier: debounced }),
+    queryKey: ['media', 'lookup', debounced, typeId],
+    queryFn: () =>
+      lookupMediaByIdentifier({ identifier: debounced, mediaTypeId: typeId }),
     enabled: Boolean(typeId) && debounced.length > 0,
   })
   const available = useQuery({

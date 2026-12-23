@@ -73,13 +73,13 @@ function listConditions(
 export async function findMediaByIdentifier(
   db: Database,
   actor: Actor,
-  input: { identifier: string; mediaTypeId?: string },
+  input: { identifier: string; mediaTypeId: string },
 ): Promise<MediaDto | null> {
   const scope = await loadScope(db, actor)
-  const conditions: SQL[] = [sql`m.identifier = ${input.identifier}`]
-  if (input.mediaTypeId) {
-    conditions.push(sql`m.media_type_id = ${input.mediaTypeId}`)
-  }
+  const conditions: SQL[] = [
+    sql`m.identifier = ${input.identifier}`,
+    sql`m.media_type_id = ${input.mediaTypeId}`,
+  ]
   if (!scope.hasGlobalScope) {
     conditions.push(sql`
       exists (

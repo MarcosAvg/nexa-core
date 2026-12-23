@@ -61,11 +61,12 @@ function useDuplicateMedia(
     queryFn: () =>
       lookupMediaByIdentifier({
         identifier: debounced,
-        mediaTypeId: mediaTypeId || undefined,
+        mediaTypeId,
       }),
-    enabled: !item && debounced.length > 0 && Boolean(mediaTypeId),
+    enabled: debounced.length > 0 && Boolean(mediaTypeId),
   })
-  return query.data ?? null
+  const duplicate = query.data ?? null
+  return duplicate && duplicate.id !== item?.id ? duplicate : null
 }
 
 function DuplicateNotice({ media }: { media: Media }) {
@@ -74,7 +75,7 @@ function DuplicateNotice({ media }: { media: Media }) {
       role="status"
       className="rounded-lg border border-warning/30 bg-warning/15 p-2.5 text-xs text-warning-foreground"
     >
-      Ya existe un medio con ese folio en estado{' '}
+      Ya existe un medio de este tipo con ese folio en estado{' '}
       <strong>{mediaStatusLabels[media.status] ?? media.status}</strong>.
     </p>
   )
