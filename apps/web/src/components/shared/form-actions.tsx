@@ -6,12 +6,14 @@ import { ButtonGrid } from './button-grid'
 export function FormActions({
   error,
   isPending,
+  disabled = false,
   submitLabel = 'Guardar',
   onCancel,
   className,
 }: {
   error?: unknown
   isPending: boolean
+  disabled?: boolean
   submitLabel?: string
   onCancel: () => void
   className?: string
@@ -22,7 +24,7 @@ export function FormActions({
       <ButtonGrid
         columns={2}
         className={cn(
-          'sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 rounded-b-2xl border-t bg-muted/30 p-4 backdrop-blur sm:-mx-5 sm:-mb-5 sm:p-5',
+          'sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 rounded-b-xl border-t bg-card/95 p-4 backdrop-blur',
           className,
         )}
       >
@@ -34,7 +36,11 @@ export function FormActions({
         >
           Cancelar
         </Button>
-        <Button type="submit" className="min-h-11" disabled={isPending}>
+        <Button
+          type="submit"
+          className="min-h-11"
+          disabled={isPending || disabled}
+        >
           {isPending ? 'Guardando…' : submitLabel}
         </Button>
       </ButtonGrid>

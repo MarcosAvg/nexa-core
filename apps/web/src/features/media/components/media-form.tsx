@@ -46,12 +46,29 @@ function saveMedia(item: Media | null, values: MediaFormValues) {
   return item ? updateMedia(item.id, payload) : createMedia(payload)
 }
 
+function isLookupComplete(input: {
+  trimmed: string
+  debounced: string
+  mediaTypeId: string
+  isFetching: boolean
+  isSuccess: boolean
+}) {
+  return Boolean(
+    input.trimmed &&
+    input.mediaTypeId &&
+    input.debounced === input.trimmed &&
+    !input.isFetching &&
+    input.isSuccess,
+  )
+}
+
 function useDuplicateMedia(
   item: Media | null,
   identifier: string,
   mediaTypeId: string,
 ) {
-  const debounced = useDebouncedValue(identifier.trim(), 300)
+  const trimmed = identifier.trim()
+  const debounced = useDebouncedValue(trimmed, 300)
   const query = useQuery({
     queryKey: ['media', 'lookup', debounced, mediaTypeId],
     queryFn: () =>
@@ -61,20 +78,67 @@ function useDuplicateMedia(
       }),
     enabled: debounced.length > 0 && Boolean(mediaTypeId),
   })
-  const duplicate = query.data ?? null
-  return duplicate && duplicate.id !== item?.id ? duplicate : null
+  const duplicate = query.data && query.data.id !== item?.id ? query.data : null
+  const checking =
+    trimmed.length > 0 && (debounced !== trimmed || query.isFetching)
+  const checked = isLookupComplete({
+    trimmed,
+    debounced,
+    mediaTypeId,
+    isFetching: query.isFetching,
+    isSuccess: query.isSuccess,
+  })
+  return { duplicate, checking, checked, trimmed }
 }
 
-function DuplicateNotice({ media }: { media: Media }) {
-  return (
-    <p
-      role="status"
-      className="rounded-lg border border-warning/30 bg-warning/15 p-2.5 text-xs text-warning-foreground"
-    >
-      Ya existe un medio de este tipo con ese folio en estado{' '}
-      <strong>{mediaStatusLabels[media.status] ?? media.status}</strong>.
-    </p>
-  )
+function FolioNotice({
+  item,
+  identifier,
+  checking,
+  checked,
+  duplicate,
+}: {
+  item: Media | null
+  identifier: string
+  checking: boolean
+  checked: boolean
+  duplicate: Media | null
+}) {
+  if (!identifier) return null
+  if (checking) {
+    return (
+      <p role="status" className="text-xs text-muted-foreground">
+        Buscando folio…
+      </p>
+    )
+  }
+  if (duplicate) {
+    return (
+      <p
+        role="status"
+        className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive"
+      >
+        <strong>Folio en uso.</strong> Ya existe un medio de este tipo con ese
+        folio en estado{' '}
+        <strong>
+          {mediaStatusLabels[duplicate.status] ?? duplicate.status}
+        </strong>
+        .
+      </p>
+    )
+  }
+  if (!item && checked) {
+    return (
+      <p
+        role="status"
+        className="rounded-lg border border-success/30 bg-success/10 p-2.5 text-xs text-success"
+      >
+        <strong>Folio nuevo.</strong> Este folio está disponible y puede
+        crearse.
+      </p>
+    )
+  }
+  return null
 }
 
 function useMediaForm(
@@ -94,7 +158,7 @@ function useMediaForm(
   })
   const identifier = useWatch({ control, name: 'identifier' })
   const mediaTypeId = useWatch({ control, name: 'mediaTypeId' })
-  const duplicate = useDuplicateMedia(item, identifier, mediaTypeId)
+  const lookup = useDuplicateMedia(item, identifier, mediaTypeId)
   const mutation = useMutation({
     mutationFn: (values: MediaFormValues) => saveMedia(item, values),
     onSuccess: async () => {
@@ -103,7 +167,14 @@ function useMediaForm(
       onClose()
     },
   })
-  return { register, control, handleSubmit, errors, duplicate, mutation }
+  return {
+    register,
+    control,
+    handleSubmit,
+    errors,
+    lookup,
+    mutation,
+  }
 }
 
 export function MediaForm({
@@ -141,11 +212,18 @@ export function MediaForm({
             errors={form.errors}
             types={types}
           />
-          {form.duplicate ? <DuplicateNotice media={form.duplicate} /> : null}
+          <FolioNotice
+            item={item}
+            identifier={form.lookup.trimmed}
+            checking={form.lookup.checking}
+            checked={form.lookup.checked}
+            duplicate={form.lookup.duplicate}
+          />
         </FormSection>
         <FormActions
           error={form.mutation.error}
           isPending={form.mutation.isPending}
+          disabled={form.lookup.checking || Boolean(form.lookup.duplicate)}
           submitLabel={item ? 'Guardar' : 'Crear medio'}
           onCancel={onClose}
         />
