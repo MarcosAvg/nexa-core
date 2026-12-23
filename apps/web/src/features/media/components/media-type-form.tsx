@@ -88,7 +88,7 @@ function ColorField({ control }: { control: Control<FormValues> }) {
                   variant="outline"
                   aria-pressed={selected}
                   className={cn(
-                    'min-h-11 gap-2 rounded-lg border-2 px-3',
+                    'min-h-11 gap-2 rounded-lg border px-3',
                     selected ? option.selected : option.surface,
                   )}
                   onClick={() => field.onChange(option.id)}

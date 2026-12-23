@@ -47,7 +47,7 @@ export function MediaTypeCards({
               variant="outline"
               aria-pressed={selected}
               className={cn(
-                'relative h-auto min-h-20 flex-col items-center justify-center gap-1 rounded-xl border-2 bg-transparent p-3 text-center whitespace-normal hover:bg-muted/40',
+                'relative h-auto min-h-20 flex-col items-center justify-center gap-1 rounded-xl border bg-transparent p-3 text-center whitespace-normal hover:bg-muted/40',
                 selected && color.selected,
               )}
               onClick={() => {

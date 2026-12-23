@@ -221,7 +221,7 @@ function PersonMediaActions({
   onReturn: () => void
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-black/5 bg-background/60 p-3 dark:border-white/10">
+    <div className="flex flex-wrap items-center gap-2 border-t border-border/60 bg-background/60 p-3">
       {canManage ? (
         <PersonMediaPrimary
           action={primaryPersonAction(item)}
@@ -272,7 +272,7 @@ export function PersonMediaItem({
   return (
     <article
       className={cn(
-        'flex flex-col overflow-hidden rounded-xl border-2 shadow-sm',
+        'flex flex-col overflow-hidden rounded-xl border shadow-sm',
         color.subtle,
       )}
     >
