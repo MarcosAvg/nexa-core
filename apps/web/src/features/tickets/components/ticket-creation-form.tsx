@@ -53,7 +53,7 @@ function useCreationTicketForm(onClose: () => void) {
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['tickets'] })
-      toast.success('Tiquete de alta creado')
+      toast.success('Tiquet de alta creado')
       onClose()
     },
   })
@@ -110,7 +110,7 @@ export function TicketCreationForm({ onClose }: { onClose: () => void }) {
       <FormActions
         error={form.mutation.error}
         isPending={form.mutation.isPending}
-        submitLabel="Crear tiquete"
+        submitLabel="Crear tiquet"
         onCancel={onClose}
       />
     </form>

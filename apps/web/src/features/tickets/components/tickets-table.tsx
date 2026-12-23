@@ -30,7 +30,7 @@ const columns: Array<DataTableColumn<Ticket>> = [
   {
     id: 'status',
     header: 'Estado',
-    hint: 'Estado actual del flujo del tiquete.',
+    hint: 'Estado actual del flujo del tiquet.',
     cell: (ticket) => (
       <StatusBadge tone={ticketStatusTone(ticket.status)}>
         {ticketStatusLabels[ticket.status] ?? ticket.status}
@@ -69,7 +69,7 @@ const columns: Array<DataTableColumn<Ticket>> = [
     align: 'right',
     cell: (ticket) => (
       <Button asChild variant="outline" size="sm">
-        <Link to="/tiquetes/$id" params={{ id: ticket.id }}>
+        <Link to="/tiquets/$id" params={{ id: ticket.id }}>
           Ver
         </Link>
       </Button>

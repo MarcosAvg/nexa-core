@@ -44,7 +44,7 @@ export const PEOPLE: PersonSeed[] = [
     employeeNumber: 'EMP-004',
     unit: 'security',
     areaTeam: 'Accesos',
-    position: 'Operador de tiquetes',
+    position: 'Operador de tiquets',
     building: 'central',
     floor: 'central1',
     scheduleDays: [1, 2, 3, 4, 5],

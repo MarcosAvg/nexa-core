@@ -3,12 +3,12 @@ import { createFileRoute } from '@tanstack/react-router'
 import { RequireCapability } from '@/features/auth'
 import { ticketSearchSchema, TicketsPage } from '@/features/tickets'
 
-export const Route = createFileRoute('/_authenticated/tiquetes/')({
+export const Route = createFileRoute('/_authenticated/tiquets/')({
   validateSearch: (search) => ticketSearchSchema.parse(search),
-  component: TiquetesRoute,
+  component: TiquetsRoute,
 })
 
-function TiquetesRoute() {
+function TiquetsRoute() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   return (

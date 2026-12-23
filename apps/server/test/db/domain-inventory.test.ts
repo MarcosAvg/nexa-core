@@ -52,7 +52,7 @@ it('permite una sola asignación activa por medio y valida sus cierres', async (
   await insertAssignment(owner, mediaId, base.personId)
 })
 
-it('exige destino individual y motivos en los tiquetes', async () => {
+it('exige destino individual y motivos en los tiquets', async () => {
   const requesterId = base.userId
 
   await expect(

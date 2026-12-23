@@ -125,7 +125,7 @@ function useSimpleResolve(ticket: TicketDetail, onClose: () => void) {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['tickets'] })
-      toast.success('Tiquete resuelto')
+      toast.success('Tiquet resuelto')
       onClose()
     },
   })
@@ -191,7 +191,7 @@ export function TicketResolveDialog({
   onClose: () => void
 }) {
   return (
-    <Modal open onClose={onClose} title="Resolver tiquete">
+    <Modal open onClose={onClose} title="Resolver tiquet">
       {ticket.type === 'modification' ? (
         <TicketModificationResolve ticket={ticket} onClose={onClose} />
       ) : ticket.type === 'replacement' ? (

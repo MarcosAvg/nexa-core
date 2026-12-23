@@ -35,7 +35,7 @@ describe('notificaciones', () => {
   })
 
   it('traduce eventos conocidos y conserva los desconocidos', () => {
-    expect(notificationEventLabel('ticket.created')).toBe('Tiquete nuevo')
+    expect(notificationEventLabel('ticket.created')).toBe('Tiquet nuevo')
     expect(notificationEventLabel('evento.desconocido')).toBe(
       'evento.desconocido',
     )

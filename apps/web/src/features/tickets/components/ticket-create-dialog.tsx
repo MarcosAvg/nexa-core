@@ -23,12 +23,12 @@ export function TicketCreateDialog({
 }) {
   const [type, setType] = useState<TicketType>(initialType)
   return (
-    <Modal open onClose={onClose} title="Nuevo tiquete">
+    <Modal open onClose={onClose} title="Nuevo tiquet">
       <div className="flex flex-col gap-4">
-        <FormSection title="Tipo de tiquete">
+        <FormSection title="Tipo de tiquet">
           <div className="flex flex-col gap-2">
             <label htmlFor="ticket-type" className="text-sm font-medium">
-              Tipo de tiquete
+              Tipo de tiquet
             </label>
             <Select
               id="ticket-type"

@@ -42,7 +42,7 @@ export const DEMO_ROLES: Record<
 > = {
   manager: {
     name: 'Gestor de accesos',
-    description: 'Gestiona personal, medios y tiquetes de su alcance.',
+    description: 'Gestiona personal, medios y tiquets de su alcance.',
     capabilities: [
       'catalogs.view',
       'structure.view',
@@ -58,8 +58,8 @@ export const DEMO_ROLES: Record<
     ],
   },
   operator: {
-    name: 'Operador de tiquetes',
-    description: 'Atiende tiquetes y consulta el inventario de su alcance.',
+    name: 'Operador de tiquets',
+    description: 'Atiende tiquets y consulta el inventario de su alcance.',
     capabilities: [
       'structure.view',
       'personnel.view',
@@ -71,7 +71,7 @@ export const DEMO_ROLES: Record<
   },
   viewer: {
     name: 'Consulta',
-    description: 'Solo lectura de inventario, tiquetes y auditoría.',
+    description: 'Solo lectura de inventario, tiquets y auditoría.',
     capabilities: [
       'catalogs.view',
       'structure.view',
@@ -84,7 +84,7 @@ export const DEMO_ROLES: Record<
   },
   requester: {
     name: 'Solicitante',
-    description: 'Crea y da seguimiento a sus tiquetes.',
+    description: 'Crea y da seguimiento a sus tiquets.',
     capabilities: [
       'structure.view',
       'personnel.view',

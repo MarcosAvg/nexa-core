@@ -9,7 +9,7 @@ export type DashboardLink = {
   to:
     | '/personal'
     | '/medios'
-    | '/tiquetes'
+    | '/tiquets'
     | '/estructura'
     | '/auditoria'
     | '/administracion/usuarios'
@@ -27,8 +27,8 @@ const LINKS: DashboardLink[] = [
   { key: 'media', label: 'Medios', to: '/medios', capability: 'media.view' },
   {
     key: 'tickets',
-    label: 'Tiquetes',
-    to: '/tiquetes',
+    label: 'Tiquets',
+    to: '/tiquets',
     capability: 'tickets.view',
   },
   {

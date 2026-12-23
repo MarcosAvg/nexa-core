@@ -113,7 +113,7 @@ function buildActions(input: {
   if (canCancel) {
     actions.push({
       key: 'cancel',
-      label: 'Cancelar tiquete',
+      label: 'Cancelar tiquet',
       destructive: true,
       run: openCancel,
     })
@@ -210,8 +210,8 @@ function MobileTicketDialogs({
     <>
       {dialog === 'pause' ? (
         <TicketReasonDialog
-          title="Pausar tiquete"
-          prompt="El tiquete quedará en pausa hasta que se reanude."
+          title="Pausar tiquet"
+          prompt="El tiquet quedará en pausa hasta que se reanude."
           confirmLabel="Pausar"
           isPending={pending}
           error={error}
@@ -221,8 +221,8 @@ function MobileTicketDialogs({
       ) : null}
       {dialog === 'reject' ? (
         <TicketReasonDialog
-          title="Rechazar tiquete"
-          prompt="El tiquete se cerrará sin cambiar el inventario."
+          title="Rechazar tiquet"
+          prompt="El tiquet se cerrará sin cambiar el inventario."
           confirmLabel="Rechazar"
           isPending={pending}
           error={error}
@@ -235,9 +235,9 @@ function MobileTicketDialogs({
       ) : null}
       <ConfirmDialog
         open={showCancel}
-        title="Cancelar tiquete"
-        message="El tiquete se cerrará sin cambiar el inventario."
-        confirmLabel="Cancelar tiquete"
+        title="Cancelar tiquet"
+        message="El tiquet se cerrará sin cambiar el inventario."
+        confirmLabel="Cancelar tiquet"
         isPending={pending}
         error={error}
         onConfirm={() => onAction({ kind: 'cancel' })}
@@ -256,7 +256,7 @@ export function TicketMobileActionBar({ ticket }: { ticket: TicketDetail }) {
     mutationFn: (action: TicketAction) => runTicketAction(ticket.id, action),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['tickets'] })
-      toast.success('Tiquete actualizado')
+      toast.success('Tiquet actualizado')
       setDialog(null)
       setShowCancel(false)
     },

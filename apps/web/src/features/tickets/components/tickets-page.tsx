@@ -33,8 +33,8 @@ function TicketResults({
     return (
       <EmptyState
         icon={Ticket}
-        title="Sin tiquetes"
-        description="No hay tiquetes que coincidan con los filtros."
+        title="Sin tiquets"
+        description="No hay tiquets que coincidan con los filtros."
         action={
           hasTicketFilters(query) ? (
             <Button
@@ -111,13 +111,13 @@ function TicketsHeader({
 }) {
   return (
     <PageHeader
-      title="Tiquetes"
+      title="Tiquets"
       description="Solicitudes de alta, modificación, baja, bloqueo, falla y reposición."
       actions={
         canCreate ? (
           <Button type="button" className="min-h-11" onClick={onCreate}>
             <Plus aria-hidden="true" />
-            Nuevo tiquete
+            Nuevo tiquet
           </Button>
         ) : undefined
       }

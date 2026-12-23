@@ -17,7 +17,7 @@ type NavPath =
   | '/'
   | '/personal'
   | '/medios'
-  | '/tiquetes'
+  | '/tiquets'
   | '/estructura'
   | '/administracion/usuarios'
   | '/administracion/roles'
@@ -32,7 +32,7 @@ export type NavItem = {
 }
 
 export type NavSection = {
-  id: 'operacion' | 'administracion' | 'cuenta'
+  id: 'operacion' | 'organizacion' | 'administracion' | 'cuenta'
   label: string
   items: NavItem[]
 }
@@ -49,12 +49,6 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { to: '/', label: 'Inicio', icon: Home },
       {
-        to: '/tiquetes',
-        label: 'Tiquetes',
-        icon: Ticket,
-        capability: 'tickets.view',
-      },
-      {
         to: '/personal',
         label: 'Personal',
         icon: Users,
@@ -66,6 +60,18 @@ const NAV_SECTIONS: NavSection[] = [
         icon: CreditCard,
         capability: 'media.view',
       },
+      {
+        to: '/tiquets',
+        label: 'Tiquets',
+        icon: Ticket,
+        capability: 'tickets.view',
+      },
+    ],
+  },
+  {
+    id: 'organizacion',
+    label: 'Organización',
+    items: [
       {
         to: '/estructura',
         label: 'Estructura',
@@ -107,7 +113,7 @@ const NAV_SECTIONS: NavSection[] = [
 
 const MOBILE_TAB_PATHS: NavPath[] = [
   '/',
-  '/tiquetes',
+  '/tiquets',
   '/personal',
   '/medios',
   '/estructura',
@@ -117,7 +123,7 @@ const DETAIL_ROUTES: Record<
   string,
   { section: string; to: NavPath; title: string }
 > = {
-  tiquetes: { section: 'Tiquetes', to: '/tiquetes', title: 'Tiquete' },
+  tiquets: { section: 'Tiquets', to: '/tiquets', title: 'Tiquet' },
 }
 
 const ADMIN_LABELS: Record<string, string> = {

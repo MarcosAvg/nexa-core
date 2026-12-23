@@ -76,7 +76,7 @@
 - `person_special_access`: accesos especiales autorizados (`person_id`,
   `special_access_id`).
 - La **situación de acceso** (sin acceso, parcial, completo) y **en proceso** se calculan a
-  partir de esos accesos, las banderas del tipo, los medios listos y los tiquetes; no son
+  partir de esos accesos, las banderas del tipo, los medios listos y los tiquets; no son
   columnas.
 
 ### Medios y accesos (`0007_create_access_media.sql`)
@@ -105,12 +105,12 @@
 - Un trigger impide marcar un medio como `delivered` sin una responsiva de su asignación
   activa. Los PDF viven en el volumen privado; el servidor calcula el SHA-256 al guardarlos.
 
-### Tiquetes (`0009_create_tickets.sql`)
+### Tiquets (`0009_create_tickets.sql`)
 
 - `tickets`: `type` inmutable (`creation` | `modification` | `termination` | `block` |
   `failure_report` | `replacement`), `status` (`open` | `in_progress` | `paused` | `resolved` |
   `rejected` | `cancelled`), solicitante, un solo destino (persona o medio), `request_data`
-  jsonb y motivos/resultado. Un tiquete de alta no tiene destino existente y guarda los datos
+  jsonb y motivos/resultado. Un tiquet de alta no tiene destino existente y guarda los datos
   de la persona en `request_data`; los demás exigen exactamente una persona o un medio. Checks
   exigen motivo al pausar/rechazar y resultado al resolver.
 - `ticket_comments` y `ticket_attachments` (solo agregar para `nexa_app`); los adjuntos guardan
@@ -121,10 +121,10 @@
 
 ### Notificaciones y auditoría (`0010`, `0011`)
 
-- `notifications`: destinatario, tipo de evento, referencia a recurso o tiquete, `read_at`;
+- `notifications`: destinatario, tipo de evento, referencia a recurso o tiquet, `read_at`;
   `nexa_app` puede insertar, consultar y marcar como leídas, no borrar.
 - `audit_events` (solo agregar): actor, entidad, acción, datos (jsonb), referencias opcionales a
-  tiquete y acción de inventario, fecha. `nexa_app` solo tiene SELECT e INSERT; la purga por
+  tiquet y acción de inventario, fecha. `nexa_app` solo tiene SELECT e INSERT; la purga por
   periodo usa la función `security definer` `purge_audit_events` (`0012`) previa comprobación
   de la capacidad `audit.purge` y registra su propio evento.
 
@@ -133,7 +133,7 @@
 - `0001`–`0002`: plataforma y grants iniciales.
 - `0003`–`0011`: dominio, con sus grants en cada migración. Las pruebas de integración cubren
   restricciones, triggers y permisos positivos/negativos del rol `nexa_app`.
-- `0012`: alcance global en cuentas, datos de solicitud en tiquetes y función de purga de
+- `0012`: alcance global en cuentas, datos de solicitud en tiquets y función de purga de
   auditoría.
 - `0013`: accesos autorizados por persona y retiro de permisos por medio.
 - `0014`: edificios, pisos y accesos especiales; perfil de pisos por tipo de medio, accesos
@@ -151,6 +151,6 @@
 - Una persona puede tener varios medios activos; un medio solo una asignación activa.
 - La programación y la entrega pertenecen a la asignación; el medio no guarda permisos.
 - Un medio tiene como máximo una asignación activa y no se marca entregado sin responsiva.
-- Los tiquetes son individuales; los estados terminales exigen el motivo o resultado acordado.
+- Los tiquets son individuales; los estados terminales exigen el motivo o resultado acordado.
 - La bitácora y los documentos firmados no se editan ni se borran desde la aplicación; los
   archivos viven en el volumen privado y la base solo guarda rutas relativas.

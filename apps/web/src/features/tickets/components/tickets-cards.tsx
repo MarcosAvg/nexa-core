@@ -38,7 +38,7 @@ function TicketCard({ ticket }: { ticket: Ticket }) {
         Actualizado {formatDateTime(ticket.updatedAt)}
       </p>
       <Button asChild variant="outline" className="min-h-11 w-full">
-        <Link to="/tiquetes/$id" params={{ id: ticket.id }}>
+        <Link to="/tiquets/$id" params={{ id: ticket.id }}>
           Ver
         </Link>
       </Button>

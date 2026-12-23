@@ -26,7 +26,7 @@ const baseTicket = {
   updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
-describe('búsqueda y alta de tiquetes', () => {
+describe('búsqueda y alta de tiquets', () => {
   it('normaliza filtros inválidos de búsqueda', () => {
     expect(ticketSearchSchema.parse({})).toMatchObject({
       page: 1,
@@ -67,7 +67,7 @@ describe('búsqueda y alta de tiquetes', () => {
   })
 })
 
-describe('resolución y detalle de tiquetes', () => {
+describe('resolución y detalle de tiquets', () => {
   it('valida campos obligatorios para resolver según el tipo', () => {
     expect(
       resolveFormSchema('termination').safeParse({
@@ -122,7 +122,7 @@ describe('resolución y detalle de tiquetes', () => {
   })
 })
 
-describe('reposición de tiquetes', () => {
+describe('reposición de tiquets', () => {
   it('valida medio anterior, reemplazo y destino', () => {
     const base = {
       outcome: 'replaced',
@@ -147,7 +147,7 @@ describe('reposición de tiquetes', () => {
   })
 })
 
-describe('opciones de tiquetes', () => {
+describe('opciones de tiquets', () => {
   it('lee opciones con estructuras y catálogos acotados', () => {
     const parsed = ticketOptionsSchema.parse({
       people: [

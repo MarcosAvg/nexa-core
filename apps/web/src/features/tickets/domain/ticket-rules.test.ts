@@ -6,8 +6,8 @@ import {
   targetKindForType,
 } from './ticket-rules'
 
-describe('reglas de tiquetes', () => {
-  it('clasifica el destino requerido según el tipo de tiquete', () => {
+describe('reglas de tiquets', () => {
+  it('clasifica el destino requerido según el tipo de tiquet', () => {
     expect(targetKindForType('creation')).toBe('creation')
     expect(targetKindForType('modification')).toBe('person')
     expect(targetKindForType('termination')).toBe('person')
@@ -22,7 +22,7 @@ describe('reglas de tiquetes', () => {
     expect(defaultOutcome('failure_report')).toBe('repaired')
   })
 
-  it('solo permite cancelar al solicitante mientras el tiquete sigue activo', () => {
+  it('solo permite cancelar al solicitante mientras el tiquet sigue activo', () => {
     expect(canCancelTicket('open', 'user-1', 'user-1')).toBe(true)
     expect(canCancelTicket('paused', 'user-1', 'user-1')).toBe(true)
     expect(canCancelTicket('open', 'user-1', 'user-2')).toBe(false)

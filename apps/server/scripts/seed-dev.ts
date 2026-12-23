@@ -28,7 +28,7 @@ async function main() {
   try {
     const summary = await runSeed(app)
     console.log(
-      `Seed completada: ${summary.peopleCount} personas, ${summary.mediaCount} medios y tiquetes de ejemplo.`,
+      `Seed completada: ${summary.peopleCount} personas, ${summary.mediaCount} medios y tiquets de ejemplo.`,
     )
     console.log(`Administración: ${summary.admin.email}`)
     for (const account of summary.accounts) {

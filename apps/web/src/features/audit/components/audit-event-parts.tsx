@@ -24,8 +24,8 @@ export function AuditReferences({ event }: { event: AuditEvent }) {
           size="sm"
           className="min-h-11 justify-start px-0 lg:min-h-0"
         >
-          <Link to="/tiquetes/$id" params={{ id: event.ticketId }}>
-            Ver tiquete
+          <Link to="/tiquets/$id" params={{ id: event.ticketId }}>
+            Ver tiquet
           </Link>
         </Button>
       ) : null}

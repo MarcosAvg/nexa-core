@@ -69,9 +69,9 @@ export function DashboardKpis({
         </Link>
       ) : null}
       {can('tickets.view') ? (
-        <Link to="/tiquetes" search={emptyTickets} className={linkClass}>
+        <Link to="/tiquets" search={emptyTickets} className={linkClass}>
           <KpiCard
-            label="Tiquetes"
+            label="Tiquets"
             value={summary.tickets}
             loading={summary.loading}
           />

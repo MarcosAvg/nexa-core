@@ -63,7 +63,7 @@ async function validatePersonTarget(
   input: TicketCreateInput,
 ): Promise<TicketTarget> {
   if (!input.targetPersonId || input.targetMediaId) {
-    throw new AppError(422, 'invalid_target', 'El tiquete requiere una persona')
+    throw new AppError(422, 'invalid_target', 'El tiquet requiere una persona')
   }
   const person = await loadPersonnelRow(db, input.targetPersonId)
   if (!personnelInScope(scope, personScopeTarget(person))) {
@@ -78,7 +78,7 @@ async function validateMediaTarget(
   input: TicketCreateInput,
 ): Promise<TicketTarget> {
   if (!input.targetMediaId || input.targetPersonId) {
-    throw new AppError(422, 'invalid_target', 'El tiquete requiere un medio')
+    throw new AppError(422, 'invalid_target', 'El tiquet requiere un medio')
   }
   const media = await loadMediaRow(db, input.targetMediaId)
   const target: TicketTarget = { kind: 'media', row: media }

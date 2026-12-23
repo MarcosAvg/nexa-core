@@ -28,7 +28,7 @@ implementarse.
 - Entrega de notificaciones en tiempo real (SSE) frente a consulta periódica; las
   notificaciones internas ya están definidas como evento, el contador de no leídas se refresca
   periódicamente y SSE no está implementado.
-- Reglas finas de transición de tiquetes (quién puede pausar, rechazar o cancelar en cada
+- Reglas finas de transición de tiquets (quién puede pausar, rechazar o cancelar en cada
   estado) y formato de los comentarios/respuestas.
 - Política detallada de purga de auditoría (periodo, confirmación y alcance); la función
   administrativa ya existe y queda registrada, pero falta definir la política de operación.
@@ -42,7 +42,7 @@ implementarse.
 - Sin sincronización offline; solo shell PWA.
 - Sin recuperación de contraseña por correo ni envío de correos.
 - Sin verificación de correo electrónico.
-- La búsqueda global (`Ctrl/Cmd+K`) solo navega entre módulos; no busca tiquetes ni otros
+- La búsqueda global (`Ctrl/Cmd+K`) solo navega entre módulos; no busca tiquets ni otros
   registros.
 - La purga de auditoría usa una función `security definer`; el rol de aplicación no tiene
   DELETE sobre la bitácora y conserva permisos limitados en tablas de solo agregar.

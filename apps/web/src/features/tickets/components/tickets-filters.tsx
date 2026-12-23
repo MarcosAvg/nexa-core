@@ -90,13 +90,13 @@ export function TicketsFilters({
     <div className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <FilterSelect
-          label="Estado del tiquete"
+          label="Estado del tiquet"
           value={query.status}
           options={statusOptions}
           onChange={(value) => onUpdate({ status: value, page: 1 })}
         />
         <FilterSelect
-          label="Tipo de tiquete"
+          label="Tipo de tiquet"
           value={query.type}
           options={typeOptions}
           onChange={(value) => onUpdate({ type: value, page: 1 })}

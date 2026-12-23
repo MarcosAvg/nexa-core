@@ -72,7 +72,7 @@ const accounts = [
   { id: 'user-1', fullName: 'Ana Pérez', email: 'ana@example.com' },
 ]
 
-describe('cambios solicitados en tiquete', () => {
+describe('cambios solicitados en tiquet', () => {
   it('resuelve campos válidos y omite los que ya coinciden', () => {
     const changes = getRequestedChanges({
       requestData: {
@@ -115,7 +115,7 @@ describe('cambios solicitados en tiquete', () => {
     )
   })
 
-  it('resuelve tiquetes previos que solicitan días laborables', () => {
+  it('resuelve tiquets previos que solicitan días laborables', () => {
     const changes = getRequestedChanges({
       requestData: { scheduleDays: [1, 3, 5] },
       current,

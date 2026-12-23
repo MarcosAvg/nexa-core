@@ -101,7 +101,7 @@ it('resuelve un alta creando el registro de personal solicitado', async () => {
   ).toBe(true)
 })
 
-it('resuelve una falla con reposición dentro del mismo tiquete', async () => {
+it('resuelve una falla con reposición dentro del mismo tiquet', async () => {
   const oldMediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'FAIL-OLD',
   })
@@ -158,7 +158,7 @@ it('resuelve una falla con reposición dentro del mismo tiquete', async () => {
 it('resuelve una baja devolviendo los medios de la persona', async () => {
   const targetId = await createPerson(ctx, adminCookie, base, {
     firstName: 'Baja',
-    lastName: 'Tiquete',
+    lastName: 'Tiquet',
   })
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'TERM-MED',

@@ -33,7 +33,7 @@ afterAll(async () => {
   await rm(filesDir, { recursive: true, force: true })
 })
 
-it('crea cuentas, personal, medios y tiquetes consultables', async () => {
+it('crea cuentas, personal, medios y tiquets consultables', async () => {
   expect(summary.admin.email).toBe(ADMIN.email)
   expect(summary.accounts).toHaveLength(4)
   expect(summary.peopleCount).toBeGreaterThanOrEqual(16)

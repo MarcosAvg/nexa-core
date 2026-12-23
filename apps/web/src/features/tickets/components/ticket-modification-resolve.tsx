@@ -62,7 +62,7 @@ function useModificationForm(
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['tickets'] })
       await queryClient.invalidateQueries({ queryKey: ['personnel'] })
-      toast.success('Tiquete resuelto')
+      toast.success('Tiquet resuelto')
       onClose()
     },
   })

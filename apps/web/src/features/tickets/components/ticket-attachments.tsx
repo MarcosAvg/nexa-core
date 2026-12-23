@@ -55,7 +55,7 @@ function AttachmentList({
     return (
       <EmptyState
         title="Sin archivos adjuntos"
-        description="Agrega evidencia o documentos al tiquete."
+        description="Agrega evidencia o documentos al tiquet."
       />
     )
   }

@@ -19,8 +19,8 @@ import { Route as AuthenticatedEstructuraIndexRouteImport } from './routes/_auth
 import { Route as AuthenticatedMediosIndexRouteImport } from './routes/_authenticated/medios/index'
 import { Route as AuthenticatedNotificacionesIndexRouteImport } from './routes/_authenticated/notificaciones/index'
 import { Route as AuthenticatedPersonalIndexRouteImport } from './routes/_authenticated/personal/index'
-import { Route as AuthenticatedTiquetesIndexRouteImport } from './routes/_authenticated/tiquetes/index'
-import { Route as AuthenticatedTiquetesIdRouteImport } from './routes/_authenticated/tiquetes/$id'
+import { Route as AuthenticatedTiquetsIndexRouteImport } from './routes/_authenticated/tiquets/index'
+import { Route as AuthenticatedTiquetsIdRouteImport } from './routes/_authenticated/tiquets/$id'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -78,15 +78,15 @@ const AuthenticatedPersonalIndexRoute =
     path: '/personal/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedTiquetesIndexRoute =
-  AuthenticatedTiquetesIndexRouteImport.update({
-    id: '/tiquetes/',
-    path: '/tiquetes/',
+const AuthenticatedTiquetsIndexRoute =
+  AuthenticatedTiquetsIndexRouteImport.update({
+    id: '/tiquets/',
+    path: '/tiquets/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedTiquetesIdRoute = AuthenticatedTiquetesIdRouteImport.update({
-  id: '/tiquetes/$id',
-  path: '/tiquetes/$id',
+const AuthenticatedTiquetsIdRoute = AuthenticatedTiquetsIdRouteImport.update({
+  id: '/tiquets/$id',
+  path: '/tiquets/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 
@@ -95,26 +95,26 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/administracion/roles': typeof AuthenticatedAdministracionRolesRoute
   '/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
-  '/tiquetes/$id': typeof AuthenticatedTiquetesIdRoute
+  '/tiquets/$id': typeof AuthenticatedTiquetsIdRoute
   '/auditoria/': typeof AuthenticatedAuditoriaIndexRoute
   '/estructura/': typeof AuthenticatedEstructuraIndexRoute
   '/medios/': typeof AuthenticatedMediosIndexRoute
   '/notificaciones/': typeof AuthenticatedNotificacionesIndexRoute
   '/personal/': typeof AuthenticatedPersonalIndexRoute
-  '/tiquetes/': typeof AuthenticatedTiquetesIndexRoute
+  '/tiquets/': typeof AuthenticatedTiquetsIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/': typeof AuthenticatedIndexRoute
   '/administracion/roles': typeof AuthenticatedAdministracionRolesRoute
   '/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
-  '/tiquetes/$id': typeof AuthenticatedTiquetesIdRoute
+  '/tiquets/$id': typeof AuthenticatedTiquetsIdRoute
   '/auditoria': typeof AuthenticatedAuditoriaIndexRoute
   '/estructura': typeof AuthenticatedEstructuraIndexRoute
   '/medios': typeof AuthenticatedMediosIndexRoute
   '/notificaciones': typeof AuthenticatedNotificacionesIndexRoute
   '/personal': typeof AuthenticatedPersonalIndexRoute
-  '/tiquetes': typeof AuthenticatedTiquetesIndexRoute
+  '/tiquets': typeof AuthenticatedTiquetsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -123,13 +123,13 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/administracion/roles': typeof AuthenticatedAdministracionRolesRoute
   '/_authenticated/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
-  '/_authenticated/tiquetes/$id': typeof AuthenticatedTiquetesIdRoute
+  '/_authenticated/tiquets/$id': typeof AuthenticatedTiquetsIdRoute
   '/_authenticated/auditoria/': typeof AuthenticatedAuditoriaIndexRoute
   '/_authenticated/estructura/': typeof AuthenticatedEstructuraIndexRoute
   '/_authenticated/medios/': typeof AuthenticatedMediosIndexRoute
   '/_authenticated/notificaciones/': typeof AuthenticatedNotificacionesIndexRoute
   '/_authenticated/personal/': typeof AuthenticatedPersonalIndexRoute
-  '/_authenticated/tiquetes/': typeof AuthenticatedTiquetesIndexRoute
+  '/_authenticated/tiquets/': typeof AuthenticatedTiquetsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -138,26 +138,26 @@ export interface FileRouteTypes {
     | '/login'
     | '/administracion/roles'
     | '/administracion/usuarios'
-    | '/tiquetes/$id'
+    | '/tiquets/$id'
     | '/auditoria/'
     | '/estructura/'
     | '/medios/'
     | '/notificaciones/'
     | '/personal/'
-    | '/tiquetes/'
+    | '/tiquets/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/'
     | '/administracion/roles'
     | '/administracion/usuarios'
-    | '/tiquetes/$id'
+    | '/tiquets/$id'
     | '/auditoria'
     | '/estructura'
     | '/medios'
     | '/notificaciones'
     | '/personal'
-    | '/tiquetes'
+    | '/tiquets'
   id:
     | '__root__'
     | '/_authenticated'
@@ -165,13 +165,13 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/administracion/roles'
     | '/_authenticated/administracion/usuarios'
-    | '/_authenticated/tiquetes/$id'
+    | '/_authenticated/tiquets/$id'
     | '/_authenticated/auditoria/'
     | '/_authenticated/estructura/'
     | '/_authenticated/medios/'
     | '/_authenticated/notificaciones/'
     | '/_authenticated/personal/'
-    | '/_authenticated/tiquetes/'
+    | '/_authenticated/tiquets/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -251,18 +251,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPersonalIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/tiquetes/': {
-      id: '/_authenticated/tiquetes/'
-      path: '/tiquetes'
-      fullPath: '/tiquetes/'
-      preLoaderRoute: typeof AuthenticatedTiquetesIndexRouteImport
+    '/_authenticated/tiquets/': {
+      id: '/_authenticated/tiquets/'
+      path: '/tiquets'
+      fullPath: '/tiquets/'
+      preLoaderRoute: typeof AuthenticatedTiquetsIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/tiquetes/$id': {
-      id: '/_authenticated/tiquetes/$id'
-      path: '/tiquetes/$id'
-      fullPath: '/tiquetes/$id'
-      preLoaderRoute: typeof AuthenticatedTiquetesIdRouteImport
+    '/_authenticated/tiquets/$id': {
+      id: '/_authenticated/tiquets/$id'
+      path: '/tiquets/$id'
+      fullPath: '/tiquets/$id'
+      preLoaderRoute: typeof AuthenticatedTiquetsIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
   }
@@ -272,13 +272,13 @@ interface AuthenticatedRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedAdministracionRolesRoute: typeof AuthenticatedAdministracionRolesRoute
   AuthenticatedAdministracionUsuariosRoute: typeof AuthenticatedAdministracionUsuariosRoute
-  AuthenticatedTiquetesIdRoute: typeof AuthenticatedTiquetesIdRoute
+  AuthenticatedTiquetsIdRoute: typeof AuthenticatedTiquetsIdRoute
   AuthenticatedAuditoriaIndexRoute: typeof AuthenticatedAuditoriaIndexRoute
   AuthenticatedEstructuraIndexRoute: typeof AuthenticatedEstructuraIndexRoute
   AuthenticatedMediosIndexRoute: typeof AuthenticatedMediosIndexRoute
   AuthenticatedNotificacionesIndexRoute: typeof AuthenticatedNotificacionesIndexRoute
   AuthenticatedPersonalIndexRoute: typeof AuthenticatedPersonalIndexRoute
-  AuthenticatedTiquetesIndexRoute: typeof AuthenticatedTiquetesIndexRoute
+  AuthenticatedTiquetsIndexRoute: typeof AuthenticatedTiquetsIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -286,13 +286,13 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdministracionRolesRoute: AuthenticatedAdministracionRolesRoute,
   AuthenticatedAdministracionUsuariosRoute:
     AuthenticatedAdministracionUsuariosRoute,
-  AuthenticatedTiquetesIdRoute: AuthenticatedTiquetesIdRoute,
+  AuthenticatedTiquetsIdRoute: AuthenticatedTiquetsIdRoute,
   AuthenticatedAuditoriaIndexRoute: AuthenticatedAuditoriaIndexRoute,
   AuthenticatedEstructuraIndexRoute: AuthenticatedEstructuraIndexRoute,
   AuthenticatedMediosIndexRoute: AuthenticatedMediosIndexRoute,
   AuthenticatedNotificacionesIndexRoute: AuthenticatedNotificacionesIndexRoute,
   AuthenticatedPersonalIndexRoute: AuthenticatedPersonalIndexRoute,
-  AuthenticatedTiquetesIndexRoute: AuthenticatedTiquetesIndexRoute,
+  AuthenticatedTiquetsIndexRoute: AuthenticatedTiquetsIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

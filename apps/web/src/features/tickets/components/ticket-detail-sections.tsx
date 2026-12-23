@@ -36,15 +36,15 @@ export function TicketDetailHeader({
   return (
     <div className="flex flex-col gap-3">
       <Link
-        to="/tiquetes"
+        to="/tiquets"
         search={emptySearch}
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
-        Volver a tiquetes
+        Volver a tiquets
       </Link>
       <PageHeader
-        title={`Tiquete · ${ticketTypeLabels[ticket.type] ?? ticket.type}`}
+        title={`Tiquet · ${ticketTypeLabels[ticket.type] ?? ticket.type}`}
         description={`Actualizado ${formatDateTime(ticket.updatedAt)}`}
         actions={
           actions ? <div className="hidden lg:block">{actions}</div> : undefined
@@ -186,7 +186,7 @@ export function TicketInfoCard({ ticket }: { ticket: Ticket }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Detalle del tiquete</CardTitle>
+        <CardTitle>Detalle del tiquet</CardTitle>
         <CardDescription>
           Motivo, destino y resultado registrado.
         </CardDescription>

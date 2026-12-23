@@ -26,7 +26,7 @@ La interfaz usa un armazón responsive: en escritorio (`lg+`) una barra lateral 
 colapsable con navegación agrupada, y una barra superior con ruta, búsqueda de módulos,
 notificaciones, tema y cuenta; por debajo de `lg`, una barra superior compacta y una barra
 inferior con tres destinos primarios y una hoja «Más» con el resto. Los detalles de persona,
-medio y tiquete ocultan la barra inferior y muestran sus acciones primarias en una barra fija.
+medio y tiquet ocultan la barra inferior y muestran sus acciones primarias en una barra fija.
 La navegación se filtra por capacidades en el cliente y el servidor vuelve a autorizar cada
 solicitud.
 
@@ -51,7 +51,7 @@ tokens semánticos compartidos.
 El modelo de roles, capacidades y alcance está definido en
 [permisos](../reference/permisos.md). La base incluye el esquema de dominio (`0003`–`0012`), el
 servidor expone los módulos de dominio (autorización, estructura, personal, medios,
-responsivas, tiquetes, notificaciones y auditoría) y la web consume esos módulos.
+responsivas, tiquets, notificaciones y auditoría) y la web consume esos módulos.
 
 ## Persistencia y migraciones
 
@@ -65,7 +65,7 @@ bajo advisory lock; los SQL ya integrados no se editan. El runner verifica hashe
 
 ## Tiempo real y archivos
 
-El almacenamiento privado en volumen está implementado para responsivas y adjuntos de tiquetes
+El almacenamiento privado en volumen está implementado para responsivas y adjuntos de tiquets
 (`FILES_DIR`); SSE sigue previsto pero **no implementado**. La operación offline queda fuera por
 ahora; no agregues infraestructura de sincronización offline sin una decisión aprobada.
 

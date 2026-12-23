@@ -106,22 +106,22 @@ test.beforeAll(async ({ request }) => {
   ids = await seedDomain(request)
 })
 
-test('@smoke tiquetes, notificaciones y auditoría', async ({ page }) => {
+test('@smoke tiquets, notificaciones y auditoría', async ({ page }) => {
   await page.goto('/login')
   await page.getByLabel('Correo').fill(admin.email)
   await page.getByLabel('Contraseña').fill(admin.password)
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page).toHaveURL(/\/$/)
 
-  await page.goto('/tiquetes')
-  await page.getByRole('button', { name: 'Nuevo tiquete' }).click()
+  await page.goto('/tiquets')
+  await page.getByRole('button', { name: 'Nuevo tiquet' }).click()
   await page.getByLabel('Persona').selectOption(ids.personId)
   await page.getByLabel('Descripción (opcional)').fill('Cambio E2E')
-  await page.getByRole('button', { name: 'Crear tiquete' }).click()
+  await page.getByRole('button', { name: 'Crear tiquet' }).click()
   await expect(page.getByText('Ana E2E').first()).toBeVisible()
   await page.getByRole('link', { name: 'Ver' }).first().click()
-  await expect(page).toHaveURL(/\/tiquetes\//)
-  await expect(page.getByRole('heading', { name: /Tiquete ·/ })).toBeVisible()
+  await expect(page).toHaveURL(/\/tiquets\//)
+  await expect(page.getByRole('heading', { name: /Tiquet ·/ })).toBeVisible()
   await expect(page.getByText('Cambio E2E').first()).toBeVisible()
 
   await page.setViewportSize({ width: 390, height: 844 })
@@ -146,9 +146,9 @@ test('@smoke tiquetes, notificaciones y auditoría', async ({ page }) => {
     page.getByLabel(/notificaciones no leídas/).first(),
   ).toBeVisible()
   await page.goto('/notificaciones')
-  await expect(page.getByText('Tiquete resuelto').first()).toBeVisible()
-  await page.getByRole('link', { name: 'Ver tiquete' }).first().click()
-  await expect(page).toHaveURL(/\/tiquetes\//)
+  await expect(page.getByText('Tiquet resuelto').first()).toBeVisible()
+  await page.getByRole('link', { name: 'Ver tiquet' }).first().click()
+  await expect(page).toHaveURL(/\/tiquets\//)
   await expect(
     page.getByLabel('1 notificaciones no leídas').first(),
   ).toBeVisible()
@@ -176,8 +176,8 @@ test('@smoke interfaz móvil responsiva', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Medios de acceso' }),
   ).toBeVisible()
-  await page.goto('/tiquetes')
-  await expect(page.getByRole('heading', { name: 'Tiquetes' })).toBeVisible()
+  await page.goto('/tiquets')
+  await expect(page.getByRole('heading', { name: 'Tiquets' })).toBeVisible()
   await page.goto('/administracion/usuarios')
   await expect(page.getByRole('heading', { name: 'Usuarios' })).toBeVisible()
   await page.goto('/administracion/roles')

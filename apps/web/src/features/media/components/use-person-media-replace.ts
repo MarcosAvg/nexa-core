@@ -18,7 +18,7 @@ export function usePersonMediaReplace(
           return
         }
         void navigate({
-          to: '/tiquetes',
+          to: '/tiquets',
           search: {
             page: 1,
             status: '',

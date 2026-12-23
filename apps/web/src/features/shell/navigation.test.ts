@@ -26,6 +26,7 @@ describe('navegación por capacidades', () => {
     const sections = visibleNavSections(() => true)
     expect(sections.map((section) => section.label)).toEqual([
       'Operación',
+      'Organización',
       'Administración',
       'Cuenta',
     ])
@@ -37,7 +38,7 @@ describe('navegación móvil', () => {
     const tabs = mobileTabs(() => true)
     expect(tabs.map((tab) => tab.label)).toEqual([
       'Inicio',
-      'Tiquetes',
+      'Tiquets',
       'Personal',
     ])
   })
@@ -61,16 +62,16 @@ describe('navegación móvil', () => {
 })
 
 describe('rutas del armazón', () => {
-  it('reconoce solo el detalle de tiquete como ruta de detalle', () => {
-    expect(isDetailRoute('/tiquetes/abc')).toBe(true)
+  it('reconoce solo el detalle de tiquet como ruta de detalle', () => {
+    expect(isDetailRoute('/tiquets/abc')).toBe(true)
     expect(isDetailRoute('/personal/abc')).toBe(false)
     expect(isDetailRoute('/medios/abc')).toBe(false)
-    expect(isDetailRoute('/tiquetes')).toBe(false)
+    expect(isDetailRoute('/tiquets')).toBe(false)
     expect(isDetailRoute('/administracion/usuarios')).toBe(false)
   })
 
   it('obtiene el título de la barra móvil', () => {
-    expect(mobileHeaderTitle('/tiquetes/abc')).toBe('Tiquete')
+    expect(mobileHeaderTitle('/tiquets/abc')).toBe('Tiquet')
     expect(mobileHeaderTitle('/personal/abc')).toBe('Nexa')
     expect(mobileHeaderTitle('/medios/abc')).toBe('Nexa')
     expect(mobileHeaderTitle('/personal')).toBe('Nexa')
@@ -78,8 +79,8 @@ describe('rutas del armazón', () => {
 
   it('construye las migas de pan de secciones y administración', () => {
     expect(breadcrumbTrail('/')).toEqual([{ label: 'Inicio' }])
-    expect(breadcrumbTrail('/tiquetes/abc')).toEqual([
-      { label: 'Tiquetes', to: '/tiquetes' },
+    expect(breadcrumbTrail('/tiquets/abc')).toEqual([
+      { label: 'Tiquets', to: '/tiquets' },
       { label: 'Detalle' },
     ])
     expect(breadcrumbTrail('/administracion/usuarios')).toEqual([
@@ -98,15 +99,15 @@ describe('búsqueda de navegación', () => {
       capability === 'personnel.view' || capability === 'tickets.view'
     expect(searchNavItems(can, '').map((item) => item.label)).toEqual([
       'Inicio',
-      'Tiquetes',
       'Personal',
+      'Tiquets',
       'Notificaciones',
     ])
     expect(searchNavItems(can, 'pers').map((item) => item.label)).toEqual([
       'Personal',
     ])
-    expect(searchNavItems(can, 'TIQUETE').map((item) => item.label)).toEqual([
-      'Tiquetes',
+    expect(searchNavItems(can, 'TIQUET').map((item) => item.label)).toEqual([
+      'Tiquets',
     ])
     expect(searchNavItems(can, 'roles')).toEqual([])
   })

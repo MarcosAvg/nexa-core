@@ -7,7 +7,7 @@
 ## 1. Propósito
 
 Nexa es una plataforma autoalojable para **gestionar el registro de accesos, el personal
-operativo, los medios de acceso, las responsivas, los tiquetes de cambio y la auditoría** de
+operativo, los medios de acceso, las responsivas, los tiquets de cambio y la auditoría** de
 una instancia. Multiusuario, con roles y alcances configurables, PWA instalable y sin
 dependencia obligatoria de servicios externos.
 
@@ -64,7 +64,7 @@ libre.
 
 ### 4.2 Estado administrativo
 
-El estado administrativo lo cambian acciones del servidor, por tiquete o por gestión directa
+El estado administrativo lo cambian acciones del servidor, por tiquet o por gestión directa
 de un administrador desde la vista de la persona:
 
 - **Activo**.
@@ -97,7 +97,7 @@ Una persona activa puede tener situación parcial o sin acceso; el estado admini
 situación de acceso son dimensiones independientes. Un medio bloqueado no cuenta como acceso
 efectivo.
 
-**En proceso** es otro indicador calculado (tiene un tiquete abierto o un medio asignado sin
+**En proceso** es otro indicador calculado (tiene un tiquet abierto o un medio asignado sin
 entregar), no un estado. "No activo" no es un estado: es el filtro sobre estado administrativo
 distinto de activo.
 
@@ -124,7 +124,7 @@ distinto de activo.
   Cambiar o reemplazar un medio no altera los accesos autorizados del perfil.
 - La **reposición** es una acción de un medio vinculado a una persona: sustituye ese medio por
   otro disponible del mismo tipo y el anterior queda disponible o en baja definitiva. Se
-  ejecuta directo con capacidad de gestión de medios o mediante tiquete con destino persona
+  ejecuta directo con capacidad de gestión de medios o mediante tiquet con destino persona
   cuando solo se puede solicitar.
 
 ## 6. Responsivas
@@ -144,52 +144,52 @@ distinto de activo.
   la identidad del firmante; se registra separadamente quién opera la entrega (`recorded_by`).
 - La descarga requiere sesión y capacidad/alcance sobre el recurso.
 
-## 7. Tiquetes
+## 7. Tiquets
 
-- "Solicitud" y "tiquete" son el mismo concepto; en interfaz se usa **tiquete**.
-- Cada tiquete es **individual**: se refiere a una persona o a un medio, no a varios.
+- "Solicitud" y "tiquet" son el mismo concepto; en interfaz se usa **tiquet**.
+- Cada tiquet es **individual**: se refiere a una persona o a un medio, no a varios.
 - Tipos (motivo inmutable): alta, modificación, baja, bloqueo, reporte de falla y reposición.
 - El **motivo** (lo que se pide) y el **resultado** (lo que se hace) están separados. Al
-  atender el tiquete se ejecutan acciones de inventario; un reporte de falla puede resolverse
-  como reparado, sin cambio o con una reposición dentro del mismo tiquete, sin crear otro.
-  No hay tiquetes derivados ni vínculos entre tiquetes; si surge una gestión independiente se
-  crea un tiquete nuevo.
-- Un cambio de inventario puede hacerse **directo** o **vía tiquete** según las capacidades del
+  atender el tiquet se ejecutan acciones de inventario; un reporte de falla puede resolverse
+  como reparado, sin cambio o con una reposición dentro del mismo tiquet, sin crear otro.
+  No hay tiquets derivados ni vínculos entre tiquets; si surge una gestión independiente se
+  crea un tiquet nuevo.
+- Un cambio de inventario puede hacerse **directo** o **vía tiquet** según las capacidades del
   rol del usuario. Un administrador tiene control absoluto del inventario; si cambia
   inventario que gestiona otro usuario, se notifica al gestor.
-- Quien atiende el tiquete lo resuelve si su rol tiene la capacidad y su alcance cubre el
+- Quien atiende el tiquet lo resuelve si su rol tiene la capacidad y su alcance cubre el
   recurso; no hay cadena de aprobación de varios pasos.
 - Estados y transiciones: **abierto** → en atención, rechazado o cancelado; **en atención** ↔
   pausado; en atención o pausado → resuelto, rechazado o cancelado. Resuelto, rechazado y
-  cancelado son terminales; si hace falta más trabajo se crea un tiquete nuevo (no hay
+  cancelado son terminales; si hace falta más trabajo se crea un tiquet nuevo (no hay
   reapertura). Resolver ejecuta la acción de inventario y guarda el resultado; rechazar y
   cancelar cierran sin cambiar el inventario. Pausar y rechazar guardan motivo.
-- Un tiquete puede llevar comentarios/respuestas y archivos adjuntos; los adjuntos viven en el
+- Un tiquet puede llevar comentarios/respuestas y archivos adjuntos; los adjuntos viven en el
   volumen privado con permisos de acceso.
 
 ## 8. Notificaciones
 
 Son notificaciones internas de la aplicación, con leído/no leído y referencia al recurso o
-tiquete. No hay correo.
+tiquet. No hay correo.
 
-| Evento                                                        | Destinatario                                              |
-| ------------------------------------------------------------- | --------------------------------------------------------- |
-| Cambio directo de administrador en personal o medios          | Gestores/operadores con alcance sobre el recurso afectado |
-| Cambio de inventario resultante de resolver un tiquete        | Gestores del alcance del recurso, además del solicitante  |
-| Responsiva registrada o adjuntada                             | Gestor del alcance del medio/persona                      |
-| Tiquete nuevo                                                 | Cuentas con capacidad de atender ese tipo y alcance       |
-| Tiquete en atención, pausado, reanudado, resuelto o rechazado | Solicitante                                               |
-| Tiquete cancelado por el solicitante                          | Quien lo tenga en atención                                |
-| Comentario, respuesta o adjunto nuevo en tiquete              | La contraparte (solicitante o quien atiende)              |
-| Cambio de rol o alcance de una cuenta                         | Cuenta afectada                                           |
+| Evento                                                       | Destinatario                                              |
+| ------------------------------------------------------------ | --------------------------------------------------------- |
+| Cambio directo de administrador en personal o medios         | Gestores/operadores con alcance sobre el recurso afectado |
+| Cambio de inventario resultante de resolver un tiquet        | Gestores del alcance del recurso, además del solicitante  |
+| Responsiva registrada o adjuntada                            | Gestor del alcance del medio/persona                      |
+| Tiquet nuevo                                                 | Cuentas con capacidad de atender ese tipo y alcance       |
+| Tiquet en atención, pausado, reanudado, resuelto o rechazado | Solicitante                                               |
+| Tiquet cancelado por el solicitante                          | Quien lo tenga en atención                                |
+| Comentario, respuesta o adjunto nuevo en tiquet              | La contraparte (solicitante o quien atiende)              |
+| Cambio de rol o alcance de una cuenta                        | Cuenta afectada                                           |
 
 ## 9. Auditoría
 
 - Es una bitácora de solo agregar y de ámbito amplio: toda modificación o movimiento de
-  cuentas, roles y alcances, catálogos, personal, medios, asignaciones, responsivas, tiquetes,
+  cuentas, roles y alcances, catálogos, personal, medios, asignaciones, responsivas, tiquets,
   transiciones, notificaciones relevantes y acciones de inventario.
 - Cada evento guarda actor (cuenta), entidad, acción, fecha, datos del cambio (antes/después o
-  diferencias) y referencia al tiquete o acción si aplica, en la misma transacción que el
+  diferencias) y referencia al tiquet o acción si aplica, en la misma transacción que el
   cambio. Sin secretos.
 - Se conserva sin caducidad por defecto. Un administrador puede purgar eventos anteriores a
   una fecha o periodo; la purga queda registrada como evento y nunca se borra a sí misma.
@@ -228,9 +228,9 @@ Sin implementar todavía; orden propuesto para los incrementos:
    privado inmutable, plantilla versionada y snapshot legal. Aceptación: fallo de archivo o
    registro no marca entregado; no hay edición/borrado; descarga autorizada; `file_sha256`
    verificable.
-6. **Tiquetes y acciones de inventario.** Tipos, estados, comentarios, adjuntos, resolución
+6. **Tiquets y acciones de inventario.** Tipos, estados, comentarios, adjuntos, resolución
    con acción y resultado, y cambio directo con la misma acción. Aceptación: transiciones
-   inválidas rechazadas; falla resuelta con reposición sin tiquete nuevo; cambios y evento de
+   inválidas rechazadas; falla resuelta con reposición sin tiquet nuevo; cambios y evento de
    auditoría en la misma transacción; permisos positivos y negativos.
 7. **Notificaciones.** Generación y consulta de las notificaciones acordadas, con leído/no
    leído. Aceptación: cada evento notifica al destinatario correcto y solo a él.

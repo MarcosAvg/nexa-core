@@ -1,4 +1,4 @@
-// Los anillos fuertes se reservan para marcar atención requerida por tiquetes.
+// Los anillos fuertes se reservan para marcar atención requerida por tiquets.
 const surfaceClass =
   'bg-[color-mix(in_oklab,var(--media-color)_12%,var(--popover))]'
 const subtleClass =

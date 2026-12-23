@@ -132,7 +132,7 @@ function useTargetTicketForm(
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['tickets'] })
-      toast.success('Tiquete creado')
+      toast.success('Tiquet creado')
       onClose()
     },
   })
@@ -170,7 +170,7 @@ export function TicketTargetForm({
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={form.submit}>
       {form.options.error ? <ErrorAlert error={form.options.error} /> : null}
-      <FormSection title="Datos del tiquete">
+      <FormSection title="Datos del tiquet">
         <TicketTargetSelect
           kind={form.options.kind}
           register={form.register}
@@ -192,7 +192,7 @@ export function TicketTargetForm({
       <FormActions
         error={form.mutation.error}
         isPending={form.mutation.isPending}
-        submitLabel="Crear tiquete"
+        submitLabel="Crear tiquet"
         onCancel={onClose}
       />
     </form>

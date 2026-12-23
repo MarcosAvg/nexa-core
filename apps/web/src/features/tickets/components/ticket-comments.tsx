@@ -23,7 +23,7 @@ function CommentList({ ticket }: { ticket: TicketDetail }) {
     return (
       <EmptyState
         title="Sin comentarios"
-        description="Aún no hay respuestas en este tiquete."
+        description="Aún no hay respuestas en este tiquet."
       />
     )
   }
@@ -61,7 +61,7 @@ export function TicketComments({ ticket }: { ticket: TicketDetail }) {
       <CardHeader>
         <CardTitle>Comentarios</CardTitle>
         <CardDescription>
-          Respuestas entre el solicitante y quien atiende el tiquete.
+          Respuestas entre el solicitante y quien atiende el tiquet.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

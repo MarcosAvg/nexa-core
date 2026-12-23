@@ -150,7 +150,7 @@ it('valida permisos y reglas del cambio directo', async () => {
   expect(wrongType.statusCode).toBe(422)
 })
 
-it('crea y resuelve un tiquete de reposición con destino persona', async () => {
+it('crea y resuelve un tiquet de reposición con destino persona', async () => {
   const { oldMediaId, replacementMediaId } =
     await createAssignedPair('TICKET-RETIRE')
   const ticket = await createTicket(ctx, requesterCookie, {

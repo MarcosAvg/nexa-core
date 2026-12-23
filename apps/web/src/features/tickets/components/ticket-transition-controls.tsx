@@ -192,8 +192,8 @@ function TransitionDialogs({
     <>
       {dialog === 'pause' ? (
         <TicketReasonDialog
-          title="Pausar tiquete"
-          prompt="El tiquete quedará en pausa hasta que se reanude."
+          title="Pausar tiquet"
+          prompt="El tiquet quedará en pausa hasta que se reanude."
           confirmLabel="Pausar"
           isPending={pending}
           error={error}
@@ -203,8 +203,8 @@ function TransitionDialogs({
       ) : null}
       {dialog === 'reject' ? (
         <TicketReasonDialog
-          title="Rechazar tiquete"
-          prompt="El tiquete se cerrará sin cambiar el inventario."
+          title="Rechazar tiquet"
+          prompt="El tiquet se cerrará sin cambiar el inventario."
           confirmLabel="Rechazar"
           isPending={pending}
           error={error}
@@ -217,9 +217,9 @@ function TransitionDialogs({
       ) : null}
       <ConfirmDialog
         open={showCancel}
-        title="Cancelar tiquete"
-        message="El tiquete se cerrará sin cambiar el inventario."
-        confirmLabel="Cancelar tiquete"
+        title="Cancelar tiquet"
+        message="El tiquet se cerrará sin cambiar el inventario."
+        confirmLabel="Cancelar tiquet"
         isPending={pending}
         error={error}
         onConfirm={() => onAction({ kind: 'cancel' })}
@@ -238,7 +238,7 @@ export function TicketTransitionControls({ ticket }: { ticket: TicketDetail }) {
     mutationFn: (action: TicketAction) => runTicketAction(ticket.id, action),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['tickets'] })
-      toast.success('Tiquete actualizado')
+      toast.success('Tiquet actualizado')
       setDialog(null)
       setShowCancel(false)
     },
@@ -269,7 +269,7 @@ export function TicketTransitionControls({ ticket }: { ticket: TicketDetail }) {
             disabled={mutation.isPending}
             onClick={() => setShowCancel(true)}
           >
-            Cancelar tiquete
+            Cancelar tiquet
           </Button>
         ) : null}
       </div>

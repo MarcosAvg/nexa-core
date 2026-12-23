@@ -52,7 +52,7 @@ function NotificationsHeader({
   return (
     <PageHeader
       title="Notificaciones"
-      description="Avisos internos de tiquetes, inventario y cambios de cuenta."
+      description="Avisos internos de tiquets, inventario y cambios de cuenta."
       actions={
         <Button
           type="button"

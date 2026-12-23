@@ -37,18 +37,18 @@
 
 ## Casos
 
-- **Cambios directos o por tiquete:** un usuario con la capacidad de la acción sobre el
-  inventario puede ejecutarla directo; sin ella puede crear un tiquete para que lo atienda
+- **Cambios directos o por tiquet:** un usuario con la capacidad de la acción sobre el
+  inventario puede ejecutarla directo; sin ella puede crear un tiquet para que lo atienda
   quien tenga la capacidad y el alcance.
-- **Atención de tiquetes:** requiere la capacidad de atender el tipo de tiquete y alcance
+- **Atención de tiquets:** requiere la capacidad de atender el tipo de tiquet y alcance
   sobre el recurso; no hay aprobación en cadena.
 - **Auditoría:** solo visible con la capacidad de consulta de auditoría; la purga por periodo
   es una acción administrativa explícita y queda registrada.
 - **Notificaciones:** cada cuenta solo ve las suyas.
 - **Responsivas y adjuntos:** descarga y registro requieren sesión, capacidad y alcance sobre
   el recurso.
-- **Opciones de tiquetes:** el alta y la atención cargan personas, medios y estructura con la
-  capacidad de tiquetes y el alcance del usuario, sin exigir capacidades de otros módulos.
+- **Opciones de tiquets:** el alta y la atención cargan personas, medios y estructura con la
+  capacidad de tiquets y el alcance del usuario, sin exigir capacidades de otros módulos.
 
 ## Estado actual
 

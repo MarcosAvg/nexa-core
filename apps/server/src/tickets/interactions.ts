@@ -129,7 +129,7 @@ async function requireTicketForActor(
 ): Promise<TicketRow> {
   const ticket = await loadTicketRow(db, ticketId)
   if (!(await canViewTicket(db, actor, ticket))) {
-    throw new AppError(404, 'not_found', 'Tiquete no encontrado')
+    throw new AppError(404, 'not_found', 'Tiquet no encontrado')
   }
   return ticket
 }

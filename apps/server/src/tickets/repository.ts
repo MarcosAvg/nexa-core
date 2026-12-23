@@ -103,7 +103,7 @@ export async function loadTicketRow(
     sql`${TICKET_SELECT} where t.id = ${id} limit 1`,
   )
   const row = result.rows[0] as TicketRow | undefined
-  if (!row) throw new AppError(404, 'not_found', 'Tiquete no encontrado')
+  if (!row) throw new AppError(404, 'not_found', 'Tiquet no encontrado')
   return row
 }
 
@@ -169,7 +169,7 @@ export async function requireTicketAccess(
   requireScope = false,
 ): Promise<{ scope: Scope; target: TicketTarget }> {
   const allowed = await canViewTicket(db, actor, ticket)
-  if (!allowed) throw new AppError(404, 'not_found', 'Tiquete no encontrado')
+  if (!allowed) throw new AppError(404, 'not_found', 'Tiquet no encontrado')
   const scope = await loadScope(db, actor)
   const target = await loadTicketTarget(db, ticket)
   if (
@@ -177,7 +177,7 @@ export async function requireTicketAccess(
     ticket.type !== 'creation' &&
     !targetMatchesScope(scope, target)
   ) {
-    throw new AppError(404, 'not_found', 'Tiquete no encontrado')
+    throw new AppError(404, 'not_found', 'Tiquet no encontrado')
   }
   return { scope, target }
 }

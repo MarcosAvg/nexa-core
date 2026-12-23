@@ -116,7 +116,7 @@ export function useReplacementMutation(ticketId: string, onClose: () => void) {
       await queryClient.invalidateQueries({ queryKey: ['personnel'] })
       await queryClient.invalidateQueries({ queryKey: ['media'] })
       await queryClient.invalidateQueries({ queryKey: ['documents'] })
-      toast.success('Tiquete resuelto')
+      toast.success('Tiquet resuelto')
       onClose()
     },
   })

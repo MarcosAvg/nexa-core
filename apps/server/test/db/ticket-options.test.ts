@@ -137,7 +137,7 @@ afterAll(async () => {
   await rm(filesDir, { recursive: true, force: true })
 })
 
-it('entrega opciones de tiquete con alcance solo con capacidad de tiquetes', async () => {
+it('entrega opciones de tiquet con alcance solo con capacidad de tiquets', async () => {
   const response = await ctx.app.inject({
     method: 'GET',
     url: '/api/tickets/options',
@@ -177,7 +177,7 @@ it('entrega opciones de tiquete con alcance solo con capacidad de tiquetes', asy
   const viewOnly = await createScopedUser(ctx, adminCookie, {
     email: 'ticket-options-view@example.com',
     password: 'contraseña-options-4',
-    roleName: 'Solo consulta tiquetes',
+    roleName: 'Solo consulta tiquets',
     capabilities: ['tickets.view'],
     scopeEntries: [{ kind: 'location', id: base.buildingId }],
   })
@@ -189,7 +189,7 @@ it('entrega opciones de tiquete con alcance solo con capacidad de tiquetes', asy
   expect(denied.statusCode).toBe(403)
 })
 
-it('incluye nombres de solicitante y destino en el tiquete', async () => {
+it('incluye nombres de solicitante y destino en el tiquet', async () => {
   const personTicket = await ctx.app.inject({
     method: 'POST',
     url: '/api/tickets',
@@ -227,7 +227,7 @@ it('incluye nombres de solicitante y destino en el tiquete', async () => {
   expect(items.some((item) => item.targetName === 'Ana Pérez')).toBe(true)
 })
 
-it('resuelve el contexto de un tiquete de modificación sin personal.view', async () => {
+it('resuelve el contexto de un tiquet de modificación sin personal.view', async () => {
   const created = await ctx.app.inject({
     method: 'POST',
     url: '/api/tickets',

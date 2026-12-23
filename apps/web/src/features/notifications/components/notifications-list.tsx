@@ -26,8 +26,8 @@ function TargetLink({
   if (link.kind === 'ticket') {
     return (
       <Button asChild variant="outline" size="sm">
-        <Link to="/tiquetes/$id" params={{ id: link.id }} onClick={onOpen}>
-          Ver tiquete
+        <Link to="/tiquets/$id" params={{ id: link.id }} onClick={onOpen}>
+          Ver tiquet
         </Link>
       </Button>
     )
