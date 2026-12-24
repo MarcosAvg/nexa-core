@@ -25,6 +25,8 @@ export const mediaKeys = {
   detail: (id: string) => ['media', 'detail', id] as const,
   assignments: (id: string) => ['media', 'assignments', id] as const,
   availableOptions: ['media', 'available-options'] as const,
+  lookup: (identifier: string, mediaTypeId: string) =>
+    ['media', 'lookup', identifier, mediaTypeId] as const,
 }
 
 export const documentKeys = {

@@ -138,6 +138,9 @@ it('filtra medios disponibles por tipo sin cortar en los primeros 100', async ()
       identifier: string | null
       mediaTypeId: string
       status: string
+      typeBuildingIds: string[]
+      requiresProgramming: boolean
+      requiresResponsiva: boolean
     }>
   }>().items
   expect(items.map((item) => item.id)).toContain(availableMediaId)
@@ -146,6 +149,11 @@ it('filtra medios disponibles por tipo sin cortar en los primeros 100', async ()
     true,
   )
   expect(items.every((item) => item.status === 'available')).toBe(true)
+  expect(
+    items.every((item) => item.typeBuildingIds.includes(base.buildingId)),
+  ).toBe(true)
+  expect(items.every((item) => typeof item.requiresProgramming)).toBe(true)
+  expect(items.every((item) => typeof item.requiresResponsiva)).toBe(true)
   expect(
     items.some((item) => item.identifier?.startsWith('A-FILL-') ?? false),
   ).toBe(false)

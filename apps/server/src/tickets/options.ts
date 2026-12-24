@@ -72,12 +72,18 @@ export async function getTicketOptions(
   }
 }
 
+type TicketMediaOptionDto = TicketOptionsDto['media'][number] & {
+  typeBuildingIds: string[]
+  requiresProgramming: boolean
+  requiresResponsiva: boolean
+}
+
 export async function getTicketMediaOptions(
   db: Database,
   actor: Actor,
   ticketId: string,
   mediaTypeId: string,
-): Promise<{ items: TicketOptionsDto['media'] }> {
+): Promise<{ items: TicketMediaOptionDto[] }> {
   const ticket = await loadTicketRow(db, ticketId)
   await requireTicketAccess(db, actor, ticket, true)
   assertCanAttendTicket(actor, ticket.type)
@@ -92,6 +98,9 @@ export async function getTicketMediaOptions(
       mediaTypeName: media.mediaTypeName,
       mediaTypeColor: media.mediaTypeColor,
       status: media.status,
+      typeBuildingIds: media.typeBuildingIds,
+      requiresProgramming: media.requiresProgramming,
+      requiresResponsiva: media.requiresResponsiva,
     })),
   }
 }

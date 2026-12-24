@@ -17,6 +17,7 @@ import {
   type TicketComment,
   type TicketDetail,
   type TicketMetrics,
+  type TicketMediaOptions,
   type TicketOptions,
   type TicketPage,
   type TicketSearch,
@@ -52,7 +53,7 @@ export async function fetchTicketOptions(): Promise<TicketOptions> {
 export async function fetchTicketMediaOptions(
   id: string,
   mediaTypeId: string,
-): Promise<{ items: TicketOptions['media'] }> {
+): Promise<TicketMediaOptions> {
   const params = new URLSearchParams({ mediaTypeId })
   const data = await apiFetch<unknown>(
     `/api/tickets/${id}/media-options?${params.toString()}`,

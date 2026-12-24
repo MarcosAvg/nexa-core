@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   resolveFormSchema,
   ticketDetailSchema,
+  ticketMediaOptionsSchema,
   ticketOptionsSchema,
   ticketSearchSchema,
 } from './schemas'
@@ -213,5 +214,27 @@ describe('opciones de tiquets', () => {
     expect(parsed.organizationalUnits[0]?.name).toBe('Dirección')
     expect(parsed.schedules[0]?.name).toBe('Lunes a viernes')
     expect(parsed.mediaTypes[0]?.name).toBe('Tarjeta RFID')
+  })
+})
+
+describe('medios asignables de tiquets', () => {
+  it('lee medios asignables con sus banderas funcionales', () => {
+    const parsed = ticketMediaOptionsSchema.parse({
+      items: [
+        {
+          id: 'media-1',
+          identifier: 'TAR-001',
+          mediaTypeId: 'type-1',
+          mediaTypeName: 'Tarjeta RFID',
+          mediaTypeColor: 'blue',
+          status: 'available',
+          typeBuildingIds: ['building-1'],
+          requiresProgramming: false,
+          requiresResponsiva: true,
+        },
+      ],
+    })
+    expect(parsed.items[0]?.typeBuildingIds).toEqual(['building-1'])
+    expect(parsed.items[0]?.requiresResponsiva).toBe(true)
   })
 })
