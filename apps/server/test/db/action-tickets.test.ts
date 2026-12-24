@@ -91,6 +91,50 @@ it('convierte modificación y bloqueo en tiquets sin mutar a la persona', async 
   expect(block.type).toBe('block')
 })
 
+it('resuelve una modificación con los datos solicitados si no se envían changes', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
+  const person = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Modificación',
+    lastName: 'SinCambios',
+    email: 'modificacion.sincambios@example.com',
+  })
+  const ticket = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'modification',
+    { personId: person, data: { position: 'Supervisor' } },
+  )
+  const started = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticket.id}/start`,
+    headers: cookieHeaders(adminCookie),
+  })
+  assertStatus(started, 200, 'start modification')
+
+  const resolved = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticket.id}/resolve`,
+    headers: cookieHeaders(adminCookie),
+    payload: { outcome: 'updated' },
+  })
+  assertStatus(resolved, 200, 'resolve modification without changes')
+  const detail = resolved.json<{
+    status: string
+    resolutionData: { changes?: { position?: string } }
+  }>()
+  expect(detail.status).toBe('resolved')
+  expect(detail.resolutionData.changes?.position).toBe('Supervisor')
+
+  const personResponse = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/personnel/${person}`,
+    headers: cookieHeaders(adminCookie),
+  })
+  expect(personResponse.json<{ position: string }>().position).toBe(
+    'Supervisor',
+  )
+})
+
 it('convierte baja y reposición en tiquets sin mutar el inventario', async () => {
   const { ctx, adminCookie, base, requester } = fixture
   const person = await createPerson(ctx, adminCookie, base, {
