@@ -34,6 +34,10 @@ export const ticketListQuerySchema = paginationSchema.extend({
   attending: z.enum(['me']).optional(),
 })
 
+export const ticketMediaOptionsQuerySchema = z.object({
+  mediaTypeId: z.string().uuid(),
+})
+
 export const pauseSchema = z.object({
   reason: z.string().trim().min(1).max(1000),
 })
