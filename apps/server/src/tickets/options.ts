@@ -1,7 +1,8 @@
 import type { Actor } from '../auth/authorization.js'
+import { loadScope } from '../authorization/scope.js'
 import type { Database } from '../db/client.js'
-import { loadMediaRow } from '../media/inventory.js'
-import { listMedia } from '../media/list.js'
+import { loadMediaRow, requireMediaType } from '../media/inventory.js'
+import { listAvailableMediaByType, listMedia } from '../media/list.js'
 import { listPersonMedia } from '../media/person-media.js'
 import { listMediaTypes } from '../media/types.js'
 import { getPersonnel, listPersonnel } from '../personnel/service.js'
@@ -71,6 +72,39 @@ export async function getTicketOptions(
   }
 }
 
+type TicketMediaOptionDto = TicketOptionsDto['media'][number] & {
+  typeBuildingIds: string[]
+  requiresProgramming: boolean
+  requiresResponsiva: boolean
+}
+
+export async function getTicketMediaOptions(
+  db: Database,
+  actor: Actor,
+  ticketId: string,
+  mediaTypeId: string,
+): Promise<{ items: TicketMediaOptionDto[] }> {
+  const ticket = await loadTicketRow(db, ticketId)
+  await requireTicketAccess(db, actor, ticket, true)
+  assertCanAttendTicket(actor, ticket.type)
+  const scope = await loadScope(db, actor)
+  await requireMediaType(db, scope, mediaTypeId)
+  const items = await listAvailableMediaByType(db, actor, mediaTypeId)
+  return {
+    items: items.map((media) => ({
+      id: media.id,
+      identifier: media.identifier,
+      mediaTypeId: media.mediaTypeId,
+      mediaTypeName: media.mediaTypeName,
+      mediaTypeColor: media.mediaTypeColor,
+      status: media.status,
+      typeBuildingIds: media.typeBuildingIds,
+      requiresProgramming: media.requiresProgramming,
+      requiresResponsiva: media.requiresResponsiva,
+    })),
+  }
+}
+
 export type TicketResolveContextDto = {
   person: Awaited<ReturnType<typeof getPersonnel>> | null
   media: Awaited<ReturnType<typeof listPersonMedia>>
@@ -111,7 +145,10 @@ export async function getTicketResolveContext(
       targetMedia: null,
     }
   }
-  if (ticket.type === 'replacement' && ticket.target_media_id) {
+  if (
+    ['replacement', 'failure_report'].includes(ticket.type) &&
+    ticket.target_media_id
+  ) {
     const media = await loadMediaRow(db, ticket.target_media_id)
     return {
       person: null,

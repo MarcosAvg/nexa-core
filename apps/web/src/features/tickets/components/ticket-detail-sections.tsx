@@ -23,6 +23,8 @@ import { ticketStatusTone } from '../domain/tone'
 import { ticketSearchSchema, type Ticket } from '../schemas'
 
 const emptySearch = ticketSearchSchema.parse({})
+const TARGET_LINK_CLASS =
+  'rounded-sm text-left underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 
 export function TicketDetailHeader({
   ticket,
@@ -58,19 +60,37 @@ export function TicketDetailHeader({
   )
 }
 
-function TicketTargetFields({ ticket }: { ticket: Ticket }) {
+function InfoField({
+  label,
+  children,
+  className,
+}: {
+  label: string
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <div className={className}>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 text-sm font-medium break-words whitespace-pre-wrap">
+        {children}
+      </dd>
+    </div>
+  )
+}
+
+function TicketTargetField({ ticket }: { ticket: Ticket }) {
   const { can } = useAuth()
   const { openPerson, openMedia } = useDetailPanel()
   const personId = ticket.targetPersonId
   if (personId) {
     const label = ticket.targetName ?? personId
     return (
-      <p>
-        <span className="text-muted-foreground">Persona objetivo:</span>{' '}
+      <InfoField label="Persona objetivo">
         {can('personnel.view') ? (
           <button
             type="button"
-            className="underline underline-offset-2"
+            className={TARGET_LINK_CLASS}
             onClick={() => openPerson(personId)}
           >
             {label}
@@ -78,19 +98,18 @@ function TicketTargetFields({ ticket }: { ticket: Ticket }) {
         ) : (
           label
         )}
-      </p>
+      </InfoField>
     )
   }
   const mediaId = ticket.targetMediaId
   if (mediaId) {
     const label = ticket.targetName ?? mediaId
     return (
-      <p>
-        <span className="text-muted-foreground">Medio objetivo:</span>{' '}
+      <InfoField label="Medio objetivo">
         {can('media.view') ? (
           <button
             type="button"
-            className="underline underline-offset-2"
+            className={TARGET_LINK_CLASS}
             onClick={() => openMedia(mediaId)}
           >
             {label}
@@ -98,71 +117,36 @@ function TicketTargetFields({ ticket }: { ticket: Ticket }) {
         ) : (
           label
         )}
-      </p>
+      </InfoField>
     )
   }
   if (ticket.type === 'creation') {
-    return (
-      <p>
-        <span className="text-muted-foreground">Destino:</span> Nuevo registro
-      </p>
-    )
+    return <InfoField label="Destino">Nuevo registro</InfoField>
   }
   return null
 }
 
-function TicketIdentityFields({ ticket }: { ticket: Ticket }) {
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-muted-foreground">Estado:</span>
-        <StatusBadge tone={ticketStatusTone(ticket.status)}>
-          {ticketStatusLabels[ticket.status] ?? ticket.status}
-        </StatusBadge>
-      </div>
-      <p>
-        <span className="text-muted-foreground">Tipo:</span>{' '}
-        {ticketTypeLabels[ticket.type] ?? ticket.type}
-      </p>
-      <p>
-        <span className="text-muted-foreground">Creado:</span>{' '}
-        {formatDateTime(ticket.createdAt)}
-      </p>
-      <p>
-        <span className="text-muted-foreground">Solicitante:</span>{' '}
-        {ticket.requesterName}
-      </p>
-      {ticket.attendingByName ? (
-        <p>
-          <span className="text-muted-foreground">En atención por:</span>{' '}
-          {ticket.attendingByName}
-        </p>
-      ) : null}
-      <TicketTargetFields ticket={ticket} />
-    </>
+function OutcomeFields({ ticket }: { ticket: Ticket }) {
+  const hasOutcome = Boolean(
+    ticket.resolutionOutcome || ticket.pauseReason || ticket.rejectionReason,
   )
-}
-
-function TicketOutcomeFields({ ticket }: { ticket: Ticket }) {
+  if (!hasOutcome) return null
   return (
     <>
       {ticket.resolutionOutcome ? (
-        <p>
-          <span className="text-muted-foreground">Resultado:</span>{' '}
+        <InfoField label="Resultado">
           {ticketOutcomeLabel(ticket.resolutionOutcome)}
-        </p>
+        </InfoField>
       ) : null}
       {ticket.pauseReason ? (
-        <p>
-          <span className="text-muted-foreground">Motivo de pausa:</span>{' '}
+        <InfoField label="Motivo de pausa" className="sm:col-span-2">
           {ticket.pauseReason}
-        </p>
+        </InfoField>
       ) : null}
       {ticket.rejectionReason ? (
-        <p>
-          <span className="text-muted-foreground">Motivo de rechazo:</span>{' '}
+        <InfoField label="Motivo de rechazo" className="sm:col-span-2">
           {ticket.rejectionReason}
-        </p>
+        </InfoField>
       ) : null}
     </>
   )
@@ -172,12 +156,23 @@ export function TicketInfoCard({ ticket }: { ticket: Ticket }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Detalle del tiquet</CardTitle>
-        <CardDescription>Estado, participantes y destino.</CardDescription>
+        <CardTitle>Ficha del tiquet</CardTitle>
+        <CardDescription>Participantes, destino y cierre.</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-2 text-sm sm:grid-cols-2">
-        <TicketIdentityFields ticket={ticket} />
-        <TicketOutcomeFields ticket={ticket} />
+      <CardContent>
+        <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          <InfoField label="Solicitante">{ticket.requesterName}</InfoField>
+          {ticket.attendingByName ? (
+            <InfoField label="En atención por">
+              {ticket.attendingByName}
+            </InfoField>
+          ) : null}
+          <InfoField label="Creado">
+            {formatDateTime(ticket.createdAt)}
+          </InfoField>
+          <TicketTargetField ticket={ticket} />
+          <OutcomeFields ticket={ticket} />
+        </dl>
       </CardContent>
     </Card>
   )

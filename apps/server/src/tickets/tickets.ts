@@ -231,6 +231,9 @@ async function resolveTicketInTransaction(
   id: string,
   input: ResolveTicketInput,
 ): Promise<TicketDetailDto> {
+  await tx.execute(sql`
+    select id from public.tickets where id = ${id} for update
+  `)
   const ticket = await loadTicketRow(tx, id)
   const { target } = await requireTicketAccess(tx, actor, ticket, true)
   assertCanAttendTicket(actor, ticket.type)

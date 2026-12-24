@@ -6,15 +6,12 @@ import {
   locationNodesResponseSchema,
   organizationalUnitSchema,
   organizationalUnitsResponseSchema,
-  orgTypesResponseSchema,
-  orgTypeSchema,
   scheduleSchema,
   schedulesResponseSchema,
   type Building,
   type Floor,
   type LocationNode,
   type OrganizationalUnit,
-  type OrgType,
   type Schedule,
   type SpecialAccess,
 } from '../schemas'
@@ -33,10 +30,6 @@ export function fetchBuildings(): Promise<Building[]> {
 
 export function fetchLocationNodes(): Promise<LocationNode[]> {
   return fetchList('/api/location-nodes', locationNodesResponseSchema)
-}
-
-export function fetchOrgTypes(): Promise<OrgType[]> {
-  return fetchList('/api/organizational-unit-types', orgTypesResponseSchema)
 }
 
 export function fetchOrganizationalUnits(): Promise<OrganizationalUnit[]> {
@@ -110,35 +103,6 @@ export async function deleteSpecialAccess(id: string): Promise<void> {
   await apiFetch<void>(`/api/special-accesses/${id}`, { method: 'DELETE' })
 }
 
-type OrgTypeInput = { name: string; description?: string }
-
-export function createOrgType(input: OrgTypeInput): Promise<OrgType> {
-  return mutateItem(
-    '/api/organizational-unit-types',
-    'POST',
-    { ...input, description: input.description || null },
-    orgTypeSchema,
-  )
-}
-
-export function updateOrgType(
-  id: string,
-  input: { name: string; description?: string; isActive: boolean },
-): Promise<OrgType> {
-  return mutateItem(
-    `/api/organizational-unit-types/${id}`,
-    'PATCH',
-    { ...input, description: input.description || null },
-    orgTypeSchema,
-  )
-}
-
-export async function deleteOrgType(id: string): Promise<void> {
-  await apiFetch<void>(`/api/organizational-unit-types/${id}`, {
-    method: 'DELETE',
-  })
-}
-
 type ScheduleInput = { name: string; days: number[] }
 
 export function createSchedule(input: ScheduleInput): Promise<Schedule> {
@@ -157,7 +121,6 @@ export async function deleteSchedule(id: string): Promise<void> {
 }
 
 type OrgUnitInput = {
-  unitTypeId: string
   name: string
   parentId: string | null
 }

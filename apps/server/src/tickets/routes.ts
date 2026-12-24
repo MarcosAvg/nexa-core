@@ -8,13 +8,18 @@ import { AppError } from '../http/errors.js'
 import { uuidParamSchema } from '../http/pagination.js'
 import { addComment } from './interactions.js'
 import { getTicketMetrics } from './metrics.js'
-import { getTicketOptions, getTicketResolveContext } from './options.js'
+import {
+  getTicketMediaOptions,
+  getTicketOptions,
+  getTicketResolveContext,
+} from './options.js'
 import {
   commentSchema,
   pauseSchema,
   rejectSchema,
   resolveSchema,
   ticketListQuerySchema,
+  ticketMediaOptionsQuerySchema,
 } from './schemas.js'
 import {
   getTicket,
@@ -63,6 +68,13 @@ async function registerTicketCrud(app: FastifyInstance, deps: RouteDeps) {
     const actor = await requireActor(auth, request, config, 'tickets.attend')
     const { id } = uuidParamSchema.parse(request.params)
     return getTicketResolveContext(db, actor, id)
+  })
+
+  app.get('/api/tickets/:id/media-options', async (request) => {
+    const actor = await requireActor(auth, request, config, 'tickets.attend')
+    const { id } = uuidParamSchema.parse(request.params)
+    const { mediaTypeId } = ticketMediaOptionsQuerySchema.parse(request.query)
+    return getTicketMediaOptions(db, actor, id, mediaTypeId)
   })
 }
 

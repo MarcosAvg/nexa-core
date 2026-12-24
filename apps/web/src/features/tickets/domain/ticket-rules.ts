@@ -70,3 +70,21 @@ export const ticketRequiredCapability = (
   type === 'failure_report' || type === 'replacement' || type === 'assignment'
     ? 'media.manage'
     : 'personnel.manage'
+
+type TicketParticipants = {
+  requesterId: string
+  requesterName: string
+  attendingById: string | null
+  attendingByName: string | null
+}
+
+export const commentAuthorLabel = (
+  ticket: TicketParticipants,
+  authorId: string,
+): string => {
+  if (authorId === ticket.requesterId) return ticket.requesterName
+  if (authorId === ticket.attendingById && ticket.attendingByName) {
+    return ticket.attendingByName
+  }
+  return authorId
+}

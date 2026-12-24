@@ -13,9 +13,29 @@ import {
 } from './inventory.js'
 import type { MediaListQuery } from './schemas.js'
 
+export async function listAvailableMediaByType(
+  db: Database,
+  actor: Actor,
+  mediaTypeId: string,
+): Promise<MediaDto[]> {
+  const scope = await loadScope(db, actor)
+  const where = listConditions(scope, { status: 'available', mediaTypeId })
+  const rows = await db.execute(sql`
+    ${MEDIA_SELECT}
+    where ${where}
+    order by m.identifier nulls last, m.created_at desc, m.id
+  `)
+  return (rows.rows as MediaRow[]).map(toMediaDto)
+}
+
+type MediaFilters = Pick<
+  MediaListQuery,
+  'status' | 'mediaTypeId' | 'buildingId' | 'search' | 'organizationalUnitId'
+>
+
 function listConditions(
   actorScope: Awaited<ReturnType<typeof loadScope>>,
-  query: MediaListQuery,
+  query: MediaFilters,
 ): SQL {
   const conditions: SQL[] = [sql`true`]
   if (!actorScope.hasGlobalScope) {

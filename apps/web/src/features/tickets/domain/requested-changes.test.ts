@@ -28,14 +28,12 @@ const units: OrganizationalUnit[] = [
   {
     id: 'unit-1',
     parentId: null,
-    unitTypeId: 'type-1',
     name: 'Sistemas',
     isActive: true,
   },
   {
     id: 'unit-2',
     parentId: null,
-    unitTypeId: 'type-1',
     name: 'Operaciones',
     isActive: true,
   },

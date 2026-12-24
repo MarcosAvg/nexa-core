@@ -52,7 +52,6 @@ async function createOtherScope(): Promise<void> {
     name: 'Edificio Otro',
   })
   otherUnitId = await postId(adminCookie, '/api/organizational-units', {
-    unitTypeId: base.orgTypeId,
     name: 'Unidad Otro',
   })
 }

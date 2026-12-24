@@ -11,6 +11,7 @@ import type { AuthService } from './auth/service.js'
 import { registerAuthorizationRoutes } from './authorization/routes.js'
 import type { AppConfig } from './config.js'
 import type { Database } from './db/client.js'
+import { registerDeliveryRoutes } from './deliveries/routes.js'
 import { registerDocumentRoutes } from './documents/routes.js'
 import { FileStore } from './files/store.js'
 import { errorHandler, registerNotFoundHandler } from './http/errors.js'
@@ -78,6 +79,7 @@ export async function buildApp({
   await registerStructureRoutes(app, routeDeps)
   await registerPersonnelRoutes(app, routeDeps)
   await registerMediaRoutes(app, routeDeps)
+  await registerDeliveryRoutes(app, routeDeps)
   await registerDocumentRoutes(app, { ...routeDeps, files })
   await registerTicketRoutes(app, routeDeps)
   await registerNotificationRoutes(app, routeDeps)

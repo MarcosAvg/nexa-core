@@ -50,11 +50,14 @@ export const mediaCreateAndAssignResponseSchema = z.object({
   media: mediaSchema,
 })
 
+const assignmentOriginSchema = z.enum(['assignment', 'replacement'])
+
 const assignmentHistorySchema = z.object({
   id: z.string(),
   mediaId: z.string(),
   personId: z.string(),
   personName: z.string(),
+  origin: assignmentOriginSchema,
   assignedAt: z.string(),
   programmedAt: z.string().nullable(),
   deliveredAt: z.string().nullable(),

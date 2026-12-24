@@ -7,7 +7,6 @@ const labels = {
     {
       id: 'unit-1',
       parentId: null,
-      unitTypeId: 'type-1',
       name: 'Dirección',
       isActive: true,
     },

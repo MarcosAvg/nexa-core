@@ -15,7 +15,6 @@ export const authorizationKeys = {
 export const structureKeys = {
   buildings: ['structure', 'buildings'] as const,
   locationNodes: ['structure', 'location-nodes'] as const,
-  orgTypes: ['structure', 'org-types'] as const,
   organizationalUnits: ['structure', 'organizational-units'] as const,
   schedules: ['structure', 'schedules'] as const,
 }
@@ -26,10 +25,17 @@ export const mediaKeys = {
   detail: (id: string) => ['media', 'detail', id] as const,
   assignments: (id: string) => ['media', 'assignments', id] as const,
   availableOptions: ['media', 'available-options'] as const,
+  lookup: (identifier: string, mediaTypeId: string) =>
+    ['media', 'lookup', identifier, mediaTypeId] as const,
+}
+
+export const deliveriesKeys = {
+  pending: (key: string) => ['deliveries', 'pending', key] as const,
 }
 
 export const documentKeys = {
   templates: ['documents', 'templates'] as const,
+  settings: ['documents', 'settings'] as const,
   signed: (mediaId: string) => ['documents', 'signed', mediaId] as const,
   person: (personId: string) => ['documents', 'person', personId] as const,
 }
@@ -45,6 +51,8 @@ export const ticketsKeys = {
   list: (key: string) => ['tickets', 'list', key] as const,
   detail: (id: string) => ['tickets', 'detail', id] as const,
   resolveContext: (id: string) => ['tickets', 'resolve-context', id] as const,
+  mediaOptions: (id: string, mediaTypeId: string) =>
+    ['tickets', 'media-options', id, mediaTypeId] as const,
 }
 
 export const notificationsKeys = {

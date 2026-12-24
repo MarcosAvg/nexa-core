@@ -11,12 +11,8 @@ import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
 import { structureKeys } from '@/lib/query-keys'
-import {
-  deleteOrgUnit,
-  fetchOrganizationalUnits,
-  fetchOrgTypes,
-} from '../api/structure-api'
-import type { OrganizationalUnit, OrgType } from '../schemas'
+import { deleteOrgUnit, fetchOrganizationalUnits } from '../api/structure-api'
+import type { OrganizationalUnit } from '../schemas'
 import { OrgUnitForm } from './org-unit-form'
 import { OrgUnitRows } from './org-unit-rows'
 
@@ -25,18 +21,12 @@ function useOrgUnitsData() {
     queryKey: structureKeys.organizationalUnits,
     queryFn: fetchOrganizationalUnits,
   })
-  const typesQuery = useQuery({
-    queryKey: structureKeys.orgTypes,
-    queryFn: fetchOrgTypes,
-  })
   const refetch = () => {
     void unitsQuery.refetch()
-    void typesQuery.refetch()
   }
   return {
     unitsQuery,
-    typesQuery,
-    error: unitsQuery.error ?? typesQuery.error,
+    error: unitsQuery.error,
     refetch,
   }
 }
@@ -97,7 +87,6 @@ function OrgUnitsHeader({
 
 function OrgUnitsContent({
   units,
-  types,
   error,
   loading,
   canManage,
@@ -106,7 +95,6 @@ function OrgUnitsContent({
   onRetry,
 }: {
   units: OrganizationalUnit[] | undefined
-  types: OrgType[] | undefined
   error: unknown
   loading: boolean
   canManage: boolean
@@ -133,16 +121,15 @@ function OrgUnitsContent({
         />
       ) : null}
       {loading ? <LoadingList /> : null}
-      {units && types && units.length === 0 ? (
+      {units && units.length === 0 ? (
         <EmptyState
           title="Sin unidades"
           description="Aún no hay unidades organizacionales."
         />
       ) : null}
-      {units && types && units.length > 0 ? (
+      {units && units.length > 0 ? (
         <OrgUnitRows
           units={units}
-          types={types}
           canManage={canManage}
           onEdit={onEdit}
           onDelete={onDelete}
@@ -158,9 +145,8 @@ export function OrgUnitsPanel() {
     null,
   )
   const [deleting, setDeleting] = useState<OrganizationalUnit | null>(null)
-  const { unitsQuery, typesQuery, error, refetch } = useOrgUnitsData()
+  const { unitsQuery, error, refetch } = useOrgUnitsData()
   const units = unitsQuery.data
-  const types = typesQuery.data
   return (
     <section className="flex flex-col gap-4">
       <OrgUnitsHeader
@@ -169,7 +155,6 @@ export function OrgUnitsPanel() {
       />
       <OrgUnitsContent
         units={units}
-        types={types}
         error={error}
         loading={unitsQuery.isLoading}
         canManage={canManage}
@@ -177,12 +162,11 @@ export function OrgUnitsPanel() {
         onDelete={setDeleting}
         onRetry={refetch}
       />
-      {form && units && types ? (
+      {form && units ? (
         <OrgUnitForm
           key={form.item?.id ?? 'new'}
           item={form.item}
           units={units}
-          types={types}
           onClose={() => setForm(null)}
         />
       ) : null}

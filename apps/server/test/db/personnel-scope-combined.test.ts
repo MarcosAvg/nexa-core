@@ -52,16 +52,13 @@ async function createScopeEntities(suffix: string): Promise<ScopeEntities> {
     name: `Piso Norte ${suffix}`,
   })
   const parentId = await postId('/api/organizational-units', {
-    unitTypeId: base.orgTypeId,
     name: `Operaciones ${suffix}`,
   })
   const childId = await postId('/api/organizational-units', {
-    unitTypeId: base.orgTypeId,
     name: `Seguridad ${suffix}`,
     parentId,
   })
   const otherId = await postId('/api/organizational-units', {
-    unitTypeId: base.orgTypeId,
     name: `Administración ${suffix}`,
   })
   return {

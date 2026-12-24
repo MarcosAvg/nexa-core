@@ -15,7 +15,6 @@ import type { OrgUnitCreateInput, OrgUnitUpdateInput } from './schemas.js'
 export type OrgUnitDto = {
   id: string
   parentId: string | null
-  unitTypeId: string
   name: string
   isActive: boolean
 }
@@ -23,13 +22,12 @@ export type OrgUnitDto = {
 type UnitRow = {
   id: string
   parent_id: string | null
-  unit_type_id: string
   name: string
   is_active: boolean
 }
 
 const UNIT_SELECT = sql`
-  select id, parent_id, unit_type_id, name, is_active
+  select id, parent_id, name, is_active
   from public.organizational_units
 `
 
@@ -37,7 +35,6 @@ function toUnitDto(row: UnitRow): OrgUnitDto {
   return {
     id: row.id,
     parentId: row.parent_id,
-    unitTypeId: row.unit_type_id,
     name: row.name,
     isActive: row.is_active,
   }
@@ -62,15 +59,6 @@ async function loadUnit(db: Executor, id: string): Promise<UnitRow> {
   return row
 }
 
-async function requireUnitType(db: Executor, id: string): Promise<void> {
-  const result = await db.execute(
-    sql`select id from public.organizational_unit_types where id = ${id} limit 1`,
-  )
-  if (result.rowCount === 0) {
-    throw new AppError(422, 'invalid_type', 'El tipo de unidad no existe')
-  }
-}
-
 function hierarchyError(error: unknown): never {
   if (error instanceof AppError) throw error
   if (isTriggerException(error) || isForeignKeyViolation(error)) {
@@ -88,7 +76,6 @@ export async function createOrgUnit(
   const parentId = input.parentId ?? null
   try {
     return await db.transaction(async (tx) => {
-      await requireUnitType(tx, input.unitTypeId)
       if (parentId) await loadUnit(tx, parentId)
       const canCreate =
         (parentId === null && scope.hasGlobalScope) ||
@@ -101,8 +88,8 @@ export async function createOrgUnit(
         )
       }
       const result = await tx.execute(sql`
-        insert into public.organizational_units (parent_id, unit_type_id, name)
-        values (${parentId}, ${input.unitTypeId}, ${input.name}) returning id
+        insert into public.organizational_units (parent_id, name)
+        values (${parentId}, ${input.name}) returning id
       `)
       const id = (result.rows[0] as { id: string }).id
       await recordAudit(tx, {
@@ -132,10 +119,8 @@ export async function updateOrgUnit(
   try {
     return await db.transaction(async (tx) => {
       const current = await loadUnit(tx, id)
-      const unitTypeId = input.unitTypeId ?? current.unit_type_id
       const parentId =
         input.parentId === undefined ? current.parent_id : input.parentId
-      await requireUnitType(tx, unitTypeId)
       if (parentId) await loadUnit(tx, parentId)
       if (parentId && !matchesOrganizationalUnit(scope, parentId)) {
         throw new AppError(
@@ -147,7 +132,6 @@ export async function updateOrgUnit(
       await tx.execute(sql`
         update public.organizational_units
         set
-          unit_type_id = ${unitTypeId},
           parent_id = ${parentId},
           name = ${input.name ?? current.name},
           is_active = ${input.isActive ?? current.is_active}

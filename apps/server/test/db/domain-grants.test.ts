@@ -7,7 +7,6 @@ import {
   insertFloor,
   insertMedia,
   insertMediaType,
-  insertOrgType,
   insertOrgUnit,
   insertPersonnel,
   insertTicket,
@@ -28,8 +27,7 @@ type GrantsFixture = {
 async function seedGrantsBase(owner: Client): Promise<GrantsFixture> {
   const building = await insertBuilding(owner, 'Edificio Central')
   const floor = await insertFloor(owner, building, 'Piso 1')
-  const orgType = await insertOrgType(owner, 'Dependencia')
-  const orgUnit = await insertOrgUnit(owner, orgType, 'Dirección')
+  const orgUnit = await insertOrgUnit(owner, 'Dirección')
   const userId = await insertUser(owner, 'grants@example.com')
   const personId = await insertPersonnel(owner, {
     firstName: 'Luis',

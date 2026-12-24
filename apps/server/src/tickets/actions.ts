@@ -110,7 +110,9 @@ async function resolvePersonTicket(
       })
       return { access }
     }
-    const data = personnelUpdateSchema.parse(input.changes ?? {})
+    const data = personnelUpdateSchema.parse(
+      input.changes ?? ticket.request_data,
+    )
     await updatePersonnelRecord({
       tx,
       actor,

@@ -231,10 +231,12 @@ function DescriptionField({ ticket }: { ticket: TicketDetail }) {
       ? 'Descripción del reporte'
       : 'Descripción de la solicitud'
   return (
-    <p className="whitespace-pre-wrap text-sm">
-      <span className="text-muted-foreground">{label}:</span>{' '}
-      {ticket.description}
-    </p>
+    <div className="flex flex-col gap-1">
+      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
+      <p className="whitespace-pre-wrap text-sm font-medium">
+        {ticket.description}
+      </p>
+    </div>
   )
 }
 
@@ -252,7 +254,7 @@ export function TicketTypeSummary({ ticket }: { ticket: TicketDetail }) {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>{copy.title}</CardTitle>
+          <CardTitle className="text-lg">{copy.title}</CardTitle>
           <CardDescription>{copy.description}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 text-sm">

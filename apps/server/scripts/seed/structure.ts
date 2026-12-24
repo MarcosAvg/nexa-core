@@ -54,33 +54,22 @@ async function createLocationTree(client: SeedClient) {
 }
 
 async function createOrganization(client: SeedClient) {
-  const directorate = await postId(client, '/api/organizational-unit-types', {
-    name: 'Dirección',
-  })
-  const department = await postId(client, '/api/organizational-unit-types', {
-    name: 'Departamento',
-  })
   const general = await postId(client, '/api/organizational-units', {
-    unitTypeId: directorate,
     name: 'Dirección General',
   })
   const operations = await postId(client, '/api/organizational-units', {
-    unitTypeId: department,
     name: 'Dirección de Operaciones',
     parentId: general,
   })
   const security = await postId(client, '/api/organizational-units', {
-    unitTypeId: department,
     name: 'Seguridad y Vigilancia',
     parentId: operations,
   })
   const administration = await postId(client, '/api/organizational-units', {
-    unitTypeId: department,
     name: 'Dirección de Administración',
     parentId: general,
   })
   const hr = await postId(client, '/api/organizational-units', {
-    unitTypeId: department,
     name: 'Recursos Humanos',
     parentId: administration,
   })

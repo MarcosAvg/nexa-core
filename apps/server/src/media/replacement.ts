@@ -184,8 +184,9 @@ export async function replaceMediaInTransaction(
     where id = ${validated.oldMedia.id}
   `)
   const created = await tx.execute(sql`
-    insert into public.media_assignments (media_id, person_id)
-    values (${validated.newMedia.id}, ${validated.person.id}) returning id
+    insert into public.media_assignments (media_id, person_id, origin)
+    values (${validated.newMedia.id}, ${validated.person.id}, 'replacement')
+    returning id
   `)
   const newAssignmentId = (created.rows[0] as { id: string }).id
   await tx.execute(sql`

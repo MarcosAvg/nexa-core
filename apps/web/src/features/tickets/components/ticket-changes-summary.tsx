@@ -19,11 +19,16 @@ function ChangeRow({
   requestedLabel: string
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border p-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-      <span className="font-medium">{label}</span>
+    <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/20 p-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+      <span className="text-xs font-semibold text-muted-foreground sm:w-44 sm:shrink-0">
+        {label}
+      </span>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-muted-foreground">{currentLabel}</span>
-        <ArrowRight aria-hidden="true" className="size-3.5 shrink-0" />
+        <ArrowRight
+          aria-hidden="true"
+          className="size-3.5 shrink-0 text-muted-foreground"
+        />
         <span className="rounded-md border border-warning/30 bg-warning/15 px-2 py-0.5 font-medium">
           {requestedLabel}
         </span>

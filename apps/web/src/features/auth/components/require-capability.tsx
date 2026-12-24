@@ -15,3 +15,17 @@ export function RequireCapability({
   if (!can(capability)) return <AccessDenied />
   return <>{children}</>
 }
+
+export function RequireAnyCapability({
+  capabilities,
+  children,
+}: {
+  capabilities: Capability[]
+  children: ReactNode
+}) {
+  const { can } = useAuth()
+  if (!capabilities.some((capability) => can(capability))) {
+    return <AccessDenied />
+  }
+  return <>{children}</>
+}

@@ -63,11 +63,7 @@ async function seedDomain(request: APIRequestContext): Promise<SeedIds> {
     buildingId,
     name: 'Piso E2E',
   })
-  const orgTypeId = await apiPostId(request, '/api/organizational-unit-types', {
-    name: `Unidad tipo ${suffix}`,
-  })
   const orgUnitId = await apiPostId(request, '/api/organizational-units', {
-    unitTypeId: orgTypeId,
     name: 'Dirección E2E',
   })
   const scheduleId = await apiPostId(request, '/api/schedules', {

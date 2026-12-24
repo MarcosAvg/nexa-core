@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   canCancelTicket,
+  commentAuthorLabel,
   targetKindForType,
   ticketOutcomeLabel,
   ticketRequiredCapability,
@@ -31,6 +32,21 @@ describe('reglas de tiquets', () => {
     expect(canCancelTicket('paused', 'user-1', 'user-1')).toBe(true)
     expect(canCancelTicket('open', 'user-1', 'user-2')).toBe(false)
     expect(canCancelTicket('resolved', 'user-1', 'user-1')).toBe(false)
+  })
+
+  it('resuelve el nombre visible de quien comenta', () => {
+    const ticket = {
+      requesterId: 'requester-1',
+      requesterName: 'Sofía Ramírez',
+      attendingById: 'attendant-1',
+      attendingByName: 'Luis Torres',
+    }
+    expect(commentAuthorLabel(ticket, 'requester-1')).toBe('Sofía Ramírez')
+    expect(commentAuthorLabel(ticket, 'attendant-1')).toBe('Luis Torres')
+    expect(commentAuthorLabel(ticket, 'other-account')).toBe('other-account')
+    expect(
+      commentAuthorLabel({ ...ticket, attendingByName: null }, 'attendant-1'),
+    ).toBe('attendant-1')
   })
 })
 

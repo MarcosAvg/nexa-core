@@ -1,76 +1,100 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
+import { ticketStatusLabels, ticketTypeLabels } from '../domain/labels'
 import {
-  formatDateTime,
-  ticketStatusLabels,
-  ticketTypeLabels,
-} from '../domain/labels'
-import { ticketAge } from '../domain/age'
+  ticketClosure,
+  ticketStatusDetail,
+  ticketTargetKind,
+  ticketTargetLabel,
+} from '../domain/ticket-list'
 import { ticketStatusTone } from '../domain/tone'
 import type { Ticket } from '../schemas'
 import { TicketsCards } from './tickets-cards'
 
-function targetLabel(ticket: Ticket): string {
-  if (ticket.type === 'creation') return 'Nuevo registro'
-  return ticket.targetName ?? '—'
+function TicketCell({ ticket }: { ticket: Ticket }) {
+  return (
+    <div className="max-w-72">
+      <p className="font-medium">
+        {ticketTypeLabels[ticket.type] ?? ticket.type}
+      </p>
+      <p className="hidden text-xs text-muted-foreground xl:line-clamp-1">
+        {ticket.description || 'Sin descripción'}
+      </p>
+    </div>
+  )
+}
+
+function TargetCell({ ticket }: { ticket: Ticket }) {
+  const kind = ticketTargetKind(ticket)
+  return (
+    <div>
+      <p className="font-medium">{ticketTargetLabel(ticket)}</p>
+      {kind ? <p className="text-xs text-muted-foreground">{kind}</p> : null}
+    </div>
+  )
+}
+
+function StatusCell({ ticket }: { ticket: Ticket }) {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <StatusBadge tone={ticketStatusTone(ticket.status)}>
+        {ticketStatusLabels[ticket.status] ?? ticket.status}
+      </StatusBadge>
+      <span className="text-xs whitespace-nowrap text-muted-foreground">
+        {ticketStatusDetail(ticket)}
+      </span>
+    </div>
+  )
+}
+
+function ClosureCell({ ticket }: { ticket: Ticket }) {
+  const closure = ticketClosure(ticket)
+  if (!closure) return <span className="text-muted-foreground">—</span>
+  if (closure.kind === 'outcome') {
+    return <span className="font-medium">{closure.text}</span>
+  }
+  return (
+    <span
+      className="line-clamp-2 max-w-[16rem] text-xs text-muted-foreground"
+      title={closure.text}
+    >
+      {closure.text}
+    </span>
+  )
 }
 
 const columns: Array<DataTableColumn<Ticket>> = [
   {
-    id: 'type',
-    header: 'Tipo',
-    cell: (ticket) => (
-      <span className="font-medium">
-        {ticketTypeLabels[ticket.type] ?? ticket.type}
-      </span>
-    ),
+    id: 'ticket',
+    header: 'Tiquet',
+    cell: (ticket) => <TicketCell ticket={ticket} />,
+  },
+  {
+    id: 'target',
+    header: 'Destino',
+    cell: (ticket) => <TargetCell ticket={ticket} />,
+  },
+  {
+    id: 'requester',
+    header: 'Solicitante',
+    hideBelow: 'xl',
+    cell: (ticket) => ticket.requesterName,
   },
   {
     id: 'status',
     header: 'Estado',
     hint: 'Estado actual del flujo del tiquet.',
-    cell: (ticket) => {
-      const age = ticketAge(ticket)
-      return (
-        <div className="flex flex-col gap-1">
-          <StatusBadge tone={ticketStatusTone(ticket.status)}>
-            {ticketStatusLabels[ticket.status] ?? ticket.status}
-          </StatusBadge>
-          {age ? (
-            <span className="text-[11px] text-muted-foreground">{age}</span>
-          ) : null}
-        </div>
-      )
-    },
+    cell: (ticket) => <StatusCell ticket={ticket} />,
   },
   {
-    id: 'target',
-    header: 'Destino',
+    id: 'closure',
+    header: 'Resultado / cierre',
     hideBelow: 'xl',
-    cell: targetLabel,
-  },
-  {
-    id: 'description',
-    header: 'Descripción',
-    hideBelow: '2xl',
-    cell: (ticket) => (
-      <span className="line-clamp-1 text-muted-foreground">
-        {ticket.description || 'Sin descripción'}
-      </span>
-    ),
-  },
-  {
-    id: 'updated',
-    header: 'Actualizado',
-    hideBelow: 'xl',
-    cell: (ticket) => (
-      <span className="text-xs text-muted-foreground">
-        {formatDateTime(ticket.updatedAt)}
-      </span>
-    ),
+    hint: 'Resultado de resolución o motivo de pausa o rechazo.',
+    cell: (ticket) => <ClosureCell ticket={ticket} />,
   },
   {
     id: 'actions',
@@ -87,6 +111,7 @@ const columns: Array<DataTableColumn<Ticket>> = [
 ]
 
 export function TicketsTable({ items }: { items: Ticket[] }) {
+  const navigate = useNavigate()
   return (
     <>
       <div className="hidden lg:block">
@@ -94,6 +119,9 @@ export function TicketsTable({ items }: { items: Ticket[] }) {
           rows={items}
           getRowId={(ticket) => ticket.id}
           columns={columns}
+          onRowClick={(ticket) => {
+            void navigate({ to: '/tiquets/$id', params: { id: ticket.id } })
+          }}
         />
       </div>
       <div className="lg:hidden">

@@ -192,6 +192,16 @@ const ticketMediaOptionSchema = z.object({
   status: z.string(),
 })
 
+const ticketAssignableMediaSchema = ticketMediaOptionSchema.extend({
+  typeBuildingIds: z.array(z.string()),
+  requiresProgramming: z.boolean(),
+  requiresResponsiva: z.boolean(),
+})
+
+export const ticketMediaOptionsSchema = z.object({
+  items: z.array(ticketAssignableMediaSchema),
+})
+
 const ticketLocationNodeSchema = z.object({
   id: z.string(),
   parentId: z.string().nullable(),
@@ -205,7 +215,6 @@ const ticketLocationNodeSchema = z.object({
 const ticketOrgUnitSchema = z.object({
   id: z.string(),
   parentId: z.string().nullable(),
-  unitTypeId: z.string(),
   name: z.string(),
   isActive: z.boolean(),
 })
@@ -237,6 +246,8 @@ export const ticketOptionsSchema = z.object({
 
 export type Ticket = z.infer<typeof ticketSchema>
 export type TicketOptions = z.infer<typeof ticketOptionsSchema>
+export type TicketMediaOptions = z.infer<typeof ticketMediaOptionsSchema>
+export type TicketAssignableMedia = z.infer<typeof ticketAssignableMediaSchema>
 export type TicketPage = z.infer<typeof ticketPageSchema>
 export type TicketDetail = z.infer<typeof ticketDetailSchema>
 export type TicketMetrics = z.infer<typeof ticketMetricsSchema>

@@ -11,58 +11,15 @@ import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { ticketsKeys } from '@/lib/query-keys'
 import {
-  fetchTicketOptions,
   fetchTicketResolveContext,
   resolveTicket,
   type ResolveTicketPayload,
 } from '../api/tickets-api'
-import { FAILURE_OUTCOMES } from '../domain/ticket-rules'
 import {
   resolveFormSchema,
   type ResolveFormValues,
   type TicketDetail,
 } from '../schemas'
-
-function MediaSelect({
-  ticket,
-  register,
-  media,
-  error,
-}: {
-  ticket: TicketDetail
-  register: UseFormRegister<ResolveFormValues>
-  media: Array<{
-    id: string
-    identifier: string | null
-    mediaTypeName: string
-  }>
-  error?: string
-}) {
-  const isReplacement =
-    ticket.type === 'replacement' || ticket.type === 'failure_report'
-  const label = isReplacement ? 'Medio de reemplazo' : 'Reposición (opcional)'
-  const fieldError = isReplacement ? error : undefined
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor="ticket-resolve-media" className="text-sm font-medium">
-        {label}
-      </label>
-      <Select id="ticket-resolve-media" {...register('replacementMediaId')}>
-        <option value="">
-          {isReplacement ? 'Selecciona un medio' : 'Sin reposición'}
-        </option>
-        {media.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.identifier ?? 'Sin folio'} · {item.mediaTypeName}
-          </option>
-        ))}
-      </Select>
-      {fieldError ? (
-        <p className="text-xs text-destructive">{fieldError}</p>
-      ) : null}
-    </div>
-  )
-}
 
 function TerminationField({
   register,
@@ -89,44 +46,16 @@ function TerminationField({
   )
 }
 
-function useResolveQueries(ticket: TicketDetail) {
-  const needsMedia = ['replacement', 'failure_report'].includes(ticket.type)
-  const mediaQuery = useQuery({
-    queryKey: ticketsKeys.options,
-    queryFn: fetchTicketOptions,
-    enabled: needsMedia,
-  })
-  const needsPerson = ['block', 'termination'].includes(ticket.type)
-  const personQuery = useQuery({
-    queryKey: ticketsKeys.resolveContext(ticket.id),
-    queryFn: () => fetchTicketResolveContext(ticket.id),
-    enabled: needsPerson,
-  })
-  return {
-    mediaQuery,
-    personQuery,
-    needsMedia,
-    needsPerson,
-    media: (mediaQuery.data?.media ?? []).filter(
-      (item) => item.status !== 'retired',
-    ),
-    person: personQuery.data ?? null,
-    loadError: mediaQuery.error ?? personQuery.error,
-  }
-}
-
 function useSimpleResolve(ticket: TicketDetail, onClose: () => void) {
   const queryClient = useQueryClient()
   const schema = useMemo(() => resolveFormSchema(ticket.type), [ticket.type])
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors },
   } = useForm<ResolveFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      outcome: undefined,
       mediaAction:
         ticket.requestData.mediaAction === 'return' ||
         ticket.requestData.mediaAction === 'retire'
@@ -135,18 +64,18 @@ function useSimpleResolve(ticket: TicketDetail, onClose: () => void) {
       replacementMediaId: '',
     },
   })
-  const queries = useResolveQueries(ticket)
+  const needsPerson = ['block', 'termination'].includes(ticket.type)
+  const personQuery = useQuery({
+    queryKey: ticketsKeys.resolveContext(ticket.id),
+    queryFn: () => fetchTicketResolveContext(ticket.id),
+    enabled: needsPerson,
+  })
   const mutation = useMutation({
     mutationFn: (values: ResolveFormValues) => {
-      const payload: ResolveTicketPayload = {}
-      if (ticket.type === 'failure_report' && values.outcome) {
-        payload.outcome = values.outcome
+      const payload: ResolveTicketPayload = {
+        note: values.note?.trim() || undefined,
       }
       if (values.mediaAction) payload.mediaAction = values.mediaAction
-      if (values.replacementMediaId) {
-        payload.replacementMediaId = values.replacementMediaId
-      }
-      if (values.note?.trim()) payload.note = values.note.trim()
       return resolveTicket(ticket.id, payload)
     },
     onSuccess: async () => {
@@ -162,10 +91,11 @@ function useSimpleResolve(ticket: TicketDetail, onClose: () => void) {
   })
   return {
     register,
-    watch,
     submit: handleSubmit((values) => mutation.mutate(values)),
     errors,
-    ...queries,
+    needsPerson,
+    person: personQuery.data ?? null,
+    loadError: personQuery.error,
     mutation,
   }
 }
@@ -192,66 +122,6 @@ function PersonImpactSummary({
   )
 }
 
-function FailureOutcomeField({
-  register,
-  error,
-}: {
-  register: UseFormRegister<ResolveFormValues>
-  error?: string
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor="ticket-resolve-outcome" className="text-sm font-medium">
-        Resultado de la falla
-      </label>
-      <Select id="ticket-resolve-outcome" {...register('outcome')}>
-        <option value="">Selecciona una opción</option>
-        {FAILURE_OUTCOMES.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
-    </div>
-  )
-}
-
-function SimpleResolveFieldsBody({
-  ticket,
-  form,
-  showMedia,
-}: {
-  ticket: TicketDetail
-  form: ReturnType<typeof useSimpleResolve>
-  showMedia: boolean
-}) {
-  return (
-    <>
-      {ticket.type === 'failure_report' ? (
-        <FailureOutcomeField
-          register={form.register}
-          error={form.errors.outcome?.message}
-        />
-      ) : null}
-      {ticket.type === 'termination' ? (
-        <TerminationField
-          register={form.register}
-          error={form.errors.mediaAction?.message}
-        />
-      ) : null}
-      {showMedia ? (
-        <MediaSelect
-          ticket={ticket}
-          register={form.register}
-          media={form.media}
-          error={form.errors.replacementMediaId?.message}
-        />
-      ) : null}
-    </>
-  )
-}
-
 export function SimpleResolveFields({
   ticket,
   onClose,
@@ -260,9 +130,6 @@ export function SimpleResolveFields({
   onClose: () => void
 }) {
   const form = useSimpleResolve(ticket, onClose)
-  const isFailure = ticket.type === 'failure_report'
-  const showMedia =
-    form.needsMedia && (!isFailure || form.watch('outcome') === 'replaced')
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={form.submit}>
       {form.loadError ? <ErrorAlert error={form.loadError} /> : null}
@@ -270,11 +137,12 @@ export function SimpleResolveFields({
         <PersonImpactSummary ticket={ticket} person={form.person} />
       ) : null}
       <FormSection title="Resolución">
-        <SimpleResolveFieldsBody
-          ticket={ticket}
-          form={form}
-          showMedia={showMedia}
-        />
+        {ticket.type === 'termination' ? (
+          <TerminationField
+            register={form.register}
+            error={form.errors.mediaAction?.message}
+          />
+        ) : null}
         <div className="flex flex-col gap-2">
           <label
             htmlFor="ticket-resolution-note"

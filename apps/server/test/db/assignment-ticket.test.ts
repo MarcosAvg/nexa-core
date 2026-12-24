@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 
 import { assertStatus, cookieHeaders } from './api-helpers.js'
@@ -42,6 +43,29 @@ async function startTicket(
     url: `/api/tickets/${ticketId}/start`,
     headers: cookieHeaders(cookie),
   })
+}
+
+async function holdTicketLock(ticketId: string) {
+  let markLocked!: () => void
+  let releaseLock!: () => void
+  const ready = new Promise<void>((resolve) => {
+    markLocked = resolve
+  })
+  const locked = new Promise<void>((resolve) => {
+    releaseLock = resolve
+  })
+  const transaction = fixture.ctx.db.transaction(async (tx) => {
+    await tx.execute(sql`
+      select id from public.tickets where id = ${ticketId} for update
+    `)
+    markLocked()
+    await locked
+  })
+  await ready
+  return {
+    release: () => releaseLock(),
+    transaction,
+  }
 }
 
 it('crea la solicitud y la resuelve asignando un medio disponible', async () => {
@@ -167,6 +191,58 @@ it('rechaza resolver sin medio o con un medio de otro tipo', async () => {
     payload: { mediaId: otherMediaId },
   })
   expect(mismatch.statusCode).toBe(422)
+})
+
+it('resuelve una sola vez un tiquet con dos resoluciones simultáneas', async () => {
+  const firstMediaId = await createMedia(
+    fixture.ctx,
+    fixture.adminCookie,
+    fixture.base,
+    { identifier: 'ASSIGN-CONCURRENT-A' },
+  )
+  const secondMediaId = await createMedia(
+    fixture.ctx,
+    fixture.adminCookie,
+    fixture.base,
+    { identifier: 'ASSIGN-CONCURRENT-B' },
+  )
+  const created = await requestAssignment(fixture.requester.cookie)
+  assertStatus(created, 202, 'create concurrent assignment ticket')
+  const ticketId = created.json<{ ticket: { id: string } }>().ticket.id
+  await startTicket(ticketId)
+
+  const lock = await holdTicketLock(ticketId)
+  const resolve = (mediaId: string) =>
+    fixture.ctx.app.inject({
+      method: 'POST',
+      url: `/api/tickets/${ticketId}/resolve`,
+      headers: cookieHeaders(fixture.mediaManager.cookie),
+      payload: { mediaId },
+    })
+  const responsesPromise = Promise.all([
+    resolve(firstMediaId),
+    resolve(secondMediaId),
+  ])
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  lock.release()
+  await lock.transaction
+  const responses = await responsesPromise
+  expect(responses.map((response) => response.statusCode).sort()).toEqual([
+    200, 409,
+  ])
+
+  const statuses = await Promise.all(
+    [firstMediaId, secondMediaId].map(async (mediaId) => {
+      const response = await fixture.ctx.app.inject({
+        method: 'GET',
+        url: `/api/access-media/${mediaId}`,
+        headers: cookieHeaders(fixture.adminCookie),
+      })
+      return response.json<{ status: string }>().status
+    }),
+  )
+  expect(statuses.filter((status) => status === 'assigned')).toHaveLength(1)
+  expect(statuses.filter((status) => status === 'available')).toHaveLength(1)
 })
 
 it('impide solicitar asignación para una persona inactiva', async () => {

@@ -47,8 +47,7 @@ registro de qué medio tiene qué permisos y quién lo tiene asignado.
 ### 3.2 Estructura organizacional
 
 - La adscripción del personal es una estructura **separada** del árbol físico: unidades
-  organizacionales con tipos y nombres configurables (por ejemplo dependencia, dirección,
-  secretaría, subsecretaría), con jerarquía opcional.
+  organizacionales con nombres configurables y jerarquía opcional.
 - Cada persona pertenece **obligatoriamente** a una unidad organizacional.
 - El área o equipo dentro de la dependencia y el puesto o función son texto libre del registro
   de personal; no son catálogos.

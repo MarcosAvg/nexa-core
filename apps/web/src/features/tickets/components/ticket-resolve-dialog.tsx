@@ -2,6 +2,7 @@ import { Modal } from '@/components/shared/modal'
 import type { TicketDetail } from '../schemas'
 import { TicketAssignmentResolve } from './ticket-assignment-resolve'
 import { TicketCreationResolve } from './ticket-creation-resolve'
+import { TicketFailureResolve } from './ticket-failure-resolve'
 import { TicketModificationResolve } from './ticket-modification-resolve'
 import { TicketReplacementResolve } from './ticket-replacement-resolve'
 import { SimpleResolveFields } from './ticket-simple-resolve'
@@ -11,7 +12,7 @@ const SIZE_BY_TYPE: Record<string, string> = {
   creation: 'sm:max-w-4xl',
   modification: 'sm:max-w-4xl',
   replacement: 'sm:max-w-2xl',
-  assignment: 'sm:max-w-2xl',
+  assignment: 'sm:max-w-xl',
   failure_report: 'sm:max-w-xl',
   block: 'sm:max-w-lg',
   termination: 'sm:max-w-lg',
@@ -35,6 +36,9 @@ function ResolveBody({
   }
   if (ticket.type === 'assignment') {
     return <TicketAssignmentResolve ticket={ticket} onClose={onClose} />
+  }
+  if (ticket.type === 'failure_report') {
+    return <TicketFailureResolve ticket={ticket} onClose={onClose} />
   }
   return <SimpleResolveFields ticket={ticket} onClose={onClose} />
 }
@@ -60,7 +64,15 @@ function dialogCopy(ticket: TicketDetail) {
       title: 'Resolver asignación',
       description:
         ticket.description ||
-        'Selecciona el medio disponible o crea uno nuevo para la persona.',
+        'Busca un folio disponible o crea uno nuevo para la persona.',
+    }
+  }
+  if (ticket.type === 'failure_report') {
+    return {
+      title: 'Resolver reporte de falla',
+      description:
+        ticket.description ||
+        'Indica el resultado de la falla y, si aplica, el medio de reemplazo.',
     }
   }
   return {
