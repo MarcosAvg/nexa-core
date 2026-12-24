@@ -24,6 +24,7 @@ import { useAuth } from '@/features/auth'
 import { dashboardLinks, type DashboardLinkKey } from '../domain/dashboard'
 import { useDashboardSummary } from '../hooks/use-dashboard-summary'
 import { DashboardKpis } from './dashboard-kpis'
+import { PendingDeliveriesCard } from './pending-deliveries-card'
 import { TicketMetricsCard } from './ticket-metrics-card'
 import { TicketQueueCard } from './ticket-queue-card'
 
@@ -122,6 +123,7 @@ export function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
         <QuickActions can={can} />
         <div className="flex flex-col gap-4">
+          <PendingDeliveriesCard />
           <TicketQueueCard />
           <TicketMetricsCard />
           <SessionCard />

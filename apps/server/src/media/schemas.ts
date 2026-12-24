@@ -58,6 +58,14 @@ export const mediaListQuerySchema = paginationSchema.extend({
   organizationalUnitId: z.string().uuid().optional(),
 })
 
+const assignmentOriginSchema = z.enum(['assignment', 'replacement'])
+
+export const pendingDeliveryQuerySchema = paginationSchema.extend({
+  search: z.string().trim().max(120).optional(),
+  mediaTypeId: z.string().uuid().optional(),
+  origin: assignmentOriginSchema.optional(),
+})
+
 export const mediaLookupQuerySchema = z.object({
   identifier: z.string().trim().min(1).max(200),
   mediaTypeId: z.string().uuid(),
@@ -91,3 +99,4 @@ export type MediaTypeUpdateInput = z.infer<typeof mediaTypeUpdateSchema>
 export type MediaCreateInput = z.infer<typeof mediaCreateSchema>
 export type MediaUpdateInput = z.infer<typeof mediaUpdateSchema>
 export type MediaListQuery = z.infer<typeof mediaListQuerySchema>
+export type PendingDeliveryQuery = z.infer<typeof pendingDeliveryQuerySchema>

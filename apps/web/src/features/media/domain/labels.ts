@@ -10,3 +10,8 @@ export const endReasonLabels: Record<string, string> = {
   returned: 'Desvinculado',
   retired: 'Baja definitiva',
 }
+
+export const assignmentOriginLabels: Record<string, string> = {
+  assignment: 'Asignación',
+  replacement: 'Reposición',
+}

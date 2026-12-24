@@ -14,6 +14,7 @@ import { assignMedia, retireMedia } from './assignments.js'
 import { retireAssignment, returnAssignment } from './assignment-close.js'
 import { createAndAssignMedia } from './create-and-assign.js'
 import { listMediaAssignments } from './history.js'
+import { listPendingDeliveries } from './pending-deliveries.js'
 import { listPersonMedia } from './person-media.js'
 import { replacePersonMedia } from './replacement.js'
 import { createTicket } from '../tickets/tickets.js'
@@ -26,6 +27,7 @@ import {
   mediaCreateSchema,
   mediaListQuerySchema,
   mediaLookupQuerySchema,
+  pendingDeliveryQuerySchema,
   mediaTypeCreateSchema,
   mediaTypeUpdateSchema,
   mediaUpdateSchema,
@@ -98,6 +100,12 @@ async function registerMediaInventoryRoutes(
     const actor = await requireActor(auth, request, config, 'media.view')
     const query = mediaListQuerySchema.parse(request.query)
     return listMedia(db, actor, query)
+  })
+
+  app.get('/api/access-media/pending-deliveries', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.view')
+    const query = pendingDeliveryQuerySchema.parse(request.query)
+    return listPendingDeliveries(db, actor, query)
   })
 
   app.get('/api/access-media/lookup', async (request) => {

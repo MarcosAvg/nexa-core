@@ -1,6 +1,7 @@
 export {
   fetchMediaList,
   fetchMediaTypes,
+  fetchPendingDeliveries,
   lookupMediaByIdentifier,
   toAvailableMediaOption,
   type AvailableMediaOption,

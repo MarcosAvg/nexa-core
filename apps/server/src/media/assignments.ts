@@ -19,10 +19,13 @@ import {
   type MediaRow,
 } from './inventory.js'
 
+export type AssignmentOrigin = 'assignment' | 'replacement'
+
 export type AssignmentDto = {
   id: string
   mediaId: string
   personId: string
+  origin: AssignmentOrigin
   assignedAt: string
   programmedAt: string | null
   deliveredAt: string | null
@@ -34,6 +37,7 @@ type AssignmentRow = {
   id: string
   media_id: string
   person_id: string
+  origin: AssignmentOrigin
   assigned_at: Date
   programmed_at: Date | null
   delivered_at: Date | null
@@ -54,6 +58,7 @@ export function toAssignmentDto(row: AssignmentRow): AssignmentDto {
     id: row.id,
     mediaId: row.media_id,
     personId: row.person_id,
+    origin: row.origin,
     assignedAt: toIsoTimestamp(row.assigned_at),
     programmedAt: toIsoTimestampOrNull(row.programmed_at),
     deliveredAt: toIsoTimestampOrNull(row.delivered_at),
@@ -89,7 +94,7 @@ export async function loadAssignment(
   id: string,
 ): Promise<AssignmentRow> {
   const result = await db.execute(sql`
-    select id, media_id, person_id, assigned_at, programmed_at,
+    select id, media_id, person_id, origin, assigned_at, programmed_at,
       delivered_at, ended_at, end_reason
     from public.media_assignments where id = ${id} limit 1
   `)
@@ -184,8 +189,8 @@ export async function assignMediaInTransaction(
     throw new AppError(409, 'invalid_state', 'La persona no está activa')
   }
   const created = await tx.execute(sql`
-    insert into public.media_assignments (media_id, person_id)
-    values (${mediaId}, ${personId}) returning id
+    insert into public.media_assignments (media_id, person_id, origin)
+    values (${mediaId}, ${personId}, 'assignment') returning id
   `)
   const assignmentId = (created.rows[0] as { id: string }).id
   await tx.execute(sql`
@@ -227,7 +232,7 @@ export async function retireMedia(
       throw new AppError(409, 'invalid_state', 'El medio ya está dado de baja')
     }
     const active = await tx.execute(sql`
-      select id, media_id, person_id, assigned_at, programmed_at,
+      select id, media_id, person_id, origin, assigned_at, programmed_at,
         delivered_at, ended_at, end_reason
       from public.media_assignments
       where media_id = ${mediaId} and ended_at is null

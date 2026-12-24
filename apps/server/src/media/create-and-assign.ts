@@ -91,8 +91,8 @@ async function linkAssignment({
   ticketId: string | null
 }): Promise<AssignmentDto> {
   const created = await tx.execute(sql`
-    insert into public.media_assignments (media_id, person_id)
-    values (${media.id}, ${input.personId}) returning id
+    insert into public.media_assignments (media_id, person_id, origin)
+    values (${media.id}, ${input.personId}, 'assignment') returning id
   `)
   const assignmentId = (created.rows[0] as { id: string }).id
   await tx.execute(sql`

@@ -12,7 +12,11 @@ import {
 import { StatusBadge } from '@/components/shared/status-badge'
 import { SignedDocumentsPanel, type SignedDocument } from '@/features/documents'
 import type { Building } from '@/features/structure'
-import { endReasonLabels, mediaStatusLabels } from '../domain/labels'
+import {
+  assignmentOriginLabels,
+  endReasonLabels,
+  mediaStatusLabels,
+} from '../domain/labels'
 import { mediaStatusTone } from '../domain/tone'
 import type { AssignmentHistory, Media } from '../schemas'
 import type { MediaDetailActionsProps } from './media-actions'
@@ -86,6 +90,10 @@ function CurrentAssignment({
       {active ? (
         <div className="flex flex-col divide-y">
           <DetailRow label="Persona" value={active.personName} />
+          <DetailRow
+            label="Movimiento"
+            value={assignmentOriginLabels[active.origin] ?? active.origin}
+          />
           <DetailRow label="Asignado" value={active.assignedAt.slice(0, 10)} />
           <DetailRow
             label="Programado"
@@ -120,6 +128,7 @@ function MediaHistory({ items }: { items: AssignmentHistory[] }) {
             <thead className="text-left text-xs text-muted-foreground">
               <tr>
                 <th className="pb-2 font-medium">Persona</th>
+                <th className="pb-2 font-medium">Movimiento</th>
                 <th className="pb-2 font-medium">Asignado</th>
                 <th className="pb-2 font-medium">Entregado</th>
                 <th className="pb-2 font-medium">Cierre</th>
@@ -133,6 +142,9 @@ function MediaHistory({ items }: { items: AssignmentHistory[] }) {
                     {item.endedAt === null ? (
                       <StatusBadge tone="info">Activa</StatusBadge>
                     ) : null}
+                  </td>
+                  <td className="py-2 pr-2">
+                    {assignmentOriginLabels[item.origin] ?? item.origin}
                   </td>
                   <td className="py-2 pr-2">{item.assignedAt.slice(0, 10)}</td>
                   <td className="py-2 pr-2">
