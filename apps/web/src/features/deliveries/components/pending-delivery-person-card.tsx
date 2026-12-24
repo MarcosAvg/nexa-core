@@ -21,7 +21,7 @@ function nextStepTone(action: PendingDeliveryAction) {
 
 function OriginBadge({ origin }: { origin: PendingDeliveryEntry['origin'] }) {
   return (
-    <StatusBadge tone={originTone(origin)}>
+    <StatusBadge tone={originTone(origin)} className="px-2 py-0 text-[11px]">
       {assignmentOriginLabels[origin] ?? origin}
     </StatusBadge>
   )
@@ -44,26 +44,24 @@ function DeliveryRow({
   onOpenMedia?: (mediaId: string) => void
 }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 p-3">
-      <div className="flex min-w-0 flex-col gap-1">
+    <li className="grid gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div className="flex min-w-0 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <MediaTypeLabel
             name={item.mediaTypeName}
             color={item.mediaTypeColor}
             variant="badge"
           />
-          <span className="text-sm font-medium">
+          <span className="truncate text-sm font-semibold">
             {item.identifier ?? 'Sin folio'}
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <OriginBadge origin={item.origin} />
-          <span className="text-muted-foreground">
-            Asignado {item.assignedAt.slice(0, 10)}
-          </span>
+          <span>Asignado {item.assignedAt.slice(0, 10)}</span>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
         <NextStepBadge item={item} />
         {onOpenMedia ? (
           <Button
@@ -81,6 +79,51 @@ function DeliveryRow({
   )
 }
 
+function PersonHeader({
+  person,
+  onOpenPerson,
+}: {
+  person: PendingDeliveryPerson
+  onOpenPerson?: (personId: string) => void
+}) {
+  const countLabel =
+    person.pendingCount === 1
+      ? '1 pendiente'
+      : `${person.pendingCount} pendientes`
+  const mediaTypes = [
+    ...new Set(person.deliveries.map((item) => item.mediaTypeName)),
+  ].join(' · ')
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3 p-4">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="text-base font-semibold tracking-tight">
+          {person.personName}
+        </h2>
+        <p className="text-xs text-muted-foreground">
+          {person.employeeNumber ?? 'Sin número'}
+          {person.unitName ? ` · ${person.unitName}` : ''}
+        </p>
+        {mediaTypes ? (
+          <p className="text-xs font-medium text-foreground/80">{mediaTypes}</p>
+        ) : null}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusBadge tone="info">{countLabel}</StatusBadge>
+        {onOpenPerson ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => onOpenPerson(person.personId)}
+          >
+            Ver persona
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
 export function PendingDeliveryPersonCard({
   person,
   onOpenPerson,
@@ -90,23 +133,10 @@ export function PendingDeliveryPersonCard({
   onOpenPerson?: (personId: string) => void
   onOpenMedia?: (mediaId: string) => void
 }) {
-  const countLabel =
-    person.pendingCount === 1
-      ? '1 pendiente'
-      : `${person.pendingCount} pendientes`
   return (
-    <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <p className="font-semibold">{person.personName}</p>
-          <p className="text-xs text-muted-foreground">
-            {person.employeeNumber ?? 'Sin número'}
-            {person.unitName ? ` · ${person.unitName}` : ''}
-          </p>
-        </div>
-        <StatusBadge tone="info">{countLabel}</StatusBadge>
-      </div>
-      <ul className="flex flex-col divide-y rounded-lg border">
+    <article className="overflow-hidden rounded-xl border bg-card">
+      <PersonHeader person={person} onOpenPerson={onOpenPerson} />
+      <ul className="flex flex-col divide-y border-t">
         {person.deliveries.map((item) => (
           <DeliveryRow
             key={item.assignmentId}
@@ -115,16 +145,6 @@ export function PendingDeliveryPersonCard({
           />
         ))}
       </ul>
-      {onOpenPerson ? (
-        <Button
-          type="button"
-          variant="outline"
-          className="min-h-11 self-start"
-          onClick={() => onOpenPerson(person.personId)}
-        >
-          Ver persona
-        </Button>
-      ) : null}
     </article>
   )
 }
