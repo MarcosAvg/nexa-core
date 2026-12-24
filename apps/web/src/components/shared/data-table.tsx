@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 
 import { HintIcon } from '@/components/shared/hint'
 import {
@@ -61,6 +61,26 @@ function HeaderCell<T>({ column }: { column: DataTableColumn<T> }) {
   )
 }
 
+function handleRowClick<T>(
+  event: MouseEvent<HTMLTableRowElement>,
+  row: T,
+  onRowClick: (row: T) => void,
+) {
+  if ((event.target as HTMLElement).closest('button,a')) return
+  onRowClick(row)
+}
+
+function handleRowKeyDown<T>(
+  event: KeyboardEvent<HTMLTableRowElement>,
+  row: T,
+  onRowClick: (row: T) => void,
+) {
+  if (event.target !== event.currentTarget) return
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  onRowClick(row)
+}
+
 /** Tabla densa para escritorio; la vista móvil de tarjetas vive en cada feature. */
 export function DataTable<T>({
   columns,
@@ -91,17 +111,22 @@ export function DataTable<T>({
           {rows.map((row) => (
             <TableRow
               key={getRowId(row)}
+              tabIndex={onRowClick ? 0 : undefined}
               onClick={
                 onRowClick
-                  ? (event) => {
-                      if ((event.target as HTMLElement).closest('button,a')) {
-                        return
-                      }
-                      onRowClick(row)
-                    }
+                  ? (event) => handleRowClick(event, row, onRowClick)
                   : undefined
               }
-              className={onRowClick ? 'cursor-pointer' : undefined}
+              onKeyDown={
+                onRowClick
+                  ? (event) => handleRowKeyDown(event, row, onRowClick)
+                  : undefined
+              }
+              className={
+                onRowClick
+                  ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none'
+                  : undefined
+              }
             >
               {columns.map((column) => (
                 <TableCell key={column.id} className={columnClass(column)}>
