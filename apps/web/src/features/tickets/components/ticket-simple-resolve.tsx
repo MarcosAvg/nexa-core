@@ -11,8 +11,9 @@ import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { ticketsKeys } from '@/lib/query-keys'
 import {
-  fetchTicketOptions,
+  fetchTicketMediaOptions,
   fetchTicketResolveContext,
+  fetchTicketResolveMediaContext,
   resolveTicket,
   type ResolveTicketPayload,
 } from '../api/tickets-api'
@@ -90,11 +91,17 @@ function TerminationField({
 }
 
 function useResolveQueries(ticket: TicketDetail) {
-  const needsMedia = ['replacement', 'failure_report'].includes(ticket.type)
-  const mediaQuery = useQuery({
-    queryKey: ticketsKeys.options,
-    queryFn: fetchTicketOptions,
+  const needsMedia = ticket.type === 'failure_report'
+  const mediaContextQuery = useQuery({
+    queryKey: ticketsKeys.resolveContext(ticket.id),
+    queryFn: () => fetchTicketResolveMediaContext(ticket.id),
     enabled: needsMedia,
+  })
+  const mediaTypeId = mediaContextQuery.data?.targetMedia?.mediaTypeId ?? ''
+  const mediaQuery = useQuery({
+    queryKey: ticketsKeys.mediaOptions(ticket.id, mediaTypeId),
+    queryFn: () => fetchTicketMediaOptions(ticket.id, mediaTypeId),
+    enabled: needsMedia && Boolean(mediaTypeId),
   })
   const needsPerson = ['block', 'termination'].includes(ticket.type)
   const personQuery = useQuery({
@@ -107,11 +114,9 @@ function useResolveQueries(ticket: TicketDetail) {
     personQuery,
     needsMedia,
     needsPerson,
-    media: (mediaQuery.data?.media ?? []).filter(
-      (item) => item.status !== 'retired',
-    ),
+    media: mediaQuery.data?.items ?? [],
     person: personQuery.data ?? null,
-    loadError: mediaQuery.error ?? personQuery.error,
+    loadError: mediaQuery.error ?? mediaContextQuery.error ?? personQuery.error,
   }
 }
 

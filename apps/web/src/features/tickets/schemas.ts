@@ -183,13 +183,17 @@ const ticketPersonOptionSchema = z.object({
   administrativeStatus: z.string(),
 })
 
-const ticketMediaOptionSchema = z.object({
+export const ticketMediaOptionSchema = z.object({
   id: z.string(),
   identifier: z.string().nullable(),
   mediaTypeId: z.string(),
   mediaTypeName: z.string(),
   mediaTypeColor: z.string(),
   status: z.string(),
+})
+
+export const ticketMediaOptionsSchema = z.object({
+  items: z.array(ticketMediaOptionSchema),
 })
 
 const ticketLocationNodeSchema = z.object({

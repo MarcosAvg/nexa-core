@@ -10,6 +10,7 @@ import { apiFetch } from '@/lib/api-client'
 import {
   ticketCommentSchema,
   ticketDetailSchema,
+  ticketMediaOptionsSchema,
   ticketMetricsSchema,
   ticketOptionsSchema,
   ticketPageSchema,
@@ -46,6 +47,17 @@ export async function fetchTicketMetrics(): Promise<TicketMetrics> {
 export async function fetchTicketOptions(): Promise<TicketOptions> {
   const data = await apiFetch<unknown>('/api/tickets/options')
   return ticketOptionsSchema.parse(data)
+}
+
+export async function fetchTicketMediaOptions(
+  id: string,
+  mediaTypeId: string,
+): Promise<{ items: TicketOptions['media'] }> {
+  const params = new URLSearchParams({ mediaTypeId })
+  const data = await apiFetch<unknown>(
+    `/api/tickets/${id}/media-options?${params.toString()}`,
+  )
+  return ticketMediaOptionsSchema.parse(data)
 }
 
 const ticketResolveTargetMediaSchema = z.object({

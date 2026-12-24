@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 
 import { ticketsKeys } from '@/lib/query-keys'
 import {
-  fetchTicketOptions,
+  fetchTicketMediaOptions,
   fetchTicketResolveMediaContext,
   resolveTicket,
   type ResolveTicketPayload,
@@ -57,17 +57,11 @@ export function useReplacementOldMedia(ticket: TicketDetail) {
 
 function matchingMedia(
   media: Array<TicketMedia & { mediaTypeColor: string }> | undefined,
-  oldMedia: OldMediaOption | undefined,
   search: string,
 ) {
-  if (!media || !oldMedia) return []
+  if (!media) return []
   const needle = search.trim().toLocaleLowerCase('es-MX')
   return media
-    .filter(
-      (item) =>
-        item.status === 'available' &&
-        item.mediaTypeId === oldMedia.mediaTypeId,
-    )
     .filter((item) => {
       if (!needle) return true
       return (item.identifier ?? '').toLocaleLowerCase('es-MX').includes(needle)
@@ -76,14 +70,17 @@ function matchingMedia(
 }
 
 export function useAvailableReplacement(
+  ticketId: string,
   oldMedia: OldMediaOption | undefined,
   search: string,
 ) {
+  const mediaTypeId = oldMedia?.mediaTypeId ?? ''
   const query = useQuery({
-    queryKey: ticketsKeys.options,
-    queryFn: fetchTicketOptions,
+    queryKey: ticketsKeys.mediaOptions(ticketId, mediaTypeId),
+    queryFn: () => fetchTicketMediaOptions(ticketId, mediaTypeId),
+    enabled: Boolean(mediaTypeId),
   })
-  const items = matchingMedia(query.data?.media, oldMedia, search)
+  const items = matchingMedia(query.data?.items, search)
   const data = {
     items,
     total: items.length,

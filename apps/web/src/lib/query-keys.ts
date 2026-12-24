@@ -29,6 +29,7 @@ export const mediaKeys = {
 
 export const documentKeys = {
   templates: ['documents', 'templates'] as const,
+  settings: ['documents', 'settings'] as const,
   signed: (mediaId: string) => ['documents', 'signed', mediaId] as const,
   person: (personId: string) => ['documents', 'person', personId] as const,
 }
@@ -44,6 +45,8 @@ export const ticketsKeys = {
   list: (key: string) => ['tickets', 'list', key] as const,
   detail: (id: string) => ['tickets', 'detail', id] as const,
   resolveContext: (id: string) => ['tickets', 'resolve-context', id] as const,
+  mediaOptions: (id: string, mediaTypeId: string) =>
+    ['tickets', 'media-options', id, mediaTypeId] as const,
 }
 
 export const notificationsKeys = {

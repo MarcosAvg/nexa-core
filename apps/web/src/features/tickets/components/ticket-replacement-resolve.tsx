@@ -231,7 +231,7 @@ function ReplacementForm({
   })
   const oldMediaId = useWatch({ control: form.control, name: 'oldMediaId' })
   const oldMedia = oldOptions.find((item) => item.id === oldMediaId)
-  const available = useAvailableReplacement(oldMedia, search)
+  const available = useAvailableReplacement(ticket.id, oldMedia, search)
   const mutation = useReplacementMutation(ticket.id, onClose)
   const submit = form.handleSubmit((values) =>
     mutation.mutate(replacementPayload(values)),
