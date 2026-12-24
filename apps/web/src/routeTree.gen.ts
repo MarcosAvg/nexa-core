@@ -19,6 +19,7 @@ import { Route as AuthenticatedEstructuraIndexRouteImport } from './routes/_auth
 import { Route as AuthenticatedMediosIndexRouteImport } from './routes/_authenticated/medios/index'
 import { Route as AuthenticatedNotificacionesIndexRouteImport } from './routes/_authenticated/notificaciones/index'
 import { Route as AuthenticatedPersonalIndexRouteImport } from './routes/_authenticated/personal/index'
+import { Route as AuthenticatedPorEntregarIndexRouteImport } from './routes/_authenticated/por-entregar/index'
 import { Route as AuthenticatedTiquetsIndexRouteImport } from './routes/_authenticated/tiquets/index'
 import { Route as AuthenticatedTiquetsIdRouteImport } from './routes/_authenticated/tiquets/$id'
 
@@ -78,6 +79,12 @@ const AuthenticatedPersonalIndexRoute =
     path: '/personal/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedPorEntregarIndexRoute =
+  AuthenticatedPorEntregarIndexRouteImport.update({
+    id: '/por-entregar/',
+    path: '/por-entregar/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedTiquetsIndexRoute =
   AuthenticatedTiquetsIndexRouteImport.update({
     id: '/tiquets/',
@@ -101,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/medios/': typeof AuthenticatedMediosIndexRoute
   '/notificaciones/': typeof AuthenticatedNotificacionesIndexRoute
   '/personal/': typeof AuthenticatedPersonalIndexRoute
+  '/por-entregar/': typeof AuthenticatedPorEntregarIndexRoute
   '/tiquets/': typeof AuthenticatedTiquetsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -114,6 +122,7 @@ export interface FileRoutesByTo {
   '/medios': typeof AuthenticatedMediosIndexRoute
   '/notificaciones': typeof AuthenticatedNotificacionesIndexRoute
   '/personal': typeof AuthenticatedPersonalIndexRoute
+  '/por-entregar': typeof AuthenticatedPorEntregarIndexRoute
   '/tiquets': typeof AuthenticatedTiquetsIndexRoute
 }
 export interface FileRoutesById {
@@ -129,6 +138,7 @@ export interface FileRoutesById {
   '/_authenticated/medios/': typeof AuthenticatedMediosIndexRoute
   '/_authenticated/notificaciones/': typeof AuthenticatedNotificacionesIndexRoute
   '/_authenticated/personal/': typeof AuthenticatedPersonalIndexRoute
+  '/_authenticated/por-entregar/': typeof AuthenticatedPorEntregarIndexRoute
   '/_authenticated/tiquets/': typeof AuthenticatedTiquetsIndexRoute
 }
 export interface FileRouteTypes {
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
     | '/medios/'
     | '/notificaciones/'
     | '/personal/'
+    | '/por-entregar/'
     | '/tiquets/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/medios'
     | '/notificaciones'
     | '/personal'
+    | '/por-entregar'
     | '/tiquets'
   id:
     | '__root__'
@@ -171,6 +183,7 @@ export interface FileRouteTypes {
     | '/_authenticated/medios/'
     | '/_authenticated/notificaciones/'
     | '/_authenticated/personal/'
+    | '/_authenticated/por-entregar/'
     | '/_authenticated/tiquets/'
   fileRoutesById: FileRoutesById
 }
@@ -251,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPersonalIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/por-entregar/': {
+      id: '/_authenticated/por-entregar/'
+      path: '/por-entregar'
+      fullPath: '/por-entregar/'
+      preLoaderRoute: typeof AuthenticatedPorEntregarIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/tiquets/': {
       id: '/_authenticated/tiquets/'
       path: '/tiquets'
@@ -278,6 +298,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedMediosIndexRoute: typeof AuthenticatedMediosIndexRoute
   AuthenticatedNotificacionesIndexRoute: typeof AuthenticatedNotificacionesIndexRoute
   AuthenticatedPersonalIndexRoute: typeof AuthenticatedPersonalIndexRoute
+  AuthenticatedPorEntregarIndexRoute: typeof AuthenticatedPorEntregarIndexRoute
   AuthenticatedTiquetsIndexRoute: typeof AuthenticatedTiquetsIndexRoute
 }
 
@@ -292,6 +313,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedMediosIndexRoute: AuthenticatedMediosIndexRoute,
   AuthenticatedNotificacionesIndexRoute: AuthenticatedNotificacionesIndexRoute,
   AuthenticatedPersonalIndexRoute: AuthenticatedPersonalIndexRoute,
+  AuthenticatedPorEntregarIndexRoute: AuthenticatedPorEntregarIndexRoute,
   AuthenticatedTiquetsIndexRoute: AuthenticatedTiquetsIndexRoute,
 }
 
