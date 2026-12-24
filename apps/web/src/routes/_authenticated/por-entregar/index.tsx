@@ -5,11 +5,7 @@ import {
   PendingDeliveriesPage,
   deliverySearchSchema,
 } from '@/features/deliveries'
-import { mediaSearchSchema } from '@/features/media'
-import { personnelSearchSchema } from '@/features/personnel'
-
-const emptyMedia = mediaSearchSchema.parse({})
-const emptyPersonnel = personnelSearchSchema.parse({})
+import { useDetailPanel } from '@/lib/detail-panel'
 
 export const Route = createFileRoute('/_authenticated/por-entregar/')({
   validateSearch: (search) => deliverySearchSchema.parse(search),
@@ -20,6 +16,7 @@ function PorEntregarPage() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const { can } = useAuth()
+  const { openPerson, openMedia } = useDetailPanel()
   return (
     <RequireAnyCapability
       capabilities={['personnel.view', 'media.view', 'tickets.view']}
@@ -32,26 +29,8 @@ function PorEntregarPage() {
             replace: true,
           })
         }}
-        onOpenPerson={
-          can('personnel.view')
-            ? (personId) => {
-                void navigate({
-                  to: '/personal',
-                  search: { ...emptyPersonnel, detailId: personId },
-                })
-              }
-            : undefined
-        }
-        onOpenMedia={
-          can('media.view')
-            ? (mediaId) => {
-                void navigate({
-                  to: '/medios',
-                  search: { ...emptyMedia, detailId: mediaId },
-                })
-              }
-            : undefined
-        }
+        onOpenPerson={can('personnel.view') ? openPerson : undefined}
+        onOpenMedia={can('media.view') ? openMedia : undefined}
       />
     </RequireAnyCapability>
   )
