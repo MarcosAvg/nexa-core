@@ -183,7 +183,7 @@ const ticketPersonOptionSchema = z.object({
   administrativeStatus: z.string(),
 })
 
-export const ticketMediaOptionSchema = z.object({
+const ticketMediaOptionSchema = z.object({
   id: z.string(),
   identifier: z.string().nullable(),
   mediaTypeId: z.string(),
