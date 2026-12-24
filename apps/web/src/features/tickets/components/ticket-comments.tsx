@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,28 +16,37 @@ import { useAuth } from '@/features/auth'
 import { ticketsKeys } from '@/lib/query-keys'
 import { addTicketComment } from '../api/tickets-api'
 import { formatDateTime } from '../domain/labels'
-import { ticketRequiredCapability } from '../domain/ticket-rules'
+import {
+  commentAuthorLabel,
+  ticketRequiredCapability,
+} from '../domain/ticket-rules'
 import type { TicketDetail } from '../schemas'
 
 function CommentList({ ticket }: { ticket: TicketDetail }) {
   if (ticket.comments.length === 0) {
     return (
-      <EmptyState
-        title="Sin comentarios"
-        description="Aún no hay respuestas en este tiquet."
-      />
+      <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+        Aún no hay comentarios en este tiquet.
+      </p>
     )
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {ticket.comments.map((comment) => (
-        <div key={comment.id} className="rounded-lg border px-3 py-2 text-sm">
-          <p className="text-xs text-muted-foreground">
-            {formatDateTime(comment.createdAt)} ·{' '}
-            <span className="font-mono">{comment.authorId}</span>
+        <article
+          key={comment.id}
+          className="rounded-lg border bg-muted/20 px-3 py-2.5 text-sm"
+        >
+          <p className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">
+              {commentAuthorLabel(ticket, comment.authorId)}
+            </span>
+            <time dateTime={comment.createdAt}>
+              {formatDateTime(comment.createdAt)}
+            </time>
           </p>
-          <p className="whitespace-pre-wrap">{comment.body}</p>
-        </div>
+          <p className="mt-1.5 whitespace-pre-wrap">{comment.body}</p>
+        </article>
       ))}
     </div>
   )

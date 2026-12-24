@@ -28,10 +28,19 @@ export function TicketDetailPage({ id }: { id: string }) {
       />
       <TicketMobileActionBar ticket={data} />
       <TicketWarnings warnings={data.warnings} />
-      <TicketInfoCard ticket={data} />
-      <TicketTypeSummary ticket={data} />
-      <TicketTimeline ticket={data} />
-      <TicketComments ticket={data} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <TicketInfoCard ticket={data} />
+          <TicketTypeSummary ticket={data} />
+        </div>
+        <aside
+          aria-label="Historial y comentarios del tiquet"
+          className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-20 lg:-mx-1 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto lg:px-1 lg:overscroll-contain"
+        >
+          <TicketTimeline ticket={data} />
+          <TicketComments ticket={data} />
+        </aside>
+      </div>
     </>
   )
 }
