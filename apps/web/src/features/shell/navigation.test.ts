@@ -22,6 +22,22 @@ describe('navegación por capacidades', () => {
     expect(labels).not.toContain('Roles')
   })
 
+  it('muestra Por entregar con cualquiera de sus capacidades de consulta', () => {
+    for (const capability of [
+      'personnel.view',
+      'media.view',
+      'tickets.view',
+    ] as const) {
+      const labels = visibleNavItems((item) => item === capability).map(
+        (item) => item.label,
+      )
+      expect(labels).toContain('Por entregar')
+    }
+    expect(
+      visibleNavItems(() => false).map((item) => item.label),
+    ).not.toContain('Por entregar')
+  })
+
   it('agrupa los módulos visibles por área', () => {
     const sections = visibleNavSections(() => true)
     expect(sections.map((section) => section.label)).toEqual([
@@ -101,6 +117,7 @@ describe('búsqueda de navegación', () => {
       'Inicio',
       'Personal',
       'Tiquets',
+      'Por entregar',
       'Notificaciones',
     ])
     expect(searchNavItems(can, 'pers').map((item) => item.label)).toEqual([

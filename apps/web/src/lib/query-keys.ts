@@ -27,8 +27,10 @@ export const mediaKeys = {
   availableOptions: ['media', 'available-options'] as const,
   lookup: (identifier: string, mediaTypeId: string) =>
     ['media', 'lookup', identifier, mediaTypeId] as const,
-  pendingDeliveries: (key: string) =>
-    ['media', 'pending-deliveries', key] as const,
+}
+
+export const deliveriesKeys = {
+  pending: (key: string) => ['deliveries', 'pending', key] as const,
 }
 
 export const documentKeys = {

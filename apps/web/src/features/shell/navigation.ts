@@ -1,6 +1,7 @@
 import {
   Bell,
   Building2,
+  ClipboardList,
   CreditCard,
   Home,
   ScrollText,
@@ -18,6 +19,7 @@ type NavPath =
   | '/personal'
   | '/medios'
   | '/tiquets'
+  | '/por-entregar'
   | '/estructura'
   | '/administracion/usuarios'
   | '/administracion/roles'
@@ -29,6 +31,7 @@ export type NavItem = {
   label: string
   icon: LucideIcon
   capability?: Capability
+  capabilities?: Capability[]
 }
 
 export type NavSection = {
@@ -65,6 +68,12 @@ const NAV_SECTIONS: NavSection[] = [
         label: 'Tiquets',
         icon: Ticket,
         capability: 'tickets.view',
+      },
+      {
+        to: '/por-entregar',
+        label: 'Por entregar',
+        icon: ClipboardList,
+        capabilities: ['personnel.view', 'media.view', 'tickets.view'],
       },
     ],
   },
@@ -135,6 +144,7 @@ function isVisible(
   item: NavItem,
   can: (capability: Capability) => boolean,
 ): boolean {
+  if (item.capabilities) return item.capabilities.some((cap) => can(cap))
   return !item.capability || can(item.capability)
 }
 

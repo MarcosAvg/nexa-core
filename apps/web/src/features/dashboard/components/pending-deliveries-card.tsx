@@ -9,18 +9,21 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { useAuth } from '@/features/auth'
-import { fetchPendingDeliveries, mediaSearchSchema } from '@/features/media'
-import { mediaKeys } from '@/lib/query-keys'
+import {
+  deliverySearchSchema,
+  fetchPendingDeliveries,
+} from '@/features/deliveries'
+import { deliveriesKeys } from '@/lib/query-keys'
 
-const pendingSearch = mediaSearchSchema.parse({ view: 'pending' })
-const pendingQuerySearch = mediaSearchSchema.parse({})
+const pendingSearch = deliverySearchSchema.parse({})
 
 export function PendingDeliveriesCard() {
   const { can } = useAuth()
-  const canView = can('media.view')
+  const canView =
+    can('personnel.view') || can('media.view') || can('tickets.view')
   const query = useQuery({
-    queryKey: mediaKeys.pendingDeliveries('dashboard'),
-    queryFn: () => fetchPendingDeliveries(pendingQuerySearch),
+    queryKey: deliveriesKeys.pending('dashboard'),
+    queryFn: () => fetchPendingDeliveries(pendingSearch),
     enabled: canView,
   })
   if (!canView) return null
@@ -28,19 +31,18 @@ export function PendingDeliveriesCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Entregas pendientes</CardTitle>
+        <CardTitle>Personas por entregar</CardTitle>
         <CardDescription>
-          Medios asignados que todavía esperan programación, responsiva o
-          entrega.
+          Personas con medios asignados pendientes de entrega.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Link
-          to="/medios"
+          to="/por-entregar"
           search={pendingSearch}
           className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-muted/40"
         >
-          <span>Por entregar</span>
+          <span>Personas pendientes</span>
           <span className="font-semibold tabular-nums">
             {count === undefined ? '—' : count}
           </span>

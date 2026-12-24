@@ -13,14 +13,12 @@ import {
   mediaSchema,
   mediaTypeSchema,
   mediaTypesResponseSchema,
-  pendingDeliveryPageSchema,
   replaceMediaResultSchema,
   type AssignmentHistory,
   type Media,
   type MediaPage,
   type MediaSearch,
   type MediaType,
-  type PendingDeliveryPage,
 } from '../schemas'
 
 export async function fetchMediaTypes(): Promise<MediaType[]> {
@@ -116,22 +114,6 @@ export async function fetchMediaList(query: MediaSearch): Promise<MediaPage> {
   }
   const data = await apiFetch<unknown>(`/api/access-media?${params.toString()}`)
   return mediaPageSchema.parse(data)
-}
-
-export async function fetchPendingDeliveries(
-  query: MediaSearch,
-): Promise<PendingDeliveryPage> {
-  const params = new URLSearchParams({
-    page: String(query.page),
-    pageSize: '20',
-  })
-  if (query.search) params.set('search', query.search)
-  if (query.mediaTypeId) params.set('mediaTypeId', query.mediaTypeId)
-  if (query.origin) params.set('origin', query.origin)
-  const data = await apiFetch<unknown>(
-    `/api/access-media/pending-deliveries?${params.toString()}`,
-  )
-  return pendingDeliveryPageSchema.parse(data)
 }
 
 export type AvailableMediaOption = {

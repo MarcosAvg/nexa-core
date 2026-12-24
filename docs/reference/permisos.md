@@ -70,6 +70,9 @@
   el recurso.
 - **Opciones de tiquets:** el alta y la atención cargan personas, medios y estructura con la
   capacidad de tiquets y el alcance del usuario, sin exigir capacidades de otros módulos.
+- **Por entregar:** la vista de personas con medios pendientes de entrega requiere al menos una
+  de `personnel.view`, `media.view` o `tickets.view` y aplica el alcance configurado; las
+  acciones de programación, responsiva y entrega siguen exigiendo `media.manage`.
 
 ## Estado actual
 

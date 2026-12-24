@@ -47,7 +47,7 @@ async function createType(name: string): Promise<string> {
   })
 }
 
-type PendingItem = {
+type PendingEntry = {
   assignmentId: string
   mediaId: string
   identifier: string | null
@@ -58,18 +58,25 @@ type PendingItem = {
   requiresResponsiva: boolean
 }
 
+type PendingPerson = {
+  personId: string
+  personName: string
+  pendingCount: number
+  deliveries: PendingEntry[]
+}
+
 async function pending(
   query: Record<string, string>,
   cookie = adminCookie,
-): Promise<{ items: PendingItem[]; total: number }> {
+): Promise<{ items: PendingPerson[]; total: number }> {
   const params = new URLSearchParams(query)
   const response = await ctx.app.inject({
     method: 'GET',
-    url: `/api/access-media/pending-deliveries?${params.toString()}`,
+    url: `/api/pending-deliveries?${params.toString()}`,
     headers: cookieHeaders(cookie),
   })
   assertStatus(response, 200, 'pending deliveries')
-  return response.json<{ items: PendingItem[]; total: number }>()
+  return response.json<{ items: PendingPerson[]; total: number }>()
 }
 
 beforeAll(async () => {
@@ -78,7 +85,10 @@ beforeAll(async () => {
   ctx = await prepareTestDatabase()
   adminCookie = await setupAdmin(ctx)
   base = await createBaseStructure(ctx, adminCookie)
-  personId = await createPerson(ctx, adminCookie, base)
+  personId = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Ana',
+    lastName: 'Pendiente',
+  })
 })
 
 afterAll(async () => {
@@ -86,36 +96,59 @@ afterAll(async () => {
   await rm(filesDir, { recursive: true, force: true })
 })
 
-it('lista pendientes con origen asignación y los excluye al entregar', async () => {
+it('agrupa por persona los medios pendientes y excluye los entregados', async () => {
   const typeId = await createType('Tipo cola entrega')
-  const mediaId = await createMedia(ctx, adminCookie, base, {
+  const firstMediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'PEND-A1',
     mediaTypeId: typeId,
   })
-  const assignmentId = await assignMedia(ctx, adminCookie, mediaId, personId)
-  const before = await pending({ mediaTypeId: typeId, search: 'PEND-A1' })
-  expect(before.total).toBe(1)
-  expect(before.items[0]).toMatchObject({
-    mediaId,
-    identifier: 'PEND-A1',
+  const secondMediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'PEND-A2',
+    mediaTypeId: typeId,
+  })
+  const firstAssignmentId = await assignMedia(
+    ctx,
+    adminCookie,
+    firstMediaId,
+    personId,
+  )
+  await assignMedia(ctx, adminCookie, secondMediaId, personId)
+
+  const listed = await pending({ mediaTypeId: typeId })
+  expect(listed.total).toBe(1)
+  expect(listed.items[0]).toMatchObject({
+    personId,
+    personName: 'Ana Pendiente',
+    pendingCount: 2,
+  })
+  expect(listed.items[0]?.deliveries).toHaveLength(2)
+  expect(listed.items[0]?.deliveries[0]).toMatchObject({
     origin: 'assignment',
     programmedAt: null,
     requiresResponsiva: true,
   })
 
-  await uploadResponsiva(ctx, adminCookie, assignmentId)
-  const after = await pending({ mediaTypeId: typeId, search: 'PEND-A1' })
-  expect(after.total).toBe(0)
+  await uploadResponsiva(ctx, adminCookie, firstAssignmentId)
+  const afterDelivery = await pending({ mediaTypeId: typeId })
+  expect(afterDelivery.total).toBe(1)
+  expect(afterDelivery.items[0]?.pendingCount).toBe(1)
+  expect(
+    afterDelivery.items[0]?.deliveries.map((item) => item.mediaId),
+  ).toEqual([secondMediaId])
 })
 
-it('distingue reposición de asignación y filtra por origen', async () => {
-  const typeId = await createType('Tipo cola origen')
+async function setupOriginScenario(prefix: string): Promise<{
+  typeId: string
+  replacementMediaId: string
+  directMediaId: string
+}> {
+  const typeId = await createType(`Tipo cola origen ${prefix}`)
   const oldMediaId = await createMedia(ctx, adminCookie, base, {
-    identifier: 'REP-OLD',
+    identifier: `OLD-ALPHA-${prefix}`,
     mediaTypeId: typeId,
   })
   const replacementMediaId = await createMedia(ctx, adminCookie, base, {
-    identifier: 'REP-NEW',
+    identifier: `REPLACED-BRAVO-${prefix}`,
     mediaTypeId: typeId,
   })
   await assignMedia(ctx, adminCookie, oldMediaId, personId)
@@ -130,29 +163,28 @@ it('distingue reposición de asignación y filtra por origen', async () => {
     },
   })
   assertStatus(replaced, 201, 'direct replacement')
-
   const directMediaId = await createMedia(ctx, adminCookie, base, {
-    identifier: 'REP-ASSIGN',
+    identifier: `DIRECT-CHARLIE-${prefix}`,
     mediaTypeId: typeId,
   })
   await assignMedia(ctx, adminCookie, directMediaId, personId)
+  return { typeId, replacementMediaId, directMediaId }
+}
 
+it('distingue reposición de asignación en la cola por persona', async () => {
+  const { typeId, replacementMediaId, directMediaId } =
+    await setupOriginScenario('A')
   const all = await pending({ mediaTypeId: typeId })
-  expect(all.total).toBe(2)
+  expect(all.total).toBe(1)
+  expect(all.items[0]?.pendingCount).toBe(2)
+  const deliveries = all.items[0]?.deliveries ?? []
   expect(
-    all.items.find((item) => item.mediaId === replacementMediaId)?.origin,
+    deliveries.find((item) => item.mediaId === replacementMediaId)?.origin,
   ).toBe('replacement')
-  expect(all.items.find((item) => item.mediaId === directMediaId)?.origin).toBe(
-    'assignment',
-  )
-  expect(all.items.map((item) => item.identifier)).not.toContain('REP-OLD')
-
-  const replacements = await pending({
-    mediaTypeId: typeId,
-    origin: 'replacement',
-  })
-  expect(replacements.total).toBe(1)
-  expect(replacements.items[0]?.mediaId).toBe(replacementMediaId)
+  expect(
+    deliveries.find((item) => item.mediaId === directMediaId)?.origin,
+  ).toBe('assignment')
+  expect(deliveries.map((item) => item.identifier)).not.toContain('OLD-ALPHA-A')
 
   const history = await ctx.app.inject({
     method: 'GET',
@@ -163,6 +195,25 @@ it('distingue reposición de asignación y filtra por origen', async () => {
     items: Array<{ origin: string }>
   }>().items
   expect(historyItems[0]?.origin).toBe('replacement')
+})
+
+it('filtra personas pendientes por origen y folio', async () => {
+  const { typeId, replacementMediaId, directMediaId } =
+    await setupOriginScenario('B')
+  const replacements = await pending({
+    mediaTypeId: typeId,
+    origin: 'replacement',
+  })
+  expect(replacements.items[0]?.pendingCount).toBe(1)
+  expect(replacements.items[0]?.deliveries[0]?.mediaId).toBe(replacementMediaId)
+  const byFolio = await pending({
+    mediaTypeId: typeId,
+    search: 'DIRECT-CHARLIE-B',
+  })
+  expect(byFolio.total).toBe(1)
+  expect(byFolio.items[0]?.deliveries.map((item) => item.mediaId)).toEqual([
+    directMediaId,
+  ])
 })
 
 it('marca como reposición una falla resuelta con reemplazo', async () => {
@@ -203,13 +254,13 @@ it('marca como reposición una falla resuelta con reemplazo', async () => {
 
   const list = await pending({ mediaTypeId: typeId })
   expect(list.total).toBe(1)
-  expect(list.items[0]).toMatchObject({
+  expect(list.items[0]?.deliveries[0]).toMatchObject({
     mediaId: replacementMediaId,
     origin: 'replacement',
   })
 })
 
-it('respeta alcance y capacidad de consulta', async () => {
+it('permite consultar con personal, medios o tiquets y respeta alcance', async () => {
   const typeId = await createType('Tipo cola alcance')
   const mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'SCOPE-PENDING',
@@ -220,13 +271,13 @@ it('respeta alcance y capacidad de consulta', async () => {
   const noView = await createScopedUser(ctx, adminCookie, {
     email: 'pending-no-view@example.com',
     password: 'contraseña-pending-1',
-    roleName: 'Sin consulta medios',
-    capabilities: ['personnel.view'],
+    roleName: 'Sin vista pendientes',
+    capabilities: ['personnel.manage'],
     scopeEntries: [{ kind: 'location', id: base.buildingId }],
   })
   const denied = await ctx.app.inject({
     method: 'GET',
-    url: `/api/access-media/pending-deliveries?mediaTypeId=${typeId}`,
+    url: `/api/pending-deliveries?mediaTypeId=${typeId}`,
     headers: cookieHeaders(noView.cookie),
   })
   expect(denied.statusCode).toBe(403)
@@ -234,16 +285,25 @@ it('respeta alcance y capacidad de consulta', async () => {
   const otherBuildingId = await postId('/api/buildings', {
     name: 'Edificio fuera cola',
   })
-  const otherViewer = await createScopedUser(ctx, adminCookie, {
-    email: 'pending-other-view@example.com',
+  const scoped = await createScopedUser(ctx, adminCookie, {
+    email: 'pending-scoped@example.com',
     password: 'contraseña-pending-2',
     roleName: 'Consulta otra cola',
-    capabilities: ['media.view'],
+    capabilities: ['personnel.view'],
     scopeEntries: [{ kind: 'location', id: otherBuildingId }],
   })
-  const outside = await pending({ mediaTypeId: typeId }, otherViewer.cookie)
+  const outside = await pending({ mediaTypeId: typeId }, scoped.cookie)
   expect(outside.total).toBe(0)
 
-  const inside = await pending({ mediaTypeId: typeId })
-  expect(inside.total).toBe(1)
+  for (const capability of ['personnel.view', 'media.view', 'tickets.view']) {
+    const user = await createScopedUser(ctx, adminCookie, {
+      email: `pending-${capability.replace('.', '-')}@example.com`,
+      password: `contraseña-${capability.replace('.', '-')}`,
+      roleName: `Consulta ${capability}`,
+      capabilities: [capability],
+      scopeEntries: [{ kind: 'location', id: base.buildingId }],
+    })
+    const listed = await pending({ mediaTypeId: typeId }, user.cookie)
+    expect(listed.total).toBe(1)
+  }
 })
