@@ -4,7 +4,7 @@ import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import { flattenTree } from '@/lib/tree'
-import type { OrganizationalUnit, OrgType } from '../schemas'
+import type { OrganizationalUnit } from '../schemas'
 
 type UnitRow = ReturnType<typeof flattenTree<OrganizationalUnit>>[number]
 
@@ -52,7 +52,6 @@ function UnitActions({
 }
 
 function buildColumns(
-  typeNames: Map<string, string>,
   canManage: boolean,
   onEdit: (unit: OrganizationalUnit) => void,
   onDelete: (unit: OrganizationalUnit) => void,
@@ -69,12 +68,6 @@ function buildColumns(
           {unit.name}
         </span>
       ),
-    },
-    {
-      id: 'type',
-      header: 'Tipo',
-      hideBelow: 'xl',
-      cell: (unit) => typeNames.get(unit.unitTypeId) ?? '—',
     },
     {
       id: 'status',
@@ -101,13 +94,11 @@ function buildColumns(
 
 function UnitCard({
   unit,
-  typeName,
   canManage,
   onEdit,
   onDelete,
 }: {
   unit: UnitRow
-  typeName: string
   canManage: boolean
   onEdit: (unit: OrganizationalUnit) => void
   onDelete: (unit: OrganizationalUnit) => void
@@ -116,7 +107,6 @@ function UnitCard({
     <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <div style={{ paddingLeft: indent(unit.depth) }}>
         <p className="font-medium">{unit.name}</p>
-        <p className="text-xs text-muted-foreground">{typeName}</p>
       </div>
       <StatusBadge
         tone={unit.isActive ? 'success' : 'neutral'}
@@ -133,18 +123,15 @@ function UnitCard({
 
 export function OrgUnitRows({
   units,
-  types,
   canManage,
   onEdit,
   onDelete,
 }: {
   units: OrganizationalUnit[]
-  types: OrgType[]
   canManage: boolean
   onEdit: (unit: OrganizationalUnit) => void
   onDelete: (unit: OrganizationalUnit) => void
 }) {
-  const typeNames = new Map(types.map((type) => [type.id, type.name]))
   const rows = flattenTree(units)
   return (
     <>
@@ -152,7 +139,7 @@ export function OrgUnitRows({
         <DataTable
           rows={rows}
           getRowId={(unit) => unit.id}
-          columns={buildColumns(typeNames, canManage, onEdit, onDelete)}
+          columns={buildColumns(canManage, onEdit, onDelete)}
         />
       </div>
       <div className="flex flex-col gap-3 lg:hidden">
@@ -160,7 +147,6 @@ export function OrgUnitRows({
           <UnitCard
             key={unit.id}
             unit={unit}
-            typeName={typeNames.get(unit.unitTypeId) ?? '—'}
             canManage={canManage}
             onEdit={onEdit}
             onDelete={onDelete}

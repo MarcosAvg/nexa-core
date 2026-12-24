@@ -27,12 +27,6 @@ import {
   updateOrgUnit,
 } from './organization.js'
 import {
-  createOrgType,
-  deleteOrgType,
-  listOrgTypes,
-  updateOrgType,
-} from './organization-types.js'
-import {
   createSchedule,
   deleteSchedule,
   listSchedules,
@@ -43,8 +37,6 @@ import {
   buildingUpdateSchema,
   floorCreateSchema,
   floorUpdateSchema,
-  orgTypeCreateSchema,
-  orgTypeUpdateSchema,
   orgUnitCreateSchema,
   orgUnitUpdateSchema,
   scheduleCreateSchema,
@@ -142,34 +134,6 @@ async function registerChildRoutes(app: FastifyInstance, deps: RouteDeps) {
   })
 }
 
-async function registerOrgTypeRoutes(app: FastifyInstance, deps: RouteDeps) {
-  const { db, auth, config } = deps
-
-  app.get('/api/organizational-unit-types', async (request) => {
-    await requireActor(auth, request, config, 'catalogs.view')
-    return { items: await listOrgTypes(db) }
-  })
-
-  app.post('/api/organizational-unit-types', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'catalogs.manage')
-    const input = orgTypeCreateSchema.parse(request.body)
-    return reply.status(201).send(await createOrgType(db, actor, input))
-  })
-
-  app.patch('/api/organizational-unit-types/:id', async (request) => {
-    const actor = await requireActor(auth, request, config, 'catalogs.manage')
-    const { id } = uuidParamSchema.parse(request.params)
-    return updateOrgType(db, actor, id, orgTypeUpdateSchema.parse(request.body))
-  })
-
-  app.delete('/api/organizational-unit-types/:id', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'catalogs.manage')
-    const { id } = uuidParamSchema.parse(request.params)
-    await deleteOrgType(db, actor, id)
-    return reply.status(204).send()
-  })
-}
-
 async function registerOrgUnitRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
 
@@ -237,7 +201,6 @@ export async function registerStructureRoutes(
 ): Promise<void> {
   await registerBuildingRoutes(app, deps)
   await registerChildRoutes(app, deps)
-  await registerOrgTypeRoutes(app, deps)
   await registerOrgUnitRoutes(app, deps)
   await registerScheduleRoutes(app, deps)
 }

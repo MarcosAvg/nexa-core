@@ -42,7 +42,6 @@ async function createLocationBase(
 }
 
 type CatalogBase = {
-  orgTypeId: string
   orgUnitId: string
   mediaTypeId: string
   templateId: string
@@ -54,16 +53,7 @@ async function createCatalogBase(
   cookie: string,
   location: LocationBase,
 ): Promise<CatalogBase> {
-  const orgTypeId = await postId(
-    ctx,
-    cookie,
-    '/api/organizational-unit-types',
-    {
-      name: 'Dependencia',
-    },
-  )
   const orgUnitId = await postId(ctx, cookie, '/api/organizational-units', {
-    unitTypeId: orgTypeId,
     name: 'Dirección General',
   })
   const mediaTypeId = await postId(ctx, cookie, '/api/media-types', {
@@ -78,7 +68,7 @@ async function createCatalogBase(
     name: 'Lunes a viernes',
     days: [1, 2, 3, 4, 5],
   })
-  return { orgTypeId, orgUnitId, mediaTypeId, templateId, scheduleId }
+  return { orgUnitId, mediaTypeId, templateId, scheduleId }
 }
 
 export type BaseStructure = LocationBase & CatalogBase

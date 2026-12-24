@@ -210,7 +210,6 @@ it('exige alcance sobre medio y persona al devolver una asignación', async () =
     name: 'Piso ajeno',
   })
   const otherUnitId = await postAdmin(fixture, '/api/organizational-units', {
-    unitTypeId: base.orgTypeId,
     name: 'Unidad ajena',
   })
   const otherBase: BaseStructure = {

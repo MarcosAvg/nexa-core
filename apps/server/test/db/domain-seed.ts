@@ -5,7 +5,6 @@ import {
   insertFloor,
   insertMedia,
   insertMediaType,
-  insertOrgType,
   insertOrgUnit,
   insertPersonnel,
   insertSpecialAccess,
@@ -35,8 +34,7 @@ export async function seedDomainBase(owner: Client): Promise<BaseFixture> {
     buildingId,
     'Estacionamiento',
   )
-  const orgTypeId = await insertOrgType(owner, 'Dependencia')
-  const orgUnitId = await insertOrgUnit(owner, orgTypeId, 'Dirección General')
+  const orgUnitId = await insertOrgUnit(owner, 'Dirección General')
   const userId = await insertUser(owner, 'base@example.com')
   const personId = await insertPersonnel(owner, {
     firstName: 'Ana',

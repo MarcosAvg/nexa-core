@@ -199,7 +199,6 @@ describe('opciones de tiquets', () => {
         {
           id: 'unit-1',
           parentId: null,
-          unitTypeId: 'unit-type-1',
           name: 'Dirección',
           isActive: true,
         },

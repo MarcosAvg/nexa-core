@@ -205,7 +205,6 @@ const ticketLocationNodeSchema = z.object({
 const ticketOrgUnitSchema = z.object({
   id: z.string(),
   parentId: z.string().nullable(),
-  unitTypeId: z.string(),
   name: z.string(),
   isActive: z.boolean(),
 })

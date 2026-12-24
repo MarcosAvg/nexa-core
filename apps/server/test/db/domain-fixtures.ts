@@ -74,27 +74,15 @@ export async function insertSpecialAccess(
   return idFromRow(result)
 }
 
-export async function insertOrgType(
-  client: Client,
-  name: string,
-): Promise<string> {
-  const result = await client.query<{ id: string }>(
-    'insert into public.organizational_unit_types (name) values ($1) returning id',
-    [name],
-  )
-  return idFromRow(result)
-}
-
 export async function insertOrgUnit(
   client: Client,
-  typeId: string,
   name: string,
   parentId: string | null = null,
 ): Promise<string> {
   const result = await client.query<{ id: string }>(
-    `insert into public.organizational_units (parent_id, unit_type_id, name)
-     values ($1, $2, $3) returning id`,
-    [parentId, typeId, name],
+    `insert into public.organizational_units (parent_id, name)
+     values ($1, $2) returning id`,
+    [parentId, name],
   )
   return idFromRow(result)
 }

@@ -17,7 +17,7 @@ interfaz y documentación, en español es-MX.
 | **Piso**                    | Ubicación de acceso que pertenece obligatoriamente a un edificio.                                                              |
 | **Acceso especial**         | Ubicación opcional que pertenece a un edificio (estacionamiento, puerta especial, etc.).                                       |
 | **Unidad organizacional**   | Nodo de la estructura organizacional del personal (por ejemplo dependencia, dirección, secretaría), separado del árbol físico. |
-| **Dependencia**             | Nombre usual de una unidad organizacional en algunas instancias; el tipo y su etiqueta son configurables.                      |
+| **Dependencia**             | Nombre usual de una unidad organizacional en algunas instancias; los nombres son configurables.                                |
 | **Persona / personal**      | Registro del inventario de personal operativo, con o sin cuenta vinculada.                                                     |
 | **Número de empleado**      | Identificador opcional de una persona.                                                                                         |
 | **Horario**                 | Jornada con días laborables preestablecidos en un catálogo y hora de entrada y salida de una persona.                          |

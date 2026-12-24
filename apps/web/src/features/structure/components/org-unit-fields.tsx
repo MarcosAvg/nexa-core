@@ -4,10 +4,8 @@ import { FormField } from '@/components/shared/form-field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select } from '@/components/ui/select'
 import type { FlatScopeNode } from '@/lib/tree'
-import type { OrgType } from '../schemas'
 
 type UnitFormValues = {
-  unitTypeId: string
   name: string
   parentId: string
   isActive: boolean
@@ -18,38 +16,14 @@ type Props = {
   errors: FieldErrors<UnitFormValues>
 }
 
-export function OrgUnitPrimaryFields({
-  register,
-  errors,
-  types,
-}: Props & { types: OrgType[] }) {
+export function OrgUnitPrimaryFields({ register, errors }: Props) {
   return (
-    <>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="unit-type" className="text-sm font-medium">
-          Tipo de unidad
-        </label>
-        <Select id="unit-type" {...register('unitTypeId')}>
-          <option value="">Selecciona un tipo</option>
-          {types.map((type) => (
-            <option key={type.id} value={type.id}>
-              {type.name}
-            </option>
-          ))}
-        </Select>
-        {errors.unitTypeId ? (
-          <p className="text-xs text-destructive">
-            {errors.unitTypeId.message}
-          </p>
-        ) : null}
-      </div>
-      <FormField
-        id="unit-name"
-        label="Nombre"
-        error={errors.name?.message}
-        {...register('name')}
-      />
-    </>
+    <FormField
+      id="unit-name"
+      label="Nombre"
+      error={errors.name?.message}
+      {...register('name')}
+    />
   )
 }
 

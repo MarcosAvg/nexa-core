@@ -53,10 +53,9 @@
 
 ### Estructura organizacional (`0004_create_organizational_structure.sql`)
 
-- `organizational_unit_types`: catálogo configurable de tipos (dependencia, dirección,
-  secretaría, etc.).
-- `organizational_units`: árbol separado del físico (`parent_id` opcional, `unit_type_id`,
-  `name`, `is_active`), con validación de ciclos. Cada persona requiere una unidad.
+- `organizational_units`: árbol separado del físico (`parent_id` opcional, `name`,
+  `is_active`), con validación de ciclos. Cada persona requiere una unidad. Los tipos de
+  unidad se eliminaron en `0025_drop_organizational_unit_types.sql`.
 
 ### Personal (`0006_create_personnel.sql`)
 

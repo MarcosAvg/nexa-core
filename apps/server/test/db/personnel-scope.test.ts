@@ -44,7 +44,6 @@ it('filtra el listado de personal por unidad y subárbol asignados', async () =>
       url: '/api/organizational-units',
       headers: cookieHeaders(adminCookie),
       payload: {
-        unitTypeId: base.orgTypeId,
         name,
         ...(parentId ? { parentId } : {}),
       },
