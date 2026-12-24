@@ -45,6 +45,29 @@ async function startTicket(
   })
 }
 
+async function holdTicketLock(ticketId: string) {
+  let markLocked!: () => void
+  let releaseLock!: () => void
+  const ready = new Promise<void>((resolve) => {
+    markLocked = resolve
+  })
+  const locked = new Promise<void>((resolve) => {
+    releaseLock = resolve
+  })
+  const transaction = fixture.ctx.db.transaction(async (tx) => {
+    await tx.execute(sql`
+      select id from public.tickets where id = ${ticketId} for update
+    `)
+    markLocked()
+    await locked
+  })
+  await ready
+  return {
+    release: () => releaseLock(),
+    transaction,
+  }
+}
+
 it('crea la solicitud y la resuelve asignando un medio disponible', async () => {
   const mediaId = await createMedia(
     fixture.ctx,
@@ -188,22 +211,7 @@ it('resuelve una sola vez un tiquet con dos resoluciones simultáneas', async ()
   const ticketId = created.json<{ ticket: { id: string } }>().ticket.id
   await startTicket(ticketId)
 
-  let markLocked!: () => void
-  let releaseLock!: () => void
-  const lockReady = new Promise<void>((resolve) => {
-    markLocked = resolve
-  })
-  const locked = new Promise<void>((resolve) => {
-    releaseLock = resolve
-  })
-  const lockTransaction = fixture.ctx.db.transaction(async (tx) => {
-    await tx.execute(sql`
-      select id from public.tickets where id = ${ticketId} for update
-    `)
-    markLocked()
-    await locked
-  })
-  await lockReady
+  const lock = await holdTicketLock(ticketId)
   const resolve = (mediaId: string) =>
     fixture.ctx.app.inject({
       method: 'POST',
@@ -216,8 +224,8 @@ it('resuelve una sola vez un tiquet con dos resoluciones simultáneas', async ()
     resolve(secondMediaId),
   ])
   await new Promise((resolve) => setTimeout(resolve, 200))
-  releaseLock()
-  await lockTransaction
+  lock.release()
+  await lock.transaction
   const responses = await responsesPromise
   expect(responses.map((response) => response.statusCode).sort()).toEqual([
     200, 409,
