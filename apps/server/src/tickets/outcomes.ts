@@ -25,9 +25,8 @@ function invalidOutcome(): never {
 }
 
 function failureOutcome(input: ResolveTicketInput): TicketOutcome {
-  const outcome =
-    input.outcome ?? (input.replacementMediaId ? 'replaced' : 'repaired')
-  if (!FAILURE_OUTCOMES.has(outcome)) invalidOutcome()
+  const outcome = input.outcome
+  if (!outcome || !FAILURE_OUTCOMES.has(outcome)) invalidOutcome()
   if (outcome === 'replaced' && !input.replacementMediaId) {
     throw new AppError(
       422,

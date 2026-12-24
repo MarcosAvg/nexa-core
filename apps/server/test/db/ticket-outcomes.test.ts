@@ -63,6 +63,43 @@ it('deriva el resultado del tipo de tiquet y rechaza uno incompatible', async ()
   expect(invalid.statusCode).toBe(422)
 })
 
+it('exige elegir el resultado de un reporte de falla', async () => {
+  const { ctx, adminCookie, base, requester, mediaManager } = fixture
+  const mediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'OUTCOME-FAIL-REQUIRED',
+  })
+  const created = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'failure_report',
+    { mediaId },
+  )
+  await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${created.id}/start`,
+    headers: cookieHeaders(mediaManager.cookie),
+  })
+
+  const missing = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${created.id}/resolve`,
+    headers: cookieHeaders(mediaManager.cookie),
+    payload: {},
+  })
+  expect(missing.statusCode).toBe(422)
+
+  const resolved = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${created.id}/resolve`,
+    headers: cookieHeaders(mediaManager.cookie),
+    payload: { outcome: 'repaired' },
+  })
+  assertStatus(resolved, 200, 'resolve failure with explicit outcome')
+  expect(resolved.json<{ resolutionOutcome: string }>().resolutionOutcome).toBe(
+    'repaired',
+  )
+})
+
 it('exige coherencia entre resultado de falla y medio de reposición', async () => {
   const { ctx, adminCookie, base, requester, mediaManager } = fixture
   const mediaId = await createMedia(ctx, adminCookie, base, {
