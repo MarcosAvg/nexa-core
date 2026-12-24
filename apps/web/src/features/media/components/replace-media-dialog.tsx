@@ -4,9 +4,7 @@ import { toast } from 'sonner'
 
 import { FormActions } from '@/components/shared/form-actions'
 import { FormSection } from '@/components/shared/form-section'
-import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { Modal } from '@/components/shared/modal'
-import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
 import { useReplaceMediaSubmit } from './replace-media-confirm'
 import { notifyTicketCreated } from '@/lib/ticket-notice'
@@ -18,8 +16,10 @@ import {
   type ReplaceMediaInput,
 } from '../api/media-api'
 import { AvailableMediaResults, FolioSearchInput } from './media-dialog-parts'
-
-type Destination = 'return' | 'retire'
+import {
+  ReplacementOldMediaSection,
+  type MediaDestination,
+} from './media-replacement-parts'
 
 type ReplaceableMedia = {
   id: string
@@ -81,7 +81,8 @@ function useReplaceMediaDialog(
   personId: string,
   onClose: () => void,
 ) {
-  const [oldMediaAction, setOldMediaAction] = useState<Destination>('retire')
+  const [oldMediaAction, setOldMediaAction] =
+    useState<MediaDestination>('retire')
   const [replacementId, setReplacementId] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
@@ -112,63 +113,6 @@ function useReplaceMediaDialog(
     setReplacementId,
     submit,
   }
-}
-
-function OldMediaSection({
-  media,
-  action,
-  onActionChange,
-}: {
-  media: ReplaceableMedia
-  action: Destination
-  onActionChange: (value: Destination) => void
-}) {
-  return (
-    <FormSection title="Medio a reponer">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 p-3">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-muted-foreground">Reponiendo</span>
-          <span className="font-semibold">
-            {media.identifier ?? 'Sin folio'}
-          </span>
-        </div>
-        <MediaTypeLabel
-          name={media.mediaTypeName}
-          color={media.mediaTypeColor}
-          variant="badge"
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">Estado del medio anterior</span>
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            type="button"
-            variant={action === 'retire' ? 'destructive' : 'outline'}
-            aria-pressed={action === 'retire'}
-            className="h-auto min-h-16 flex-col gap-0.5 px-3 py-2 whitespace-normal"
-            onClick={() => onActionChange('retire')}
-          >
-            <span className="text-xs font-bold">Baja definitiva</span>
-            <span className="text-[10px] font-normal opacity-75">
-              Bloquear (robo/extravío)
-            </span>
-          </Button>
-          <Button
-            type="button"
-            variant={action === 'return' ? 'success' : 'outline'}
-            aria-pressed={action === 'return'}
-            className="h-auto min-h-16 flex-col gap-0.5 px-3 py-2 whitespace-normal"
-            onClick={() => onActionChange('return')}
-          >
-            <span className="text-xs font-bold">Disponible</span>
-            <span className="text-[10px] font-normal opacity-75">
-              Regresar a inventario
-            </span>
-          </Button>
-        </div>
-      </div>
-    </FormSection>
-  )
 }
 
 function ReplacementSection({
@@ -252,7 +196,7 @@ export function ReplaceMediaDialog({
         fullScreenOnMobile
       >
         <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
-          <OldMediaSection
+          <ReplacementOldMediaSection
             media={media}
             action={dialog.oldMediaAction}
             onActionChange={dialog.setOldMediaAction}

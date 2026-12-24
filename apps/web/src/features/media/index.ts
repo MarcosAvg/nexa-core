@@ -12,6 +12,10 @@ export {
   SelectedMediaCard,
 } from './components/media-dialog-parts'
 export { FolioFeedback } from './components/media-folio-feedback'
+export {
+  ReplacementOldMediaSection,
+  type MediaDestination,
+} from './components/media-replacement-parts'
 export { MediaTypesPanel } from './components/media-types-panel'
 export { MediaDetailPage } from './components/media-detail-page'
 export { MediaPage } from './components/media-page'

@@ -15,6 +15,7 @@ import type { Personnel } from '@/features/personnel'
 import { mediaKeys } from '@/lib/query-keys'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { resolveTicket, type ResolveTicketPayload } from '../api/tickets-api'
+import { filterTicketMedia } from '../domain/media-options'
 import type {
   TicketAssignableMedia,
   TicketDetail,
@@ -22,34 +23,6 @@ import type {
 } from '../schemas'
 
 const PAGE_SIZE = 10
-
-function toAvailableOption(media: TicketAssignableMedia): AvailableMediaOption {
-  return {
-    id: media.id,
-    identifier: media.identifier,
-    label: `${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`,
-    mediaTypeId: media.mediaTypeId,
-    mediaTypeName: media.mediaTypeName,
-    mediaTypeColor: media.mediaTypeColor,
-    typeBuildingIds: media.typeBuildingIds,
-    requiresProgramming: media.requiresProgramming,
-    requiresResponsiva: media.requiresResponsiva,
-  }
-}
-
-function filterMedia(
-  media: TicketAssignableMedia[],
-  search: string,
-): AvailableMediaOption[] {
-  const needle = search.trim().toLocaleLowerCase('es-MX')
-  return media
-    .filter(
-      (item) =>
-        !needle ||
-        (item.identifier ?? '').toLocaleLowerCase('es-MX').includes(needle),
-    )
-    .map(toAvailableOption)
-}
 
 function resolveCanCreate(input: {
   mediaTypeId: string
@@ -137,7 +110,7 @@ function useAssignmentPicker(
   const lookup = useAssignmentLookup(mediaType, trimmed)
   const selection = selected ?? lookup.exactOption
   const filtered = useMemo(
-    () => filterMedia(availableMedia, lookup.debounced),
+    () => filterTicketMedia(availableMedia, lookup.debounced),
     [availableMedia, lookup.debounced],
   )
   const changeIdentifier = (value: string) => {

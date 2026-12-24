@@ -2,6 +2,7 @@ import { Modal } from '@/components/shared/modal'
 import type { TicketDetail } from '../schemas'
 import { TicketAssignmentResolve } from './ticket-assignment-resolve'
 import { TicketCreationResolve } from './ticket-creation-resolve'
+import { TicketFailureResolve } from './ticket-failure-resolve'
 import { TicketModificationResolve } from './ticket-modification-resolve'
 import { TicketReplacementResolve } from './ticket-replacement-resolve'
 import { SimpleResolveFields } from './ticket-simple-resolve'
@@ -36,6 +37,9 @@ function ResolveBody({
   if (ticket.type === 'assignment') {
     return <TicketAssignmentResolve ticket={ticket} onClose={onClose} />
   }
+  if (ticket.type === 'failure_report') {
+    return <TicketFailureResolve ticket={ticket} onClose={onClose} />
+  }
   return <SimpleResolveFields ticket={ticket} onClose={onClose} />
 }
 
@@ -61,6 +65,14 @@ function dialogCopy(ticket: TicketDetail) {
       description:
         ticket.description ||
         'Busca un folio disponible o crea uno nuevo para la persona.',
+    }
+  }
+  if (ticket.type === 'failure_report') {
+    return {
+      title: 'Resolver reporte de falla',
+      description:
+        ticket.description ||
+        'Indica el resultado de la falla y, si aplica, el medio de reemplazo.',
     }
   }
   return {
