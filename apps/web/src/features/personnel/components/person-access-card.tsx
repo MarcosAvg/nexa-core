@@ -1,8 +1,7 @@
 import { Building2, Shield } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { InfoBlock } from '@/components/shared/panel-kit'
-import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -10,9 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { useAuth } from '@/features/auth'
 import type { Personnel } from '../schemas'
-import { PersonAccessDialog } from './person-access-dialog'
 
 function FloorGroups({ person }: { person: Personnel }) {
   if (person.floorAccess.length === 0) {
@@ -131,46 +128,18 @@ export function PersonAccessCard({
   person: Personnel
   embedded?: boolean
 }) {
-  const auth = useAuth()
-  const canManage = auth.can('personnel.manage')
-  const canRequest = auth.can('tickets.create')
-  const [editing, setEditing] = useState(false)
-  const editButton =
-    canManage || canRequest ? (
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="h-8 min-h-8 px-2.5"
-        onClick={() => setEditing(true)}
-      >
-        Editar accesos
-      </Button>
-    ) : null
+  if (embedded) return <EmbeddedAccess person={person} editButton={null} />
   return (
-    <>
-      {embedded ? (
-        <EmbeddedAccess person={person} editButton={editButton} />
-      ) : (
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle>Accesos autorizados</CardTitle>
-              <CardDescription>
-                El perfil define las ubicaciones; los medios habilitan cada
-                tipo.
-              </CardDescription>
-            </div>
-            {editButton}
-          </CardHeader>
-          <CardContent>
-            <AccessContent person={person} />
-          </CardContent>
-        </Card>
-      )}
-      {editing ? (
-        <PersonAccessDialog person={person} onClose={() => setEditing(false)} />
-      ) : null}
-    </>
+    <Card>
+      <CardHeader>
+        <CardTitle>Accesos autorizados</CardTitle>
+        <CardDescription>
+          El perfil define las ubicaciones; los medios habilitan cada tipo.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <AccessContent person={person} />
+      </CardContent>
+    </Card>
   )
 }

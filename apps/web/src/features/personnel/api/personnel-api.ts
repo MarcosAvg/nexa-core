@@ -6,6 +6,7 @@ import {
   personMediaResponseSchema,
   personnelPageSchema,
   personnelSchema,
+  type PersonAccessPayload,
   type PersonMedia,
   type Personnel,
   type PersonnelFormValues,
@@ -72,12 +73,14 @@ export type PersonnelPayload = {
   scheduleEndTime: string
   scheduleId: string
   userId: string | null
+  access?: PersonAccessPayload
 }
 
 export function formValuesToPayload(
   values: PersonnelFormValues,
+  access?: PersonAccessPayload,
 ): PersonnelPayload {
-  return {
+  const payload: PersonnelPayload = {
     firstName: values.firstName,
     lastName: values.lastName,
     employeeNumber: values.employeeNumber || null,
@@ -92,6 +95,7 @@ export function formValuesToPayload(
     scheduleId: values.scheduleId,
     userId: values.userId || null,
   }
+  return access ? { ...payload, access } : payload
 }
 
 function parsePersonnelOutcome(data: unknown): ActionOutcome<Personnel> {
@@ -163,18 +167,4 @@ export async function fetchPersonAccessOptions(): Promise<
 > {
   const data = await apiFetch<unknown>('/api/personnel/access-options')
   return personAccessOptionsSchema.parse(data)
-}
-
-export async function replacePersonAccess(
-  id: string,
-  input: {
-    floorAccess: Array<{ mediaTypeId: string; floorIds: string[] }>
-    specialAccessIds: string[]
-  },
-): Promise<ActionOutcome<Personnel>> {
-  const data = await apiFetch<unknown>(`/api/personnel/${id}/access`, {
-    method: 'PUT',
-    body: JSON.stringify(input),
-  })
-  return parsePersonnelOutcome(data)
 }
