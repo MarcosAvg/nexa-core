@@ -10,6 +10,7 @@ import { LoadingList } from '@/components/shared/loading-list'
 import { ResolutionNoteField } from '@/components/shared/resolution-note-field'
 import {
   formValuesToPayload,
+  type PersonAccessPayload,
   type Personnel,
   type PersonnelFormValues,
 } from '@/features/personnel'
@@ -21,13 +22,19 @@ import {
 } from '../domain/modification-comparison'
 import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
 import type { TicketDetail } from '../schemas'
+import { ModificationAccessSummary } from './ticket-modification-access'
+import { ticketAccessRequest } from './ticket-access-resolve'
 
 function useCompareMutation(ticket: TicketDetail, onClose: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { values: PersonnelFormValues; note: string }) =>
+    mutationFn: (input: {
+      values: PersonnelFormValues
+      access?: PersonAccessPayload
+      note: string
+    }) =>
       resolveTicket(ticket.id, {
-        changes: { ...formValuesToPayload(input.values) },
+        changes: formValuesToPayload(input.values, input.access),
         note: input.note.trim() || undefined,
       }),
     onSuccess: async () => {
@@ -195,6 +202,16 @@ function ComparisonList({
   )
 }
 
+function unitNameFor(
+  person: Personnel,
+  units: Array<{ id: string; name: string }>,
+) {
+  return (
+    units.find((unit) => unit.id === person.organizationalUnitId)?.name ??
+    'Sin unidad'
+  )
+}
+
 export function TicketModificationCompare({
   ticket,
   person,
@@ -205,6 +222,7 @@ export function TicketModificationCompare({
   onClose: () => void
 }) {
   const options = useTicketPersonnelOptions()
+  const requestedAccess = ticketAccessRequest(ticket)
   const mutation = useCompareMutation(ticket, onClose)
   const [note, setNote] = useState('')
   if (options.error) return <ErrorAlert error={options.error} />
@@ -220,16 +238,14 @@ export function TicketModificationCompare({
     ticket.requestData,
     comparisonOptions,
   )
-  const unitName =
-    options.units.find((unit) => unit.id === person.organizationalUnitId)
-      ?.name ?? 'Sin unidad'
+  const unitName = unitNameFor(person, options.units)
   const submit = () => {
     const values = proposedPersonnelValues(
       person,
       ticket.requestData,
       comparisonOptions,
     )
-    mutation.mutate({ values, note })
+    mutation.mutate({ values, access: requestedAccess ?? undefined, note })
   }
   return (
     <form
@@ -242,6 +258,7 @@ export function TicketModificationCompare({
     >
       <PersonHeader person={person} unitName={unitName} />
       <ComparisonList rows={rows} />
+      <ModificationAccessSummary ticket={ticket} person={person} />
       <FormSection title="Resolución" className="gap-3 p-3">
         <ResolutionNoteField value={note} onChange={setNote} />
       </FormSection>

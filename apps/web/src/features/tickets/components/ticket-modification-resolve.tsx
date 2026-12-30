@@ -4,6 +4,7 @@ import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
 import { ticketsKeys } from '@/lib/query-keys'
 import { fetchTicketResolveContext } from '../api/tickets-api'
+import { isAccessOnlyModification } from '../domain/modification-access'
 import type { TicketDetail } from '../schemas'
 import {
   TicketAccessResolve,
@@ -32,7 +33,10 @@ export function TicketModificationResolve({
       />
     )
   }
-  if (ticketAccessRequest(ticket)) {
+  if (
+    ticketAccessRequest(ticket) &&
+    isAccessOnlyModification(ticket.requestData)
+  ) {
     return (
       <TicketAccessResolve
         ticket={ticket}
