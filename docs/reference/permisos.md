@@ -26,9 +26,9 @@
   tiene edificios y unidades asignados, el recurso debe cumplir ambos; dentro de cada tipo
   basta con coincidir con alguno de los asignados. La unidad asignada cubre su subárbol.
 - **Accesos autorizados de la persona:** viven en el perfil y los administra
-  `personnel.manage`; validan que el tipo de medio aplique al edificio del piso y que el
-  actor tenga alcance sobre ese edificio. El alcance de gestión no otorga accesos por sí
-  mismo.
+  `personnel.manage`, directo o dentro de un alta/modificación por tiquet; validan que el tipo
+  de medio aplique al edificio del piso y que el actor tenga alcance sobre ese edificio, tanto
+  al solicitar como al resolver. El alcance de gestión no otorga accesos por sí mismo.
 - **Configuración del tipo de medio:** edificios aplicables, pisos y banderas funcionales se
   administran con `catalogs.manage`; no otorga permisos a personas.
 - Los roles administrativos reciben las capacidades de administración de cuentas y roles, la
@@ -42,23 +42,27 @@
 - **Cambios directos o por tiquet:** cada acción de alta, modificación, bloqueo, baja,
   asignación de medio, reporte de falla y reposición sigue su flujo. Si la cuenta tiene la
   capacidad de gestión del módulo, el servidor ejecuta el cambio directo; si solo tiene
-  `tickets.create`, crea el tiquet con los datos validados. Tener ambas capacidades elige el
-  cambio directo; un recurso fuera de alcance responde 404 y no cae al modo tiquet. El reporte
+  `tickets.create`, crea el tiquet con los datos validados. El alta y la modificación aceptan
+  `access` opcional y aplican persona y accesos en una sola transacción. Tener ambas
+  capacidades elige el cambio directo; un recurso fuera de alcance responde 404 y no cae al
+  modo tiquet. El reporte
   de falla y la solicitud de asignación siempre crean tiquet: el reporte puede solicitarlo
   quien tenga `tickets.create` o `media.manage`; la solicitud de asignación requiere
   `tickets.create` y la asignación directa requiere `media.manage`.
 - **Atención de tiquets:** todas las transiciones y la resolución exigen `tickets.attend`
   más la capacidad del módulo (`personnel.manage` para personas, `media.manage` para medios)
-  y alcance sobre el recurso. Las altas se evalúan contra los datos solicitados. Quien inicia
+  y alcance sobre el recurso. Las altas se evalúan contra los datos y accesos solicitados.
+  Quien inicia
   atención queda como responsable y solo esa cuenta puede pausar, reanudar, rechazar o
   resolver el tiquet ya tomado; un tiquet abierto aún puede rechazarse por una cuenta con
   capacidad de atención. El solicitante puede cancelar su propio tiquet activo.
 - **Acciones restringidas:** editar o retirar medios, asignar directamente, programar,
   entregar, devolver, responsivas, catálogos, estructura, cuentas, roles y auditoría no tienen
   flujo de tiquet y exigen su capacidad específica; las asignaciones directas exigen alcance
-  sobre el medio y la persona. La edición de accesos autorizados sí admite solicitud: sin
-  `personnel.manage`, con `tickets.create` se crea un tiquet de modificación que requiere
-  `tickets.attend` + `personnel.manage` y alcance para resolverse. La solicitud de asignación
+  sobre el medio y la persona. Los accesos autorizados se solicitan junto con los datos en el
+  alta o la modificación: sin `personnel.manage`, con `tickets.create` se crea un tiquet que
+  requiere `tickets.attend` + `personnel.manage` y alcance para resolverse; un tiquet legado de
+  solo accesos sigue resolviéndose. La solicitud de asignación
   de medio requiere `tickets.create` y se resuelve con `tickets.attend` + `media.manage` y
   alcance sobre la persona y el medio elegido.
 - **Comentarios:** solo pueden agregarlos el solicitante y cuentas que puedan atender el

@@ -13,6 +13,12 @@ import {
 import { loadPersonnelRow, type PersonnelRow } from './repository.js'
 import type { PersonnelCreateInput, PersonnelUpdateInput } from './schemas.js'
 
+function withoutAccess<T extends { access?: unknown }>(data: T) {
+  const payload = { ...data }
+  delete payload.access
+  return payload
+}
+
 type CreateInput = ActionBase & { data: PersonnelCreateInput }
 type UpdateInput = ActionBase & { id: string; data: PersonnelUpdateInput }
 
@@ -46,13 +52,12 @@ export async function createPersonnelRecord({
   `)
   const id = (created.rows[0] as { id: string }).id
   const row = await loadPersonnelRow(tx, id)
-  const { access: _access, ...personData } = data
   await recordPersonnelAction({
     tx,
     actor,
     row,
     actionType: 'create',
-    payload: personData,
+    payload: withoutAccess(data),
     ticketId,
   })
   return row
@@ -143,13 +148,12 @@ export async function updatePersonnelRecord({
   }
   await applyPersonnelUpdate(tx, id, values)
   const updated = await loadPersonnelRow(tx, id)
-  const { access: _access, ...personData } = data
   await recordPersonnelAction({
     tx,
     actor,
     row: updated,
     actionType: 'modify',
-    payload: personData,
+    payload: withoutAccess(data),
     ticketId,
   })
   return updated

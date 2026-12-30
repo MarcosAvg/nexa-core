@@ -81,7 +81,7 @@ afterAll(async () => {
 })
 
 it('crea un tiquet de alta con accesos y los aplica al resolver', async () => {
-  const { ctx, base, requester } = fixture
+  const { base, requester } = fixture
   const response = await actionRequest(fixture, requester.cookie, 'creation', {
     data: {
       ...personPayload(base, { email: 'tiquet.alta@example.com' }),

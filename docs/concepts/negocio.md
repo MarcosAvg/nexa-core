@@ -80,6 +80,11 @@ de un administrador desde la vista de la persona:
 No es un estado almacenado. Cada persona tiene **accesos autorizados** en su perfil: pisos
 agrupados por edificio y tipo de medio, y accesos especiales por edificio.
 
+Los accesos autorizados se capturan junto con los datos base al dar de alta o modificar a una
+persona, en la misma operación directa o en el mismo tiquet; se guardan en la misma transacción
+y se validan contra el alcance y el tipo de medio. La asignación de medios sigue siendo un flujo
+separado.
+
 Los **tipos requeridos** de una persona son los tipos de medio que sirven a sus pisos
 autorizados. No importa cuántos pisos concretos cubra un medio: importa que exista un medio
 listo de cada tipo requerido. Un medio está listo cuando su asignación está activa, el medio
@@ -179,14 +184,16 @@ distinto de activo.
   usuario, se notifica al gestor.
 - Quien atiende el tiquet necesita `tickets.attend`, la capacidad de gestión del módulo
   (`personnel.manage` para personas; `media.manage` para medios) y alcance sobre el recurso,
-  incluidas las altas contra los datos solicitados; no hay cadena de aprobación de varios
+  incluidas las altas contra los datos y accesos solicitados; no hay cadena de aprobación de varios
   pasos. Al iniciar la atención la cuenta queda como responsable; una vez tomado, solo esa
   cuenta puede pausar, reanudar, rechazar o resolver. Los tiquets abiertos pueden ser
   rechazados por cualquier cuenta con capacidad de atención. El solicitante puede cancelar su
   propio tiquet activo.
-- La edición de **accesos autorizados** del perfil de una persona también puede solicitarse
-  con `tickets.create`: se registra como tiquet de modificación y quien lo atiende con
-  `tickets.attend` + `personnel.manage` lo resuelve.
+- El **alta y la modificación** de una persona incluyen sus datos base y, opcionalmente, sus
+  **accesos autorizados** en la misma operación. Directo o por tiquet, los cambios se aplican
+  en una sola transacción; quien lo atiende con `tickets.attend` + `personnel.manage` y alcance
+  puede corregir datos y accesos antes de resolver. Un tiquet de modificación de solo accesos
+  sigue siendo válido y se resuelve igual.
 - La **asignación de medio** a una persona activa puede solicitarse con `tickets.create`: se
   registra como tiquet de asignación con el tipo de medio solicitado y sirve tanto para una
   persona sin medios como para un medio adicional. Quien lo atiende con `tickets.attend` +
@@ -199,8 +206,8 @@ distinto de activo.
   pausado; en atención o pausado → resuelto, rechazado o cancelado. Resuelto, rechazado y
   cancelado son terminales; si hace falta más trabajo se crea un tiquet nuevo (no hay
   reapertura). Resolver ejecuta la acción de inventario y guarda el resultado estructurado y la
-  nota de resolución; en un alta, quien resuelve puede corregir los datos solicitados antes de
-  crear la persona. El resultado es un valor cerrado según el tipo: alta `created`
+  nota de resolución; en un alta, quien resuelve puede corregir los datos y accesos solicitados
+  antes de crear la persona. El resultado es un valor cerrado según el tipo: alta `created`
   (“Persona creada”), modificación `updated` (“Información actualizada”), bloqueo `blocked`
   (“Persona bloqueada”), baja `terminated` (“Persona dada de baja”), asignación `assigned`
   (“Medio asignado”), reposición `replaced` (“Medio repuesto”) y reporte de falla `repaired`

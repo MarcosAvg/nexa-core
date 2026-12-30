@@ -12,21 +12,16 @@ import {
 } from '../media/replacement.js'
 import { notifyScopeManagers } from '../notifications/emit.js'
 import {
-  createPersonnelRecord,
-  updatePersonnelRecord,
-} from '../personnel/actions.js'
-import { replacePersonAccessInTransaction } from '../personnel/access-actions.js'
-import {
-  personnelCreateSchema,
-  personnelUpdateSchema,
-} from '../personnel/schemas.js'
-import {
   blockPersonnelRecord,
   terminatePersonnelRecord,
 } from '../personnel/status-actions.js'
-import { parseAccessPayload, type ResolveTicketInput } from './schemas.js'
+import type { ResolveTicketInput } from './schemas.js'
 import type { TicketRow, TicketTarget } from './repository.js'
 import { resolveAssignmentTicket } from './assignment-resolution.js'
+import {
+  resolveCreation,
+  resolveModificationTicket,
+} from './personnel-resolution.js'
 
 type ResolutionContext = {
   tx: Executor
@@ -74,32 +69,6 @@ async function recordMediaOutcome(input: {
   })
 }
 
-async function resolveCreation(
-  tx: Executor,
-  actor: Actor,
-  ticket: TicketRow,
-  input: ResolveTicketInput,
-): Promise<Record<string, unknown>> {
-  const data = personnelCreateSchema.parse(input.changes ?? ticket.request_data)
-  const access = data.access ?? parseAccessPayload(ticket.request_data)
-  const created = await createPersonnelRecord({
-    tx,
-    actor,
-    data,
-    ticketId: ticket.id,
-  })
-  if (access) {
-    await replacePersonAccessInTransaction({
-      tx,
-      actor,
-      id: created.id,
-      input: access,
-      ticketId: ticket.id,
-    })
-  }
-  return { personId: created.id }
-}
-
 async function resolvePersonTicket(
   context: ResolutionContext,
 ): Promise<Record<string, unknown>> {
@@ -108,35 +77,13 @@ async function resolvePersonTicket(
     throw new AppError(404, 'not_found', 'Persona no encontrada')
   }
   if (ticket.type === 'modification') {
-    const parsed = personnelUpdateSchema.parse(
-      input.changes ?? ticket.request_data,
-    )
-    const access =
-      input.access ?? parsed.access ?? parseAccessPayload(ticket.request_data)
-    const { access: _access, ...data } = parsed
-    const hasData = Object.keys(data).length > 0
-    if (hasData) {
-      await updatePersonnelRecord({
-        tx,
-        actor,
-        id: target.row.id,
-        data,
-        ticketId: ticket.id,
-      })
-    }
-    if (access) {
-      await replacePersonAccessInTransaction({
-        tx,
-        actor,
-        id: target.row.id,
-        input: access,
-        ticketId: ticket.id,
-      })
-    }
-    return {
-      ...(hasData ? { changes: data } : {}),
-      ...(access ? { access } : {}),
-    }
+    return resolveModificationTicket({
+      tx,
+      actor,
+      ticket,
+      input,
+      personId: target.row.id,
+    })
   }
   if (ticket.type === 'block') {
     if (target.row.administrative_status === 'blocked') {
@@ -311,12 +258,12 @@ export async function applyTicketResolution(
   context: ResolutionContext,
 ): Promise<Record<string, unknown>> {
   if (context.ticket.type === 'creation') {
-    return resolveCreation(
-      context.tx,
-      context.actor,
-      context.ticket,
-      context.input,
-    )
+    return resolveCreation({
+      tx: context.tx,
+      actor: context.actor,
+      ticket: context.ticket,
+      input: context.input,
+    })
   }
   if (context.ticket.type === 'assignment') {
     return resolveAssignmentTicket(context)
