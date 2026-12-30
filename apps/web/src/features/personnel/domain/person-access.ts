@@ -219,3 +219,27 @@ export function sameAccessPayload(
     [...aSpecials].every((id) => bSpecials.has(id))
   )
 }
+
+export function accessRequiredMediaTypeIds(
+  access: PersonAccessPayload,
+): string[] {
+  return [
+    ...new Set(
+      access.floorAccess
+        .filter((group) => group.floorIds.length > 0)
+        .map((group) => group.mediaTypeId),
+    ),
+  ]
+}
+
+export function removeMediaTypeFloors(
+  access: PersonAccessPayload,
+  mediaTypeId: string,
+): PersonAccessPayload {
+  return {
+    floorAccess: access.floorAccess.filter(
+      (group) => group.mediaTypeId !== mediaTypeId,
+    ),
+    specialAccessIds: access.specialAccessIds,
+  }
+}

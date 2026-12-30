@@ -98,7 +98,7 @@ function useAssignmentLookup(
   return { debounced, exact, checking, checked, exactOption, canCreate }
 }
 
-function useAssignmentPicker(
+export function useAssignmentPicker(
   mediaType: TicketOptions['mediaTypes'][number],
   availableMedia: TicketAssignableMedia[],
 ) {

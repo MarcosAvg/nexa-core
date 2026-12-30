@@ -1,5 +1,6 @@
 import type { Actor } from '../auth/authorization.js'
 import { loadScope } from '../authorization/scope.js'
+import { AppError } from '../http/errors.js'
 import type { Database } from '../db/client.js'
 import { loadMediaRow, requireMediaType } from '../media/inventory.js'
 import { listAvailableMediaByType, listMedia } from '../media/list.js'
@@ -87,6 +88,12 @@ export async function getTicketMediaOptions(
   const ticket = await loadTicketRow(db, ticketId)
   await requireTicketAccess(db, actor, ticket, true)
   assertCanAttendTicket(actor, ticket.type)
+  if (
+    ticket.type === 'creation' &&
+    !actor.capabilities.includes('media.manage')
+  ) {
+    throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
+  }
   const scope = await loadScope(db, actor)
   await requireMediaType(db, scope, mediaTypeId)
   const items = await listAvailableMediaByType(db, actor, mediaTypeId)

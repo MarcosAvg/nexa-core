@@ -224,9 +224,8 @@ function accessEntries(
   return entries
 }
 
-function isRecordOrString(value: unknown): value is string {
-  return typeof value === 'string'
-}
+const isRecordOrString = (value: unknown): value is string =>
+  typeof value === 'string'
 
 export function requestDataEntries(
   type: string,
@@ -240,6 +239,23 @@ export function requestDataEntries(
   return entries
 }
 
+function mediaAssignmentEntries(
+  data: Record<string, unknown>,
+  labels?: TicketDataLabels,
+): TicketDataEntry[] {
+  if (!Array.isArray(data.mediaAssignments)) return []
+  return data.mediaAssignments.filter(isRecord).flatMap((item) => {
+    const id = idString(item.mediaId)
+    if (!id) return []
+    return [
+      {
+        label: 'Medio asignado',
+        value: mediaLabel(labels?.media, id) ?? 'Ver medio',
+        link: { kind: 'media', id },
+      },
+    ]
+  })
+}
 function resolutionMediaEntries(
   data: Record<string, unknown>,
   labels?: TicketDataLabels,
@@ -259,6 +275,7 @@ function resolutionMediaEntries(
       link: { kind: 'media', id },
     })
   }
+  entries.push(...mediaAssignmentEntries(data, labels))
   for (const key of ['oldMediaAction', 'mediaAction'] as const) {
     if (typeof data[key] === 'string') {
       entries.push({

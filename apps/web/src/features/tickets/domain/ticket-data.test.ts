@@ -229,3 +229,26 @@ describe('datos de resolución del tiquet', () => {
     expect(entries).toEqual([{ label: 'Tipo de medio', value: 'Tarjeta RFID' }])
   })
 })
+
+describe('medios asignados en resolución', () => {
+  it('muestra los medios asignados al resolver un alta', () => {
+    const resolution = resolutionDataEntries(
+      {
+        personId: 'person-1',
+        mediaAssignments: [
+          { mediaTypeId: 'type-1', mediaId: 'media-1', assignmentId: 'a-1' },
+        ],
+      },
+      {
+        media: [
+          { id: 'media-1', identifier: 'TAR-001', mediaTypeName: 'RFID' },
+        ],
+      },
+    )
+    expect(resolution).toContainEqual({
+      label: 'Medio asignado',
+      value: 'TAR-001 · RFID',
+      link: { kind: 'media', id: 'media-1' },
+    })
+  })
+})

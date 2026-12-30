@@ -1,5 +1,11 @@
 import type { Actor } from '../auth/authorization.js'
 import type { Executor } from '../db/client.js'
+import { AppError } from '../http/errors.js'
+import {
+  assignMediaInTransaction,
+  requireMediaForActor,
+} from '../media/assignments.js'
+import { createAndAssignMediaInTransaction } from '../media/create-and-assign.js'
 import { replacePersonAccessInTransaction } from '../personnel/access-actions.js'
 import {
   createPersonnelRecord,
@@ -11,6 +17,113 @@ import {
 } from '../personnel/schemas.js'
 import type { TicketRow } from './repository.js'
 import { parseAccessPayload, type ResolveTicketInput } from './schemas.js'
+
+type AccessPayload = NonNullable<ReturnType<typeof parseAccessPayload>>
+type MediaAssignmentInput = NonNullable<
+  ResolveTicketInput['mediaAssignments']
+>[number]
+
+function requiredMediaTypes(access: AccessPayload | null): Set<string> {
+  return new Set(
+    (access?.floorAccess ?? [])
+      .filter((group) => group.floorIds.length > 0)
+      .map((group) => group.mediaTypeId),
+  )
+}
+
+function validateMediaAssignments(input: {
+  actor: Actor
+  assignments: MediaAssignmentInput[]
+  access: AccessPayload | null
+}) {
+  if (input.assignments.length === 0) return
+  if (!input.actor.capabilities.includes('media.manage')) {
+    throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
+  }
+  const required = requiredMediaTypes(input.access)
+  const seen = new Set<string>()
+  for (const item of input.assignments) {
+    if (seen.has(item.mediaTypeId)) {
+      throw new AppError(
+        422,
+        'invalid_assignment',
+        'Hay más de una asignación para el mismo tipo de medio',
+      )
+    }
+    seen.add(item.mediaTypeId)
+    if (Boolean(item.mediaId) === (item.newMediaIdentifier !== undefined)) {
+      throw new AppError(
+        422,
+        'invalid_assignment',
+        'Indica un solo medio para la asignación',
+      )
+    }
+    if (!required.has(item.mediaTypeId)) {
+      throw new AppError(
+        422,
+        'invalid_assignment',
+        'El tipo de medio no corresponde a los accesos solicitados',
+      )
+    }
+  }
+}
+
+async function assignCreationMedia(input: {
+  tx: Executor
+  actor: Actor
+  ticket: TicketRow
+  personId: string
+  assignments: MediaAssignmentInput[]
+}) {
+  const results: Array<{
+    mediaTypeId: string
+    mediaId: string
+    assignmentId: string
+  }> = []
+  for (const item of input.assignments) {
+    if (item.mediaId) {
+      const { media } = await requireMediaForActor(
+        input.tx,
+        input.actor,
+        item.mediaId,
+      )
+      if (media.media_type_id !== item.mediaTypeId) {
+        throw new AppError(
+          422,
+          'invalid_assignment',
+          'El medio no corresponde al tipo solicitado',
+        )
+      }
+      const assignment = await assignMediaInTransaction(input.tx, input.actor, {
+        mediaId: media.id,
+        personId: input.personId,
+        ticketId: input.ticket.id,
+      })
+      results.push({
+        mediaTypeId: item.mediaTypeId,
+        mediaId: media.id,
+        assignmentId: assignment.id,
+      })
+      continue
+    }
+    const result = await createAndAssignMediaInTransaction(
+      input.tx,
+      input.actor,
+      {
+        mediaTypeId: item.mediaTypeId,
+        identifier: item.newMediaIdentifier?.trim() || null,
+        personId: input.personId,
+      },
+      input.ticket.id,
+    )
+    results.push({
+      mediaTypeId: item.mediaTypeId,
+      mediaId: result.media.id,
+      assignmentId: result.assignment.id,
+    })
+  }
+  return results
+}
 
 type PersonResolutionInput = {
   tx: Executor
@@ -25,6 +138,8 @@ export async function resolveCreation(input: PersonResolutionInput) {
     input.input.changes ?? ticket.request_data,
   )
   const access = data.access ?? parseAccessPayload(ticket.request_data)
+  const assignments = input.input.mediaAssignments ?? []
+  validateMediaAssignments({ actor, assignments, access })
   const created = await createPersonnelRecord({
     tx,
     actor,
@@ -40,7 +155,18 @@ export async function resolveCreation(input: PersonResolutionInput) {
       ticketId: ticket.id,
     })
   }
-  return { personId: created.id }
+  const mediaAssignments = await assignCreationMedia({
+    tx,
+    actor,
+    ticket,
+    personId: created.id,
+    assignments,
+  })
+  return {
+    personId: created.id,
+    ...(access ? { access } : {}),
+    ...(mediaAssignments.length > 0 ? { mediaAssignments } : {}),
+  }
 }
 
 export async function resolveModificationTicket(

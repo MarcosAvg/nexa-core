@@ -130,6 +130,12 @@ export function rejectTicket(
   return postTransition(id, 'reject', { reason })
 }
 
+export type TicketMediaAssignment = {
+  mediaTypeId: string
+  mediaId?: string
+  newMediaIdentifier?: string
+}
+
 export type ResolveTicketPayload = {
   outcome?: 'repaired' | 'no_change' | 'replaced'
   note?: string
@@ -140,6 +146,7 @@ export type ResolveTicketPayload = {
   replacementMediaId?: string
   mediaId?: string
   newMediaIdentifier?: string
+  mediaAssignments?: TicketMediaAssignment[]
   changes?: Record<string, unknown>
 }
 

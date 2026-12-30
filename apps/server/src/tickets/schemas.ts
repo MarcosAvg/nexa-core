@@ -59,6 +59,14 @@ const ticketOutcomeSchema = z.enum([
 
 export type TicketOutcome = z.infer<typeof ticketOutcomeSchema>
 
+const creationMediaAssignmentSchema = z
+  .object({
+    mediaTypeId: z.string().uuid(),
+    mediaId: z.string().uuid().optional(),
+    newMediaIdentifier: z.string().trim().max(200).optional(),
+  })
+  .strict()
+
 export const resolveSchema = z.object({
   outcome: ticketOutcomeSchema.optional(),
   note: z.string().trim().min(1).max(1000).optional(),
@@ -69,6 +77,7 @@ export const resolveSchema = z.object({
   replacementMediaId: z.string().uuid().optional(),
   mediaId: z.string().uuid().optional(),
   newMediaIdentifier: z.string().trim().max(200).optional(),
+  mediaAssignments: z.array(creationMediaAssignmentSchema).max(100).optional(),
   changes: z.record(z.string(), z.unknown()).optional(),
 })
 

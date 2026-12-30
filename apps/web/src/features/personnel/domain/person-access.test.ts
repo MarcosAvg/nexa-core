@@ -5,6 +5,7 @@ import {
   accessBuildings,
   accessPayloadFromPerson,
   accessPayloadToSelections,
+  accessRequiredMediaTypeIds,
   accessSelectionsToPayload,
   accessSummary,
   clearBuildingAccess,
@@ -13,6 +14,7 @@ import {
   initialFloorSelection,
   initialSpecialSelection,
   mediaTypesForBuilding,
+  removeMediaTypeFloors,
   sameAccessPayload,
   selectedCountForBuilding,
   setTypeFloors,
@@ -247,6 +249,38 @@ describe('payload de accesos', () => {
         specialAccessIds: [],
       }),
     ).toBe(false)
+  })
+})
+
+describe('medios requeridos y baja de pisos', () => {
+  it('deriva los tipos de medio con pisos seleccionados', () => {
+    expect(
+      accessRequiredMediaTypeIds({
+        floorAccess: [
+          { mediaTypeId: 'card', floorIds: ['f1'] },
+          { mediaTypeId: 'qr', floorIds: [] },
+        ],
+        specialAccessIds: [],
+      }),
+    ).toEqual(['card'])
+  })
+
+  it('quita los pisos de un tipo sin tocar especiales', () => {
+    expect(
+      removeMediaTypeFloors(
+        {
+          floorAccess: [
+            { mediaTypeId: 'card', floorIds: ['f1'] },
+            { mediaTypeId: 'kone', floorIds: ['f1'] },
+          ],
+          specialAccessIds: ['s1'],
+        },
+        'card',
+      ),
+    ).toEqual({
+      floorAccess: [{ mediaTypeId: 'kone', floorIds: ['f1'] }],
+      specialAccessIds: ['s1'],
+    })
   })
 })
 

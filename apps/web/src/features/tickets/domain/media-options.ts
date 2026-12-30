@@ -1,5 +1,6 @@
 import type { AvailableMediaOption } from '@/features/media'
-import type { TicketAssignableMedia } from '../schemas'
+import type { PersonAccessPayload } from '@/features/personnel'
+import type { TicketAssignableMedia, TicketOptions } from '../schemas'
 
 export function toAvailableOption(
   media: TicketAssignableMedia,
@@ -29,4 +30,16 @@ export function filterTicketMedia(
         (item.identifier ?? '').toLocaleLowerCase('es-MX').includes(needle),
     )
     .map(toAvailableOption)
+}
+
+export function requiredMediaTypesForAccess(
+  access: PersonAccessPayload,
+  mediaTypes: TicketOptions['mediaTypes'],
+): TicketOptions['mediaTypes'] {
+  const required = new Set(
+    access.floorAccess
+      .filter((group) => group.floorIds.length > 0)
+      .map((group) => group.mediaTypeId),
+  )
+  return mediaTypes.filter((type) => required.has(type.id))
 }

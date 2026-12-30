@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { filterTicketMedia, toAvailableOption } from './media-options'
+import {
+  filterTicketMedia,
+  requiredMediaTypesForAccess,
+  toAvailableOption,
+} from './media-options'
 
 const firstMedia = {
   id: 'media-1',
@@ -42,5 +46,42 @@ describe('opciones de medios para resolución', () => {
     const filtered = filterTicketMedia(media, 'tar')
     expect(filtered.map((item) => item.id)).toEqual(['media-1'])
     expect(filterTicketMedia(media, '')).toHaveLength(2)
+  })
+})
+
+describe('tipos de medio requeridos por accesos', () => {
+  it('devuelve los tipos con pisos seleccionados respetando el catálogo', () => {
+    const types = [
+      {
+        id: 'type-1',
+        name: 'Tarjeta RFID',
+        color: 'blue',
+        isActive: true,
+        requiresProgramming: false,
+        requiresResponsiva: true,
+        requiresIdentifier: true,
+      },
+      {
+        id: 'type-2',
+        name: 'Llave',
+        color: 'emerald',
+        isActive: true,
+        requiresProgramming: false,
+        requiresResponsiva: false,
+        requiresIdentifier: false,
+      },
+    ]
+    expect(
+      requiredMediaTypesForAccess(
+        {
+          floorAccess: [
+            { mediaTypeId: 'type-2', floorIds: ['f1'] },
+            { mediaTypeId: 'type-1', floorIds: [] },
+          ],
+          specialAccessIds: [],
+        },
+        types,
+      ).map((type) => type.id),
+    ).toEqual(['type-2'])
   })
 })

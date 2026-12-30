@@ -51,7 +51,9 @@
   `tickets.create` y la asignación directa requiere `media.manage`.
 - **Atención de tiquets:** todas las transiciones y la resolución exigen `tickets.attend`
   más la capacidad del módulo (`personnel.manage` para personas, `media.manage` para medios)
-  y alcance sobre el recurso. Las altas se evalúan contra los datos y accesos solicitados.
+  y alcance sobre el recurso. Las altas se evalúan contra los datos y accesos solicitados. En
+  un alta, asignar medios durante la resolución exige además `media.manage`; quien no la tiene
+  puede resolver el alta sin medios, ajustando accesos y anotando la resolución.
   Quien inicia
   atención queda como responsable y solo esa cuenta puede pausar, reanudar, rechazar o
   resolver el tiquet ya tomado; un tiquet abierto aún puede rechazarse por una cuenta con
