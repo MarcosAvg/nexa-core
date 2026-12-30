@@ -29,7 +29,6 @@ export function PersonnelFields({
   units,
   buildings,
   floors,
-  accounts,
   schedules,
 }: {
   register: UseFormRegister<PersonnelFormValues>
@@ -40,7 +39,6 @@ export function PersonnelFields({
   units: OrganizationalUnit[]
   buildings: LocationNode[]
   floors: LocationNode[]
-  accounts: Array<{ id: string; fullName: string; email: string }>
   schedules: Schedule[]
 }) {
   return (
@@ -67,12 +65,11 @@ export function PersonnelFields({
           schedules={schedules}
         />
       </FormSection>
-      <AccountSection register={register} accounts={accounts} />
     </>
   )
 }
 
-function AccountSection({
+export function PersonnelAccountSection({
   register,
   accounts,
 }: {
@@ -80,8 +77,19 @@ function AccountSection({
   accounts: Array<{ id: string; fullName: string; email: string }>
 }) {
   return (
-    <FormSection title="Cuenta vinculada" className="gap-3 p-3">
-      <PersonAccountField register={register} accounts={accounts} />
-    </FormSection>
+    <details className="group rounded-xl border bg-card p-4 lg:p-5">
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        <span
+          aria-hidden="true"
+          className="text-muted-foreground transition-transform group-open:rotate-90"
+        >
+          ›
+        </span>
+        Cuenta vinculada
+      </summary>
+      <div className="mt-3">
+        <PersonAccountField register={register} accounts={accounts} />
+      </div>
+    </details>
   )
 }

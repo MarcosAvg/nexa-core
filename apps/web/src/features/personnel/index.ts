@@ -7,7 +7,10 @@ export { PersonnelDetailPage } from './components/personnel-detail-page'
 export { PersonAccessForm } from './components/person-access-form'
 export { PersonAccessSelector } from './components/person-access-selector'
 export { emptyAccessPayload, sameAccessPayload } from './domain/person-access'
-export { PersonnelFields } from './components/personnel-fields'
+export {
+  PersonnelAccountSection,
+  PersonnelFields,
+} from './components/personnel-fields'
 export { PersonnelPage } from './components/personnel-page'
 export { useDuplicatePeople } from './hooks/use-duplicate-people'
 export {

@@ -12,7 +12,7 @@ import type { Personnel } from '../schemas'
 import { usePersonnelForm } from '../hooks/use-personnel-form'
 import { DuplicateWarning } from './duplicate-warning'
 import { PersonnelAccessField } from './personnel-access-field'
-import { PersonnelFields } from './personnel-fields'
+import { PersonnelAccountSection, PersonnelFields } from './personnel-fields'
 
 function useCloseGuard(
   isDirty: boolean,
@@ -141,7 +141,6 @@ function PersonnelFormFields({
         units={form.units}
         buildings={form.buildings}
         floors={form.floors}
-        accounts={form.accounts}
         schedules={form.schedules}
       />
       <PersonnelAccessField
@@ -151,6 +150,10 @@ function PersonnelFormFields({
         buildingId={form.buildingId}
         value={form.access}
         onChange={form.setAccess}
+      />
+      <PersonnelAccountSection
+        register={form.register}
+        accounts={form.accounts}
       />
       <FormActions
         error={form.mutation.error}

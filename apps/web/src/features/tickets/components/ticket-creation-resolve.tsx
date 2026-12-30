@@ -16,6 +16,7 @@ import {
   formValuesToPayload,
   PersonAccessSelector,
   personAccessPayloadSchema,
+  PersonnelAccountSection,
   PersonnelFields,
   personnelFormSchema,
   personnelInitialValues,
@@ -168,6 +169,19 @@ function CreationAccessSection({
   )
 }
 
+function CreationAccountSection({
+  form,
+}: {
+  form: ReturnType<typeof useCreationResolve>
+}) {
+  return (
+    <PersonnelAccountSection
+      register={form.register}
+      accounts={form.options.accounts}
+    />
+  )
+}
+
 export function TicketCreationResolve({
   ticket,
   onClose,
@@ -209,10 +223,10 @@ export function TicketCreationResolve({
         units={form.options.units}
         buildings={form.buildings}
         floors={form.floors}
-        accounts={form.options.accounts}
         schedules={form.options.schedules}
       />
       <CreationAccessSection form={form} />
+      <CreationAccountSection form={form} />
       <FormSection title="Resolución" className="gap-3 p-3">
         <ResolutionNoteField value={form.note} onChange={form.setNote} />
       </FormSection>
