@@ -102,28 +102,44 @@ it('consulta y purga auditoría solo con capacidades administrativas', async () 
 
 type BasicUser = { id: string; cookie: string }
 
-async function createBasicUsers(): Promise<[BasicUser, BasicUser]> {
-  const roleId = await createRole(ctx, adminCookie, 'Básico', [])
+function requestAs(
+  cookie: string,
+  method: 'DELETE' | 'GET' | 'PATCH' | 'POST',
+  url: string,
+  payload?: Record<string, unknown>,
+) {
+  return ctx.app.inject({
+    method,
+    url,
+    headers: cookieHeaders(cookie),
+    payload,
+  })
+}
+
+async function createBasicUsers(
+  prefix: string,
+): Promise<[BasicUser, BasicUser]> {
+  const roleId = await createRole(ctx, adminCookie, `Básico ${prefix}`, [])
   const firstId = await createUser(ctx, adminCookie, {
-    email: 'first@example.com',
+    email: `${prefix}-first@example.com`,
     fullName: 'Primera',
     password: 'contraseña-primera-1',
     roleId,
   })
   const secondId = await createUser(ctx, adminCookie, {
-    email: 'second@example.com',
+    email: `${prefix}-second@example.com`,
     fullName: 'Segunda',
     password: 'contraseña-segunda-1',
     roleId,
   })
   const firstCookie = await login(
     ctx,
-    'first@example.com',
+    `${prefix}-first@example.com`,
     'contraseña-primera-1',
   )
   const secondCookie = await login(
     ctx,
-    'second@example.com',
+    `${prefix}-second@example.com`,
     'contraseña-segunda-1',
   )
   return [
@@ -133,7 +149,7 @@ async function createBasicUsers(): Promise<[BasicUser, BasicUser]> {
 }
 
 it('aísla las notificaciones por cuenta y permite marcarlas como leídas', async () => {
-  const [firstUser, secondUser] = await createBasicUsers()
+  const [firstUser, secondUser] = await createBasicUsers('read')
   await ctx.app.inject({
     method: 'PATCH',
     url: `/api/users/${firstUser.id}`,
@@ -194,4 +210,65 @@ it('aísla las notificaciones por cuenta y permite marcarlas como leídas', asyn
     headers: cookieHeaders(firstUser.cookie),
   })
   assertStatus(readAll, 200, 'read all')
+})
+
+it('elimina notificaciones propias una por una y todas sin tocar las ajenas', async () => {
+  const [first, second] = await createBasicUsers('delete')
+  const scope = { hasGlobalScope: true }
+  await requestAs(adminCookie, 'PATCH', `/api/users/${first.id}`, scope)
+  await requestAs(adminCookie, 'PATCH', `/api/users/${first.id}`, scope)
+  await requestAs(adminCookie, 'PATCH', `/api/users/${second.id}`, scope)
+
+  const firstList = await requestAs(first.cookie, 'GET', '/api/notifications')
+  const firstItems = firstList.json<{ items: Array<{ id: string }> }>().items
+  expect(firstItems.length).toBeGreaterThan(1)
+  const secondList = await requestAs(second.cookie, 'GET', '/api/notifications')
+  const secondItems = secondList.json<{ items: Array<{ id: string }> }>().items
+  expect(secondItems[0]).toBeDefined()
+
+  const foreign = await requestAs(
+    first.cookie,
+    'DELETE',
+    `/api/notifications/${secondItems[0]?.id}`,
+  )
+  expect(foreign.statusCode).toBe(404)
+
+  const deletedOne = await requestAs(
+    first.cookie,
+    'DELETE',
+    `/api/notifications/${firstItems[0]?.id}`,
+  )
+  assertStatus(deletedOne, 204, 'delete one notification')
+  const deletedAgain = await requestAs(
+    first.cookie,
+    'DELETE',
+    `/api/notifications/${firstItems[0]?.id}`,
+  )
+  expect(deletedAgain.statusCode).toBe(404)
+
+  const deletedAll = await requestAs(
+    first.cookie,
+    'DELETE',
+    '/api/notifications',
+  )
+  assertStatus(deletedAll, 200, 'delete all notifications')
+  expect(deletedAll.json<{ deleted: number }>().deleted).toBe(
+    firstItems.length - 1,
+  )
+
+  const firstAfter = await requestAs(first.cookie, 'GET', '/api/notifications')
+  expect(firstAfter.json<{ total: number }>().total).toBe(0)
+  const firstUnread = await requestAs(
+    first.cookie,
+    'GET',
+    '/api/notifications/unread-count',
+  )
+  expect(firstUnread.json<{ unreadCount: number }>().unreadCount).toBe(0)
+
+  const secondAfter = await requestAs(
+    second.cookie,
+    'GET',
+    '/api/notifications',
+  )
+  expect(secondAfter.json<{ total: number }>().total).toBe(secondItems.length)
 })

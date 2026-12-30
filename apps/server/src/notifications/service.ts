@@ -104,6 +104,33 @@ export async function markAllNotificationsRead(
   return { updated: result.rowCount ?? 0 }
 }
 
+export async function deleteNotification(
+  db: Database,
+  userId: string,
+  id: string,
+): Promise<void> {
+  const result = await db.execute(sql`
+    delete from public.notifications
+    where id = ${id} and user_id = ${userId}
+    returning id
+  `)
+  if (result.rowCount === 0) {
+    throw new AppError(404, 'not_found', 'Notificación no encontrada')
+  }
+}
+
+export async function deleteAllNotifications(
+  db: Database,
+  userId: string,
+): Promise<{ deleted: number }> {
+  const result = await db.execute(sql`
+    delete from public.notifications
+    where user_id = ${userId}
+    returning id
+  `)
+  return { deleted: result.rowCount ?? 0 }
+}
+
 export async function countUnreadNotifications(
   db: Database,
   userId: string,

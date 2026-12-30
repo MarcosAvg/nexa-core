@@ -76,7 +76,7 @@
   tiquet con su alcance.
 - **Auditoría:** solo visible con la capacidad de consulta de auditoría; la purga por periodo
   es una acción administrativa explícita y queda registrada.
-- **Notificaciones:** cada cuenta solo ve las suyas.
+- **Notificaciones:** cada cuenta solo ve, marca y elimina las suyas.
 - **Responsivas:** descarga y registro requieren sesión, capacidad y alcance sobre
   el recurso.
 - **Opciones y formularios:** el alta, la atención y los formularios operativos de personal y

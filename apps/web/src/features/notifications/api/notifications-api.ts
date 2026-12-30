@@ -39,6 +39,17 @@ export async function markAllNotificationsRead(): Promise<number> {
   return z.object({ updated: z.number() }).parse(data).updated
 }
 
+export async function deleteNotification(id: string): Promise<void> {
+  await apiFetch<void>(`/api/notifications/${id}`, { method: 'DELETE' })
+}
+
+export async function deleteAllNotifications(): Promise<number> {
+  const data = await apiFetch<unknown>('/api/notifications', {
+    method: 'DELETE',
+  })
+  return z.object({ deleted: z.number() }).parse(data).deleted
+}
+
 export async function fetchUnreadNotificationCount(): Promise<number> {
   const data = await apiFetch<unknown>('/api/notifications/unread-count')
   return z.object({ unreadCount: z.number() }).parse(data).unreadCount

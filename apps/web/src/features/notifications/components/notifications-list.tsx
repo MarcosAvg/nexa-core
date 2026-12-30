@@ -63,10 +63,12 @@ function NotificationRow({
   item,
   pending,
   onMarkRead,
+  onDelete,
 }: {
   item: NotificationItem
   pending: boolean
   onMarkRead: (id: string) => void
+  onDelete: (id: string) => void
 }) {
   const link = notificationLink(item)
   const markOnOpen = useMarkNotificationOnOpen(item.id, item.readAt)
@@ -100,6 +102,15 @@ function NotificationRow({
             Marcar como leída
           </Button>
         ) : null}
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          disabled={pending}
+          onClick={() => onDelete(item.id)}
+        >
+          Eliminar
+        </Button>
       </div>
     </div>
   )
@@ -109,10 +120,12 @@ export function NotificationsList({
   items,
   pending,
   onMarkRead,
+  onDelete,
 }: {
   items: NotificationItem[]
   pending: boolean
   onMarkRead: (id: string) => void
+  onDelete: (id: string) => void
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -122,6 +135,7 @@ export function NotificationsList({
           item={item}
           pending={pending}
           onMarkRead={onMarkRead}
+          onDelete={onDelete}
         />
       ))}
     </div>

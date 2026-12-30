@@ -8,6 +8,8 @@ import { paginationSchema, uuidParamSchema } from '../http/pagination.js'
 import { requireActor } from '../authorization/guards.js'
 import {
   countUnreadNotifications,
+  deleteAllNotifications,
+  deleteNotification,
   listNotifications,
   markAllNotificationsRead,
   markNotificationRead,
@@ -50,5 +52,17 @@ export async function registerNotificationRoutes(
     const actor = await requireActor(auth, request, config)
     const { id } = uuidParamSchema.parse(request.params)
     return markNotificationRead(db, actor.id, id)
+  })
+
+  app.delete('/api/notifications', async (request) => {
+    const actor = await requireActor(auth, request, config)
+    return deleteAllNotifications(db, actor.id)
+  })
+
+  app.delete('/api/notifications/:id', async (request, reply) => {
+    const actor = await requireActor(auth, request, config)
+    const { id } = uuidParamSchema.parse(request.params)
+    await deleteNotification(db, actor.id, id)
+    return reply.status(204).send()
   })
 }

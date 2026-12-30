@@ -235,7 +235,8 @@ distinto de activo.
 ## 8. Notificaciones
 
 Son notificaciones internas de la aplicación, con leído/no leído y referencia al recurso o
-tiquet. No hay correo.
+tiquet. Cada cuenta puede eliminar sus propias notificaciones, una por una o todas. No hay
+correo.
 
 | Evento                                                       | Destinatario                                              |
 | ------------------------------------------------------------ | --------------------------------------------------------- |
