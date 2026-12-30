@@ -19,11 +19,13 @@ import {
 import { ticketRequiredCapability } from '../domain/ticket-rules'
 import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
 import type { TicketDetail } from '../schemas'
+import { TicketAccessRequestSummary } from './ticket-access-request'
 import { TicketAccessSummary } from './ticket-access-summary'
 import { TicketChangesSummary } from './ticket-changes-summary'
 import { TicketCreationDuplicateReview } from './ticket-creation-duplicates'
 import { TicketDataBlock } from './ticket-data-block'
 import { TicketPersonImpact } from './ticket-person-impact'
+import { TicketResolutionSummary } from './ticket-resolution-summary'
 
 const SUMMARY_COPY: Record<string, { title: string; description: string }> = {
   creation: {
@@ -77,11 +79,12 @@ function useSummaryQueries(ticket: TicketDetail) {
   const hasAccess =
     (ticket.type === 'modification' || ticket.type === 'creation') &&
     'access' in ticket.requestData
+  const hasAccessOptions = hasAccess || 'access' in ticket.resolutionData
   const canAccessOptions = can('personnel.view') || canOptions
   const accessOptions = useQuery({
     queryKey: ['personnel', 'access-options'],
     queryFn: fetchPersonAccessOptions,
-    enabled: hasAccess && canAccessOptions,
+    enabled: hasAccessOptions && canAccessOptions,
   })
   const labels: TicketDataLabels = {
     units: options.units,
@@ -119,7 +122,6 @@ function ModificationSummary({
         ticket={ticket}
         person={queries.person}
         options={queries.accessOptions.data}
-        labels={queries.labels}
         loading={queries.personLoading || queries.accessOptions.isLoading}
       />
     )
@@ -137,7 +139,6 @@ function ModificationSummary({
           ticket={ticket}
           person={queries.person}
           options={queries.accessOptions.data}
-          labels={queries.labels}
           loading={queries.personLoading || queries.accessOptions.isLoading}
         />
       ) : null}
@@ -161,16 +162,21 @@ function CreationSummary({
   ticket: TicketDetail
   queries: SummaryQueries
 }) {
+  const data = { ...ticket.requestData }
+  delete data.access
   return (
     <div className="flex flex-col gap-4">
       <TicketDataBlock
         title="Datos solicitados"
-        entries={requestDataEntries(
-          ticket.type,
-          ticket.requestData,
-          queries.labels,
-        )}
+        entries={requestDataEntries(ticket.type, data, queries.labels)}
       />
+      {queries.hasAccess ? (
+        <TicketAccessRequestSummary
+          access={ticket.requestData.access}
+          options={queries.accessOptions.data}
+          loading={queries.accessOptions.isLoading}
+        />
+      ) : null}
       {ACTIVE_STATUSES.includes(ticket.status) ? (
         <TicketCreationDuplicateReview
           firstName={requestText(ticket.requestData, 'firstName')}
@@ -261,8 +267,11 @@ export function TicketTypeSummary({ ticket }: { ticket: TicketDetail }) {
     title: 'Resumen del tiquet',
     description: 'Datos de la solicitud.',
   }
+  const resolutionData = { ...ticket.resolutionData }
+  const resolvedAccess = resolutionData.access
+  delete resolutionData.access
   const resolutionEntries = resolutionDataEntries(
-    ticket.resolutionData,
+    resolutionData,
     queries.labels,
   )
   return (
@@ -277,22 +286,12 @@ export function TicketTypeSummary({ ticket }: { ticket: TicketDetail }) {
           <SummaryBody ticket={ticket} queries={queries} />
         </CardContent>
       </Card>
-      {resolutionEntries.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Resolución registrada</CardTitle>
-            <CardDescription>
-              Resultado y datos guardados al cerrar el tiquet.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <TicketDataBlock
-              title="Datos de resolución"
-              entries={resolutionEntries}
-            />
-          </CardContent>
-        </Card>
-      ) : null}
+      <TicketResolutionSummary
+        entries={resolutionEntries}
+        access={resolvedAccess}
+        options={queries.accessOptions.data}
+        loading={queries.accessOptions.isLoading}
+      />
     </>
   )
 }

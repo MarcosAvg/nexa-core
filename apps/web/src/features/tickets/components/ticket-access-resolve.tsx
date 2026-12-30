@@ -71,7 +71,6 @@ export function TicketAccessResolve({
           ticket={ticket}
           person={person}
           options={query.data}
-          labels={{ access: query.data }}
           loading={false}
         />
       ) : null}

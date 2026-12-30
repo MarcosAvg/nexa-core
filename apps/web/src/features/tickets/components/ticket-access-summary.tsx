@@ -7,12 +7,8 @@ import {
   type Personnel,
 } from '@/features/personnel'
 import { accessDiff, type AccessDiff } from '../domain/access-diff'
-import {
-  requestDataEntries,
-  type TicketDataLabels,
-} from '../domain/ticket-data'
 import type { TicketDetail } from '../schemas'
-import { TicketDataBlock } from './ticket-data-block'
+import { TicketAccessRequestSummary } from './ticket-access-request'
 
 function DiffGroup({
   label,
@@ -93,13 +89,11 @@ export function TicketAccessSummary({
   ticket,
   person,
   options,
-  labels,
   loading,
 }: {
   ticket: TicketDetail
   person: Personnel | null
   options: PersonAccessOptions | undefined
-  labels: TicketDataLabels
   loading: boolean
 }) {
   if (loading) {
@@ -110,13 +104,9 @@ export function TicketAccessSummary({
   )
   if (!requested.success || !person || !options) {
     return (
-      <TicketDataBlock
-        title="Accesos solicitados"
-        entries={requestDataEntries(
-          'modification',
-          { access: ticket.requestData.access },
-          labels,
-        )}
+      <TicketAccessRequestSummary
+        access={ticket.requestData.access}
+        options={options}
       />
     )
   }

@@ -108,7 +108,6 @@ describe('resumen de modificación combinada sin persona', () => {
         ticket={ticket}
         person={null}
         options={undefined}
-        labels={labels}
         loading={false}
       />,
     )

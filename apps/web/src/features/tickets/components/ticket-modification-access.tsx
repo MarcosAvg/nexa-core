@@ -30,7 +30,6 @@ export function ModificationAccessSummary({
           ticket={ticket}
           person={person}
           options={query.data}
-          labels={{ access: query.data }}
           loading={query.isLoading}
         />
       )}
