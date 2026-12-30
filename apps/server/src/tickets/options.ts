@@ -50,7 +50,7 @@ export async function getTicketOptions(
     listLocationNodes(db, actor),
     listOrgUnits(db, actor),
     listSchedules(db),
-    listMediaTypes(db),
+    listMediaTypes(db, actor),
   ])
   return {
     people: peoplePage.items.map((person) => ({

@@ -3,7 +3,7 @@ import { sql, type SQL } from 'drizzle-orm'
 import type { Actor } from '../auth/authorization.js'
 import {
   loadScope,
-  locationScopeCondition,
+  mediaScopeCondition,
   personnelScopeCondition,
   type Scope,
 } from '../authorization/scope.js'
@@ -77,12 +77,7 @@ function scopeCondition(scope: Scope): SQL {
       sql`p.building_id`,
       sql`p.organizational_unit_id`,
     )}
-    or exists (
-      select 1 from public.media_type_buildings mp
-      join public.access_media am on am.media_type_id = mp.media_type_id
-      where am.id = sd.access_media_id
-        and ${locationScopeCondition(scope, sql`mp.building_id`)}
-    )
+    or ${mediaScopeCondition(scope, sql`sd.access_media_id`)}
   )`
 }
 

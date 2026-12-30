@@ -11,6 +11,7 @@ import {
   setupAdmin,
 } from './api-helpers.js'
 import {
+  assignMedia,
   createBaseStructure,
   createMedia,
   createPerson,
@@ -128,6 +129,7 @@ beforeAll(async () => {
   mediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'MED-OPT',
   })
+  await assignMedia(ctx, adminCookie, mediaId, personId)
   await seedOtherTicketsData()
   await seedTicketUsers()
 })

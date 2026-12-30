@@ -2,7 +2,13 @@ import { sql } from 'drizzle-orm'
 
 import { recordAudit } from '../audit/record.js'
 import type { Actor } from '../auth/authorization.js'
-import { loadScope, mediaInScope, type Scope } from '../authorization/scope.js'
+import {
+  loadScope,
+  mediaInScope,
+  mediaTypeInScope,
+  type MediaAssigneeScope,
+  type Scope,
+} from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
 import { isUniqueViolation } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
@@ -42,6 +48,8 @@ export type MediaRow = {
   requires_identifier: boolean
   assigned_person_id: string | null
   assigned_person_name: string | null
+  assigned_person_building_id: string | null
+  assigned_person_organizational_unit_id: string | null
   created_at: Date
   updated_at: Date
 }
@@ -60,11 +68,14 @@ export const MEDIA_SELECT = sql`
     t.requires_identifier,
     p.id as assigned_person_id,
     p.first_name || ' ' || p.last_name as assigned_person_name,
+    p.building_id as assigned_person_building_id,
+    p.organizational_unit_id as assigned_person_organizational_unit_id,
     m.created_at, m.updated_at
   from public.access_media m
   join public.media_types t on t.id = m.media_type_id
   left join lateral (
-    select person.id, person.first_name, person.last_name
+    select person.id, person.first_name, person.last_name,
+      person.building_id, person.organizational_unit_id
     from public.media_assignments ma
     join public.personnel person on person.id = ma.person_id
     where ma.media_id = m.id and ma.ended_at is null
@@ -72,6 +83,24 @@ export const MEDIA_SELECT = sql`
     limit 1
   ) p on true
 `
+
+export function mediaAssigneeScope(
+  row: Pick<
+    MediaRow,
+    'assigned_person_building_id' | 'assigned_person_organizational_unit_id'
+  >,
+): MediaAssigneeScope | null {
+  if (
+    !row.assigned_person_building_id ||
+    !row.assigned_person_organizational_unit_id
+  ) {
+    return null
+  }
+  return {
+    buildingId: row.assigned_person_building_id,
+    organizationalUnitId: row.assigned_person_organizational_unit_id,
+  }
+}
 
 export function toMediaDto(row: MediaRow): MediaDto {
   return {
@@ -130,7 +159,7 @@ export async function requireMediaType(
     throw new AppError(422, 'invalid_media_type', 'El tipo de medio no existe')
   }
   const buildings = row.buildings ?? []
-  if (!mediaInScope(scope, buildings)) {
+  if (!mediaTypeInScope(scope, buildings)) {
     throw new AppError(404, 'not_found', 'Tipo de medio fuera de alcance')
   }
   return { buildingIds: buildings, requiresIdentifier: row.requires_identifier }
@@ -156,7 +185,7 @@ export async function getMedia(
 ): Promise<MediaDto> {
   const scope = await loadScope(db, actor)
   const row = await loadMediaRow(db, id)
-  if (!mediaInScope(scope, row.type_buildings ?? [])) {
+  if (!mediaInScope(scope, row.type_buildings ?? [], mediaAssigneeScope(row))) {
     throw new AppError(404, 'not_found', 'Medio no encontrado')
   }
   return toMediaDto(row)
@@ -209,7 +238,13 @@ export async function updateMedia(
   try {
     return await db.transaction(async (tx) => {
       const current = await loadMediaRow(tx, id)
-      if (!mediaInScope(scope, current.type_buildings ?? [])) {
+      if (
+        !mediaInScope(
+          scope,
+          current.type_buildings ?? [],
+          mediaAssigneeScope(current),
+        )
+      ) {
         throw new AppError(404, 'not_found', 'Medio no encontrado')
       }
       const type = input.mediaTypeId

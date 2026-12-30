@@ -11,7 +11,7 @@ import type { Database, Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { notifyScopeManagers } from '../notifications/emit.js'
 import { loadPersonnelRow, personScopeTarget } from '../personnel/repository.js'
-import { loadMediaRow, type MediaRow } from './inventory.js'
+import { loadMediaRow, mediaAssigneeScope, type MediaRow } from './inventory.js'
 
 type OldMediaAction = 'return' | 'retire'
 
@@ -95,8 +95,16 @@ async function validateReplacement(
   const oldMedia = await loadMediaRow(tx, oldMediaId)
   const newMedia = await loadMediaRow(tx, replacementMediaId)
   const canAccess =
-    mediaInScope(scope, oldMedia.type_buildings ?? []) &&
-    mediaInScope(scope, newMedia.type_buildings ?? [])
+    mediaInScope(
+      scope,
+      oldMedia.type_buildings ?? [],
+      mediaAssigneeScope(oldMedia),
+    ) &&
+    mediaInScope(
+      scope,
+      newMedia.type_buildings ?? [],
+      mediaAssigneeScope(newMedia),
+    )
   if (!canAccess) throw new AppError(404, 'not_found', 'Medio no encontrado')
   validateMediaPair(oldMedia, newMedia)
   const assignment = await activeAssignmentForMedia(tx, oldMediaId)
@@ -156,8 +164,11 @@ async function recordReplacement(input: RecordReplacementInput): Promise<void> {
     resourceType: 'access_media',
     resourceId: input.newMedia.id,
     matches: (candidate) =>
-      mediaInScope(candidate, input.newMedia.type_buildings ?? []) ||
-      personnelInScope(candidate, personScopeTarget(input.person)),
+      mediaInScope(
+        candidate,
+        input.newMedia.type_buildings ?? [],
+        mediaAssigneeScope(input.newMedia),
+      ) || personnelInScope(candidate, personScopeTarget(input.person)),
   })
 }
 

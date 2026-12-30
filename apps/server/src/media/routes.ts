@@ -52,8 +52,8 @@ async function registerMediaTypeRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
 
   app.get('/api/media-types', async (request) => {
-    await requireActor(auth, request, config, 'catalogs.view')
-    return { items: await listMediaTypes(db) }
+    const actor = await requireActor(auth, request, config, 'catalogs.view')
+    return { items: await listMediaTypes(db, actor) }
   })
 
   app.get('/api/access-media/types', async (request) => {
@@ -65,7 +65,9 @@ async function registerMediaTypeRoutes(app: FastifyInstance, deps: RouteDeps) {
     if (!allowed) {
       throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
     }
-    const items = (await listMediaTypes(db)).filter((type) => type.isActive)
+    const items = (await listMediaTypes(db, actor)).filter(
+      (type) => type.isActive,
+    )
     return { items }
   })
 

@@ -79,7 +79,7 @@ beforeAll(async () => {
     password: 'contraseña-media-options-2',
     roleName: 'Atiende opciones medios',
     capabilities: ['tickets.view', 'tickets.attend', 'personnel.manage'],
-    scopeEntries: baseScope,
+    scopeEntries: [{ kind: 'location' as const, id: base.buildingId }],
   })
   outOfScopeAttendee = await createScopedUser(ctx, adminCookie, {
     email: 'ticket-media-options-outside@example.com',

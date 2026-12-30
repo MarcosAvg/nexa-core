@@ -1,7 +1,7 @@
 import { sql, type SQL } from 'drizzle-orm'
 
 import type { Actor } from '../auth/authorization.js'
-import { loadScope, locationScopeCondition } from '../authorization/scope.js'
+import { loadScope, mediaScopeCondition } from '../authorization/scope.js'
 import type { Database } from '../db/client.js'
 import { fuzzySearchCondition } from '../db/search.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
@@ -37,16 +37,7 @@ function listConditions(
   actorScope: Awaited<ReturnType<typeof loadScope>>,
   query: MediaFilters,
 ): SQL {
-  const conditions: SQL[] = [sql`true`]
-  if (!actorScope.hasGlobalScope) {
-    conditions.push(sql`
-      exists (
-        select 1 from public.media_type_buildings sp
-        where sp.media_type_id = m.media_type_id
-          and ${locationScopeCondition(actorScope, sql`sp.building_id`)}
-      )
-    `)
-  }
+  const conditions: SQL[] = [mediaScopeCondition(actorScope, sql`m.id`)]
   if (query.status) conditions.push(sql`m.status = ${query.status}`)
   if (query.mediaTypeId) {
     conditions.push(sql`m.media_type_id = ${query.mediaTypeId}`)
@@ -99,15 +90,7 @@ export async function findMediaByIdentifier(
     sql`m.identifier = ${input.identifier}`,
     sql`m.media_type_id = ${input.mediaTypeId}`,
   ]
-  if (!scope.hasGlobalScope) {
-    conditions.push(sql`
-      exists (
-        select 1 from public.media_type_buildings sp
-        where sp.media_type_id = m.media_type_id
-          and ${locationScopeCondition(scope, sql`sp.building_id`)}
-      )
-    `)
-  }
+  conditions.push(mediaScopeCondition(scope, sql`m.id`))
   const rows = await db.execute(sql`
     ${MEDIA_SELECT}
     where ${sql.join(conditions, sql` and `)}

@@ -157,7 +157,92 @@ export function personnelInScope(
   return true
 }
 
-export function mediaInScope(scope: Scope, accessNodeIds: string[]): boolean {
+export type MediaAssigneeScope = {
+  buildingId: string
+  organizationalUnitId: string
+}
+
+function assignedPersonMatchesScope(
+  scope: Scope,
+  assignedPerson?: MediaAssigneeScope | null,
+): boolean {
+  if (scope.organizationalUnitIds.size === 0) return true
+  if (!assignedPerson) return false
+  if (!matchesOrganizationalUnit(scope, assignedPerson.organizationalUnitId)) {
+    return false
+  }
+  if (scope.locationNodeIds.size > 0) {
+    return matchesLocation(scope, [assignedPerson.buildingId])
+  }
+  return true
+}
+
+export function mediaInScope(
+  scope: Scope,
+  accessNodeIds: string[],
+  assignedPerson?: MediaAssigneeScope | null,
+): boolean {
   if (scope.hasGlobalScope) return true
-  return matchesLocation(scope, accessNodeIds)
+  const hasLocation = scope.locationNodeIds.size > 0
+  const hasOrg = scope.organizationalUnitIds.size > 0
+  if (!hasLocation && !hasOrg) return false
+  if (hasLocation && !matchesLocation(scope, accessNodeIds)) return false
+  return assignedPersonMatchesScope(scope, assignedPerson)
+}
+
+export function mediaTypeInScope(
+  scope: Scope,
+  typeBuildingIds: string[],
+): boolean {
+  if (scope.hasGlobalScope) return true
+  const hasLocation = scope.locationNodeIds.size > 0
+  const hasOrg = scope.organizationalUnitIds.size > 0
+  if (!hasLocation && !hasOrg) return false
+  if (hasLocation) return matchesLocation(scope, typeBuildingIds)
+  return true
+}
+
+export function mediaTypeScopeCondition(scope: Scope, mediaTypeId: SQL): SQL {
+  if (scope.hasGlobalScope) return sql`true`
+  const hasLocation = scope.locationNodeIds.size > 0
+  const hasOrg = scope.organizationalUnitIds.size > 0
+  if (!hasLocation && !hasOrg) return sql`false`
+  if (!hasLocation) return sql`true`
+  return sql`exists (
+    select 1 from public.media_type_buildings mtb
+    where mtb.media_type_id = ${mediaTypeId}
+      and ${locationScopeCondition(scope, sql`mtb.building_id`)}
+  )`
+}
+
+export function mediaScopeCondition(scope: Scope, mediaId: SQL): SQL {
+  if (scope.hasGlobalScope) return sql`true`
+  const hasLocation = scope.locationNodeIds.size > 0
+  const hasOrg = scope.organizationalUnitIds.size > 0
+  if (!hasLocation && !hasOrg) return sql`false`
+  const parts: SQL[] = []
+  if (hasLocation) {
+    parts.push(sql`exists (
+      select 1 from public.access_media msc
+      join public.media_type_buildings mtb
+        on mtb.media_type_id = msc.media_type_id
+      where msc.id = ${mediaId}
+        and ${locationScopeCondition(scope, sql`mtb.building_id`)}
+    )`)
+  }
+  if (hasOrg) {
+    parts.push(sql`exists (
+      select 1 from public.media_assignments ma
+      join public.personnel p on p.id = ma.person_id
+      join public.access_media msc on msc.id = ma.media_id
+      where msc.id = ${mediaId}
+        and ma.ended_at is null
+        and ${personnelScopeCondition(
+          scope,
+          sql`p.building_id`,
+          sql`p.organizational_unit_id`,
+        )}
+    )`)
+  }
+  return sql`(${sql.join(parts, sql` and `)})`
 }

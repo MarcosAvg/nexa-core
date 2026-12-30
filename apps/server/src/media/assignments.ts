@@ -14,6 +14,7 @@ import { toIsoTimestamp, toIsoTimestampOrNull } from '../http/time.js'
 import { notifyScopeManagers } from '../notifications/emit.js'
 import {
   loadMediaRow,
+  mediaAssigneeScope,
   toMediaDto,
   type MediaDto,
   type MediaRow,
@@ -105,8 +106,10 @@ export async function loadAssignment(
 
 function mediaMatches(scope: Scope, media: MediaRow, person: PersonRow) {
   return (
-    mediaInScope(scope, media.type_buildings ?? []) ||
-    personnelInScope(scope, personTarget(person))
+    mediaInScope(scope, media.type_buildings ?? [], {
+      buildingId: person.building_id,
+      organizationalUnitId: person.organizational_unit_id,
+    }) || personnelInScope(scope, personTarget(person))
   )
 }
 
@@ -159,7 +162,9 @@ export async function requireMediaForActor(
 ): Promise<{ scope: Scope; media: MediaRow }> {
   const scope = await loadScope(db, actor)
   const media = await loadMediaRow(db, mediaId)
-  if (!mediaInScope(scope, media.type_buildings ?? [])) {
+  if (
+    !mediaInScope(scope, media.type_buildings ?? [], mediaAssigneeScope(media))
+  ) {
     throw new AppError(404, 'not_found', 'Medio no encontrado')
   }
   return { scope, media }

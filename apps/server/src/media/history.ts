@@ -6,7 +6,7 @@ import type { Database } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp, toIsoTimestampOrNull } from '../http/time.js'
 import type { AssignmentOrigin } from './assignments.js'
-import { loadMediaRow } from './inventory.js'
+import { loadMediaRow, mediaAssigneeScope } from './inventory.js'
 
 export type AssignmentHistoryItem = {
   id: string
@@ -42,7 +42,9 @@ export async function listMediaAssignments(
 ): Promise<AssignmentHistoryItem[]> {
   const scope = await loadScope(db, actor)
   const media = await loadMediaRow(db, mediaId)
-  if (!mediaInScope(scope, media.type_buildings ?? [])) {
+  if (
+    !mediaInScope(scope, media.type_buildings ?? [], mediaAssigneeScope(media))
+  ) {
     throw new AppError(404, 'not_found', 'Medio no encontrado')
   }
   const result = await db.execute(sql`

@@ -5,7 +5,7 @@ import type { Actor } from '../auth/authorization.js'
 import { mediaInScope } from '../authorization/scope.js'
 import type { Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
-import { loadMediaRow } from '../media/inventory.js'
+import { loadMediaRow, mediaAssigneeScope } from '../media/inventory.js'
 import {
   activeAssignmentForMedia,
   replaceMediaInTransaction,
@@ -65,7 +65,12 @@ async function recordMediaOutcome(input: {
     eventType: 'media.changed',
     resourceType: 'access_media',
     resourceId: input.mediaId,
-    matches: (scope) => mediaInScope(scope, media.type_buildings ?? []),
+    matches: (scope) =>
+      mediaInScope(
+        scope,
+        media.type_buildings ?? [],
+        mediaAssigneeScope(media),
+      ),
   })
 }
 

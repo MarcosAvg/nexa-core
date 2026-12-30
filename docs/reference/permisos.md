@@ -25,6 +25,11 @@
   unidades organizacionales; un edificio incluye sus pisos y accesos especiales. Si la cuenta
   tiene edificios y unidades asignados, el recurso debe cumplir ambos; dentro de cada tipo
   basta con coincidir con alguno de los asignados. La unidad asignada cubre su subárbol.
+- **Medios y tiquets de medios:** el alcance de ubicación se evalúa contra los edificios del
+  tipo de medio y el organizacional contra la asignación activa de la persona; si la cuenta
+  tiene ambos, el medio debe cumplir ambos y los medios sin asignar quedan fuera de su alcance.
+  Los tiquets con medio destino usan el alcance del medio resultante, y los catálogos y
+  selectores de tipos de medio se filtran por los edificios del alcance.
 - **Accesos autorizados de la persona:** viven en el perfil y los administra
   `personnel.manage`, directo o dentro de un alta/modificación por tiquet; validan que el tipo
   de medio aplique al edificio del piso y que el actor tenga alcance sobre ese edificio, tanto

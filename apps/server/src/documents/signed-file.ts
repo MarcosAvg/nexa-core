@@ -57,7 +57,10 @@ export async function getSignedDocumentFile(
   if (!row) throw new AppError(404, 'not_found', 'Documento no encontrado')
   const scope = await loadScope(db, actor)
   const inScope =
-    mediaInScope(scope, row.type_buildings ?? []) ||
+    mediaInScope(scope, row.type_buildings ?? [], {
+      buildingId: row.building_id,
+      organizationalUnitId: row.organizational_unit_id,
+    }) ||
     personnelInScope(scope, {
       buildingId: row.building_id,
       baseFloorId: row.base_floor_id,

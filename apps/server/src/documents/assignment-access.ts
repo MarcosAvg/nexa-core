@@ -77,7 +77,10 @@ async function loadAssignment(
 
 function assignmentInScope(scope: Scope, row: AssignmentRow): boolean {
   return (
-    mediaInScope(scope, row.type_buildings ?? []) ||
+    mediaInScope(scope, row.type_buildings ?? [], {
+      buildingId: row.building_id,
+      organizationalUnitId: row.organizational_unit_id,
+    }) ||
     personnelInScope(scope, {
       buildingId: row.building_id,
       baseFloorId: row.base_floor_id,

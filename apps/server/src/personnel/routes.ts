@@ -58,7 +58,7 @@ async function registerPersonnelReads(app: FastifyInstance, deps: RouteDeps) {
     }
     const [buildings, mediaTypes] = await Promise.all([
       listBuildings(db, actor),
-      listMediaTypes(db),
+      listMediaTypes(db, actor),
     ])
     return {
       buildings,

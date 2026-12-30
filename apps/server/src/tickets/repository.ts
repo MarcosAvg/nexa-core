@@ -3,8 +3,8 @@ import { sql, type SQL } from 'drizzle-orm'
 import type { Actor } from '../auth/authorization.js'
 import {
   loadScope,
-  locationScopeCondition,
   mediaInScope,
+  mediaScopeCondition,
   personnelInScope,
   personnelScopeCondition,
   type Scope,
@@ -13,7 +13,11 @@ import type { Database, Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
-import { loadMediaRow, type MediaRow } from '../media/inventory.js'
+import {
+  loadMediaRow,
+  mediaAssigneeScope,
+  type MediaRow,
+} from '../media/inventory.js'
 import {
   loadPersonnelRow,
   personScopeTarget,
@@ -181,7 +185,11 @@ export function targetMatchesScope(
   if (target.kind === 'person') {
     return personnelInScope(scope, personScopeTarget(target.row))
   }
-  return mediaInScope(scope, target.row.type_buildings ?? [])
+  return mediaInScope(
+    scope,
+    target.row.type_buildings ?? [],
+    mediaAssigneeScope(target.row),
+  )
 }
 
 export async function canViewTicket(
@@ -227,12 +235,8 @@ export function ticketScopeCondition(actor: Actor, scope: Scope): SQL {
     )
   `)
   conditions.push(sql`
-    exists (
-      select 1 from public.media_type_buildings sp
-      join public.access_media am on am.media_type_id = sp.media_type_id
-      where am.id = t.target_media_id
-        and ${locationScopeCondition(scope, sql`sp.building_id`)}
-    )
+    t.target_media_id is not null
+    and ${mediaScopeCondition(scope, sql`t.target_media_id`)}
   `)
   conditions.push(sql`
     t.type = 'creation'

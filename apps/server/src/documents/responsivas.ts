@@ -147,7 +147,7 @@ async function notifyResponsiva(
     resourceType: 'signed_document',
     resourceId: documentId,
     matches: (scope) =>
-      mediaInScope(scope, assignment.type_buildings ?? []) ||
+      mediaInScope(scope, assignment.type_buildings ?? [], target) ||
       personnelInScope(scope, target),
   })
 }

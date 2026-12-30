@@ -63,10 +63,7 @@ beforeAll(async () => {
     password: 'contraseña-replacement-1',
     roleName: 'Solicitante reposición',
     capabilities: ['tickets.create', 'tickets.view'],
-    scopeEntries: [
-      { kind: 'location', id: base.buildingId },
-      { kind: 'organizational', id: base.orgUnitId },
-    ],
+    scopeEntries: [{ kind: 'location', id: base.buildingId }],
   })
   requesterCookie = requester.cookie
 })

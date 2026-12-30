@@ -30,7 +30,10 @@ async function closeAssignment(
     const person = await loadPersonForScope(tx, assignment.person_id)
     if (
       !personnelInScope(scope, personTarget(person)) ||
-      !mediaInScope(scope, media.type_buildings ?? [])
+      !mediaInScope(scope, media.type_buildings ?? [], {
+        buildingId: person.building_id,
+        organizationalUnitId: person.organizational_unit_id,
+      })
     ) {
       throw new AppError(404, 'not_found', 'Asignación no encontrada')
     }

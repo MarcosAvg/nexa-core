@@ -2,7 +2,12 @@ import { sql } from 'drizzle-orm'
 
 import { recordAudit } from '../audit/record.js'
 import type { Actor } from '../auth/authorization.js'
-import { loadScope, matchesLocation } from '../authorization/scope.js'
+import {
+  loadScope,
+  mediaTypeInScope,
+  mediaTypeScopeCondition,
+  type Scope,
+} from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
 import { isForeignKeyViolation, isUniqueViolation } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
@@ -71,11 +76,35 @@ async function getMediaType(db: Executor, id: string): Promise<MediaTypeDto> {
   return toDto(row)
 }
 
-export async function listMediaTypes(db: Database): Promise<MediaTypeDto[]> {
-  const result = await db.execute(
-    sql`${SELECT} order by mt.sort_order nulls last, mt.name, mt.id`,
-  )
+export async function listMediaTypes(
+  db: Database,
+  actor: Actor,
+): Promise<MediaTypeDto[]> {
+  const scope = await loadScope(db, actor)
+  const result = await db.execute(sql`
+    ${SELECT}
+    where ${mediaTypeScopeCondition(scope, sql`mt.id`)}
+    order by mt.sort_order nulls last, mt.name, mt.id
+  `)
   return (result.rows as TypeRow[]).map(toDto)
+}
+
+function buildingsInScope(scope: Scope, ids: string[]): boolean {
+  if (scope.hasGlobalScope) return true
+  const hasLocation = scope.locationNodeIds.size > 0
+  const hasOrg = scope.organizationalUnitIds.size > 0
+  if (!hasLocation && !hasOrg) return false
+  if (!hasLocation) return true
+  return ids.every((id) => scope.locationNodeIds.has(id))
+}
+
+function assertTypeInScope(scope: Scope, current: MediaTypeDto): void {
+  if (
+    !mediaTypeInScope(scope, current.buildingIds) ||
+    !buildingsInScope(scope, current.buildingIds)
+  ) {
+    throw new AppError(404, 'not_found', 'Tipo de medio fuera de alcance')
+  }
 }
 
 async function validateBuildings(
@@ -98,7 +127,7 @@ async function validateBuildings(
     )
   }
   const scope = await loadScope(db, actor)
-  if (!matchesLocation(scope, unique)) {
+  if (!buildingsInScope(scope, unique)) {
     throw new AppError(404, 'not_found', 'Edificio fuera de alcance')
   }
   return unique
@@ -179,7 +208,9 @@ export async function updateMediaType(
 ): Promise<MediaTypeDto> {
   try {
     return await db.transaction(async (tx) => {
+      const scope = await loadScope(tx, actor)
       const current = await getMediaType(tx, id)
+      assertTypeInScope(scope, current)
       const buildings = input.buildingIds
         ? await validateBuildings(tx, actor, input.buildingIds)
         : null
@@ -220,6 +251,10 @@ export async function reorderMediaTypes(
   input: ReorderInput,
 ): Promise<void> {
   await db.transaction(async (tx) => {
+    const scope = await loadScope(tx, actor)
+    for (const id of input.ids) {
+      assertTypeInScope(scope, await getMediaType(tx, id))
+    }
     await reorderGroup(tx, {
       table: 'media_types',
       ids: input.ids,
@@ -236,6 +271,8 @@ export async function deleteMediaType(
 ): Promise<void> {
   try {
     await db.transaction(async (tx) => {
+      const scope = await loadScope(tx, actor)
+      assertTypeInScope(scope, await getMediaType(tx, id))
       const result = await tx.execute(
         sql`delete from public.media_types where id = ${id} returning id`,
       )
