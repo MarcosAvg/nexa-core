@@ -46,12 +46,13 @@ export async function createPersonnelRecord({
   `)
   const id = (created.rows[0] as { id: string }).id
   const row = await loadPersonnelRow(tx, id)
+  const { access: _access, ...personData } = data
   await recordPersonnelAction({
     tx,
     actor,
     row,
     actionType: 'create',
-    payload: { ...data },
+    payload: personData,
     ticketId,
   })
   return row
@@ -142,12 +143,13 @@ export async function updatePersonnelRecord({
   }
   await applyPersonnelUpdate(tx, id, values)
   const updated = await loadPersonnelRow(tx, id)
+  const { access: _access, ...personData } = data
   await recordPersonnelAction({
     tx,
     actor,
     row: updated,
     actionType: 'modify',
-    payload: { ...data },
+    payload: personData,
     ticketId,
   })
   return updated

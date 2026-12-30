@@ -30,7 +30,22 @@ const personnelFields = {
   userId: z.string().uuid().nullable().optional(),
 }
 
-export const personnelCreateSchema = z.object(personnelFields)
+export const personAccessUpdateSchema = z.object({
+  floorAccess: z
+    .array(
+      z.object({
+        mediaTypeId: z.string().uuid(),
+        floorIds: z.array(z.string().uuid()).max(200),
+      }),
+    )
+    .max(100),
+  specialAccessIds: z.array(z.string().uuid()).max(200),
+})
+
+export const personnelCreateSchema = z.object({
+  ...personnelFields,
+  access: personAccessUpdateSchema.optional(),
+})
 
 export const personnelUpdateSchema = z.object({
   firstName: text.optional(),
@@ -46,6 +61,7 @@ export const personnelUpdateSchema = z.object({
   scheduleEndTime: time.optional(),
   scheduleId: z.string().uuid().optional(),
   userId: z.string().uuid().nullable().optional(),
+  access: personAccessUpdateSchema.optional(),
 })
 
 export const personnelListQuerySchema = paginationSchema.extend({
@@ -62,18 +78,6 @@ export const personnelListQuerySchema = paginationSchema.extend({
 
 export const terminateSchema = z.object({
   mediaAction: z.enum(['return', 'retire']),
-})
-
-export const personAccessUpdateSchema = z.object({
-  floorAccess: z
-    .array(
-      z.object({
-        mediaTypeId: z.string().uuid(),
-        floorIds: z.array(z.string().uuid()).max(200),
-      }),
-    )
-    .max(100),
-  specialAccessIds: z.array(z.string().uuid()).max(200),
 })
 
 export type PersonnelCreateInput = z.infer<typeof personnelCreateSchema>

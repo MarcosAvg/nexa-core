@@ -19,6 +19,7 @@ import {
   type SpecialAccessItem,
 } from './access-situation.js'
 import { translatePersonnelError } from './action-support.js'
+import { replacePersonAccessInTransaction } from './access-actions.js'
 import { createPersonnelRecord, updatePersonnelRecord } from './actions.js'
 import {
   blockPersonnelRecord,
@@ -233,6 +234,18 @@ async function runMutation(
         row = await unblockPersonnelRecord({ ...base, id: mutation.id })
       } else {
         row = await reactivatePersonnelRecord({ ...base, id: mutation.id })
+      }
+      const access =
+        mutation.kind === 'create' || mutation.kind === 'update'
+          ? mutation.input.access
+          : undefined
+      if (access) {
+        await replacePersonAccessInTransaction({
+          tx,
+          actor,
+          id: row.id,
+          input: access,
+        })
       }
       return dtoForRow(tx, row)
     })
