@@ -1,4 +1,8 @@
-import type { PersonAccessOptions, Personnel } from '../schemas'
+import type {
+  PersonAccessOptions,
+  PersonAccessPayload,
+  Personnel,
+} from '../schemas'
 
 export type FloorSelection = Record<string, string[]>
 export type AccessBuilding = PersonAccessOptions['buildings'][number]
@@ -144,5 +148,74 @@ export function accessSummary(
       }
     },
     { total: 0, buildings: 0 },
+  )
+}
+
+export function emptyAccessPayload(): PersonAccessPayload {
+  return { floorAccess: [], specialAccessIds: [] }
+}
+
+export function accessPayloadFromPerson(
+  person: Personnel,
+): PersonAccessPayload {
+  const floors = initialFloorSelection(person.floorAccess)
+  return accessSelectionsToPayload(
+    floors,
+    initialSpecialSelection(person.specialAccesses),
+  )
+}
+
+export function accessPayloadToSelections(payload: PersonAccessPayload): {
+  floors: FloorSelection
+  specials: string[]
+} {
+  const floors: FloorSelection = {}
+  for (const group of payload.floorAccess) {
+    floors[group.mediaTypeId] = [
+      ...new Set([...(floors[group.mediaTypeId] ?? []), ...group.floorIds]),
+    ]
+  }
+  return {
+    floors,
+    specials: [...new Set(payload.specialAccessIds)],
+  }
+}
+
+export function accessSelectionsToPayload(
+  floors: FloorSelection,
+  specials: string[],
+): PersonAccessPayload {
+  return {
+    floorAccess: Object.entries(floors)
+      .filter(([, floorIds]) => floorIds.length > 0)
+      .map(([mediaTypeId, floorIds]) => ({
+        mediaTypeId,
+        floorIds: [...new Set(floorIds)],
+      })),
+    specialAccessIds: [...new Set(specials)],
+  }
+}
+
+export function sameAccessPayload(
+  a: PersonAccessPayload,
+  b: PersonAccessPayload,
+): boolean {
+  const floorKeys = (payload: PersonAccessPayload) =>
+    new Set(
+      payload.floorAccess.flatMap((group) =>
+        group.floorIds.map((floorId) => `${group.mediaTypeId}:${floorId}`),
+      ),
+    )
+  const aFloors = floorKeys(a)
+  const bFloors = floorKeys(b)
+  const sameFloors =
+    aFloors.size === bFloors.size &&
+    [...aFloors].every((key) => bFloors.has(key))
+  const aSpecials = new Set(a.specialAccessIds)
+  const bSpecials = new Set(b.specialAccessIds)
+  return (
+    sameFloors &&
+    aSpecials.size === bSpecials.size &&
+    [...aSpecials].every((id) => bSpecials.has(id))
   )
 }

@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import type { PersonAccessOptions } from '../schemas'
+import type { PersonAccessOptions, Personnel } from '../schemas'
 import {
   accessBuildings,
+  accessPayloadFromPerson,
+  accessPayloadToSelections,
+  accessSelectionsToPayload,
   accessSummary,
   clearBuildingAccess,
+  emptyAccessPayload,
   initialActiveBuildingIds,
   initialFloorSelection,
   initialSpecialSelection,
   mediaTypesForBuilding,
+  sameAccessPayload,
   selectedCountForBuilding,
   setTypeFloors,
 } from './person-access'
@@ -174,6 +179,81 @@ describe('selección y resumen de accesos', () => {
     expect(accessSummary(options, {}, [])).toEqual({
       total: 0,
       buildings: 0,
+    })
+  })
+})
+
+describe('payload de accesos', () => {
+  const person = {
+    floorAccess: [
+      {
+        mediaTypeId: 'card',
+        mediaTypeName: 'Tarjeta',
+        floorId: 'floor-a1',
+        floorName: 'Piso 1',
+        buildingId: 'building-a',
+        buildingName: 'Edificio A',
+      },
+      {
+        mediaTypeId: 'card',
+        mediaTypeName: 'Tarjeta',
+        floorId: 'floor-a1',
+        floorName: 'Piso 1',
+        buildingId: 'building-a',
+        buildingName: 'Edificio A',
+      },
+    ],
+    specialAccesses: [
+      {
+        specialAccessId: 'special-a',
+        name: 'Estacionamiento',
+        buildingId: 'building-a',
+        buildingName: 'Edificio A',
+      },
+    ],
+  } as unknown as Personnel
+
+  it('convierte los accesos de la persona en payload agrupado y sin duplicados', () => {
+    expect(accessPayloadFromPerson(person)).toEqual({
+      floorAccess: [{ mediaTypeId: 'card', floorIds: ['floor-a1'] }],
+      specialAccessIds: ['special-a'],
+    })
+  })
+
+  it('compara payloads sin importar el orden', () => {
+    expect(
+      sameAccessPayload(
+        {
+          floorAccess: [{ mediaTypeId: 'card', floorIds: ['a', 'b'] }],
+          specialAccessIds: ['s1', 's2'],
+        },
+        {
+          floorAccess: [{ mediaTypeId: 'card', floorIds: ['b', 'a'] }],
+          specialAccessIds: ['s2', 's1'],
+        },
+      ),
+    ).toBe(true)
+    expect(
+      sameAccessPayload(emptyAccessPayload(), {
+        floorAccess: [{ mediaTypeId: 'card', floorIds: ['a'] }],
+        specialAccessIds: [],
+      }),
+    ).toBe(false)
+  })
+})
+
+describe('conversión entre payload y selecciones', () => {
+  it('convierte entre payload y selecciones', () => {
+    const selections = accessPayloadToSelections({
+      floorAccess: [{ mediaTypeId: 'card', floorIds: ['f1'] }],
+      specialAccessIds: ['s1'],
+    })
+    expect(selections).toEqual({ floors: { card: ['f1'] }, specials: ['s1'] })
+    expect(
+      accessSelectionsToPayload({ card: ['f1'], empty: [] }, ['s1']),
+    ).toEqual({
+      floorAccess: [{ mediaTypeId: 'card', floorIds: ['f1'] }],
+      specialAccessIds: ['s1'],
     })
   })
 })
