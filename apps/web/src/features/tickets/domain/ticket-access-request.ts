@@ -3,14 +3,14 @@ import type {
   PersonAccessPayload,
 } from '@/features/personnel'
 
-export type RequestedAccessFloor = { id: string; name: string }
-export type RequestedAccessMedia = {
+type RequestedAccessFloor = { id: string; name: string }
+type RequestedAccessMedia = {
   mediaTypeId: string
   mediaTypeName: string
   color: string | null
   floors: RequestedAccessFloor[]
 }
-export type RequestedAccessSpecial = { id: string; name: string }
+type RequestedAccessSpecial = { id: string; name: string }
 export type RequestedAccessGroup = {
   buildingId: string | null
   buildingName: string

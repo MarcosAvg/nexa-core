@@ -197,8 +197,9 @@ distinto de activo.
 - Al resolver un **alta**, quien tenga además `media.manage` puede asignar un medio de cada
   tipo requerido por los pisos seleccionados (disponible o creándolo con folio) en la misma
   transacción. Si no hay medio disponible o no se asigna, puede quitar los pisos de ese tipo y
-  dejar la nota de resolución correspondiente. La asignación deja el medio `assigned`; la
-  entrega, programación y responsiva siguen su flujo por separado.
+  dejar la nota de resolución correspondiente; si quedan pisos sin medio, la resolución registra
+  los tipos de medio faltantes. La asignación deja el medio `assigned`; la entrega,
+  programación y responsiva siguen su flujo por separado.
 - La **asignación de medio** a una persona activa puede solicitarse con `tickets.create`: se
   registra como tiquet de asignación con el tipo de medio solicitado y sirve tanto para una
   persona sin medios como para un medio adicional. Quien lo atiende con `tickets.attend` +

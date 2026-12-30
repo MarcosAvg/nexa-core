@@ -162,10 +162,17 @@ export async function resolveCreation(input: PersonResolutionInput) {
     personId: created.id,
     assignments,
   })
+  const assignedTypes = new Set(
+    mediaAssignments.map((assignment) => assignment.mediaTypeId),
+  )
+  const unassignedMediaTypes = access
+    ? [...requiredMediaTypes(access)].filter((id) => !assignedTypes.has(id))
+    : []
   return {
     personId: created.id,
     ...(access ? { access } : {}),
     ...(mediaAssignments.length > 0 ? { mediaAssignments } : {}),
+    ...(unassignedMediaTypes.length > 0 ? { unassignedMediaTypes } : {}),
   }
 }
 

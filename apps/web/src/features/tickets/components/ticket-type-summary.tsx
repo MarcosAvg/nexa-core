@@ -274,6 +274,13 @@ export function TicketTypeSummary({ ticket }: { ticket: TicketDetail }) {
     resolutionData,
     queries.labels,
   )
+  const unassignedMediaTypes = Array.isArray(
+    resolutionData.unassignedMediaTypes,
+  )
+    ? resolutionData.unassignedMediaTypes.filter(
+        (id): id is string => typeof id === 'string',
+      )
+    : []
   return (
     <>
       <Card>
@@ -291,6 +298,8 @@ export function TicketTypeSummary({ ticket }: { ticket: TicketDetail }) {
         access={resolvedAccess}
         options={queries.accessOptions.data}
         loading={queries.accessOptions.isLoading}
+        unassignedMediaTypes={unassignedMediaTypes}
+        mediaTypes={queries.accessOptions.data?.mediaTypes ?? []}
       />
     </>
   )

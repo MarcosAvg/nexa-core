@@ -123,8 +123,8 @@
   (`creation`: `personnelCreateSchema` con `access` opcional; `modification`:
   `personnelUpdateSchema` con `access` opcional, que también acepta `{ access: ... }` legado;
   `termination`: `mediaAction`; `replacement`: medio anterior, reemplazo y destino). La
-  resolución de un alta guarda la `access` aplicada y los `mediaAssignments` asignados en
-  `resolution_data`. Checks exigen motivo al
+  resolución de un alta guarda la `access` aplicada, los `mediaAssignments` asignados y los
+  `unassignedMediaTypes` faltantes en `resolution_data`. Checks exigen motivo al
   pausar/rechazar y resultado al resolver.
 - `ticket_comments` (solo agregar para `nexa_app`).
 - `inventory_actions`: acciones concretas (`action_type`, `ticket_id` opcional, actor, un solo
