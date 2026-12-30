@@ -4,10 +4,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
-import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { PageHeader } from '@/components/shared/page-header'
 import { PaginationControls } from '@/components/shared/pagination-controls'
@@ -43,72 +41,22 @@ function useNotificationActions() {
       toast.success(`Se marcaron ${updated} notificaciones como leídas`)
     },
   })
-  return { readMutation, readAllMutation, invalidate }
-}
-
-function deleteDialogCopy(target: DeleteTarget | null) {
-  if (target?.kind === 'all') {
-    return {
-      title: 'Borrar notificaciones',
-      message:
-        'Se borrarán todas tus notificaciones. Esta acción no se puede deshacer.',
-      confirmLabel: 'Borrar todas',
-    }
-  }
-  return {
-    title: 'Eliminar notificación',
-    message: '¿Eliminar esta notificación? Esta acción no se puede deshacer.',
-    confirmLabel: 'Eliminar',
-  }
-}
-
-function useNotificationDeletion(invalidate: () => Promise<void>): {
-  isPending: boolean
-  askDelete: (target: DeleteTarget) => void
-  dialog: ReactNode
-} {
-  const [target, setTarget] = useState<DeleteTarget | null>(null)
-  const mutation = useMutation({
-    mutationFn: async (next: DeleteTarget) => {
-      if (next.kind === 'all') return deleteAllNotifications()
-      await deleteNotification(next.id)
+  const deleteMutation = useMutation({
+    mutationFn: async (target: DeleteTarget) => {
+      if (target.kind === 'all') return deleteAllNotifications()
+      await deleteNotification(target.id)
       return 1
     },
-    onSuccess: async (deleted, next) => {
+    onSuccess: async (deleted, target) => {
       await invalidate()
-      if (next.kind === 'all') {
+      if (target.kind === 'all') {
         toast.success(`Se eliminaron ${deleted} notificaciones`)
       } else {
         toast.success('Notificación eliminada')
       }
     },
   })
-  const askDelete = (next: DeleteTarget) => {
-    mutation.reset()
-    setTarget(next)
-  }
-  const close = () => {
-    setTarget(null)
-    mutation.reset()
-  }
-  const confirm = () => {
-    if (!target) return
-    mutation.mutate(target, { onSuccess: () => setTarget(null) })
-  }
-  const copy = deleteDialogCopy(target)
-  const dialog = (
-    <ConfirmDialog
-      open={target !== null}
-      title={copy.title}
-      message={copy.message}
-      confirmLabel={copy.confirmLabel}
-      isPending={mutation.isPending}
-      error={mutation.error}
-      onConfirm={confirm}
-      onClose={close}
-    />
-  )
-  return { isPending: mutation.isPending, askDelete, dialog }
+  return { readMutation, readAllMutation, deleteMutation }
 }
 
 function canDeleteAll(
@@ -238,25 +186,28 @@ export function NotificationsPage({
     queryFn: () => fetchNotifications(query),
     placeholderData: keepPreviousData,
   })
-  const { readMutation, readAllMutation, invalidate } = useNotificationActions()
-  const deletion = useNotificationDeletion(invalidate)
+  const { readMutation, readAllMutation, deleteMutation } =
+    useNotificationActions()
   const data = listQuery.data
-  const rowPending = readMutation.isPending || deletion.isPending
+  const rowPending = readMutation.isPending || deleteMutation.isPending
   return (
     <>
       <NotificationsHeader
         unreadCount={data?.unreadCount ?? 0}
         canDeleteAll={canDeleteAll(data, query)}
         readAllPending={readAllMutation.isPending}
-        deleteAllPending={deletion.isPending}
+        deleteAllPending={deleteMutation.isPending}
         onReadAll={() => readAllMutation.mutate()}
-        onDeleteAll={() => deletion.askDelete({ kind: 'all' })}
+        onDeleteAll={() => deleteMutation.mutate({ kind: 'all' })}
       />
       <NotificationFilter query={query} onUpdate={onUpdate} />
       {listQuery.error ? <ErrorAlert error={listQuery.error} /> : null}
       {readMutation.error ? <ErrorAlert error={readMutation.error} /> : null}
       {readAllMutation.error ? (
         <ErrorAlert error={readAllMutation.error} />
+      ) : null}
+      {deleteMutation.error ? (
+        <ErrorAlert error={deleteMutation.error} />
       ) : null}
       {listQuery.isLoading ? (
         <p role="status" className="text-sm text-muted-foreground">
@@ -269,11 +220,10 @@ export function NotificationsPage({
           query={query}
           pending={rowPending}
           onMarkRead={(id) => readMutation.mutate(id)}
-          onDelete={(id) => deletion.askDelete({ kind: 'one', id })}
+          onDelete={(id) => deleteMutation.mutate({ kind: 'one', id })}
           onUpdate={onUpdate}
         />
       ) : null}
-      {deletion.dialog}
     </>
   )
 }
