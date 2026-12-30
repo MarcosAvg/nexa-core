@@ -106,6 +106,7 @@ describe('accesos solicitados', () => {
             {
               id: 'type-1',
               name: 'RFID',
+              color: 'blue',
               buildingIds: ['building-1'],
               hasFloors: true,
             },
@@ -160,6 +161,7 @@ describe('accesos en alta', () => {
             {
               id: 'type-1',
               name: 'RFID',
+              color: 'blue',
               buildingIds: ['building-1'],
               hasFloors: true,
             },

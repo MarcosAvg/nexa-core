@@ -1,4 +1,7 @@
+import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { Button } from '@/components/ui/button'
+import { getMediaColor } from '@/lib/media-colors'
+import { cn } from '@/lib/utils'
 import {
   mediaTypesForBuilding,
   selectedCountForBuilding,
@@ -44,19 +47,27 @@ function GroupToggle({
 function AccessChip({
   label,
   selected,
+  color,
   onToggle,
 }: {
   label: string
   selected: boolean
+  color?: string
   onToggle: () => void
 }) {
+  const selectedClass = color
+    ? getMediaColor(color).selected
+    : 'aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground'
   return (
     <Button
       type="button"
       variant="outline"
       size="sm"
       aria-pressed={selected}
-      className="rounded-lg px-2.5 text-xs font-semibold aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground [@media(pointer:coarse)]:min-h-11"
+      className={cn(
+        'rounded-lg px-2.5 text-xs font-semibold [@media(pointer:coarse)]:min-h-11',
+        selected ? selectedClass : '',
+      )}
       onClick={onToggle}
     >
       {label}
@@ -80,12 +91,16 @@ function FloorGroup({
   const selectedInBuilding = floorIds.filter((id) => selected.includes(id))
   const allSelected = selectedInBuilding.length === floorIds.length
   const label = `${type.name} en ${building.name}`
+  const color = getMediaColor(type.color)
   return (
-    <div className="flex flex-col gap-1">
+    <div
+      className={cn(
+        'flex flex-col gap-1.5 rounded-lg border border-border/60 p-2',
+        color.subtle,
+      )}
+    >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          {type.name}
-        </p>
+        <MediaTypeLabel name={type.name} color={type.color} variant="badge" />
         <GroupToggle
           label={label}
           allSelected={allSelected}
@@ -102,6 +117,7 @@ function FloorGroup({
               key={floor.id}
               label={floor.name}
               selected={isSelected}
+              color={type.color}
               onToggle={() =>
                 onChange(
                   setTypeFloors(floors, type.id, [floor.id], !isSelected),

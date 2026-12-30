@@ -154,6 +154,7 @@ export const personAccessOptionsSchema = z.object({
     z.object({
       id: z.string(),
       name: z.string(),
+      color: z.string(),
       buildingIds: z.array(z.string()),
       hasFloors: z.boolean(),
     }),

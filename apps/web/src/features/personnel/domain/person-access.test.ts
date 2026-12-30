@@ -52,16 +52,24 @@ const options: PersonAccessOptions = {
     {
       id: 'card',
       name: 'Tarjeta',
+      color: 'blue',
       buildingIds: ['building-a', 'building-b'],
       hasFloors: true,
     },
     {
       id: 'credential',
       name: 'Credencial',
+      color: 'emerald',
       buildingIds: ['building-a'],
       hasFloors: true,
     },
-    { id: 'qr', name: 'QR', buildingIds: ['building-a'], hasFloors: false },
+    {
+      id: 'qr',
+      name: 'QR',
+      color: 'slate',
+      buildingIds: ['building-a'],
+      hasFloors: false,
+    },
   ],
 }
 
