@@ -9,17 +9,16 @@ import {
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
 import type { FileStore, StoredFile } from '../files/store.js'
-import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import { notifyScopeManagers } from '../notifications/emit.js'
 import { requireDeliverable, type AssignmentRow } from './assignment-access.js'
-import { decodePdf, decodeSignature, renderLegalText } from './encoding.js'
-import { renderResponsivaPdf } from './pdf.js'
+import { decodePdf, decodeSignature } from './encoding.js'
+import { buildResponsivaFileName } from './filename.js'
+import { buildResponsivaPdf, prepareResponsiva } from './generated.js'
 import type {
   GeneratedResponsivaInput,
   UploadedResponsivaInput,
 } from './schemas.js'
-import { getTemplate } from './templates.js'
 
 type SignedDocumentRow = {
   id: string
@@ -34,6 +33,11 @@ type SignedDocumentRow = {
   base_floor_id: string
   organizational_unit_id: string
   type_buildings: string[] | null
+  first_name: string
+  last_name: string
+  organizational_unit_name: string
+  media_identifier: string | null
+  media_type_name: string
 }
 
 export type SignedDocumentDto = {
@@ -42,6 +46,7 @@ export type SignedDocumentDto = {
   accessMediaId: string
   assignmentId: string
   kind: string
+  fileName: string
   signedAt: string
   createdAt: string
 }
@@ -150,6 +155,7 @@ async function notifyResponsiva(
 async function loadDocumentDto(
   tx: Executor,
   documentId: string,
+  assignment: AssignmentRow,
 ): Promise<SignedDocumentDto> {
   const loaded = await tx.execute(sql`
     select id, person_id, access_media_id, assignment_id, kind, signed_at, created_at
@@ -163,6 +169,13 @@ async function loadDocumentDto(
     accessMediaId: row.access_media_id,
     assignmentId: row.assignment_id,
     kind: row.kind,
+    fileName: buildResponsivaFileName({
+      mediaTypeName: assignment.media_type_name,
+      lastName: assignment.last_name,
+      firstName: assignment.first_name,
+      organizationalUnitName: assignment.organizational_unit_name,
+      mediaIdentifier: assignment.media_identifier,
+    }),
     signedAt: toIsoTimestamp(row.signed_at),
     createdAt: toIsoTimestamp(row.created_at),
   }
@@ -181,7 +194,7 @@ async function deliverDocument(
         assignment: input.assignment,
         documentId,
       })
-      return loadDocumentDto(tx, documentId)
+      return loadDocumentDto(tx, documentId, input.assignment)
     })
   } catch (error) {
     await files.remove(input.stored.path)
@@ -206,21 +219,9 @@ export async function createGeneratedResponsiva({
 }: GeneratedContext): Promise<SignedDocumentDto> {
   const scope = await loadScope(db, actor)
   const assignment = await requireDeliverable(db, scope, assignmentId)
-  const template = await getTemplate(db, input.templateId)
-  if (!template.isActive) {
-    throw new AppError(422, 'invalid_template', 'La plantilla está inactiva')
-  }
+  const prepared = await prepareResponsiva(db, assignment, input)
   const signature = decodeSignature(input.signaturePngBase64)
-  const legalSnapshot = renderLegalText(template.content, input.content)
-  const pdf = await renderResponsivaPdf({
-    title: template.name,
-    legalText: legalSnapshot,
-    fields: Object.entries(input.content).map(([label, value]) => ({
-      label,
-      value,
-    })),
-    signaturePng: signature,
-  })
+  const pdf = await buildResponsivaPdf(prepared, signature)
   const stored = await files.put('responsivas', pdf, 'pdf')
   return deliverDocument(db, files, {
     actor,
@@ -228,10 +229,10 @@ export async function createGeneratedResponsiva({
     stored,
     document: {
       kind: 'generated',
-      templateId: template.id,
-      templateVersion: template.version,
-      content: input.content,
-      legalSnapshot,
+      templateId: prepared.template.id,
+      templateVersion: prepared.template.version,
+      content: prepared.values,
+      legalSnapshot: prepared.legalSnapshot,
       signedAt: input.signedAt ?? null,
     },
   })
@@ -269,41 +270,4 @@ export async function createUploadedResponsiva({
       signedAt: input.signedAt ?? null,
     },
   })
-}
-
-export async function getSignedDocumentFile(
-  db: Database,
-  files: FileStore,
-  actor: Actor,
-  id: string,
-): Promise<{ buffer: Buffer; fileName: string }> {
-  const result = await db.execute(sql`
-    select sd.id, sd.file_path, sd.access_media_id, sd.person_id,
-      p.building_id, p.base_floor_id, p.organizational_unit_id,
-      (
-        select array_agg(a.building_id)
-        from public.media_type_buildings a
-        join public.access_media am on am.media_type_id = a.media_type_id
-        where am.id = sd.access_media_id
-      ) as type_buildings
-    from public.signed_documents sd
-    join public.personnel p on p.id = sd.person_id
-    where sd.id = ${id}
-    limit 1
-  `)
-  const row = result.rows[0] as SignedDocumentRow | undefined
-  if (!row) throw new AppError(404, 'not_found', 'Documento no encontrado')
-  const scope = await loadScope(db, actor)
-  const inScope =
-    mediaInScope(scope, row.type_buildings ?? []) ||
-    personnelInScope(scope, {
-      buildingId: row.building_id,
-      baseFloorId: row.base_floor_id,
-      organizationalUnitId: row.organizational_unit_id,
-    })
-  if (!inScope) throw new AppError(404, 'not_found', 'Documento no encontrado')
-  return {
-    buffer: await files.get(row.file_path),
-    fileName: `responsiva-${row.id}.pdf`,
-  }
 }

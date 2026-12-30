@@ -1,10 +1,12 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
 import { TemplatesPanel } from '@/features/documents'
 import { useAuth } from '@/features/auth'
-import { MediaTypesPanel } from '@/features/media'
+import { fetchMediaTypes, MediaTypesPanel } from '@/features/media'
+import { mediaKeys } from '@/lib/query-keys'
 import { BuildingSection } from './building-section'
 import { OrganizationSection } from './organization-section'
 import { SchedulePanel } from './schedule-panel'
@@ -23,6 +25,11 @@ export function StructurePage() {
   const { can } = useAuth()
   const [tab, setTab] = useState<TabId>('locations')
   const canCatalogs = can('catalogs.view')
+  const mediaTypes = useQuery({
+    queryKey: mediaKeys.types,
+    queryFn: fetchMediaTypes,
+    enabled: canCatalogs,
+  })
   const visibleTabs = TABS.filter((item) => !item.catalog || canCatalogs)
 
   return (
@@ -54,7 +61,14 @@ export function StructurePage() {
         {tab === 'organization' ? <OrganizationSection /> : null}
         {tab === 'schedules' ? <SchedulePanel /> : null}
         {tab === 'media-types' ? <MediaTypesPanel /> : null}
-        {tab === 'templates' ? <TemplatesPanel /> : null}
+        {tab === 'templates' ? (
+          <TemplatesPanel
+            mediaTypes={(mediaTypes.data ?? []).map((type) => ({
+              id: type.id,
+              name: type.name,
+            }))}
+          />
+        ) : null}
       </div>
     </>
   )

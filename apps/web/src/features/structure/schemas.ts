@@ -6,6 +6,7 @@ const locationNodeSchema = z.object({
   nodeTypeId: z.string(),
   semanticKind: z.string(),
   name: z.string(),
+  sortOrder: z.number().nullable().optional(),
   hasAccessControl: z.boolean(),
   isActive: z.boolean(),
 })
@@ -31,6 +32,7 @@ export const organizationalUnitSchema = z.object({
   id: z.string(),
   parentId: z.string().nullable(),
   name: z.string(),
+  sortOrder: z.number().nullable().optional(),
   isActive: z.boolean(),
 })
 
@@ -38,6 +40,7 @@ export const scheduleSchema = z.object({
   id: z.string(),
   name: z.string(),
   days: z.array(z.number()),
+  sortOrder: z.number().nullable().optional(),
 })
 
 const listResponse = <T extends z.ZodType>(item: T) =>

@@ -7,23 +7,30 @@ import type { Database } from '../db/client.js'
 import type { FileStore } from '../files/store.js'
 import { uuidParamSchema } from '../http/pagination.js'
 import { listSignedDocuments } from './list.js'
+import { contentDispositionHeader } from './filename.js'
+import { previewResponsiva } from './generated.js'
 import {
   createGeneratedResponsiva,
   createUploadedResponsiva,
-  getSignedDocumentFile,
 } from './responsivas.js'
+import { getSignedDocumentFile } from './signed-file.js'
 import {
   generatedResponsivaSchema,
+  instanceSettingsUpdateSchema,
+  previewResponsivaSchema,
   signedDocumentsQuerySchema,
   templateCreateSchema,
   templateUpdateSchema,
   uploadedResponsivaSchema,
 } from './schemas.js'
+import { reorderSchema } from '../ordering.js'
+import { getInstanceSettings, updateInstanceSettings } from './settings.js'
 import {
   createTemplate,
   deleteTemplate,
   getTemplate,
   listTemplates,
+  reorderTemplates,
   updateTemplate,
 } from './templates.js'
 
@@ -58,6 +65,12 @@ async function registerTemplateRoutes(
     return reply.status(201).send(await createTemplate(db, actor, input))
   })
 
+  app.patch('/api/document-templates/order', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    await reorderTemplates(db, actor, reorderSchema.parse(request.body))
+    return reply.status(204).send()
+  })
+
   app.patch('/api/document-templates/:id', async (request) => {
     const actor = await requireActor(auth, request, config, 'catalogs.manage')
     const { id } = uuidParamSchema.parse(request.params)
@@ -71,6 +84,17 @@ async function registerTemplateRoutes(
     await deleteTemplate(db, actor, id)
     return reply.status(204).send()
   })
+
+  app.get('/api/instance-settings', async (request) => {
+    await requireActor(auth, request, config, 'catalogs.view')
+    return getInstanceSettings(db)
+  })
+
+  app.put('/api/instance-settings', async (request) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    const input = instanceSettingsUpdateSchema.parse(request.body)
+    return updateInstanceSettings(db, actor, input)
+  })
 }
 
 async function registerDocumentListRoute(
@@ -83,6 +107,55 @@ async function registerDocumentListRoute(
     const actor = await requireActor(auth, request, config, 'responsives.view')
     const query = signedDocumentsQuerySchema.parse(request.query)
     return listSignedDocuments(db, actor, query)
+  })
+}
+
+async function registerPreviewRoute(
+  app: FastifyInstance,
+  deps: ResponsivaDeps,
+) {
+  const { db, auth, config } = deps
+  app.post(
+    '/api/assignments/:id/responsivas/preview',
+    async (request, reply) => {
+      const actor = await requireActor(
+        auth,
+        request,
+        config,
+        'responsives.manage',
+      )
+      const { id } = uuidParamSchema.parse(request.params)
+      const input = previewResponsivaSchema.parse(request.body)
+      const pdf = await previewResponsiva({
+        db,
+        actor,
+        assignmentId: id,
+        input,
+      })
+      return reply
+        .type('application/pdf')
+        .header(
+          'content-disposition',
+          'inline; filename="responsiva-borrador.pdf"',
+        )
+        .send(pdf)
+    },
+  )
+}
+
+async function registerSignedFileRoute(
+  app: FastifyInstance,
+  deps: ResponsivaDeps,
+) {
+  const { db, auth, config, files } = deps
+  app.get('/api/signed-documents/:id/file', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'responsives.view')
+    const { id } = uuidParamSchema.parse(request.params)
+    const file = await getSignedDocumentFile(db, files, actor, id)
+    return reply
+      .type('application/pdf')
+      .header('content-disposition', contentDispositionHeader(file.fileName))
+      .send(file.buffer)
   })
 }
 
@@ -137,16 +210,6 @@ async function registerResponsivaRoutes(
       )
     },
   )
-
-  app.get('/api/signed-documents/:id/file', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'responsives.view')
-    const { id } = uuidParamSchema.parse(request.params)
-    const file = await getSignedDocumentFile(db, files, actor, id)
-    return reply
-      .type('application/pdf')
-      .header('content-disposition', `inline; filename="${file.fileName}"`)
-      .send(file.buffer)
-  })
 }
 
 export async function registerDocumentRoutes(
@@ -155,5 +218,7 @@ export async function registerDocumentRoutes(
 ): Promise<void> {
   await registerTemplateRoutes(app, deps)
   await registerDocumentListRoute(app, deps)
+  await registerPreviewRoute(app, deps)
   await registerResponsivaRoutes(app, deps)
+  await registerSignedFileRoute(app, deps)
 }

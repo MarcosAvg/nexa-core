@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
+import { useReorder, type DragController } from '@/components/shared/reorder'
 import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
@@ -16,15 +17,19 @@ import {
   deleteFloor,
   deleteSpecialAccess,
   fetchBuildings,
+  reorderBuildings,
 } from '../api/structure-api'
 import type { Building } from '../schemas'
 import { BuildingForm } from './building-form'
-import {
-  BuildingCard,
-  type ChildTarget,
-  type DeleteTarget,
-} from './building-card'
+import { BuildingCard } from './building-card'
+import type {
+  ChildCallbacks,
+  ChildTarget,
+  DeleteTarget,
+} from './building-types'
 import { StructureChildForm } from './structure-child-form'
+
+const NO_BUILDINGS: Building[] = []
 
 function DeleteDialog({
   target,
@@ -83,28 +88,47 @@ function BuildingsHeader({
   )
 }
 
+function useBuildingsSection() {
+  const queryClient = useQueryClient()
+  const query = useQuery({
+    queryKey: structureKeys.buildings,
+    queryFn: fetchBuildings,
+  })
+  const { ordered, controller } = useReorder(
+    query.data ?? NO_BUILDINGS,
+    async (ids) => {
+      await reorderBuildings(ids)
+      await queryClient.invalidateQueries({ queryKey: ['structure'] })
+      await queryClient.invalidateQueries({ queryKey: ['tickets'] })
+    },
+  )
+  return {
+    query,
+    buildings: query.isLoading ? undefined : ordered,
+    reorder: controller,
+  }
+}
+
 function BuildingsContent({
   buildings,
   isLoading,
   error,
   canManage,
+  reorder,
   onNew,
   onEdit,
   onDelete,
-  onChildAdd,
-  onChildEdit,
-  onChildDelete,
+  childCallbacks,
 }: {
   buildings: Building[] | undefined
   isLoading: boolean
   error: unknown
   canManage: boolean
+  reorder: DragController
   onNew: () => void
   onEdit: (item: Building) => void
   onDelete: (item: Building) => void
-  onChildAdd: (target: ChildTarget) => void
-  onChildEdit: (target: ChildTarget) => void
-  onChildDelete: (target: DeleteTarget) => void
+  childCallbacks: ChildCallbacks
 }) {
   return (
     <>
@@ -117,16 +141,15 @@ function BuildingsContent({
           description="Aún no hay edificios registrados."
         />
       ) : null}
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
         {buildings?.map((building) => (
           <BuildingCard
             key={building.id}
             building={building}
             canManage={canManage}
+            reorder={reorder}
             callbacks={{
-              onAdd: onChildAdd,
-              onEdit: onChildEdit,
-              onDelete: onChildDelete,
+              ...childCallbacks,
               onEditBuilding: onEdit,
               onDeleteBuilding: onDelete,
             }}
@@ -139,31 +162,31 @@ function BuildingsContent({
 
 export function BuildingSection() {
   const canManage = useAuth().can('structure.manage')
+  const { query, buildings, reorder } = useBuildingsSection()
   const [buildingForm, setBuildingForm] = useState<{
     item: Building | null
   } | null>(null)
   const [childForm, setChildForm] = useState<ChildTarget | null>(null)
   const [deleting, setDeleting] = useState<DeleteTarget | null>(null)
-  const query = useQuery({
-    queryKey: structureKeys.buildings,
-    queryFn: fetchBuildings,
-  })
   const removeTarget = (target: DeleteTarget) => setDeleting(target)
   return (
     <section className="flex flex-col gap-4">
       <BuildingsContent
-        buildings={query.data}
+        buildings={buildings}
         isLoading={query.isLoading}
         error={query.error}
         canManage={canManage}
+        reorder={reorder}
         onNew={() => setBuildingForm({ item: null })}
         onEdit={(item) => setBuildingForm({ item })}
         onDelete={(item) =>
           removeTarget({ kind: 'building', id: item.id, name: item.name })
         }
-        onChildAdd={setChildForm}
-        onChildEdit={setChildForm}
-        onChildDelete={removeTarget}
+        childCallbacks={{
+          onAdd: setChildForm,
+          onEdit: setChildForm,
+          onDelete: removeTarget,
+        }}
       />
       {buildingForm ? (
         <BuildingForm

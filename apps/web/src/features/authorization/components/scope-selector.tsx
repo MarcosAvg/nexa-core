@@ -28,6 +28,7 @@ function locationNodes(nodes: LocationNode[]): ScopeNode[] {
       id: node.id,
       parentId: null,
       name: node.name,
+      sortOrder: node.sortOrder,
       detail: semanticLabels.building,
     }))
 }
@@ -37,6 +38,7 @@ function orgUnits(units: OrganizationalUnit[]): ScopeNode[] {
     id: unit.id,
     parentId: unit.parentId,
     name: unit.name,
+    sortOrder: unit.sortOrder,
   }))
 }
 

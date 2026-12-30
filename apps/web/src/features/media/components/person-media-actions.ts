@@ -13,7 +13,12 @@ export function usePersonMediaActions() {
   const queryClient = useQueryClient()
   const [showAssign, setShowAssign] = useState(false)
   const [showRequest, setShowRequest] = useState(false)
-  const [responsivaId, setResponsivaId] = useState<string | null>(null)
+  const [responsiva, setResponsiva] = useState<{
+    assignmentId: string
+    mediaTypeId: string
+  } | null>(null)
+  const openResponsiva = (assignmentId: string, mediaTypeId: string) =>
+    setResponsiva({ assignmentId, mediaTypeId })
   const [viewDocument, setViewDocument] = useState<SignedDocument | null>(null)
   const [returnId, setReturnId] = useState<string | null>(null)
   const refresh = async () => {
@@ -47,8 +52,9 @@ export function usePersonMediaActions() {
     setShowAssign,
     showRequest,
     setShowRequest,
-    responsivaId,
-    setResponsivaId,
+    responsiva,
+    setResponsiva,
+    openResponsiva,
     viewDocument,
     setViewDocument,
     returnId,

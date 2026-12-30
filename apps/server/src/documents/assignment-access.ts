@@ -18,8 +18,11 @@ export type AssignmentRow = {
   ended_at: Date | null
   media_status: string
   media_identifier: string | null
+  media_type_name: string
   first_name: string
   last_name: string
+  employee_number: string | null
+  organizational_unit_name: string
   organizational_unit_id: string
   building_id: string
   base_floor_id: string
@@ -42,8 +45,11 @@ async function loadAssignment(
       mt.requires_programming,
       am.status as media_status,
       am.identifier as media_identifier,
+      mt.name as media_type_name,
       p.first_name,
       p.last_name,
+      p.employee_number,
+      ou.name as organizational_unit_name,
       p.organizational_unit_id,
       p.building_id,
       p.base_floor_id,
@@ -60,6 +66,7 @@ async function loadAssignment(
     join public.access_media am on am.id = ma.media_id
     join public.media_types mt on mt.id = am.media_type_id
     join public.personnel p on p.id = ma.person_id
+    join public.organizational_units ou on ou.id = p.organizational_unit_id
     where ma.id = ${assignmentId}
     limit 1
   `)

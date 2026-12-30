@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -9,7 +8,6 @@ import { FormActions } from '@/components/shared/form-actions'
 import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { structureKeys } from '@/lib/query-keys'
-import { flattenTree } from '@/lib/tree'
 import { valueOr } from '@/lib/utils'
 import { createOrgUnit, updateOrgUnit } from '../api/structure-api'
 import type { OrganizationalUnit } from '../schemas'
@@ -23,10 +21,13 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-function initialValues(item: OrganizationalUnit | null): FormValues {
+function initialValues(
+  item: OrganizationalUnit | null,
+  defaultParentId: string | null,
+): FormValues {
   return {
     name: valueOr(item?.name, ''),
-    parentId: valueOr(item?.parentId, ''),
+    parentId: valueOr(item?.parentId ?? defaultParentId, ''),
     isActive: valueOr(item?.isActive, true),
   }
 }
@@ -43,20 +44,31 @@ function saveUnit(item: OrganizationalUnit | null, values: FormValues) {
 
 type Props = {
   item: OrganizationalUnit | null
+  defaultParentId?: string | null
   units: OrganizationalUnit[]
   onClose: () => void
 }
 
-export function OrgUnitForm({ item, units, onClose }: Props) {
+function formTitle(item: OrganizationalUnit | null, parentId: string | null) {
+  if (item) return 'Editar unidad'
+  return parentId ? 'Nueva subunidad' : 'Nueva unidad'
+}
+
+export function OrgUnitForm({
+  item,
+  defaultParentId = null,
+  units,
+  onClose,
+}: Props) {
   const queryClient = useQueryClient()
-  const parentOptions = useMemo(() => flattenTree(units), [units])
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: initialValues(item),
+    defaultValues: initialValues(item, defaultParentId),
   })
   const mutation = useMutation({
     mutationFn: (values: FormValues) => saveUnit(item, values),
@@ -64,16 +76,13 @@ export function OrgUnitForm({ item, units, onClose }: Props) {
       await queryClient.invalidateQueries({
         queryKey: structureKeys.organizationalUnits,
       })
+      await queryClient.invalidateQueries({ queryKey: ['tickets'] })
       toast.success(item ? 'Unidad actualizada' : 'Unidad creada')
       onClose()
     },
   })
   return (
-    <Modal
-      open
-      onClose={onClose}
-      title={item ? 'Editar unidad' : 'Nueva unidad'}
-    >
+    <Modal open onClose={onClose} title={formTitle(item, defaultParentId)}>
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -85,7 +94,9 @@ export function OrgUnitForm({ item, units, onClose }: Props) {
         <FormSection title="Jerarquía">
           <OrgUnitRelationFields
             register={register}
-            parentOptions={parentOptions}
+            control={control}
+            errors={errors}
+            units={units}
             itemId={item?.id}
             editing={Boolean(item)}
           />

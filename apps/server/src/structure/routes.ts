@@ -5,11 +5,13 @@ import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { uuidParamSchema } from '../http/pagination.js'
+import { reorderSchema } from '../ordering.js'
 import {
   createBuilding,
   deleteBuilding,
   listBuildings,
   listLocationNodes,
+  reorderBuildings,
   updateBuilding,
 } from './buildings.js'
 import {
@@ -17,6 +19,8 @@ import {
   createSpecialAccess,
   deleteFloor,
   deleteSpecialAccess,
+  reorderFloors,
+  reorderSpecialAccesses,
   updateFloor,
   updateSpecialAccess,
 } from './children.js'
@@ -24,12 +28,14 @@ import {
   createOrgUnit,
   deleteOrgUnit,
   listOrgUnits,
+  reorderOrgUnits,
   updateOrgUnit,
 } from './organization.js'
 import {
   createSchedule,
   deleteSchedule,
   listSchedules,
+  reorderSchedules,
   updateSchedule,
 } from './schedules.js'
 import {
@@ -68,6 +74,12 @@ async function registerBuildingRoutes(app: FastifyInstance, deps: RouteDeps) {
     return reply.status(201).send(await createBuilding(db, actor, input))
   })
 
+  app.patch('/api/buildings/order', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    await reorderBuildings(db, actor, reorderSchema.parse(request.body))
+    return reply.status(204).send()
+  })
+
   app.patch('/api/buildings/:id', async (request) => {
     const actor = await requireActor(auth, request, config, 'structure.manage')
     const { id } = uuidParamSchema.parse(request.params)
@@ -96,6 +108,12 @@ async function registerChildRoutes(app: FastifyInstance, deps: RouteDeps) {
     return reply.status(201).send(await createFloor(db, actor, input))
   })
 
+  app.patch('/api/floors/order', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    await reorderFloors(db, actor, reorderSchema.parse(request.body))
+    return reply.status(204).send()
+  })
+
   app.patch('/api/floors/:id', async (request) => {
     const actor = await requireActor(auth, request, config, 'structure.manage')
     const { id } = uuidParamSchema.parse(request.params)
@@ -113,6 +131,12 @@ async function registerChildRoutes(app: FastifyInstance, deps: RouteDeps) {
     const actor = await requireActor(auth, request, config, 'structure.manage')
     const input = floorCreateSchema.parse(request.body)
     return reply.status(201).send(await createSpecialAccess(db, actor, input))
+  })
+
+  app.patch('/api/special-accesses/order', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    await reorderSpecialAccesses(db, actor, reorderSchema.parse(request.body))
+    return reply.status(204).send()
   })
 
   app.patch('/api/special-accesses/:id', async (request) => {
@@ -148,6 +172,12 @@ async function registerOrgUnitRoutes(app: FastifyInstance, deps: RouteDeps) {
     return reply.status(201).send(await createOrgUnit(db, actor, input))
   })
 
+  app.patch('/api/organizational-units/order', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'structure.manage')
+    await reorderOrgUnits(db, actor, reorderSchema.parse(request.body))
+    return reply.status(204).send()
+  })
+
   app.patch('/api/organizational-units/:id', async (request) => {
     const actor = await requireActor(auth, request, config, 'structure.manage')
     const { id } = uuidParamSchema.parse(request.params)
@@ -174,6 +204,12 @@ async function registerScheduleRoutes(app: FastifyInstance, deps: RouteDeps) {
     const actor = await requireActor(auth, request, config, 'catalogs.manage')
     const input = scheduleCreateSchema.parse(request.body)
     return reply.status(201).send(await createSchedule(db, actor, input))
+  })
+
+  app.patch('/api/schedules/order', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    await reorderSchedules(db, actor, reorderSchema.parse(request.body))
+    return reply.status(204).send()
   })
 
   app.patch('/api/schedules/:id', async (request) => {

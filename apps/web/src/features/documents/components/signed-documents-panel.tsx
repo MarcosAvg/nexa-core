@@ -56,7 +56,7 @@ export function SignedDocumentsPanel({
       const url = URL.createObjectURL(blob)
       const anchor = window.document.createElement('a')
       anchor.href = url
-      anchor.download = `responsiva-${document.id}.pdf`
+      anchor.download = document.fileName
       anchor.click()
       URL.revokeObjectURL(url)
     } catch (error) {

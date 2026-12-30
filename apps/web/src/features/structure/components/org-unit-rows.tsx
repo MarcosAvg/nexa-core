@@ -1,158 +1,268 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
 
-import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
+import {
+  ReorderButtons,
+  ReorderHandle,
+  useReorder,
+  type DragController,
+} from '@/components/shared/reorder'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import { flattenTree } from '@/lib/tree'
+import { cn } from '@/lib/utils'
+import { reorderOrganizationalUnits } from '../api/structure-api'
 import type { OrganizationalUnit } from '../schemas'
 
-type UnitRow = ReturnType<typeof flattenTree<OrganizationalUnit>>[number]
-
-function indent(depth: number): string {
-  return `${Math.min(depth, 5) * 16}px`
+type Handlers = {
+  canManage: boolean
+  childrenOf: (parentId: string) => OrganizationalUnit[]
+  onAddChild: (unit: OrganizationalUnit) => void
+  onEdit: (unit: OrganizationalUnit) => void
+  onDelete: (unit: OrganizationalUnit) => void
 }
 
 function UnitActions({
   unit,
-  mobile,
-  onEdit,
-  onDelete,
+  reorder,
+  handlers,
 }: {
   unit: OrganizationalUnit
-  mobile?: boolean
-  onEdit: (unit: OrganizationalUnit) => void
-  onDelete: (unit: OrganizationalUnit) => void
+  reorder: DragController
+  handlers: Handlers
 }) {
-  const className = mobile ? 'min-h-11 flex-1' : undefined
-  const size = mobile ? 'default' : 'sm'
   return (
-    <div className={mobile ? 'flex gap-2' : 'flex justify-end gap-2'}>
+    <div className="flex shrink-0 items-center gap-0.5">
+      <ReorderHandle id={unit.id} label={unit.name} controller={reorder} />
+      <ReorderButtons id={unit.id} label={unit.name} controller={reorder} />
       <Button
         type="button"
-        variant="outline"
-        size={size}
-        className={className}
-        onClick={() => onEdit(unit)}
+        size="icon"
+        variant="ghost"
+        aria-label={`Agregar subunidad a ${unit.name}`}
+        title="Agregar subunidad"
+        onClick={() => handlers.onAddChild(unit)}
       >
-        <Pencil aria-hidden="true" />
-        Editar
+        <Plus aria-hidden="true" />
       </Button>
       <Button
         type="button"
-        variant="outline"
-        size={size}
-        className={className}
-        onClick={() => onDelete(unit)}
+        size="icon"
+        variant="ghost"
+        aria-label={`Editar ${unit.name}`}
+        onClick={() => handlers.onEdit(unit)}
+      >
+        <Pencil aria-hidden="true" />
+      </Button>
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        aria-label={`Eliminar ${unit.name}`}
+        onClick={() => handlers.onDelete(unit)}
       >
         <Trash2 aria-hidden="true" />
-        Eliminar
       </Button>
     </div>
   )
 }
 
-function buildColumns(
-  canManage: boolean,
-  onEdit: (unit: OrganizationalUnit) => void,
-  onDelete: (unit: OrganizationalUnit) => void,
-): Array<DataTableColumn<UnitRow>> {
-  const columns: Array<DataTableColumn<UnitRow>> = [
-    {
-      id: 'unit',
-      header: 'Unidad',
-      cell: (unit) => (
-        <span
-          className="inline-block font-medium"
-          style={{ paddingLeft: indent(unit.depth) }}
-        >
-          {unit.name}
-        </span>
-      ),
-    },
-    {
-      id: 'status',
-      header: 'Estado',
-      cell: (unit) => (
-        <StatusBadge tone={unit.isActive ? 'success' : 'neutral'}>
-          {unit.isActive ? 'Activa' : 'Inactiva'}
-        </StatusBadge>
-      ),
-    },
-  ]
-  if (canManage) {
-    columns.push({
-      id: 'actions',
-      header: 'Acciones',
-      align: 'right',
-      cell: (unit) => (
-        <UnitActions unit={unit} onEdit={onEdit} onDelete={onDelete} />
-      ),
-    })
-  }
-  return columns
-}
-
-function UnitCard({
+function UnitExpandButton({
   unit,
-  canManage,
-  onEdit,
-  onDelete,
+  expanded,
+  hasChildren,
+  panelId,
+  onToggle,
 }: {
-  unit: UnitRow
-  canManage: boolean
-  onEdit: (unit: OrganizationalUnit) => void
-  onDelete: (unit: OrganizationalUnit) => void
+  unit: OrganizationalUnit
+  expanded: boolean
+  hasChildren: boolean
+  panelId: string
+  onToggle: () => void
 }) {
+  if (!hasChildren) {
+    return <span aria-hidden="true" className="size-11 shrink-0" />
+  }
   return (
-    <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-      <div style={{ paddingLeft: indent(unit.depth) }}>
-        <p className="font-medium">{unit.name}</p>
-      </div>
-      <StatusBadge
-        tone={unit.isActive ? 'success' : 'neutral'}
-        className="self-start"
-      >
-        {unit.isActive ? 'Activa' : 'Inactiva'}
-      </StatusBadge>
-      {canManage ? (
-        <UnitActions unit={unit} mobile onEdit={onEdit} onDelete={onDelete} />
-      ) : null}
-    </article>
+    <Button
+      type="button"
+      size="icon"
+      variant="ghost"
+      aria-expanded={expanded}
+      aria-controls={panelId}
+      aria-label={
+        expanded
+          ? `Contraer subunidades de ${unit.name}`
+          : `Expandir subunidades de ${unit.name}`
+      }
+      onClick={onToggle}
+    >
+      <ChevronRight
+        aria-hidden="true"
+        className={cn('transition-transform', expanded && 'rotate-90')}
+      />
+    </Button>
   )
 }
 
-export function OrgUnitRows({
+function UnitRow({
+  unit,
+  depth,
+  expanded,
+  hasChildren,
+  panelId,
+  reorder,
+  handlers,
+  onToggle,
+}: {
+  unit: OrganizationalUnit
+  depth: number
+  expanded: boolean
+  hasChildren: boolean
+  panelId: string
+  reorder: DragController
+  handlers: Handlers
+  onToggle: () => void
+}) {
+  return (
+    <div
+      className="flex min-h-11 items-center gap-1 rounded-lg border bg-card px-1 data-[over=true]:ring-2 data-[over=true]:ring-ring"
+      style={{ marginLeft: `${Math.min(depth, 8) * 16}px` }}
+    >
+      <UnitExpandButton
+        unit={unit}
+        expanded={expanded}
+        hasChildren={hasChildren}
+        panelId={panelId}
+        onToggle={onToggle}
+      />
+      <span
+        className={cn(
+          'min-w-0 flex-1 truncate text-sm font-medium',
+          unit.isActive ? '' : 'text-muted-foreground',
+        )}
+      >
+        {unit.name}
+      </span>
+      {unit.isActive ? null : (
+        <StatusBadge tone="neutral" className="shrink-0">
+          Inactiva
+        </StatusBadge>
+      )}
+      {handlers.canManage ? (
+        <UnitActions unit={unit} reorder={reorder} handlers={handlers} />
+      ) : null}
+    </div>
+  )
+}
+
+function UnitNode({
+  unit,
+  depth,
+  reorder,
+  handlers,
+}: {
+  unit: OrganizationalUnit
+  depth: number
+  reorder: DragController
+  handlers: Handlers
+}) {
+  const children = handlers.childrenOf(unit.id)
+  const [expanded, setExpanded] = useState(true)
+  const hasChildren = children.length > 0
+  const panelId = `unit-${unit.id}-children`
+  return (
+    <li
+      {...reorder.targetProps(unit.id)}
+      className="list-none data-[dragging=true]:opacity-50"
+    >
+      <UnitRow
+        unit={unit}
+        depth={depth}
+        expanded={expanded}
+        hasChildren={hasChildren}
+        panelId={panelId}
+        reorder={reorder}
+        handlers={handlers}
+        onToggle={() => setExpanded((value) => !value)}
+      />
+      {expanded && hasChildren ? (
+        <div id={panelId} className="ml-4 border-l pl-1">
+          <UnitSiblings
+            units={children}
+            depth={depth + 1}
+            handlers={handlers}
+          />
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+function UnitSiblings({
   units,
-  canManage,
-  onEdit,
-  onDelete,
+  depth,
+  handlers,
 }: {
   units: OrganizationalUnit[]
-  canManage: boolean
-  onEdit: (unit: OrganizationalUnit) => void
-  onDelete: (unit: OrganizationalUnit) => void
+  depth: number
+  handlers: Handlers
 }) {
-  const rows = flattenTree(units)
+  const queryClient = useQueryClient()
+  const { ordered, controller } = useReorder(units, async (ids) => {
+    await reorderOrganizationalUnits(ids)
+    await queryClient.invalidateQueries({
+      queryKey: ['structure', 'organizational-units'],
+    })
+    await queryClient.invalidateQueries({ queryKey: ['tickets'] })
+  })
   return (
-    <>
-      <div className="hidden lg:block">
-        <DataTable
-          rows={rows}
-          getRowId={(unit) => unit.id}
-          columns={buildColumns(canManage, onEdit, onDelete)}
+    <ul className="flex flex-col gap-1 py-1">
+      {ordered.map((unit) => (
+        <UnitNode
+          key={unit.id}
+          unit={unit}
+          depth={depth}
+          reorder={controller}
+          handlers={handlers}
         />
-      </div>
-      <div className="flex flex-col gap-3 lg:hidden">
-        {rows.map((unit) => (
-          <UnitCard
-            key={unit.id}
-            unit={unit}
-            canManage={canManage}
-            onEdit={onEdit}
-            onDelete={onDelete}
-          />
-        ))}
-      </div>
-    </>
+      ))}
+    </ul>
+  )
+}
+
+export function OrgUnitTree({
+  units,
+  canManage,
+  onAddChild,
+  onEdit,
+  onDelete,
+}: Omit<Handlers, 'childrenOf'> & { units: OrganizationalUnit[] }) {
+  const groups = useMemo(() => {
+    const map = new Map<string | null, OrganizationalUnit[]>()
+    for (const unit of flattenTree(units)) {
+      const key = unit.parentId
+      const list = map.get(key) ?? []
+      list.push(unit)
+      map.set(key, list)
+    }
+    return map
+  }, [units])
+  const handlers: Handlers = {
+    canManage,
+    childrenOf: (parentId) => groups.get(parentId) ?? [],
+    onAddChild,
+    onEdit,
+    onDelete,
+  }
+  return (
+    <div aria-label="Unidades organizacionales">
+      <UnitSiblings
+        units={groups.get(null) ?? []}
+        depth={0}
+        handlers={handlers}
+      />
+    </div>
   )
 }

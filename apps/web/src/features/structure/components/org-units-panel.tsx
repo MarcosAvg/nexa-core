@@ -14,7 +14,7 @@ import { structureKeys } from '@/lib/query-keys'
 import { deleteOrgUnit, fetchOrganizationalUnits } from '../api/structure-api'
 import type { OrganizationalUnit } from '../schemas'
 import { OrgUnitForm } from './org-unit-form'
-import { OrgUnitRows } from './org-unit-rows'
+import { OrgUnitTree } from './org-unit-rows'
 
 function useOrgUnitsData() {
   const unitsQuery = useQuery({
@@ -52,12 +52,12 @@ function UnitDeleteDialog({
   return (
     <ConfirmDialog
       open
+      onClose={onClose}
       title="Eliminar unidad"
       message={`¿Eliminar "${unit.name}"? Si está en uso o tiene hijas, el servidor lo impedirá.`}
       isPending={mutation.isPending}
       error={mutation.error}
       onConfirm={() => mutation.mutate()}
-      onClose={onClose}
     />
   )
 }
@@ -90,6 +90,7 @@ function OrgUnitsContent({
   error,
   loading,
   canManage,
+  onAddChild,
   onEdit,
   onDelete,
   onRetry,
@@ -98,6 +99,7 @@ function OrgUnitsContent({
   error: unknown
   loading: boolean
   canManage: boolean
+  onAddChild: (unit: OrganizationalUnit) => void
   onEdit: (unit: OrganizationalUnit) => void
   onDelete: (unit: OrganizationalUnit) => void
   onRetry: () => void
@@ -128,9 +130,10 @@ function OrgUnitsContent({
         />
       ) : null}
       {units && units.length > 0 ? (
-        <OrgUnitRows
+        <OrgUnitTree
           units={units}
           canManage={canManage}
+          onAddChild={onAddChild}
           onEdit={onEdit}
           onDelete={onDelete}
         />
@@ -141,9 +144,10 @@ function OrgUnitsContent({
 
 export function OrgUnitsPanel() {
   const canManage = useAuth().can('structure.manage')
-  const [form, setForm] = useState<{ item: OrganizationalUnit | null } | null>(
-    null,
-  )
+  const [form, setForm] = useState<{
+    item: OrganizationalUnit | null
+    parentId: string | null
+  } | null>(null)
   const [deleting, setDeleting] = useState<OrganizationalUnit | null>(null)
   const { unitsQuery, error, refetch } = useOrgUnitsData()
   const units = unitsQuery.data
@@ -151,21 +155,23 @@ export function OrgUnitsPanel() {
     <section className="flex flex-col gap-4">
       <OrgUnitsHeader
         canManage={canManage}
-        onNew={() => setForm({ item: null })}
+        onNew={() => setForm({ item: null, parentId: null })}
       />
       <OrgUnitsContent
         units={units}
         error={error}
         loading={unitsQuery.isLoading}
         canManage={canManage}
-        onEdit={(unit) => setForm({ item: unit })}
+        onAddChild={(unit) => setForm({ item: null, parentId: unit.id })}
+        onEdit={(unit) => setForm({ item: unit, parentId: unit.parentId })}
         onDelete={setDeleting}
         onRetry={refetch}
       />
       {form && units ? (
         <OrgUnitForm
-          key={form.item?.id ?? 'new'}
+          key={form.item?.id ?? `new-${form.parentId ?? 'root'}`}
           item={form.item}
+          defaultParentId={form.parentId}
           units={units}
           onClose={() => setForm(null)}
         />

@@ -6,21 +6,52 @@ const isoDate = z
   .string()
   .refine((value) => !Number.isNaN(Date.parse(value)), 'Fecha inválida')
 
+const timezone = z
+  .string()
+  .trim()
+  .min(1)
+  .max(80)
+  .refine((value) => {
+    try {
+      new Intl.DateTimeFormat('es-MX', { timeZone: value })
+      return true
+    } catch {
+      return false
+    }
+  }, 'Zona horaria inválida')
+
+const responsivaContent = z.record(z.string(), z.string().max(1000))
+
 export const templateCreateSchema = z.object({
   name: z.string().trim().min(1).max(160),
   content: z.string().trim().min(1).max(20_000),
+  mediaTypeId: z.string().uuid().nullable().optional(),
 })
 
 export const templateUpdateSchema = z.object({
   name: z.string().trim().min(1).max(160).optional(),
   content: z.string().trim().min(1).max(20_000).optional(),
+  mediaTypeId: z.string().uuid().nullable().optional(),
   isActive: z.boolean().optional(),
+})
+
+export const instanceSettingsUpdateSchema = z.object({
+  organizationName: z.string().trim().max(200).optional(),
+  city: z.string().trim().max(200).optional(),
+  replacementCost: z.string().trim().max(500).optional(),
+  timezone: timezone.optional(),
 })
 
 export const generatedResponsivaSchema = z.object({
   templateId: z.string().uuid(),
-  content: z.record(z.string(), z.string().max(1000)),
+  content: responsivaContent,
   signaturePngBase64: z.string().min(1).max(2_000_000),
+  signedAt: isoDate.optional(),
+})
+
+export const previewResponsivaSchema = z.object({
+  templateId: z.string().uuid(),
+  content: responsivaContent.default({}),
   signedAt: isoDate.optional(),
 })
 
@@ -39,5 +70,9 @@ export const signedDocumentsQuerySchema = paginationSchema.extend({
 export type SignedDocumentsQuery = z.infer<typeof signedDocumentsQuerySchema>
 export type TemplateCreateInput = z.infer<typeof templateCreateSchema>
 export type TemplateUpdateInput = z.infer<typeof templateUpdateSchema>
+export type InstanceSettingsUpdateInput = z.infer<
+  typeof instanceSettingsUpdateSchema
+>
 export type GeneratedResponsivaInput = z.infer<typeof generatedResponsivaSchema>
+export type PreviewResponsivaInput = z.infer<typeof previewResponsivaSchema>
 export type UploadedResponsivaInput = z.infer<typeof uploadedResponsivaSchema>

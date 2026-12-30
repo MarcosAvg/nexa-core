@@ -1,62 +1,50 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import {
   useForm,
+  useWatch,
   type FieldErrors,
   type UseFormRegister,
+  type UseFormSetValue,
 } from 'react-hook-form'
 import { toast } from 'sonner'
-import { z } from 'zod'
 
 import { FormActions } from '@/components/shared/form-actions'
-import { FormSection } from '@/components/shared/form-section'
 import { FormField } from '@/components/shared/form-field'
+import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Textarea } from '@/components/ui/textarea'
+import { Select } from '@/components/ui/select'
 import { documentKeys } from '@/lib/query-keys'
-import { createTemplate, updateTemplate } from '../api/documents-api'
+import { sampleParagraph } from '../domain/placeholders'
 import type { Template } from '../schemas'
+import {
+  formTitle,
+  initialValues,
+  saveTemplate,
+  templateFormSchema,
+  type TemplateFormValues,
+} from './template-form-model'
+import { TemplateParagraphEditor } from './template-paragraph-editor'
 
-const templateFormSchema = z.object({
-  name: z.string().trim().min(1, 'Ingresa el nombre').max(160),
-  content: z.string().trim().min(1, 'Ingresa el contenido').max(20_000),
-  isActive: z.boolean(),
-})
+type MediaTypeOption = { id: string; name: string }
 
-type TemplateFormValues = z.infer<typeof templateFormSchema>
-
-function initialValues(item: Template | null): TemplateFormValues {
-  return {
-    name: item?.name ?? '',
-    content: item?.content ?? '',
-    isActive: item?.isActive ?? true,
-  }
-}
-
-function formTitle(item: Template | null): string {
-  return item ? 'Editar plantilla' : 'Nueva plantilla'
-}
-
-function saveTemplate(item: Template | null, values: TemplateFormValues) {
-  return item
-    ? updateTemplate(item.id, values)
-    : createTemplate({ name: values.name, content: values.content })
-}
-
-function TemplateFields({
+function TemplateBasicFields({
   register,
   errors,
   editing,
+  mediaTypes,
 }: {
   register: UseFormRegister<TemplateFormValues>
   errors: FieldErrors<TemplateFormValues>
   editing: boolean
+  mediaTypes: MediaTypeOption[]
 }) {
   return (
     <FormSection
-      title="Contenido de la plantilla"
-      description="Texto legal versionado que se congela en cada responsiva."
+      title="Datos de la plantilla"
+      description="Se autollenan los marcadores de persona, medio, fecha y ajustes de la instancia."
     >
       <FormField
         id="template-name"
@@ -65,18 +53,17 @@ function TemplateFields({
         {...register('name')}
       />
       <div className="flex flex-col gap-2">
-        <label htmlFor="template-content" className="text-sm font-medium">
-          Contenido legal
+        <label htmlFor="template-media-type" className="text-sm font-medium">
+          Tipo de medio
         </label>
-        <Textarea
-          id="template-content"
-          rows={8}
-          aria-invalid={Boolean(errors.content)}
-          {...register('content')}
-        />
-        {errors.content ? (
-          <p className="text-xs text-destructive">{errors.content.message}</p>
-        ) : null}
+        <Select id="template-media-type" {...register('mediaTypeId')}>
+          <option value="">Genérica (sin tipo de medio)</option>
+          {mediaTypes.map((type) => (
+            <option key={type.id} value={type.id}>
+              {type.name}
+            </option>
+          ))}
+        </Select>
       </div>
       {editing ? (
         <div className="flex min-h-11 items-center gap-2 text-sm">
@@ -88,23 +75,62 @@ function TemplateFields({
   )
 }
 
-export function TemplateForm({
-  item,
-  onClose,
+function TemplatePreview({
+  paragraphs,
 }: {
-  item: Template | null
-  onClose: () => void
+  paragraphs: TemplateFormValues['paragraphs']
 }) {
+  const samples = paragraphs
+    .map((item) => item.text.trim())
+    .filter(Boolean)
+    .map(sampleParagraph)
+  if (samples.length === 0) return null
+  return (
+    <FormSection title="Vista previa con datos de ejemplo">
+      <div className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4 text-sm leading-relaxed">
+        {samples.map((text, index) => (
+          <p key={index}>{text}</p>
+        ))}
+      </div>
+    </FormSection>
+  )
+}
+
+function TemplateContentSection({
+  paragraphs,
+  setValue,
+  activeIndex,
+  setActiveIndex,
+  register,
+  error,
+}: {
+  paragraphs: TemplateFormValues['paragraphs']
+  setValue: UseFormSetValue<TemplateFormValues>
+  activeIndex: number
+  setActiveIndex: (index: number) => void
+  register: UseFormRegister<TemplateFormValues>
+  error: string | undefined
+}) {
+  return (
+    <FormSection
+      title="Contenido legal"
+      description="Cada cambio de contenido incrementa la versión y se congela en cada responsiva."
+    >
+      <TemplateParagraphEditor
+        paragraphs={paragraphs}
+        setValue={setValue}
+        activeIndex={activeIndex}
+        setActiveIndex={setActiveIndex}
+        register={register}
+      />
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+    </FormSection>
+  )
+}
+
+function useSaveTemplate(item: Template | null, onClose: () => void) {
   const queryClient = useQueryClient()
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<TemplateFormValues>({
-    resolver: zodResolver(templateFormSchema),
-    defaultValues: initialValues(item),
-  })
-  const mutation = useMutation({
+  return useMutation({
     mutationFn: (values: TemplateFormValues) => saveTemplate(item, values),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: documentKeys.templates })
@@ -112,6 +138,35 @@ export function TemplateForm({
       onClose()
     },
   })
+}
+
+export function TemplateForm({
+  item,
+  mediaTypes,
+  onClose,
+}: {
+  item: Template | null
+  mediaTypes: MediaTypeOption[]
+  onClose: () => void
+}) {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const {
+    register,
+    handleSubmit,
+    control,
+    setValue,
+    formState: { errors },
+  } = useForm<TemplateFormValues>({
+    resolver: zodResolver(templateFormSchema),
+    defaultValues: initialValues(item),
+  })
+  const paragraphs =
+    useWatch({ control, name: 'paragraphs' }) ?? initialValues(item).paragraphs
+  const mutation = useSaveTemplate(item, onClose)
+  const paragraphError =
+    typeof errors.paragraphs?.message === 'string'
+      ? errors.paragraphs.message
+      : undefined
   return (
     <Modal open onClose={onClose} title={formTitle(item)}>
       <form
@@ -119,11 +174,21 @@ export function TemplateForm({
         className="flex flex-col gap-4"
         onSubmit={handleSubmit((values) => mutation.mutate(values))}
       >
-        <TemplateFields
+        <TemplateBasicFields
           register={register}
           errors={errors}
           editing={Boolean(item)}
+          mediaTypes={mediaTypes}
         />
+        <TemplateContentSection
+          paragraphs={paragraphs}
+          setValue={setValue}
+          activeIndex={activeIndex}
+          setActiveIndex={setActiveIndex}
+          register={register}
+          error={paragraphError}
+        />
+        <TemplatePreview paragraphs={paragraphs} />
         <FormActions
           error={mutation.error}
           isPending={mutation.isPending}

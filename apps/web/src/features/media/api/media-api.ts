@@ -100,6 +100,13 @@ export async function deleteMediaType(id: string): Promise<void> {
   await apiFetch<void>(`/api/media-types/${id}`, { method: 'DELETE' })
 }
 
+export async function reorderMediaTypes(ids: string[]): Promise<void> {
+  await apiFetch<void>('/api/media-types/order', {
+    method: 'PATCH',
+    body: JSON.stringify({ ids }),
+  })
+}
+
 export async function fetchMediaList(query: MediaSearch): Promise<MediaPage> {
   const params = new URLSearchParams({
     page: String(query.page),

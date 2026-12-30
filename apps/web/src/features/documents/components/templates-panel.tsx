@@ -7,14 +7,24 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
+import { useReorder, type DragController } from '@/components/shared/reorder'
 import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
 import { documentKeys } from '@/lib/query-keys'
-import { deleteTemplate, fetchTemplates } from '../api/documents-api'
+import {
+  deleteTemplate,
+  fetchTemplates,
+  reorderTemplates,
+} from '../api/documents-api'
 import type { Template } from '../schemas'
+import { SettingsPanel } from './settings-panel'
 import { TemplateForm } from './template-form'
 import { TemplateRows } from './template-rows'
+
+const NO_TEMPLATES: Template[] = []
+
+type MediaTypeOption = { id: string; name: string }
 
 function TemplateDeleteDialog({
   item,
@@ -70,18 +80,22 @@ function TemplatesHeader({
 
 function TemplatesContent({
   data,
+  mediaTypes,
   isLoading,
   error,
   onRetry,
   canManage,
+  reorder,
   onEdit,
   onDelete,
 }: {
   data: Template[] | undefined
+  mediaTypes: MediaTypeOption[]
   isLoading: boolean
   error: unknown
   onRetry: () => void
   canManage: boolean
+  reorder: DragController
   onEdit: (item: Template) => void
   onDelete: (item: Template) => void
 }) {
@@ -116,50 +130,70 @@ function TemplatesContent({
   return (
     <TemplateRows
       items={data}
+      mediaTypes={mediaTypes}
       canManage={canManage}
+      reorder={reorder}
       onEdit={onEdit}
       onDelete={onDelete}
     />
   )
 }
 
-export function TemplatesPanel() {
+export function TemplatesPanel({
+  mediaTypes,
+}: {
+  mediaTypes: MediaTypeOption[]
+}) {
   const canManage = useAuth().can('catalogs.manage')
+  const queryClient = useQueryClient()
   const [form, setForm] = useState<{ item: Template | null } | null>(null)
   const [deleting, setDeleting] = useState<Template | null>(null)
   const query = useQuery({
     queryKey: documentKeys.templates,
     queryFn: fetchTemplates,
   })
+  const { ordered, controller: reorder } = useReorder(
+    query.data ?? NO_TEMPLATES,
+    async (ids) => {
+      await reorderTemplates(ids)
+      await queryClient.invalidateQueries({ queryKey: documentKeys.templates })
+    },
+  )
   return (
-    <section className="flex flex-col gap-4">
-      <TemplatesHeader
-        canManage={canManage}
-        onNew={() => setForm({ item: null })}
-      />
-      <TemplatesContent
-        data={query.data}
-        isLoading={query.isLoading}
-        error={query.error}
-        onRetry={() => void query.refetch()}
-        canManage={canManage}
-        onEdit={(item) => setForm({ item })}
-        onDelete={setDeleting}
-      />
-      {form ? (
-        <TemplateForm
-          key={form.item?.id ?? 'new'}
-          item={form.item}
-          onClose={() => setForm(null)}
+    <>
+      <SettingsPanel />
+      <section className="flex flex-col gap-4">
+        <TemplatesHeader
+          canManage={canManage}
+          onNew={() => setForm({ item: null })}
         />
-      ) : null}
-      {deleting ? (
-        <TemplateDeleteDialog
-          key={deleting.id}
-          item={deleting}
-          onClose={() => setDeleting(null)}
+        <TemplatesContent
+          data={query.isLoading ? undefined : ordered}
+          mediaTypes={mediaTypes}
+          isLoading={query.isLoading}
+          error={query.error}
+          onRetry={() => void query.refetch()}
+          canManage={canManage}
+          reorder={reorder}
+          onEdit={(item) => setForm({ item })}
+          onDelete={setDeleting}
         />
-      ) : null}
-    </section>
+        {form ? (
+          <TemplateForm
+            key={form.item?.id ?? 'new'}
+            item={form.item}
+            mediaTypes={mediaTypes}
+            onClose={() => setForm(null)}
+          />
+        ) : null}
+        {deleting ? (
+          <TemplateDeleteDialog
+            key={deleting.id}
+            item={deleting}
+            onClose={() => setDeleting(null)}
+          />
+        ) : null}
+      </section>
+    </>
   )
 }

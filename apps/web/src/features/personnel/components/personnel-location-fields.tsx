@@ -8,6 +8,7 @@ import type {
 
 import { Select } from '@/components/ui/select'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
+import { flattenTree, treePath } from '@/lib/tree'
 import { baseFloorAfterBuildingChange } from '../domain/personnel-form'
 import type { PersonnelFormValues } from '../schemas'
 
@@ -66,11 +67,11 @@ function PersonUnitField({
       </label>
       <Select id="person-unit" {...register('organizationalUnitId')}>
         <option value="">Selecciona una unidad</option>
-        {units
+        {flattenTree(units)
           .filter((unit) => unit.isActive)
           .map((unit) => (
             <option key={unit.id} value={unit.id}>
-              {unit.name}
+              {treePath(units, unit.id)}
             </option>
           ))}
       </Select>

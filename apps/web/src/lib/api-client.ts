@@ -83,8 +83,19 @@ export async function apiFetch<T>(
   return (await response.json()) as T
 }
 
-export async function apiFetchBlob(path: string): Promise<Blob> {
-  const response = await fetch(path, { credentials: 'same-origin' })
+export async function apiFetchBlob(
+  path: string,
+  init: RequestInit = {},
+): Promise<Blob> {
+  const headers = new Headers(init.headers)
+  if (init.body !== undefined && !headers.has('content-type')) {
+    headers.set('content-type', 'application/json')
+  }
+  const response = await fetch(path, {
+    credentials: 'same-origin',
+    ...init,
+    headers,
+  })
   if (!response.ok) return throwApiError(response, path)
   return response.blob()
 }

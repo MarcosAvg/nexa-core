@@ -5,6 +5,7 @@ export const mediaTypeSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   color: z.string(),
+  sortOrder: z.number().nullable().optional(),
   isActive: z.boolean(),
   buildingIds: z.array(z.string()),
   hasFloors: z.boolean(),

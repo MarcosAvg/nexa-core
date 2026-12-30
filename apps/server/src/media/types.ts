@@ -6,6 +6,7 @@ import { loadScope, matchesLocation } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
 import { isForeignKeyViolation, isUniqueViolation } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
+import { reorderGroup, type ReorderInput } from '../ordering.js'
 import type { MediaTypeCreateInput, MediaTypeUpdateInput } from './schemas.js'
 
 export type MediaTypeDto = {
@@ -13,6 +14,7 @@ export type MediaTypeDto = {
   name: string
   description: string | null
   color: string
+  sortOrder: number | null
   isActive: boolean
   buildingIds: string[]
   hasFloors: boolean
@@ -26,6 +28,7 @@ type TypeRow = {
   name: string
   description: string | null
   color: string
+  sort_order: number | null
   is_active: boolean
   buildings: string[] | null
   has_floors: boolean
@@ -35,7 +38,7 @@ type TypeRow = {
 }
 
 const SELECT = sql`
-  select mt.id, mt.name, mt.description, mt.color, mt.is_active,
+  select mt.id, mt.name, mt.description, mt.color, mt.sort_order, mt.is_active,
     coalesce((
       select array_agg(building_id order by building_id)
       from public.media_type_buildings where media_type_id = mt.id
@@ -51,6 +54,7 @@ function toDto(row: TypeRow): MediaTypeDto {
     name: row.name,
     description: row.description,
     color: row.color,
+    sortOrder: row.sort_order,
     isActive: row.is_active,
     buildingIds: row.buildings ?? [],
     hasFloors: row.has_floors,
@@ -68,7 +72,9 @@ async function getMediaType(db: Executor, id: string): Promise<MediaTypeDto> {
 }
 
 export async function listMediaTypes(db: Database): Promise<MediaTypeDto[]> {
-  const result = await db.execute(sql`${SELECT} order by mt.name`)
+  const result = await db.execute(
+    sql`${SELECT} order by mt.sort_order nulls last, mt.name, mt.id`,
+  )
   return (result.rows as TypeRow[]).map(toDto)
 }
 
@@ -206,6 +212,21 @@ export async function updateMediaType(
     }
     throw error
   }
+}
+
+export async function reorderMediaTypes(
+  db: Database,
+  actor: Actor,
+  input: ReorderInput,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    await reorderGroup(tx, {
+      table: 'media_types',
+      ids: input.ids,
+      entityType: 'media_type',
+      actorId: actor.id,
+    })
+  })
 }
 
 export async function deleteMediaType(

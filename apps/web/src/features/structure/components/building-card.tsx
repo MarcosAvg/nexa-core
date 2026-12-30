@@ -1,170 +1,133 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { ChevronRight, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 
+import {
+  ReorderButtons,
+  ReorderHandle,
+  type DragController,
+} from '@/components/shared/reorder'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import type { Building, Floor, SpecialAccess } from '../schemas'
+import { Card } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
+import type { Building } from '../schemas'
+import { ChildGroup } from './building-child-group'
+import type { ChildCallbacks } from './building-types'
 
-type ChildKind = 'floor' | 'special'
-
-export type ChildTarget = {
-  kind: ChildKind
-  buildingId: string
-  item: Floor | SpecialAccess | null
+function countLabel(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`
 }
 
-export type DeleteTarget =
-  | { kind: 'building'; id: string; name: string }
-  | { kind: 'floor' | 'special'; id: string; name: string }
-
-type ChildCallbacks = {
-  onAdd: (target: ChildTarget) => void
-  onEdit: (target: ChildTarget) => void
-  onDelete: (target: DeleteTarget) => void
-}
-
-function ChildRow({
-  item,
-  kind,
-  buildingId,
-  canManage,
-  callbacks,
+function BuildingToggle({
+  building,
+  expanded,
+  panelId,
+  onToggle,
 }: {
-  item: Floor | SpecialAccess
-  kind: ChildKind
-  buildingId: string
-  canManage: boolean
-  callbacks: ChildCallbacks
+  building: Building
+  expanded: boolean
+  panelId: string
+  onToggle: () => void
 }) {
   return (
-    <li className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">
-      <span className={item.isActive ? '' : 'text-muted-foreground'}>
-        {item.name}
-        {item.isActive ? '' : ' · Inactivo'}
+    <button
+      type="button"
+      aria-expanded={expanded}
+      aria-controls={panelId}
+      onClick={onToggle}
+      className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <ChevronRight
+        aria-hidden="true"
+        className={cn(
+          'size-4 shrink-0 text-muted-foreground transition-transform',
+          expanded && 'rotate-90',
+        )}
+      />
+      <span className="truncate font-semibold">{building.name}</span>
+      <StatusBadge
+        tone={building.isActive ? 'success' : 'neutral'}
+        className="shrink-0"
+      >
+        {building.isActive ? 'Activo' : 'Inactivo'}
+      </StatusBadge>
+      <span className="shrink-0 text-xs text-muted-foreground max-sm:hidden">
+        {countLabel(building.floors.length, 'piso', 'pisos')} ·{' '}
+        {countLabel(building.specialAccesses.length, 'acceso', 'accesos')}
       </span>
-      {canManage ? (
-        <span className="flex gap-1">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            aria-label={`Editar ${item.name}`}
-            onClick={() => callbacks.onEdit({ kind, buildingId, item })}
-          >
-            <Pencil aria-hidden="true" />
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            aria-label={`Eliminar ${item.name}`}
-            onClick={() =>
-              callbacks.onDelete({
-                kind: kind === 'floor' ? 'floor' : 'special',
-                id: item.id,
-                name: item.name,
-              })
-            }
-          >
-            <Trash2 aria-hidden="true" />
-          </Button>
-        </span>
-      ) : null}
-    </li>
+    </button>
   )
 }
 
-function ChildGroup({
-  title,
-  items,
-  kind,
-  buildingId,
-  canManage,
+function BuildingActions({
+  building,
+  reorder,
   callbacks,
 }: {
-  title: string
-  items: Array<Floor | SpecialAccess>
-  kind: ChildKind
-  buildingId: string
-  canManage: boolean
-  callbacks: ChildCallbacks
+  building: Building
+  reorder: DragController
+  callbacks: {
+    onEditBuilding: (building: Building) => void
+    onDeleteBuilding: (building: Building) => void
+  }
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">{title}</p>
-        {canManage ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="min-h-11"
-            onClick={() => callbacks.onAdd({ kind, buildingId, item: null })}
-          >
-            <Plus aria-hidden="true" />
-            Agregar
-          </Button>
-        ) : null}
-      </div>
-      {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">Sin registros.</p>
-      ) : (
-        <ul className="flex flex-col gap-1">
-          {items.map((item) => (
-            <ChildRow
-              key={item.id}
-              item={item}
-              kind={kind}
-              buildingId={buildingId}
-              canManage={canManage}
-              callbacks={callbacks}
-            />
-          ))}
-        </ul>
-      )}
+    <div className="flex shrink-0 items-center gap-1">
+      <ReorderButtons
+        id={building.id}
+        label={building.name}
+        controller={reorder}
+      />
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="min-h-11"
+        onClick={() => callbacks.onEditBuilding(building)}
+      >
+        Editar
+      </Button>
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        aria-label={`Eliminar ${building.name}`}
+        onClick={() => callbacks.onDeleteBuilding(building)}
+      >
+        <Trash2 aria-hidden="true" />
+      </Button>
     </div>
   )
 }
 
-function BuildingHeader({
+function BuildingBody({
   building,
   canManage,
-  onEdit,
-  onDelete,
+  callbacks,
 }: {
   building: Building
   canManage: boolean
-  onEdit: () => void
-  onDelete: () => void
+  callbacks: ChildCallbacks
 }) {
   return (
-    <CardHeader className="flex flex-row items-start justify-between gap-3">
-      <div className="flex flex-col gap-1">
-        <CardTitle>{building.name}</CardTitle>
-        <StatusBadge
-          tone={building.isActive ? 'success' : 'neutral'}
-          className="self-start"
-        >
-          {building.isActive ? 'Activo' : 'Inactivo'}
-        </StatusBadge>
-      </div>
-      {canManage ? (
-        <div className="flex gap-1">
-          <Button type="button" size="sm" variant="outline" onClick={onEdit}>
-            Editar
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            aria-label={`Eliminar ${building.name}`}
-            onClick={onDelete}
-          >
-            <Trash2 aria-hidden="true" />
-          </Button>
-        </div>
-      ) : null}
-    </CardHeader>
+    <div className="grid gap-4 border-t p-3 md:grid-cols-2">
+      <ChildGroup
+        title="Pisos"
+        items={building.floors}
+        kind="floor"
+        buildingId={building.id}
+        canManage={canManage}
+        callbacks={callbacks}
+      />
+      <ChildGroup
+        title="Accesos especiales"
+        items={building.specialAccesses}
+        kind="special"
+        buildingId={building.id}
+        canManage={canManage}
+        callbacks={callbacks}
+      />
+    </div>
   )
 }
 
@@ -172,6 +135,7 @@ export function BuildingCard({
   building,
   canManage,
   callbacks,
+  reorder,
 }: {
   building: Building
   canManage: boolean
@@ -179,33 +143,46 @@ export function BuildingCard({
     onEditBuilding: (building: Building) => void
     onDeleteBuilding: (building: Building) => void
   }
+  reorder: DragController
 }) {
+  const [expanded, setExpanded] = useState(false)
+  const panelId = `building-${building.id}-details`
   return (
-    <Card>
-      <BuildingHeader
-        building={building}
-        canManage={canManage}
-        onEdit={() => callbacks.onEditBuilding(building)}
-        onDelete={() => callbacks.onDeleteBuilding(building)}
-      />
-      <CardContent className="grid gap-4 md:grid-cols-2">
-        <ChildGroup
-          title="Pisos"
-          items={building.floors}
-          kind="floor"
-          buildingId={building.id}
-          canManage={canManage}
-          callbacks={callbacks}
+    <Card
+      className="gap-0 overflow-hidden py-0 data-[dragging=true]:opacity-50 data-[over=true]:ring-2 data-[over=true]:ring-ring"
+      {...reorder.targetProps(building.id)}
+    >
+      <div className="flex items-center gap-1 p-2">
+        {canManage ? (
+          <ReorderHandle
+            id={building.id}
+            label={building.name}
+            controller={reorder}
+          />
+        ) : null}
+        <BuildingToggle
+          building={building}
+          expanded={expanded}
+          panelId={panelId}
+          onToggle={() => setExpanded((value) => !value)}
         />
-        <ChildGroup
-          title="Accesos especiales"
-          items={building.specialAccesses}
-          kind="special"
-          buildingId={building.id}
-          canManage={canManage}
-          callbacks={callbacks}
-        />
-      </CardContent>
+        {canManage ? (
+          <BuildingActions
+            building={building}
+            reorder={reorder}
+            callbacks={callbacks}
+          />
+        ) : null}
+      </div>
+      {expanded ? (
+        <div id={panelId}>
+          <BuildingBody
+            building={building}
+            canManage={canManage}
+            callbacks={callbacks}
+          />
+        </div>
+      ) : null}
     </Card>
   )
 }

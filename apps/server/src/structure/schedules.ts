@@ -5,22 +5,25 @@ import type { Actor } from '../auth/authorization.js'
 import type { Database, Executor } from '../db/client.js'
 import { isForeignKeyViolation, isUniqueViolation } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
+import { reorderGroup, type ReorderInput } from '../ordering.js'
 import type { ScheduleCreateInput, ScheduleUpdateInput } from './schemas.js'
 
 export type ScheduleDto = {
   id: string
   name: string
   days: number[]
+  sortOrder: number | null
 }
 
 type ScheduleRow = {
   id: string
   name: string
   days: number[] | string[] | null
+  sort_order: number | null
 }
 
 const SCHEDULE_SELECT = sql`
-  select id, name, days from public.schedules
+  select id, name, days, sort_order from public.schedules
 `
 
 function toDto(row: ScheduleRow): ScheduleDto {
@@ -28,6 +31,7 @@ function toDto(row: ScheduleRow): ScheduleDto {
     id: row.id,
     name: row.name,
     days: (row.days ?? []).map(Number),
+    sortOrder: row.sort_order,
   }
 }
 
@@ -38,7 +42,9 @@ function daysArray(days: number[]) {
 }
 
 export async function listSchedules(db: Database): Promise<ScheduleDto[]> {
-  const result = await db.execute(sql`${SCHEDULE_SELECT} order by name`)
+  const result = await db.execute(
+    sql`${SCHEDULE_SELECT} order by sort_order nulls last, name, id`,
+  )
   return (result.rows as ScheduleRow[]).map(toDto)
 }
 
@@ -122,6 +128,21 @@ export async function updateSchedule(
     }
     throw error
   }
+}
+
+export async function reorderSchedules(
+  db: Database,
+  actor: Actor,
+  input: ReorderInput,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    await reorderGroup(tx, {
+      table: 'schedules',
+      ids: input.ids,
+      entityType: 'schedule',
+      actorId: actor.id,
+    })
+  })
 }
 
 export async function deleteSchedule(

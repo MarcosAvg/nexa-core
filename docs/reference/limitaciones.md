@@ -23,8 +23,10 @@ implementarse.
 - Límites y validación de responsivas: las cargas viajan como JSON en
   base64 sujetas al `BODY_LIMIT_BYTES` global (1 MiB por defecto); no hay límites por tipo MIME
   ni antivirus. Evaluar multipart/streaming si se requieren archivos mayores.
-- Administración y versionado detallado de plantillas de responsiva (el esquema guarda versión
-  y snapshot legal).
+- Las responsivas generadas usan una hoja limpia con encabezado de lugar y fecha, párrafos y
+  bloque de firma; no hay logotipo, imagen de fondo ni plantillas visuales con diseño de marca.
+  Los ajustes de instancia se limitan a organización, ciudad, monto de reposición y zona
+  horaria.
 - Entrega de notificaciones en tiempo real (SSE) frente a consulta periódica; las
   notificaciones internas ya están definidas como evento, el contador de no leídas se refresca
   periódicamente y SSE no está implementado.

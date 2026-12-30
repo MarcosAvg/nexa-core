@@ -118,7 +118,7 @@ distinto de activo.
   entrega directamente. Si requiere programación, debe registrarse antes de entregar. Un medio
   bloqueado conserva la asignación pero no otorga acceso. Una baja definitiva es terminal. Un
   medio puede devolverse y reasignarse conservando su historial. Solo existe una asignación
-  activa por medio.
+  activa por medio. Cada asignación conserva su origen: asignación o reposición.
 - Una persona puede tener **varios medios activos** a la vez, incluso de edificios donde no
   radica. Su acceso efectivo es la unión de lo que habilitan sus medios entregados y activos.
   Cambiar o reemplazar un medio no altera los accesos autorizados del perfil.
@@ -132,12 +132,25 @@ distinto de activo.
 - Una responsiva es un documento firmado asociado a la entrega de un medio y a la persona.
   Puede ser **generada** en la aplicación (firma dibujada en pantalla → PDF) o **adjuntada**
   como PDF de un documento físico firmado.
+- La plantilla de responsiva se compone de párrafos (separados por línea en blanco) con
+  marcadores y negritas (`**texto**`). Puede vincularse a un tipo de medio (como máximo una
+  plantilla por tipo) para preseleccionarse al entregar medios de ese tipo.
+- Los marcadores de persona, medio, fecha y ajustes de la instancia se llenan
+  automáticamente desde el servidor (`{nombre}`, `{numEmpleado}`, `{dependencia}`, `{folio}`,
+  `{tipo}`, `{fecha}`, `{organizacion}`, `{ciudad}`, `{monto}`); los valores enviados por el cliente para
+  esos marcadores se ignoran. Los demás marcadores se capturan al generar la responsiva.
+  La fecha usa la zona horaria configurada en los ajustes de instancia.
+- Antes de firmar se puede consultar una **vista previa** del borrador con los datos
+  autollenados; la vista previa no guarda archivo ni registro. El PDF definitivo se genera una
+  sola vez al firmar y entregar.
 - Se guarda como PDF inmutable en el volumen privado; la base conserva metadatos de solo
   agregar: persona, medio, asignación, tipo, plantilla y su versión, snapshot de campos y texto
   legal, ruta del archivo, `file_sha256` calculado en el servidor, fecha y cuenta que la
   registró. No hay edición ni borrado; la corrección es un documento o evento nuevo.
 - El texto legal exacto y la versión de plantilla quedan congelados en cada responsiva; cambios
   posteriores de plantilla no alteran lo firmado.
+- Los ajustes de instancia (organización, ciudad o lugar, monto de reposición y zona horaria)
+  se administran con las capacidades de catálogos y se registran en auditoría.
 - La entrega del medio (asignado → entregado) depende de que exista la responsiva; si falla el
   guardado del archivo o del registro, el medio no se marca entregado.
 - La firma capturada en pantalla no es firma electrónica certificada ni comprueba por sí sola

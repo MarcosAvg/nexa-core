@@ -1,9 +1,11 @@
 import { apiFetch, apiFetchBlob } from '@/lib/api-client'
 import {
+  instanceSettingsSchema,
   responsivaResultSchema,
   signedDocumentsPageSchema,
   templateSchema,
   templatesResponseSchema,
+  type InstanceSettings,
   type SignedDocument,
   type Template,
 } from '../schemas'
@@ -17,6 +19,7 @@ export async function fetchTemplates(): Promise<Template[]> {
 export async function createTemplate(input: {
   name: string
   content: string
+  mediaTypeId?: string | null
 }): Promise<Template> {
   const data = await apiFetch<unknown>('/api/document-templates', {
     method: 'POST',
@@ -27,7 +30,12 @@ export async function createTemplate(input: {
 
 export async function updateTemplate(
   id: string,
-  input: { name: string; content: string; isActive: boolean },
+  input: {
+    name: string
+    content: string
+    mediaTypeId: string | null
+    isActive: boolean
+  },
 ): Promise<Template> {
   const data = await apiFetch<unknown>(`/api/document-templates/${id}`, {
     method: 'PATCH',
@@ -38,6 +46,13 @@ export async function updateTemplate(
 
 export async function deleteTemplate(id: string): Promise<void> {
   await apiFetch<void>(`/api/document-templates/${id}`, { method: 'DELETE' })
+}
+
+export async function reorderTemplates(ids: string[]): Promise<void> {
+  await apiFetch<void>('/api/document-templates/order', {
+    method: 'PATCH',
+    body: JSON.stringify({ ids }),
+  })
 }
 
 export async function createGeneratedResponsiva(
@@ -53,6 +68,31 @@ export async function createGeneratedResponsiva(
     { method: 'POST', body: JSON.stringify(input) },
   )
   return responsivaResultSchema.parse(data)
+}
+
+export async function createResponsivaPreview(
+  assignmentId: string,
+  input: { templateId: string; content: Record<string, string> },
+): Promise<Blob> {
+  return apiFetchBlob(`/api/assignments/${assignmentId}/responsivas/preview`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
+export async function fetchInstanceSettings(): Promise<InstanceSettings> {
+  const data = await apiFetch<unknown>('/api/instance-settings')
+  return instanceSettingsSchema.parse(data)
+}
+
+export async function updateInstanceSettings(
+  input: InstanceSettings,
+): Promise<InstanceSettings> {
+  const data = await apiFetch<unknown>('/api/instance-settings', {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  })
+  return instanceSettingsSchema.parse(data)
 }
 
 export async function createUploadedResponsiva(

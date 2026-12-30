@@ -40,7 +40,7 @@ function MediaList({
   documents: SignedDocument[]
   nodeNames: Map<string, string>
   canManage: boolean
-  onResponsiva: (assignmentId: string) => void
+  onResponsiva: (assignmentId: string, mediaTypeId: string) => void
   onViewResponsiva: (document: SignedDocument) => void
   onProgram: (assignmentId: string) => void
   onDeliver: (assignmentId: string) => void
@@ -71,7 +71,7 @@ function MediaList({
           )}
           nodeNames={nodeNames}
           canManage={canManage}
-          onResponsiva={() => onResponsiva(item.assignmentId)}
+          onResponsiva={() => onResponsiva(item.assignmentId, item.mediaTypeId)}
           onViewResponsiva={onViewResponsiva}
           onProgram={() => onProgram(item.assignmentId)}
           onDeliver={() => onDeliver(item.assignmentId)}
@@ -109,7 +109,7 @@ function PersonMediaCard({
   embedded: boolean
   onAssign: () => void
   onRequest: () => void
-  onResponsiva: (assignmentId: string) => void
+  onResponsiva: (assignmentId: string, mediaTypeId: string) => void
   onViewResponsiva: (document: SignedDocument) => void
   onProgram: (assignmentId: string) => void
   onDeliver: (assignmentId: string) => void
@@ -166,9 +166,10 @@ function PersonMediaDialogs({
         />
       ) : null}
       <ResponsivaDialog
-        open={actions.responsivaId !== null}
-        assignmentId={actions.responsivaId}
-        onClose={() => actions.setResponsivaId(null)}
+        open={actions.responsiva !== null}
+        assignmentId={actions.responsiva?.assignmentId ?? null}
+        mediaTypeId={actions.responsiva?.mediaTypeId ?? null}
+        onClose={() => actions.setResponsiva(null)}
       />
       {actions.viewDocument ? (
         <ResponsivaViewDialog
@@ -254,7 +255,7 @@ export function PersonMediaPanel({
         embedded={embedded}
         onAssign={() => actions.setShowAssign(true)}
         onRequest={() => actions.setShowRequest(true)}
-        onResponsiva={actions.setResponsivaId}
+        onResponsiva={actions.openResponsiva}
         onViewResponsiva={actions.setViewDocument}
         onProgram={(id) =>
           confirm.ask(programRequest(() => actions.programMutation.mutate(id)))

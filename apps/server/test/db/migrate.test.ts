@@ -10,6 +10,7 @@ const EXPECTED_TABLES = [
   'capabilities',
   'document_templates',
   'floors',
+  'instance_settings',
   'inventory_actions',
   'login_attempts',
   'media_assignments',

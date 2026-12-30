@@ -16,6 +16,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
+import { flattenTree, treePath } from '@/lib/tree'
 import { useMediaQuery } from '@/lib/use-media-query'
 import { buildingOptions } from '../domain/personnel-form'
 import { emptyPersonnelFilters, personnelFilterChips } from '../domain/filters'
@@ -79,7 +80,10 @@ const processOptions: Array<FilterOption<PersonnelSearch['inProcess']>> = [
 function unitOptions(units: OrganizationalUnit[]): Array<FilterOption<string>> {
   return [
     { value: '', label: 'Todas las unidades' },
-    ...units.map((unit) => ({ value: unit.id, label: unit.name })),
+    ...flattenTree(units).map((unit) => ({
+      value: unit.id,
+      label: treePath(units, unit.id),
+    })),
   ]
 }
 

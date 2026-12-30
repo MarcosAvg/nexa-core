@@ -1,5 +1,6 @@
 export {
   createGeneratedResponsiva,
+  createResponsivaPreview,
   createUploadedResponsiva,
   downloadSignedDocument,
   fetchSignedDocuments,
@@ -7,4 +8,8 @@ export {
 } from './api/documents-api'
 export { SignedDocumentsPanel } from './components/signed-documents-panel'
 export { TemplatesPanel } from './components/templates-panel'
-export type { SignedDocument } from './schemas'
+export {
+  isReservedPlaceholder,
+  templatePlaceholderKeys,
+} from './domain/placeholders'
+export type { ResponsivaResult, SignedDocument } from './schemas'

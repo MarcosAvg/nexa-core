@@ -1,4 +1,9 @@
-import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
+import type {
+  HTMLAttributes,
+  KeyboardEvent,
+  MouseEvent,
+  ReactNode,
+} from 'react'
 
 import { HintIcon } from '@/components/shared/hint'
 import {
@@ -88,12 +93,14 @@ export function DataTable<T>({
   getRowId,
   empty,
   onRowClick,
+  getRowProps,
 }: {
   columns: Array<DataTableColumn<T>>
   rows: T[]
   getRowId: (row: T) => string
   empty?: ReactNode
   onRowClick?: (row: T) => void
+  getRowProps?: (row: T) => HTMLAttributes<HTMLTableRowElement>
 }) {
   if (rows.length === 0 && empty) return <>{empty}</>
 
@@ -111,6 +118,7 @@ export function DataTable<T>({
           {rows.map((row) => (
             <TableRow
               key={getRowId(row)}
+              {...(getRowProps ? getRowProps(row) : {})}
               tabIndex={onRowClick ? 0 : undefined}
               onClick={
                 onRowClick
@@ -122,11 +130,11 @@ export function DataTable<T>({
                   ? (event) => handleRowKeyDown(event, row, onRowClick)
                   : undefined
               }
-              className={
-                onRowClick
-                  ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none'
-                  : undefined
-              }
+              className={cn(
+                'data-[dragging=true]:opacity-50 data-[over=true]:bg-muted/60',
+                onRowClick &&
+                  'cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none',
+              )}
             >
               {columns.map((column) => (
                 <TableCell key={column.id} className={columnClass(column)}>

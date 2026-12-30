@@ -8,14 +8,21 @@ import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
+import { useReorder, type DragController } from '@/components/shared/reorder'
 import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
 import { fetchBuildings } from '@/features/structure'
 import { mediaKeys, structureKeys } from '@/lib/query-keys'
-import { deleteMediaType, fetchMediaTypes } from '../api/media-api'
+import {
+  deleteMediaType,
+  fetchMediaTypes,
+  reorderMediaTypes,
+} from '../api/media-api'
 import type { MediaType } from '../schemas'
 import { MediaTypeForm } from './media-type-form'
+
+const NO_TYPES: MediaType[] = []
 
 type ContentProps = {
   items: MediaType[] | undefined
@@ -23,6 +30,7 @@ type ContentProps = {
   error: unknown
   nodesError: unknown
   canManage: boolean
+  reorder: DragController
   onNew: () => void
   onEdit: (item: MediaType) => void
   onDelete: (item: MediaType) => void
@@ -34,6 +42,7 @@ function TypesContent({
   error,
   nodesError,
   canManage,
+  reorder,
   onNew,
   onEdit,
   onDelete,
@@ -77,6 +86,7 @@ function TypesContent({
               variant="badge"
             />
           )}
+          reorder={reorder}
           onEdit={onEdit}
           onDelete={onDelete}
         />
@@ -102,14 +112,23 @@ export function MediaTypesPanel() {
     await queryClient.invalidateQueries({ queryKey: ['media'] })
     await queryClient.invalidateQueries({ queryKey: ['personnel'] })
   }
+  const { ordered, controller: reorder } = useReorder(
+    types.data ?? NO_TYPES,
+    async (ids) => {
+      await reorderMediaTypes(ids)
+      await invalidate()
+      await queryClient.invalidateQueries({ queryKey: ['tickets'] })
+    },
+  )
   return (
     <section className="flex flex-col gap-4">
       <TypesContent
-        items={types.data}
+        items={types.isLoading ? undefined : ordered}
         isLoading={types.isLoading}
         error={types.error}
         nodesError={buildings.error}
         canManage={canManage}
+        reorder={reorder}
         onNew={() => setForm({ item: null })}
         onEdit={(item) => setForm({ item })}
         onDelete={setDeleting}

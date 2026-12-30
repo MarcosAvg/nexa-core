@@ -16,6 +16,17 @@ function isDescendant(
   return false
 }
 
+function compareLocations(a: LocationNode, b: LocationNode): number {
+  const aOrder = a.sortOrder ?? null
+  const bOrder = b.sortOrder ?? null
+  if (aOrder !== null && bOrder !== null && aOrder !== bOrder) {
+    return aOrder - bOrder
+  }
+  if (aOrder !== null && bOrder === null) return -1
+  if (aOrder === null && bOrder !== null) return 1
+  return a.name.localeCompare(b.name, 'es')
+}
+
 export function floorsForBuilding(
   nodes: LocationNode[],
   buildingId: string,
@@ -27,13 +38,13 @@ export function floorsForBuilding(
       (node) =>
         node.semanticKind === 'floor' && isDescendant(node, buildingId, byId),
     )
-    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    .sort(compareLocations)
 }
 
 export function buildingOptions(nodes: LocationNode[]): LocationNode[] {
   return nodes
     .filter((node) => node.semanticKind === 'building' && node.isActive)
-    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    .sort(compareLocations)
 }
 
 export function baseFloorAfterBuildingChange(

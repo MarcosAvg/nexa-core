@@ -37,8 +37,10 @@ import {
   createMediaType,
   deleteMediaType,
   listMediaTypes,
+  reorderMediaTypes,
   updateMediaType,
 } from './types.js'
+import { reorderSchema } from '../ordering.js'
 
 type RouteDeps = {
   db: Database
@@ -71,6 +73,12 @@ async function registerMediaTypeRoutes(app: FastifyInstance, deps: RouteDeps) {
     const actor = await requireActor(auth, request, config, 'catalogs.manage')
     const input = mediaTypeCreateSchema.parse(request.body)
     return reply.status(201).send(await createMediaType(db, actor, input))
+  })
+
+  app.patch('/api/media-types/order', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    await reorderMediaTypes(db, actor, reorderSchema.parse(request.body))
+    return reply.status(204).send()
   })
 
   app.patch('/api/media-types/:id', async (request) => {

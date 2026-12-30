@@ -29,6 +29,9 @@ la autoridad es la [especificación](docs/concepts/negocio.md), el vocabulario e
 - No debilites ni borres pruebas, reglas de lint o de tipos para conseguir un resultado verde.
 - Las pruebas, el linter y el verificador de tipos son la comprobación. Nada está terminado
   hasta que pasan; muestra su salida real y no afirmes que algo funciona sin ejecutarlo.
+- Siempre actualiza la versión de desarrollo al terminar un cambio: aplica las migraciones a
+  la base de desarrollo con `pnpm --filter @nexa/server db:migrate`, sin hacer reset ni borrar
+  datos.
 
 ## 3. Stack
 

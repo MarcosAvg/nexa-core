@@ -30,6 +30,10 @@ export function isUniqueViolation(error: unknown): boolean {
   return pgErrorInfo(error)?.code === '23505'
 }
 
+export function violatedConstraint(error: unknown): string | undefined {
+  return pgErrorInfo(error)?.constraint
+}
+
 export function isForeignKeyViolation(error: unknown): boolean {
   return pgErrorInfo(error)?.code === '23503'
 }

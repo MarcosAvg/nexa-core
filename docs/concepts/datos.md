@@ -54,8 +54,8 @@
 ### Estructura organizacional (`0004_create_organizational_structure.sql`)
 
 - `organizational_units`: árbol separado del físico (`parent_id` opcional, `name`,
-  `is_active`), con validación de ciclos. Cada persona requiere una unidad. Los tipos de
-  unidad se eliminaron en `0025_drop_organizational_unit_types.sql`.
+  `sort_order`, `is_active`), con validación de ciclos. Cada persona requiere una unidad. Los
+  tipos de unidad se eliminaron en `0025_drop_organizational_unit_types.sql`.
 
 ### Personal (`0006_create_personnel.sql`)
 
@@ -66,9 +66,10 @@
   `administrative_status` (`active` | `blocked` | `terminated`) y `user_id` opcional y único
   (vínculo 1:1 cuenta ↔ persona). Una FK compuesta valida que el piso base pertenezca al
   edificio.
-- `schedules` (`0018_create_schedules.sql`): catálogo de horarios con nombre único y días
-  laborables preestablecidos (`days` 1..7, ISO: lunes = 1). La FK de `personnel` impide
-  eliminar un horario en uso; el rango de entrada y salida vive en cada persona.
+- `schedules` (`0018_create_schedules.sql`): catálogo de horarios con nombre único, días
+  laborables preestablecidos (`days` 1..7, ISO: lunes = 1) y orden manual (`sort_order`,
+  `0026`). La FK de `personnel` impide eliminar un horario en uso; el rango de entrada y
+  salida vive en cada persona.
 - `person_floor_access`: pisos autorizados por la persona, agrupados por tipo de medio
   (`person_id`, `floor_id`, `media_type_id`). Un trigger valida que el tipo aplique al
   edificio del piso y habilite pisos.
@@ -84,25 +85,32 @@
   edificio. `personnel` guarda `building_id` y `base_floor_id` con FK compuesta para exigir
   que el piso base sea del mismo edificio.
 - `media_types`: catálogo configurable con `has_floors`, `requires_programming`,
-  `requires_responsiva`, `requires_identifier` e `is_active`.
+  `requires_responsiva`, `requires_identifier`, `is_active` y orden manual (`sort_order`,
+  `0026`).
 - `media_type_buildings`: edificios donde aplica un tipo. No concede permisos por sí misma.
 - `access_media`: tipo, `identifier` único normalizado cuando existe, estado
   (`available` | `assigned` | `delivered` | `blocked` | `retired`) y notas. No guarda
   permisos ni persona.
-- `media_assignments`: historial de asignaciones (`media_id`, `person_id`, `assigned_at`,
-  `programmed_at`, `delivered_at`, `ended_at`, `end_reason`). Una sola asignación activa por
-  medio; checks validan consistencia del cierre. La programación y la entrega viven en la
-  asignación, no en el medio físico.
+- `media_assignments`: historial de asignaciones (`media_id`, `person_id`, `origin`,
+  `assigned_at`, `programmed_at`, `delivered_at`, `ended_at`, `end_reason`). `origin` distingue
+  una asignación normal (`assignment`) de una reposición (`replacement`). Una sola asignación
+  activa por medio; checks validan consistencia del cierre. La programación y la entrega viven
+  en la asignación, no en el medio físico.
 
 ### Responsivas y archivos (`0008_create_signed_documents.sql`)
 
-- `document_templates`: plantilla de responsiva con texto legal, `version` e `is_active`.
+- `document_templates`: plantilla de responsiva con texto legal por párrafos, `version`,
+  `is_active`, orden manual (`sort_order`, `0026`) y `media_type_id` opcional único por tipo de
+  medio (`0027`).
 - `signed_documents` (solo agregar para `nexa_app`): persona, medio y asignación consistentes
   mediante FK compuesta; `kind` (`generated` | `uploaded`); plantilla y versión; `content`
   jsonb; `legal_snapshot`; `file_path` relativo; `file_sha256` hexadecimal de 64; `signed_at`;
   `recorded_by`. El check de documentos generados exige plantilla, versión y texto legal.
 - Un trigger impide marcar un medio como `delivered` sin una responsiva de su asignación
   activa. Los PDF viven en el volumen privado; el servidor calcula el SHA-256 al guardarlos.
+- `instance_settings` (`0027`): fila única con organización, ciudad o lugar, monto de
+  reposición y zona horaria; el rol de aplicación solo puede leerla y actualizarla. Se usa para
+  autollenar responsivas y fechas.
 
 ### Tiquets (`0009_create_tickets.sql`)
 
@@ -146,6 +154,13 @@
 - `0022`: responsable que toma el tiquet y datos estructurados de resolución.
 - `0023`: resultados de resolución estructurados y acotados por tipo; los valores históricos
   de texto libre se conservan como nota de resolución.
+- `0026`: `sort_order` para unidades organizacionales, horarios, tipos de medio y plantillas;
+  el orden manual se guarda por grupo (edificios; pisos y accesos dentro de su edificio;
+  unidades entre hermanas) y los registros nuevos se agregan al final.
+- `0027`: `media_type_id` en plantillas de responsiva (único cuando existe) y tabla
+  `instance_settings` para los datos de autollenado.
+- `0028`: origen de la asignación (`assignment` | `replacement`), backfill de reposiciones
+  históricas desde `inventory_actions` e índice para entregas pendientes.
 
 ## Invariantes
 

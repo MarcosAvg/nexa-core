@@ -11,6 +11,7 @@ import {
 import type { Database, Executor } from '../db/client.js'
 import { isForeignKeyViolation, isUniqueViolation } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
+import { reorderGroup, type ReorderInput } from '../ordering.js'
 import type { BuildingInput, BuildingUpdateInput } from './schemas.js'
 
 export type FloorDto = {
@@ -128,6 +129,7 @@ export type LocationNodeDto = {
   nodeTypeId: string
   semanticKind: string
   name: string
+  sortOrder: number | null
   hasAccessControl: boolean
   isActive: boolean
 }
@@ -144,6 +146,7 @@ export async function listLocationNodes(
       nodeTypeId: 'building',
       semanticKind: 'building',
       name: building.name,
+      sortOrder: building.sortOrder,
       hasAccessControl: false,
       isActive: building.isActive,
     },
@@ -153,6 +156,7 @@ export async function listLocationNodes(
       nodeTypeId: 'floor',
       semanticKind: 'floor',
       name: floor.name,
+      sortOrder: floor.sortOrder,
       hasAccessControl: true,
       isActive: floor.isActive,
     })),
@@ -162,6 +166,7 @@ export async function listLocationNodes(
       nodeTypeId: 'special_access',
       semanticKind: 'special_access',
       name: special.name,
+      sortOrder: special.sortOrder,
       hasAccessControl: true,
       isActive: special.isActive,
     })),
@@ -256,6 +261,25 @@ export async function updateBuilding(
   } catch (error) {
     translateWriteError(error)
   }
+}
+
+export async function reorderBuildings(
+  db: Database,
+  actor: Actor,
+  input: ReorderInput,
+): Promise<void> {
+  const scope = await loadScope(db, actor)
+  await db.transaction(async (tx) => {
+    for (const id of input.ids) {
+      await requireScopedBuilding(tx, scope, id)
+    }
+    await reorderGroup(tx, {
+      table: 'buildings',
+      ids: input.ids,
+      entityType: 'building',
+      actorId: actor.id,
+    })
+  })
 }
 
 export async function deleteBuilding(

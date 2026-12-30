@@ -145,6 +145,7 @@ function MediaDetailOverlays({
       <ResponsivaDialog
         open={dialogs.showResponsiva}
         assignmentId={activeAssignment?.id ?? null}
+        mediaTypeId={media.mediaTypeId}
         onClose={() => dialogs.setShowResponsiva(false)}
       />
       {dialogs.showFailure ? (

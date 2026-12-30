@@ -1,6 +1,11 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import {
+  ReorderButtons,
+  ReorderHandle,
+  type DragController,
+} from '@/components/shared/reorder'
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
@@ -10,6 +15,7 @@ type CatalogTableProps<T extends CatalogItem> = {
   items: T[]
   canManage: boolean
   renderName?: (item: T) => ReactNode
+  reorder?: DragController
   onEdit: (item: T) => void
   onDelete: (item: T) => void
 }
@@ -66,13 +72,28 @@ function ItemActions<T extends CatalogItem>({
   )
 }
 
-function buildColumns<T extends CatalogItem>(
-  canManage: boolean,
-  renderName: ((item: T) => ReactNode) | undefined,
-  onEdit: (item: T) => void,
-  onDelete: (item: T) => void,
-): Array<DataTableColumn<T>> {
-  const columns: Array<DataTableColumn<T>> = [
+function buildColumns<T extends CatalogItem>({
+  canManage,
+  renderName,
+  reorder,
+  onEdit,
+  onDelete,
+}: Pick<
+  CatalogTableProps<T>,
+  'canManage' | 'renderName' | 'reorder' | 'onEdit' | 'onDelete'
+>): Array<DataTableColumn<T>> {
+  const columns: Array<DataTableColumn<T>> = []
+  if (canManage && reorder) {
+    columns.push({
+      id: 'order',
+      header: <span className="sr-only">Orden</span>,
+      className: 'w-12',
+      cell: (item) => (
+        <ReorderHandle id={item.id} label={item.name} controller={reorder} />
+      ),
+    })
+  }
+  columns.push(
     {
       id: 'name',
       header: 'Nombre',
@@ -87,7 +108,7 @@ function buildColumns<T extends CatalogItem>(
         </StatusBadge>
       ),
     },
-  ]
+  )
   if (canManage) {
     columns.push({
       id: 'actions',
@@ -105,11 +126,18 @@ function CatalogCard<T extends CatalogItem>({
   item,
   canManage,
   renderName,
+  reorder,
   onEdit,
   onDelete,
-}: CatalogTableProps<T> & { item: T }) {
+}: CatalogTableProps<T> & {
+  item: T
+  reorder: DragController | undefined
+}) {
   return (
-    <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <article
+      {...(reorder ? reorder.targetProps(item.id) : {})}
+      className="flex flex-col gap-3 rounded-xl border bg-card p-4 data-[dragging=true]:opacity-50 data-[over=true]:ring-2 data-[over=true]:ring-ring"
+    >
       <ItemName item={item} renderName={renderName} />
       <StatusBadge
         tone={item.isActive ? 'success' : 'neutral'}
@@ -119,6 +147,13 @@ function CatalogCard<T extends CatalogItem>({
       </StatusBadge>
       {canManage ? (
         <div className="flex gap-2">
+          {reorder ? (
+            <ReorderButtons
+              id={item.id}
+              label={item.name}
+              controller={reorder}
+            />
+          ) : null}
           <Button
             type="button"
             variant="outline"
@@ -147,6 +182,7 @@ export function CatalogTable<T extends CatalogItem>({
   items,
   canManage,
   renderName,
+  reorder,
   onEdit,
   onDelete,
 }: CatalogTableProps<T>) {
@@ -156,7 +192,16 @@ export function CatalogTable<T extends CatalogItem>({
         <DataTable
           rows={items}
           getRowId={(item) => item.id}
-          columns={buildColumns(canManage, renderName, onEdit, onDelete)}
+          columns={buildColumns({
+            canManage,
+            renderName,
+            reorder,
+            onEdit,
+            onDelete,
+          })}
+          getRowProps={
+            reorder ? (item) => reorder.targetProps(item.id) : undefined
+          }
         />
       </div>
       <div className="flex flex-col gap-3 lg:hidden">
@@ -167,6 +212,7 @@ export function CatalogTable<T extends CatalogItem>({
             items={items}
             canManage={canManage}
             renderName={renderName}
+            reorder={reorder}
             onEdit={onEdit}
             onDelete={onDelete}
           />

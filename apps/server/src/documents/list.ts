@@ -10,6 +10,7 @@ import {
 import type { Database } from '../db/client.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
 import { toIsoTimestamp } from '../http/time.js'
+import { buildResponsivaFileName } from './filename.js'
 import type { SignedDocumentsQuery } from './schemas.js'
 
 export type SignedDocumentSummaryDto = {
@@ -21,6 +22,7 @@ export type SignedDocumentSummaryDto = {
   templateId: string | null
   templateVersion: number | null
   content: Record<string, unknown>
+  fileName: string
   signedAt: string
   recordedBy: string
   createdAt: string
@@ -38,6 +40,11 @@ type DocumentRow = {
   signed_at: Date
   recorded_by: string
   created_at: Date
+  first_name: string
+  last_name: string
+  organizational_unit_name: string
+  media_identifier: string | null
+  media_type_name: string
 }
 
 function toDto(row: DocumentRow): SignedDocumentSummaryDto {
@@ -50,6 +57,13 @@ function toDto(row: DocumentRow): SignedDocumentSummaryDto {
     templateId: row.template_id,
     templateVersion: row.template_version,
     content: row.content,
+    fileName: buildResponsivaFileName({
+      mediaTypeName: row.media_type_name,
+      lastName: row.last_name,
+      firstName: row.first_name,
+      organizationalUnitName: row.organizational_unit_name,
+      mediaIdentifier: row.media_identifier,
+    }),
     signedAt: toIsoTimestamp(row.signed_at),
     recordedBy: row.recorded_by,
     createdAt: toIsoTimestamp(row.created_at),
@@ -87,6 +101,9 @@ function documentConditions(scope: Scope, query: SignedDocumentsQuery): SQL {
 const FROM = sql`
   from public.signed_documents sd
   join public.personnel p on p.id = sd.person_id
+  join public.access_media am on am.id = sd.access_media_id
+  join public.media_types mt on mt.id = am.media_type_id
+  join public.organizational_units ou on ou.id = p.organizational_unit_id
 `
 
 export async function listSignedDocuments(
@@ -99,7 +116,9 @@ export async function listSignedDocuments(
   const rows = await db.execute(sql`
     select sd.id, sd.person_id, sd.access_media_id, sd.assignment_id,
       sd.kind, sd.template_id, sd.template_version, sd.content,
-      sd.signed_at, sd.recorded_by, sd.created_at
+      sd.signed_at, sd.recorded_by, sd.created_at,
+      p.first_name, p.last_name, ou.name as organizational_unit_name,
+      am.identifier as media_identifier, mt.name as media_type_name
     ${FROM}
     where ${where}
     order by sd.signed_at desc, sd.created_at desc, sd.id

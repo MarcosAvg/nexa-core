@@ -14,6 +14,23 @@ import { cn } from '@/lib/utils'
 const fullScreenOnMobile =
   'max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none'
 
+function HiddenHeader({
+  title,
+  description,
+}: {
+  title: string
+  description?: string
+}) {
+  return (
+    <div className="sr-only">
+      <DialogTitle>{title}</DialogTitle>
+      {description ? (
+        <DialogDescription>{description}</DialogDescription>
+      ) : null}
+    </div>
+  )
+}
+
 function ModalHeader({
   title,
   description,
@@ -52,6 +69,9 @@ export function Modal({
   title,
   description,
   className,
+  bodyClassName,
+  contentRef,
+  hideHeader = false,
   fullScreenOnMobile: fullScreen = false,
   children,
 }: {
@@ -60,6 +80,9 @@ export function Modal({
   title: string
   description?: string
   className?: string
+  bodyClassName?: string
+  contentRef?: React.Ref<HTMLDivElement>
+  hideHeader?: boolean
   fullScreenOnMobile?: boolean
   children: ReactNode
 }) {
@@ -71,6 +94,7 @@ export function Modal({
       }}
     >
       <DialogContent
+        ref={contentRef}
         showCloseButton={false}
         aria-describedby={undefined}
         className={cn(
@@ -79,8 +103,17 @@ export function Modal({
           className,
         )}
       >
-        <ModalHeader title={title} description={description} />
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-2">
+        {hideHeader ? (
+          <HiddenHeader title={title} description={description} />
+        ) : (
+          <ModalHeader title={title} description={description} />
+        )}
+        <div
+          className={cn(
+            'min-h-0 flex-1 overflow-y-auto p-4 pt-2',
+            bodyClassName,
+          )}
+        >
           {children}
         </div>
       </DialogContent>

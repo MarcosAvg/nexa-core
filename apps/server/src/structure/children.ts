@@ -6,6 +6,7 @@ import { loadScope } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
 import { isForeignKeyViolation, isUniqueViolation } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
+import { reorderGroup, type ReorderInput } from '../ordering.js'
 import {
   requireScopedBuilding,
   type FloorDto,
@@ -132,12 +133,18 @@ async function updateChild(config: UpdateInput): Promise<FloorDto> {
       const current = await loadChild(tx, table, id)
       await requireScopedBuilding(tx, scope, current.building_id)
       const buildingId = input.buildingId ?? current.building_id
+      const buildingChanged = buildingId !== current.building_id
       await requireScopedBuilding(tx, scope, buildingId)
+      const sortOrder = buildingChanged
+        ? null
+        : input.sortOrder === undefined
+          ? current.sort_order
+          : input.sortOrder
       await tx.execute(sql`
         update public.${sql.raw(table)} set
           building_id = ${buildingId},
           name = ${input.name ?? current.name},
-          sort_order = ${input.sortOrder === undefined ? current.sort_order : input.sortOrder},
+          sort_order = ${sortOrder},
           is_active = ${input.isActive ?? current.is_active}
         where id = ${id}
       `)
@@ -197,6 +204,42 @@ async function deleteChild(
       action: 'deleted',
     })
   })
+}
+
+async function reorderChildren(
+  db: Database,
+  actor: Actor,
+  table: FloorModel,
+  input: ReorderInput,
+): Promise<void> {
+  const scope = await loadScope(db, actor)
+  try {
+    await db.transaction(async (tx) => {
+      const first = await loadChild(tx, table, input.ids[0] ?? '')
+      await requireScopedBuilding(tx, scope, first.building_id)
+      await reorderGroup(tx, {
+        table,
+        ids: input.ids,
+        group: { column: 'building_id', value: first.building_id },
+        entityType: table === 'floors' ? 'floor' : 'special_access',
+        actorId: actor.id,
+      })
+    })
+  } catch (error) {
+    translateError(error)
+  }
+}
+
+export function reorderFloors(db: Database, actor: Actor, input: ReorderInput) {
+  return reorderChildren(db, actor, 'floors', input)
+}
+
+export function reorderSpecialAccesses(
+  db: Database,
+  actor: Actor,
+  input: ReorderInput,
+) {
+  return reorderChildren(db, actor, 'special_accesses', input)
 }
 
 export function deleteFloor(db: Database, actor: Actor, id: string) {

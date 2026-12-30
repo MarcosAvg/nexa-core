@@ -151,3 +151,21 @@ export function updateOrgUnit(
 export async function deleteOrgUnit(id: string): Promise<void> {
   await apiFetch<void>(`/api/organizational-units/${id}`, { method: 'DELETE' })
 }
+
+async function reorder(url: string, ids: string[]): Promise<void> {
+  await apiFetch<void>(url, {
+    method: 'PATCH',
+    body: JSON.stringify({ ids }),
+  })
+}
+
+export const reorderBuildings = (ids: string[]) =>
+  reorder('/api/buildings/order', ids)
+export const reorderFloors = (ids: string[]) =>
+  reorder('/api/floors/order', ids)
+export const reorderSpecialAccesses = (ids: string[]) =>
+  reorder('/api/special-accesses/order', ids)
+export const reorderOrganizationalUnits = (ids: string[]) =>
+  reorder('/api/organizational-units/order', ids)
+export const reorderSchedules = (ids: string[]) =>
+  reorder('/api/schedules/order', ids)
