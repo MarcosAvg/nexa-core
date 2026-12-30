@@ -54,10 +54,12 @@ export function TicketChangesSummary({
     )
   }
   if (!person) {
+    const data = { ...ticket.requestData }
+    delete data.access
     return (
       <TicketDataBlock
         title="Datos solicitados"
-        entries={requestDataEntries('modification', ticket.requestData, labels)}
+        entries={requestDataEntries('modification', data, labels)}
       />
     )
   }

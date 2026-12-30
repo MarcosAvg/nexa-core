@@ -112,7 +112,11 @@ export function TicketAccessSummary({
     return (
       <TicketDataBlock
         title="Accesos solicitados"
-        entries={requestDataEntries('modification', ticket.requestData, labels)}
+        entries={requestDataEntries(
+          'modification',
+          { access: ticket.requestData.access },
+          labels,
+        )}
       />
     )
   }
