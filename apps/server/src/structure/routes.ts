@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 
-import { requireActor } from '../authorization/guards.js'
+import { requireActor, requireAnyCapability } from '../authorization/guards.js'
 import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
@@ -55,16 +55,28 @@ type RouteDeps = {
   config: AppConfig
 }
 
+const STRUCTURE_READ_CAPABILITIES = [
+  'structure.view',
+  'personnel.view',
+  'media.view',
+  'tickets.create',
+  'tickets.attend',
+] as const
+
 async function registerBuildingRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
 
   app.get('/api/location-nodes', async (request) => {
-    const actor = await requireActor(auth, request, config, 'structure.view')
+    const actor = await requireAnyCapability(auth, request, config, [
+      ...STRUCTURE_READ_CAPABILITIES,
+    ])
     return { items: await listLocationNodes(db, actor) }
   })
 
   app.get('/api/buildings', async (request) => {
-    const actor = await requireActor(auth, request, config, 'structure.view')
+    const actor = await requireAnyCapability(auth, request, config, [
+      ...STRUCTURE_READ_CAPABILITIES,
+    ])
     return { items: await listBuildings(db, actor) }
   })
 
@@ -162,7 +174,9 @@ async function registerOrgUnitRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
 
   app.get('/api/organizational-units', async (request) => {
-    const actor = await requireActor(auth, request, config, 'structure.view')
+    const actor = await requireAnyCapability(auth, request, config, [
+      ...STRUCTURE_READ_CAPABILITIES,
+    ])
     return { items: await listOrgUnits(db, actor) }
   })
 
@@ -196,7 +210,9 @@ async function registerScheduleRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
 
   app.get('/api/schedules', async (request) => {
-    await requireActor(auth, request, config, 'structure.view')
+    await requireAnyCapability(auth, request, config, [
+      ...STRUCTURE_READ_CAPABILITIES,
+    ])
     return { items: await listSchedules(db) }
   })
 

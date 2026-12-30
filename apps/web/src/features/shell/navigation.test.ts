@@ -38,6 +38,24 @@ describe('navegación por capacidades', () => {
     ).not.toContain('Por entregar')
   })
 
+  it('oculta Estructura y sus accesos al solicitante sin structure.view', () => {
+    const requesterCapabilities = [
+      'personnel.view',
+      'media.view',
+      'tickets.view',
+      'tickets.create',
+    ]
+    const labels = visibleNavItems((capability) =>
+      requesterCapabilities.includes(capability),
+    ).map((item) => item.label)
+    expect(labels).not.toContain('Estructura')
+    expect(
+      mobileTabs((capability) =>
+        requesterCapabilities.includes(capability),
+      ).map((item) => item.label),
+    ).not.toContain('Estructura')
+  })
+
   it('agrupa los módulos visibles por área', () => {
     const sections = visibleNavSections(() => true)
     expect(sections.map((section) => section.label)).toEqual([

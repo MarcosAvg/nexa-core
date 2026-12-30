@@ -88,7 +88,6 @@ export const DEMO_ROLES: Record<
     name: 'Solicitante',
     description: 'Crea y da seguimiento a sus tiquets.',
     capabilities: [
-      'structure.view',
       'personnel.view',
       'media.view',
       'tickets.view',

@@ -129,3 +129,21 @@ it('usa el flujo actual de accesos y resolución de altas con medios', async () 
     ),
   ).toBe(true)
 })
+
+it('deja al solicitante sin la sección de estructura pero con lecturas de formulario', async () => {
+  const requester = await loginSeedClient(
+    ctx.app,
+    'solicitante@nexa.example.com',
+    DEMO_PASSWORD,
+  )
+  const me = await requester.get<{
+    user: { capabilities: string[] }
+  }>('/api/auth/me')
+  expect(me.user.capabilities).not.toContain('structure.view')
+  const nodes = await requester.get<{ items: unknown[] }>('/api/location-nodes')
+  expect(nodes.items.length).toBeGreaterThan(0)
+  const options = await requester.get<{ locationNodes: unknown[] }>(
+    '/api/tickets/options',
+  )
+  expect(options.locationNodes.length).toBeGreaterThan(0)
+})

@@ -79,8 +79,9 @@
 - **Notificaciones:** cada cuenta solo ve las suyas.
 - **Responsivas:** descarga y registro requieren sesión, capacidad y alcance sobre
   el recurso.
-- **Opciones de tiquets:** el alta y la atención cargan personas, medios y estructura con la
-  capacidad de tiquets y el alcance del usuario, sin exigir capacidades de otros módulos.
+- **Opciones y formularios:** el alta, la atención y los formularios operativos de personal y
+  medios cargan las opciones de estructura con su capacidad de módulo y alcance, sin exigir
+  `structure.view`; la sección Estructura y sus escrituras siguen requiriendo esa capacidad.
 - **Por entregar:** la vista de personas con medios pendientes de entrega requiere al menos una
   de `personnel.view`, `media.view` o `tickets.view` y aplica el alcance configurado; las
   acciones de programación, responsiva y entrega siguen exigiendo `media.manage`.

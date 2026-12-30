@@ -30,3 +30,18 @@ export async function requireActor(
   if (capability) assertCapability(actor, capability)
   return actor
 }
+
+export async function requireAnyCapability(
+  auth: AuthService,
+  request: FastifyRequest,
+  config: AppConfig,
+  capabilities: Capability[],
+): Promise<Actor> {
+  const actor = await requireActor(auth, request, config)
+  if (
+    !capabilities.some((capability) => actor.capabilities.includes(capability))
+  ) {
+    throw new AppError(403, 'forbidden', 'No tienes permiso para esta acción')
+  }
+  return actor
+}

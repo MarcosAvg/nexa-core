@@ -54,7 +54,7 @@ async function runAction(
 
 function useDetailData(id: string) {
   const { can } = useAuth()
-  const canStructure = can('structure.view')
+  const canStructure = can('structure.view') || can('personnel.view')
   const canDocuments = can('responsives.view')
   const person = useQuery({
     queryKey: personnelKeys.detail(id),

@@ -28,7 +28,8 @@ import { PersonnelForm } from './personnel-form'
 import { PersonnelTable } from './personnel-table'
 
 function usePersonnelData(query: PersonnelSearch) {
-  const canStructure = useAuth().can('structure.view')
+  const auth = useAuth()
+  const canStructure = auth.can('structure.view') || auth.can('personnel.view')
   const peopleQuery = useQuery({
     queryKey: personnelKeys.list(JSON.stringify(query)),
     queryFn: () => fetchPersonnel(query),
