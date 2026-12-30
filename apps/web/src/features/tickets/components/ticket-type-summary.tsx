@@ -74,13 +74,14 @@ function useSummaryQueries(ticket: TicketDetail) {
     queryFn: () => fetchTicketResolveContext(ticket.id),
     enabled: canAttend && isPersonTarget,
   })
-  const isAccess =
-    ticket.type === 'modification' && 'access' in ticket.requestData
+  const hasAccess =
+    (ticket.type === 'modification' || ticket.type === 'creation') &&
+    'access' in ticket.requestData
   const canAccessOptions = can('personnel.view') || canOptions
   const accessOptions = useQuery({
     queryKey: ['personnel', 'access-options'],
     queryFn: fetchPersonAccessOptions,
-    enabled: isAccess && canAccessOptions,
+    enabled: hasAccess && canAccessOptions,
   })
   const labels: TicketDataLabels = {
     units: options.units,
@@ -92,7 +93,7 @@ function useSummaryQueries(ticket: TicketDetail) {
     access: accessOptions.data,
   }
   return {
-    isAccess,
+    hasAccess,
     accessOptions,
     labels,
     person: person.data ?? null,
@@ -109,7 +110,10 @@ function ModificationSummary({
   ticket: TicketDetail
   queries: SummaryQueries
 }) {
-  if (queries.isAccess) {
+  const hasBaseFields = Object.keys(ticket.requestData).some(
+    (key) => key !== 'access',
+  )
+  if (queries.hasAccess && !hasBaseFields) {
     return (
       <TicketAccessSummary
         ticket={ticket}
@@ -121,12 +125,23 @@ function ModificationSummary({
     )
   }
   return (
-    <TicketChangesSummary
-      ticket={ticket}
-      person={queries.person}
-      labels={queries.labels}
-      loading={queries.personLoading}
-    />
+    <div className="flex flex-col gap-4">
+      <TicketChangesSummary
+        ticket={ticket}
+        person={queries.person}
+        labels={queries.labels}
+        loading={queries.personLoading}
+      />
+      {queries.hasAccess ? (
+        <TicketAccessSummary
+          ticket={ticket}
+          person={queries.person}
+          options={queries.accessOptions.data}
+          labels={queries.labels}
+          loading={queries.personLoading || queries.accessOptions.isLoading}
+        />
+      ) : null}
+    </div>
   )
 }
 

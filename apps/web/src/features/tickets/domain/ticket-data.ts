@@ -233,10 +233,11 @@ export function requestDataEntries(
   data: Record<string, unknown>,
   labels?: TicketDataLabels,
 ): TicketDataEntry[] {
-  if (type === 'modification' && 'access' in data) {
-    return accessEntries(data.access, labels?.access)
+  const entries = personnelEntries(data, labels)
+  if ((type === 'creation' || type === 'modification') && 'access' in data) {
+    return [...entries, ...accessEntries(data.access, labels?.access)]
   }
-  return personnelEntries(data, labels)
+  return entries
 }
 
 function resolutionMediaEntries(

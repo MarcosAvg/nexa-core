@@ -126,6 +126,56 @@ describe('accesos solicitados', () => {
   })
 })
 
+describe('accesos en alta', () => {
+  it('muestra datos y accesos juntos en un alta', () => {
+    const entries = requestDataEntries(
+      'creation',
+      {
+        firstName: 'Ana',
+        lastName: 'Pérez',
+        access: {
+          floorAccess: [{ mediaTypeId: 'type-1', floorIds: ['floor-1'] }],
+          specialAccessIds: ['special-1'],
+        },
+      },
+      {
+        access: {
+          buildings: [
+            {
+              id: 'building-1',
+              name: 'Central',
+              floors: [
+                { id: 'floor-1', buildingId: 'building-1', name: 'Piso 1' },
+              ],
+              specialAccesses: [
+                {
+                  id: 'special-1',
+                  buildingId: 'building-1',
+                  name: 'Estacionamiento',
+                },
+              ],
+            },
+          ],
+          mediaTypes: [
+            {
+              id: 'type-1',
+              name: 'RFID',
+              buildingIds: ['building-1'],
+              hasFloors: true,
+            },
+          ],
+        },
+      },
+    )
+    expect(entries).toEqual([
+      { label: 'Nombres', value: 'Ana' },
+      { label: 'Apellidos', value: 'Pérez' },
+      { label: 'Pisos por tipo de medio', value: 'RFID: Central · Piso 1' },
+      { label: 'Accesos especiales', value: 'Central · Estacionamiento' },
+    ])
+  })
+})
+
 describe('datos de resolución del tiquet', () => {
   it('muestra enlaces y etiquetas legibles', () => {
     const resolution = resolutionDataEntries({

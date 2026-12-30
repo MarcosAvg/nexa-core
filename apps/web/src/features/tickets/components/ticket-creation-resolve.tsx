@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -10,11 +10,16 @@ import { FormSection } from '@/components/shared/form-section'
 import { ResolutionNoteField } from '@/components/shared/resolution-note-field'
 import {
   buildingOptions,
+  emptyAccessPayload,
+  fetchPersonAccessOptions,
   floorsForBuilding,
   formValuesToPayload,
+  PersonAccessSelector,
+  personAccessPayloadSchema,
   PersonnelFields,
   personnelFormSchema,
   personnelInitialValues,
+  type PersonAccessPayload,
   type PersonnelFormValues,
 } from '@/features/personnel'
 import { resolveTicket } from '../api/tickets-api'
@@ -48,12 +53,23 @@ function creationInitialValues(
   }
 }
 
+function initialAccessFromRequest(
+  requestData: Record<string, unknown>,
+): PersonAccessPayload {
+  const parsed = personAccessPayloadSchema.safeParse(requestData.access)
+  return parsed.success ? parsed.data : emptyAccessPayload()
+}
+
 function useCreationResolveMutation(ticket: TicketDetail, onClose: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { values: PersonnelFormValues; note: string }) =>
+    mutationFn: (input: {
+      values: PersonnelFormValues
+      access: PersonAccessPayload
+      note: string
+    }) =>
       resolveTicket(ticket.id, {
-        changes: { ...formValuesToPayload(input.values) },
+        changes: formValuesToPayload(input.values, input.access),
         note: input.note.trim() || undefined,
       }),
     onSuccess: async () => {
@@ -95,9 +111,16 @@ function useCreationResolve(ticket: TicketDetail, onClose: () => void) {
     [options.nodes, buildingId],
   )
   const [note, setNote] = useState('')
+  const [access, setAccess] = useState<PersonAccessPayload>(() =>
+    initialAccessFromRequest(ticket.requestData),
+  )
+  const accessOptions = useQuery({
+    queryKey: ['personnel', 'access-options'],
+    queryFn: fetchPersonAccessOptions,
+  })
   const mutation = useCreationResolveMutation(ticket, onClose)
   const submit = handleSubmit((values) => {
-    mutation.mutate({ values, note })
+    mutation.mutate({ values, access, note })
   })
   return {
     options,
@@ -109,13 +132,40 @@ function useCreationResolve(ticket: TicketDetail, onClose: () => void) {
     errors,
     buildings,
     floors,
+    buildingId,
     firstName,
     lastName,
+    access,
+    setAccess,
+    accessOptions,
     note,
     setNote,
     mutation,
     submit,
   }
+}
+
+function CreationAccessSection({
+  form,
+}: {
+  form: ReturnType<typeof useCreationResolve>
+}) {
+  return (
+    <FormSection title="Accesos autorizados" className="gap-3 p-3">
+      {form.accessOptions.error ? (
+        <ErrorAlert error={form.accessOptions.error} />
+      ) : form.accessOptions.data ? (
+        <PersonAccessSelector
+          options={form.accessOptions.data}
+          baseBuildingId={form.buildingId}
+          value={form.access}
+          onChange={form.setAccess}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">Cargando accesos…</p>
+      )}
+    </FormSection>
+  )
 }
 
 export function TicketCreationResolve({
@@ -143,7 +193,12 @@ export function TicketCreationResolve({
         nodes={form.options.nodes}
         accounts={form.options.accounts}
         schedules={form.options.schedules}
-        onReset={() => form.reset(creationInitialValues(ticket.requestData))}
+        access={form.access}
+        accessOptions={form.accessOptions.data}
+        onReset={() => {
+          form.reset(creationInitialValues(ticket.requestData))
+          form.setAccess(initialAccessFromRequest(ticket.requestData))
+        }}
       />
       <PersonnelFields
         register={form.register}
@@ -157,6 +212,7 @@ export function TicketCreationResolve({
         accounts={form.options.accounts}
         schedules={form.options.schedules}
       />
+      <CreationAccessSection form={form} />
       <FormSection title="Resolución" className="gap-3 p-3">
         <ResolutionNoteField value={form.note} onChange={form.setNote} />
       </FormSection>
