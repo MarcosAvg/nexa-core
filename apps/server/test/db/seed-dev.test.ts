@@ -90,3 +90,42 @@ it('deja estados variados en personal y medios', async () => {
 it('se niega a ejecutarse sobre una base que ya tiene usuarios', async () => {
   await expect(runSeed(ctx.app)).rejects.toThrow(/ya tiene usuarios/)
 })
+
+it('usa el flujo actual de accesos y resolución de altas con medios', async () => {
+  const admin = await loginSeedClient(ctx.app, ADMIN.email, DEMO_PASSWORD)
+  const people = await admin.get<{
+    items: Array<{
+      email: string | null
+      floorAccess: unknown[]
+      media: unknown[]
+    }>
+  }>('/api/personnel?pageSize=100')
+  const ana = people.items.find(
+    (person) => person.email === 'ana@nexa.example.com',
+  )
+  expect(ana?.floorAccess.length).toBeGreaterThan(0)
+  expect(ana?.media.length).toBeGreaterThan(0)
+
+  const tickets = await admin.get<{
+    items: Array<{
+      type: string
+      requestData: Record<string, unknown>
+      resolutionData: Record<string, unknown>
+    }>
+  }>('/api/tickets?pageSize=100')
+  const creations = tickets.items.filter((ticket) => ticket.type === 'creation')
+  expect(creations.length).toBeGreaterThanOrEqual(3)
+  expect(creations.every((ticket) => Boolean(ticket.requestData.access))).toBe(
+    true,
+  )
+  expect(
+    creations.some((ticket) =>
+      Array.isArray(ticket.resolutionData.mediaAssignments),
+    ),
+  ).toBe(true)
+  expect(
+    creations.some((ticket) =>
+      Array.isArray(ticket.resolutionData.unassignedMediaTypes),
+    ),
+  ).toBe(true)
+})

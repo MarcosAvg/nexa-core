@@ -1,6 +1,7 @@
 import { postId, type SeedClient } from './api-client.js'
 import type { SeedAccounts } from './accounts.js'
 import type { PersonSeed } from './fixtures.js'
+import { ASSIGNED, DELIVERED, floorIdsFor } from './media-fixtures.js'
 import { PEOPLE } from './people-fixtures.js'
 import type { SeedStructure } from './structure.js'
 
@@ -21,12 +22,35 @@ function scheduleIdFor(days: number[], structure: SeedStructure): string {
   return match.id
 }
 
+function accessForPerson(personKey: string, structure: SeedStructure) {
+  const specs = [...DELIVERED, ...ASSIGNED].filter(
+    (spec) => spec.personKey === personKey,
+  )
+  const floorsByType = new Map<string, string[]>()
+  let hasParking = false
+  for (const spec of specs) {
+    const mediaTypeId = structure.mediaTypes[spec.type]
+    const floorIds = floorIdsFor(structure, spec.permissions)
+    floorsByType.set(mediaTypeId, [
+      ...new Set([...(floorsByType.get(mediaTypeId) ?? []), ...floorIds]),
+    ])
+    if (spec.permissions.includes('parking')) hasParking = true
+  }
+  return {
+    floorAccess: [...floorsByType.entries()]
+      .filter(([, floorIds]) => floorIds.length > 0)
+      .map(([mediaTypeId, floorIds]) => ({ mediaTypeId, floorIds })),
+    specialAccessIds: hasParking ? [structure.parking] : [],
+  }
+}
+
 function personPayload(
   person: PersonSeed,
   structure: SeedStructure,
   accounts: SeedAccounts,
 ) {
   return {
+    access: accessForPerson(person.key, structure),
     firstName: person.firstName,
     lastName: person.lastName,
     employeeNumber: person.employeeNumber,

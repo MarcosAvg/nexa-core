@@ -1,71 +1,17 @@
-import type { SeedClient } from './api-client.js'
-import type { SeedInventory } from './inventory.js'
-import { NEW_PERSON_REQUEST } from './people-fixtures.js'
-import type { SeedPeople, SeedPerson } from './people.js'
-import type { SeedStructure } from './structure.js'
-
-type SeedTicketInput = {
-  admin: SeedClient
-  operator: SeedClient
-  requester: SeedClient
-  structure: SeedStructure
-  people: SeedPeople
-  inventory: SeedInventory
-}
-
-function requirePerson(people: SeedPeople, key: string): SeedPerson {
-  const person = people[key]
-  if (!person) throw new Error(`Persona desconocida: ${key}`)
-  return person
-}
-
-function requireMedia(inventory: SeedInventory, key: string): string {
-  const mediaId = inventory.media[key]
-  if (!mediaId) throw new Error(`Medio desconocido: ${key}`)
-  return mediaId
-}
-
-function creationRequest(
-  structure: SeedStructure,
-  firstName: string,
-  lastName: string,
-  employeeNumber: string,
-) {
-  const schedule = structure.schedules.find(
-    (item) => item.days.join(',') === '1,2,3,4,5',
-  )
-  if (!schedule)
-    throw new Error('No hay horario de lunes a viernes en la semilla')
-  return {
-    ...NEW_PERSON_REQUEST,
-    firstName,
-    lastName,
-    employeeNumber,
-    organizationalUnitId: structure.orgUnits.operations,
-    buildingId: structure.buildings.central,
-    baseFloorId: structure.floors.central1,
-    scheduleId: schedule.id,
-  }
-}
-
-async function requestTicket(
-  client: SeedClient,
-  request: Promise<{ result: string; ticket?: { id: string } }>,
-): Promise<string> {
-  const response = await request
-  if (response.result !== 'ticket' || !response.ticket) {
-    throw new Error('La acción se ejecutó directo en lugar de crear un tiquet')
-  }
-  return response.ticket.id
-}
-
-function start(client: SeedClient, ticketId: string) {
-  return client.post(`/api/tickets/${ticketId}/start`)
-}
-
-function comment(client: SeedClient, ticketId: string, body: string) {
-  return client.post(`/api/tickets/${ticketId}/comments`, { body })
-}
+import {
+  accessPayload,
+  comment,
+  creationRequest,
+  requireMedia,
+  requirePerson,
+  requestTicket,
+  start,
+  type SeedTicketInput,
+} from './ticket-helpers.js'
+import {
+  createResolvedCreation,
+  createUnassignedCreation,
+} from './tickets-creation.js'
 
 async function createOpenRequests(input: SeedTicketInput): Promise<void> {
   const { admin, requester, structure, people, inventory } = input
@@ -77,7 +23,25 @@ async function createOpenRequests(input: SeedTicketInput): Promise<void> {
     requester,
     requester.post(
       '/api/personnel',
-      creationRequest(structure, 'Paola', 'Méndez', 'EMP-020'),
+      creationRequest(structure, {
+        firstName: 'Paola',
+        lastName: 'Méndez',
+        employeeNumber: 'EMP-020',
+        email: 'paola.mendez@nexa.example.com',
+        access: {
+          floorAccess: [
+            {
+              mediaTypeId: structure.mediaTypes.rfid,
+              floorIds: [structure.floors.central1],
+            },
+            {
+              mediaTypeId: structure.mediaTypes.credential,
+              floorIds: [structure.floors.central1],
+            },
+          ],
+          specialAccessIds: [structure.parking],
+        },
+      }),
     ),
   )
   await requestTicket(
@@ -122,35 +86,18 @@ async function createCancelledTicket(input: SeedTicketInput): Promise<void> {
   await requester.post(`/api/tickets/${ticketId}/cancel`)
 }
 
-async function createResolvedCreation(input: SeedTicketInput): Promise<void> {
-  const { admin, structure } = input
-  const ticketId = await requestTicket(
-    input.requester,
-    input.requester.post(
-      '/api/personnel',
-      creationRequest(
-        structure,
-        NEW_PERSON_REQUEST.firstName,
-        NEW_PERSON_REQUEST.lastName,
-        NEW_PERSON_REQUEST.employeeNumber,
-      ),
-    ),
-  )
-  await comment(admin, ticketId, 'Alta validada con Recursos Humanos.')
-  await start(admin, ticketId)
-  await admin.post(`/api/tickets/${ticketId}/resolve`, { outcome: 'created' })
-}
-
 async function createResolvedModification(
   input: SeedTicketInput,
 ): Promise<void> {
-  const { operator, people } = input
+  const { operator, people, structure } = input
   const gabriela = requirePerson(people, 'gabriela')
+  const access = accessPayload(structure, 'rfid', ['central1'])
   const ticketId = await requestTicket(
     input.requester,
     input.requester.patch(`/api/personnel/${gabriela.id}`, {
       position: 'Analista senior de monitoreo',
       areaTeam: 'Monitoreo',
+      access,
     }),
   )
   await start(operator, ticketId)
@@ -159,6 +106,7 @@ async function createResolvedModification(
     changes: {
       position: 'Analista senior de monitoreo',
       areaTeam: 'Monitoreo',
+      access,
     },
   })
 }
@@ -253,6 +201,7 @@ export async function createSeedTickets(input: SeedTicketInput): Promise<void> {
   await createOpenRequests(input)
   await createCancelledTicket(input)
   await createResolvedCreation(input)
+  await createUnassignedCreation(input)
   await createResolvedModification(input)
   await createRepairedTicket(input)
   await createReplacementTicket(input)

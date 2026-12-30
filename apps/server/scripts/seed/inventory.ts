@@ -7,7 +7,6 @@ import {
   DELIVERED,
   type DeliveredSpec,
   type MediaSpec,
-  type PermissionKey,
 } from './media-fixtures.js'
 import type { SeedPeople } from './people.js'
 import type { SeedStructure } from './structure.js'
@@ -28,24 +27,6 @@ type DeliveryInput = {
 const TINY_PNG_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
-const FLOOR_KEYS: PermissionKey[] = ['central1', 'central2', 'north1', 'north2']
-
-function floorIds(
-  structure: SeedStructure,
-  permissions: PermissionKey[],
-): string[] {
-  const map: Partial<Record<PermissionKey, string>> = {
-    central1: structure.floors.central1,
-    central2: structure.floors.central2,
-    north1: structure.floors.north1,
-    north2: structure.floors.north2,
-  }
-  return permissions
-    .filter((key) => FLOOR_KEYS.includes(key))
-    .map((key) => map[key])
-    .filter((id): id is string => id !== undefined)
-}
-
 function createMedia(
   client: SeedClient,
   structure: SeedStructure,
@@ -54,28 +35,6 @@ function createMedia(
   return postId(client, '/api/access-media', {
     mediaTypeId: structure.mediaTypes[spec.type],
     identifier: spec.identifier,
-  })
-}
-
-async function setPersonAccess(
-  client: SeedClient,
-  structure: SeedStructure,
-  personId: string,
-  access: {
-    typeKey: 'rfid' | 'credential' | 'qr'
-    permissions: PermissionKey[]
-  },
-): Promise<void> {
-  await client.put(`/api/personnel/${personId}/access`, {
-    floorAccess: [
-      {
-        mediaTypeId: structure.mediaTypes[access.typeKey],
-        floorIds: floorIds(structure, access.permissions),
-      },
-    ],
-    specialAccessIds: access.permissions.includes('parking')
-      ? [structure.parking]
-      : [],
   })
 }
 
@@ -134,10 +93,6 @@ async function createDeliveredMedia(
   for (const spec of DELIVERED) {
     const person = people[spec.personKey]
     if (!person) throw new Error(`Persona desconocida: ${spec.personKey}`)
-    await setPersonAccess(client, structure, person.id, {
-      typeKey: spec.type,
-      permissions: spec.permissions,
-    })
     const mediaId = await createMedia(client, structure, spec)
     const assignmentId = await postId(
       client,
@@ -164,10 +119,6 @@ async function createAssignedMedia(
   for (const spec of ASSIGNED) {
     const person = people[spec.personKey]
     if (!person) throw new Error(`Persona desconocida: ${spec.personKey}`)
-    await setPersonAccess(client, structure, person.id, {
-      typeKey: spec.type,
-      permissions: spec.permissions,
-    })
     const mediaId = await createMedia(client, structure, spec)
     const assignmentId = await postId(
       client,
