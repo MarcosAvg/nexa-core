@@ -5,7 +5,7 @@ import { activeAssignmentForMedia } from '../media/replacement.js'
 import { loadMediaRow } from '../media/inventory.js'
 import { loadPersonnelRow, type PersonnelRow } from '../personnel/repository.js'
 import type { TicketRow } from './repository.js'
-import { parseAccessModification } from './schemas.js'
+import { parseAccessPayload } from './schemas.js'
 
 const ACTIVE_STATUSES = ['open', 'in_progress', 'paused']
 
@@ -64,7 +64,7 @@ function personnelAlreadyApplied(
 async function accessAlreadyApplied(
   db: Executor,
   personId: string,
-  access: NonNullable<ReturnType<typeof parseAccessModification>>,
+  access: NonNullable<ReturnType<typeof parseAccessPayload>>,
 ): Promise<boolean> {
   const requestedFloors = new Set(
     access.floorAccess.flatMap((group) =>
@@ -164,15 +164,22 @@ async function modificationWarnings(
   ticket: TicketRow,
   person: PersonnelRow,
 ): Promise<string[]> {
-  const access = parseAccessModification(ticket.request_data)
-  if (access) {
-    return (await accessAlreadyApplied(db, person.id, access))
-      ? ['Los accesos solicitados ya están aplicados en la persona.']
-      : []
+  const access = parseAccessPayload(ticket.request_data)
+  const hasBase = PERSON_FIELDS.some(
+    (field) => field.key in ticket.request_data,
+  )
+  const baseApplied =
+    !hasBase || personnelAlreadyApplied(person, ticket.request_data)
+  const accessApplied =
+    !access || (await accessAlreadyApplied(db, person.id, access))
+  if ((hasBase || access) && baseApplied && accessApplied) {
+    return [
+      access && !hasBase
+        ? 'Los accesos solicitados ya están aplicados en la persona.'
+        : 'Los cambios solicitados ya están aplicados en la persona.',
+    ]
   }
-  return personnelAlreadyApplied(person, ticket.request_data)
-    ? ['Los cambios solicitados ya están aplicados en la persona.']
-    : []
+  return []
 }
 
 async function personWarnings(

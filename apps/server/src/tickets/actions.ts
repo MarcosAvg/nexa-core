@@ -24,7 +24,7 @@ import {
   blockPersonnelRecord,
   terminatePersonnelRecord,
 } from '../personnel/status-actions.js'
-import { parseAccessModification, type ResolveTicketInput } from './schemas.js'
+import { parseAccessPayload, type ResolveTicketInput } from './schemas.js'
 import type { TicketRow, TicketTarget } from './repository.js'
 import { resolveAssignmentTicket } from './assignment-resolution.js'
 
@@ -81,12 +81,22 @@ async function resolveCreation(
   input: ResolveTicketInput,
 ): Promise<Record<string, unknown>> {
   const data = personnelCreateSchema.parse(input.changes ?? ticket.request_data)
+  const access = data.access ?? parseAccessPayload(ticket.request_data)
   const created = await createPersonnelRecord({
     tx,
     actor,
     data,
     ticketId: ticket.id,
   })
+  if (access) {
+    await replacePersonAccessInTransaction({
+      tx,
+      actor,
+      id: created.id,
+      input: access,
+      ticketId: ticket.id,
+    })
+  }
   return { personId: created.id }
 }
 
@@ -98,9 +108,23 @@ async function resolvePersonTicket(
     throw new AppError(404, 'not_found', 'Persona no encontrada')
   }
   if (ticket.type === 'modification') {
-    const requestedAccess = parseAccessModification(ticket.request_data)
-    if (requestedAccess) {
-      const access = input.access ?? requestedAccess
+    const parsed = personnelUpdateSchema.parse(
+      input.changes ?? ticket.request_data,
+    )
+    const access =
+      input.access ?? parsed.access ?? parseAccessPayload(ticket.request_data)
+    const { access: _access, ...data } = parsed
+    const hasData = Object.keys(data).length > 0
+    if (hasData) {
+      await updatePersonnelRecord({
+        tx,
+        actor,
+        id: target.row.id,
+        data,
+        ticketId: ticket.id,
+      })
+    }
+    if (access) {
       await replacePersonAccessInTransaction({
         tx,
         actor,
@@ -108,19 +132,11 @@ async function resolvePersonTicket(
         input: access,
         ticketId: ticket.id,
       })
-      return { access }
     }
-    const data = personnelUpdateSchema.parse(
-      input.changes ?? ticket.request_data,
-    )
-    await updatePersonnelRecord({
-      tx,
-      actor,
-      id: target.row.id,
-      data,
-      ticketId: ticket.id,
-    })
-    return { changes: data }
+    return {
+      ...(hasData ? { changes: data } : {}),
+      ...(access ? { access } : {}),
+    }
   }
   if (ticket.type === 'block') {
     if (target.row.administrative_status === 'blocked') {

@@ -76,21 +76,17 @@ export const commentSchema = z.object({
   body: z.string().trim().min(1).max(4000),
 })
 
-const accessModificationRequestSchema = z
-  .object({ access: personAccessUpdateSchema.strict() })
-  .strict()
-
-export function parseAccessModification(data: unknown) {
-  const parsed = accessModificationRequestSchema.safeParse(data)
-  return parsed.success ? parsed.data.access : null
+export function parseAccessPayload(data: unknown) {
+  if (typeof data !== 'object' || data === null) return null
+  const parsed = personAccessUpdateSchema.safeParse(
+    (data as { access?: unknown }).access,
+  )
+  return parsed.success ? parsed.data : null
 }
 
 const ticketRequestSchemas = {
   creation: personnelCreateSchema.strict(),
-  modification: z.union([
-    personnelUpdateSchema.strict(),
-    accessModificationRequestSchema,
-  ]),
+  modification: personnelUpdateSchema.strict(),
   block: z.object({}).strict(),
   termination: terminateSchema.strict(),
   replacement: replaceMediaSchema.strict(),

@@ -26,7 +26,7 @@ import {
 } from './repository.js'
 import type { ResolveTicketInput, TicketCreateInput } from './schemas.js'
 import { resolveTicketOutcome } from './outcomes.js'
-import { parseAccessModification, parseTicketRequestData } from './schemas.js'
+import { parseAccessPayload, parseTicketRequestData } from './schemas.js'
 import {
   assertCanAttendTicket,
   auditTicket,
@@ -144,8 +144,8 @@ async function validateTicketRequestRelations(input: {
   target: TicketTarget | null
 }): Promise<void> {
   const { tx, actor, type, requestData, target } = input
-  if (type === 'modification') {
-    const access = parseAccessModification(requestData)
+  if (type === 'creation' || type === 'modification') {
+    const access = parseAccessPayload(requestData)
     if (access) {
       const scope = await loadScope(tx, actor)
       await validatePersonAccess(
