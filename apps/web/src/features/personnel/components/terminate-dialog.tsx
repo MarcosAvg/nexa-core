@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import { TicketRequestNote } from '@/components/shared/use-confirm-action'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
@@ -13,6 +14,39 @@ function TicketNotice({ ticketRequested }: { ticketRequested: boolean }) {
       Se creará un tiquet de baja. La persona no cambiará hasta que una persona
       autorizada lo atienda.
     </TicketRequestNote>
+  )
+}
+
+function TerminateFooter({
+  error,
+  isPending,
+  mediaAction,
+  onConfirm,
+  onClose,
+}: {
+  error: unknown
+  isPending: boolean
+  mediaAction: 'return' | 'retire'
+  onConfirm: (mediaAction: 'return' | 'retire') => void
+  onClose: () => void
+}) {
+  return (
+    <ModalFooter>
+      {error ? <ErrorAlert error={error} /> : null}
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancelar
+        </Button>
+        <Button
+          type="button"
+          variant="destructive"
+          disabled={isPending}
+          onClick={() => onConfirm(mediaAction)}
+        >
+          {isPending ? 'Procesando…' : 'Confirmar baja'}
+        </Button>
+      </div>
+    </ModalFooter>
   )
 }
 
@@ -57,21 +91,14 @@ export function TerminateDialog({
             <option value="retire">Dar de baja definitiva</option>
           </Select>
         </div>
-        {error ? <ErrorAlert error={error} /> : null}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={isPending}
-            onClick={() => onConfirm(mediaAction)}
-          >
-            {isPending ? 'Procesando…' : 'Confirmar baja'}
-          </Button>
-        </div>
       </div>
+      <TerminateFooter
+        error={error}
+        isPending={isPending}
+        mediaAction={mediaAction}
+        onConfirm={onConfirm}
+        onClose={onClose}
+      />
     </Modal>
   )
 }

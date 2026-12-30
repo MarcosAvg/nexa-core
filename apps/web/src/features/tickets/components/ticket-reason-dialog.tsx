@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -38,6 +39,8 @@ export function TicketReasonDialog({
             onChange={(event) => setReason(event.target.value)}
           />
         </div>
+      </div>
+      <ModalFooter>
         {error ? <ErrorAlert error={error} /> : null}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>
@@ -52,7 +55,7 @@ export function TicketReasonDialog({
             {isPending ? 'Procesando…' : confirmLabel}
           </Button>
         </div>
-      </div>
+      </ModalFooter>
     </Modal>
   )
 }

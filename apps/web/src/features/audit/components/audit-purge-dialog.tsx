@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import {
   useConfirmAction,
   type ConfirmRequest,
@@ -63,6 +64,8 @@ export function AuditPurgeDialog({ onClose }: { onClose: () => void }) {
               onChange={(event) => setCutoff(event.target.value)}
             />
           </div>
+        </div>
+        <ModalFooter>
           {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
@@ -77,7 +80,7 @@ export function AuditPurgeDialog({ onClose }: { onClose: () => void }) {
               {mutation.isPending ? 'Purgando…' : 'Purgar'}
             </Button>
           </div>
-        </div>
+        </ModalFooter>
       </Modal>
       {confirm.dialog}
     </>

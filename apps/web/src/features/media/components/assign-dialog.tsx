@@ -7,6 +7,7 @@ import { ErrorAlert } from '@/components/shared/error-alert'
 import { ButtonGrid } from '@/components/shared/button-grid'
 import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import { useConfirmAction } from '@/components/shared/use-confirm-action'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
@@ -231,24 +232,26 @@ function AssignFooter({
   onConfirm: () => void
 }) {
   return (
-    <ButtonGrid columns={2} className="lg:justify-end">
-      <Button
-        type="button"
-        variant="outline"
-        className="min-h-11"
-        onClick={onCancel}
-      >
-        Cancelar
-      </Button>
-      <Button
-        type="button"
-        className="min-h-11"
-        disabled={disabled || pending}
-        onClick={onConfirm}
-      >
-        {pending ? 'Asignando…' : 'Asignar'}
-      </Button>
-    </ButtonGrid>
+    <ModalFooter>
+      <ButtonGrid columns={2} className="w-full lg:justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          onClick={onCancel}
+        >
+          Cancelar
+        </Button>
+        <Button
+          type="button"
+          className="min-h-11"
+          disabled={disabled || pending}
+          onClick={onConfirm}
+        >
+          {pending ? 'Asignando…' : 'Asignar'}
+        </Button>
+      </ButtonGrid>
+    </ModalFooter>
   )
 }
 

@@ -1,5 +1,5 @@
 import { XIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { ModalFooterContext } from './modal-footer'
 
 const fullScreenOnMobile =
   'max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none'
@@ -63,6 +64,44 @@ function ModalHeader({
   )
 }
 
+function ModalSurface({
+  title,
+  description,
+  hideHeader,
+  bodyClassName,
+  footerTarget,
+  setFooterTarget,
+  children,
+}: {
+  title: string
+  description?: string
+  hideHeader: boolean
+  bodyClassName?: string
+  footerTarget: HTMLDivElement | null
+  setFooterTarget: (node: HTMLDivElement | null) => void
+  children: ReactNode
+}) {
+  return (
+    <ModalFooterContext.Provider value={footerTarget}>
+      {hideHeader ? (
+        <HiddenHeader title={title} description={description} />
+      ) : (
+        <ModalHeader title={title} description={description} />
+      )}
+      <div
+        className={cn('min-h-0 flex-1 overflow-y-auto p-4 pt-2', bodyClassName)}
+      >
+        {children}
+      </div>
+      <div
+        ref={setFooterTarget}
+        data-slot="modal-footer"
+        className="shrink-0 empty:hidden"
+      />
+    </ModalFooterContext.Provider>
+  )
+}
+
 export function Modal({
   open,
   onClose,
@@ -86,6 +125,7 @@ export function Modal({
   fullScreenOnMobile?: boolean
   children: ReactNode
 }) {
+  const [footerTarget, setFooterTarget] = useState<HTMLDivElement | null>(null)
   return (
     <Dialog
       open={open}
@@ -103,19 +143,16 @@ export function Modal({
           className,
         )}
       >
-        {hideHeader ? (
-          <HiddenHeader title={title} description={description} />
-        ) : (
-          <ModalHeader title={title} description={description} />
-        )}
-        <div
-          className={cn(
-            'min-h-0 flex-1 overflow-y-auto p-4 pt-2',
-            bodyClassName,
-          )}
+        <ModalSurface
+          title={title}
+          description={description}
+          hideHeader={hideHeader}
+          bodyClassName={bodyClassName}
+          footerTarget={footerTarget}
+          setFooterTarget={setFooterTarget}
         >
           {children}
-        </div>
+        </ModalSurface>
       </DialogContent>
     </Dialog>
   )

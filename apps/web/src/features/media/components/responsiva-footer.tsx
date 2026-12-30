@@ -1,5 +1,6 @@
 import { ButtonGrid } from '@/components/shared/button-grid'
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import { Button } from '@/components/ui/button'
 
 export function ResponsivaFooter({
@@ -20,12 +21,9 @@ export function ResponsivaFooter({
   onSubmit: () => void
 }) {
   return (
-    <>
+    <ModalFooter>
       {error ? <ErrorAlert error={error} /> : null}
-      <ButtonGrid
-        columns={2}
-        className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 rounded-b-xl border-t border-border/60 bg-popover/95 p-4 backdrop-blur lg:justify-end"
-      >
+      <ButtonGrid columns={2} className="w-full lg:justify-end">
         <Button
           type="button"
           variant="outline"
@@ -43,6 +41,6 @@ export function ResponsivaFooter({
           {pending ? pendingLabel : submitLabel}
         </Button>
       </ButtonGrid>
-    </>
+    </ModalFooter>
   )
 }

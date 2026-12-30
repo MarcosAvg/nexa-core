@@ -1,7 +1,45 @@
+import { useContext, useRef, type Ref } from 'react'
+
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ButtonGrid } from './button-grid'
+import { ModalFooter, ModalFooterContext } from './modal-footer'
+
+function SubmitButton({
+  inModal,
+  disabled,
+  label,
+  submitRef,
+}: {
+  inModal: boolean
+  disabled: boolean
+  label: string
+  submitRef: Ref<HTMLButtonElement>
+}) {
+  const className = 'min-h-11'
+  if (inModal) {
+    return (
+      <Button
+        type="button"
+        className={className}
+        disabled={disabled}
+        onClick={() => {
+          const button =
+            submitRef && 'current' in submitRef ? submitRef.current : null
+          button?.click()
+        }}
+      >
+        {label}
+      </Button>
+    )
+  }
+  return (
+    <Button type="submit" className={className} disabled={disabled}>
+      {label}
+    </Button>
+  )
+}
 
 export function FormActions({
   error,
@@ -20,32 +58,37 @@ export function FormActions({
   onCancel: () => void
   className?: string
 }) {
+  const inModal = useContext(ModalFooterContext) !== null
+  const submitRef = useRef<HTMLButtonElement>(null)
   return (
     <>
-      {error ? <ErrorAlert error={error} /> : null}
-      <ButtonGrid
-        columns={2}
-        className={cn(
-          'sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 rounded-b-xl border-t border-border/60 bg-popover/95 p-4 backdrop-blur',
-          className,
-        )}
-      >
-        <Button
-          type="button"
-          variant="outline"
-          className="min-h-11"
-          onClick={onCancel}
-        >
-          Cancelar
-        </Button>
-        <Button
+      {inModal ? (
+        <button
+          ref={submitRef}
           type="submit"
-          className="min-h-11"
+          hidden
           disabled={isPending || disabled}
-        >
-          {isPending ? pendingLabel : submitLabel}
-        </Button>
-      </ButtonGrid>
+        />
+      ) : null}
+      <ModalFooter>
+        {error ? <ErrorAlert error={error} /> : null}
+        <ButtonGrid columns={2} className={cn('w-full', className)}>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={onCancel}
+          >
+            Cancelar
+          </Button>
+          <SubmitButton
+            inModal={inModal}
+            disabled={isPending || disabled}
+            label={isPending ? pendingLabel : submitLabel}
+            submitRef={submitRef}
+          />
+        </ButtonGrid>
+      </ModalFooter>
     </>
   )
 }

@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -84,6 +85,8 @@ export function StructureChildForm({
             <label htmlFor="child-active">Activo</label>
           </div>
         </FormSection>
+      </div>
+      <ModalFooter>
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>
@@ -97,7 +100,7 @@ export function StructureChildForm({
             {mutation.isPending ? 'Guardando…' : 'Guardar'}
           </Button>
         </div>
-      </div>
+      </ModalFooter>
     </Modal>
   )
 }

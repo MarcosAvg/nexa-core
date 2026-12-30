@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import { Button } from '@/components/ui/button'
 
 export type ConfirmTone = 'default' | 'warning' | 'destructive' | 'success'
@@ -43,6 +44,8 @@ export function ConfirmDialog({
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{message}</p>
         {children}
+      </div>
+      <ModalFooter>
         {error ? <ErrorAlert error={error} /> : null}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>
@@ -57,7 +60,7 @@ export function ConfirmDialog({
             {isPending ? pendingLabel : confirmLabel}
           </Button>
         </div>
-      </div>
+      </ModalFooter>
     </Modal>
   )
 }

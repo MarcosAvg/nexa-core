@@ -5,11 +5,40 @@ import { toast } from 'sonner'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormSection } from '@/components/shared/form-section'
 import { Modal } from '@/components/shared/modal'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { createBuilding, updateBuilding } from '../api/structure-api'
 import type { Building } from '../schemas'
+
+function BuildingFooter({
+  error,
+  disabled,
+  pending,
+  onClose,
+  onSave,
+}: {
+  error: unknown
+  disabled: boolean
+  pending: boolean
+  onClose: () => void
+  onSave: () => void
+}) {
+  return (
+    <ModalFooter>
+      {error ? <ErrorAlert error={error} /> : null}
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancelar
+        </Button>
+        <Button type="button" disabled={disabled || pending} onClick={onSave}>
+          {pending ? 'Guardando…' : 'Guardar'}
+        </Button>
+      </div>
+    </ModalFooter>
+  )
+}
 
 export function BuildingForm({
   item,
@@ -54,20 +83,14 @@ export function BuildingForm({
             <label htmlFor="building-active">Activo</label>
           </div>
         </FormSection>
-        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            disabled={!name.trim() || mutation.isPending}
-            onClick={() => mutation.mutate()}
-          >
-            {mutation.isPending ? 'Guardando…' : 'Guardar'}
-          </Button>
-        </div>
       </div>
+      <BuildingFooter
+        error={mutation.error}
+        disabled={!name.trim()}
+        pending={mutation.isPending}
+        onClose={onClose}
+        onSave={() => mutation.mutate()}
+      />
     </Modal>
   )
 }

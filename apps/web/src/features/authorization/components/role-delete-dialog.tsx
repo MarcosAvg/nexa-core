@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Modal } from '@/components/shared/modal'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import { Button } from '@/components/ui/button'
 import { authorizationKeys } from '@/lib/query-keys'
 import { deleteRole } from '../api/authorization-api'
@@ -32,6 +33,8 @@ export function RoleDeleteDialog({
           ¿Eliminar el rol <strong>{role?.name}</strong>? Esta acción no se
           puede deshacer; si tiene cuentas asignadas, el servidor lo impedirá.
         </p>
+      </div>
+      <ModalFooter>
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>
@@ -46,7 +49,7 @@ export function RoleDeleteDialog({
             {mutation.isPending ? 'Eliminando…' : 'Eliminar'}
           </Button>
         </div>
-      </div>
+      </ModalFooter>
     </Modal>
   )
 }

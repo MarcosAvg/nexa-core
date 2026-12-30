@@ -7,6 +7,7 @@ import { ButtonGrid } from '@/components/shared/button-grid'
 import { FormSection } from '@/components/shared/form-section'
 import { LoadingList } from '@/components/shared/loading-list'
 import { Modal } from '@/components/shared/modal'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
@@ -39,35 +40,40 @@ function ScopeEditor({
     },
   })
   return (
-    <div className="flex flex-col gap-4">
-      {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
+    <>
       <FormSection
         title="Nodos y unidades autorizados"
         description="El alcance delimita qué recursos puede gestionar la cuenta."
       >
         <ScopeSelector entries={entries} onChange={setEntries} />
       </FormSection>
-      <ButtonGrid columns={canManage ? 2 : 1} className="lg:justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          className="min-h-11"
-          onClick={onClose}
+      <ModalFooter>
+        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
+        <ButtonGrid
+          columns={canManage ? 2 : 1}
+          className="w-full lg:justify-end"
         >
-          {canManage ? 'Cancelar' : 'Cerrar'}
-        </Button>
-        {canManage ? (
           <Button
             type="button"
+            variant="outline"
             className="min-h-11"
-            disabled={mutation.isPending}
-            onClick={() => mutation.mutate(entries)}
+            onClick={onClose}
           >
-            {mutation.isPending ? 'Guardando…' : 'Guardar alcance'}
+            {canManage ? 'Cancelar' : 'Cerrar'}
           </Button>
-        ) : null}
-      </ButtonGrid>
-    </div>
+          {canManage ? (
+            <Button
+              type="button"
+              className="min-h-11"
+              disabled={mutation.isPending}
+              onClick={() => mutation.mutate(entries)}
+            >
+              {mutation.isPending ? 'Guardando…' : 'Guardar alcance'}
+            </Button>
+          ) : null}
+        </ButtonGrid>
+      </ModalFooter>
+    </>
   )
 }
 

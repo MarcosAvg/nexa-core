@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { ModalFooter } from '@/components/shared/modal-footer'
 import { ResolutionNoteField } from '@/components/shared/resolution-note-field'
 import { Button } from '@/components/ui/button'
 import {
@@ -40,7 +41,7 @@ function AccessFooter({
   onSave: () => void
 }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 flex flex-col gap-2 rounded-b-xl border-t bg-card/95 p-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+    <ModalFooter className="sm:flex-row sm:items-center sm:justify-between">
       <p aria-live="polite" className="text-xs text-muted-foreground">
         {summaryLabel(summary)}
       </p>
@@ -62,7 +63,7 @@ function AccessFooter({
           {pending ? pendingLabel : submitLabel}
         </Button>
       </div>
-    </div>
+    </ModalFooter>
   )
 }
 
