@@ -1,0 +1,98 @@
+import { Link } from '@tanstack/react-router'
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { useAuth } from '@/features/auth'
+import { formatDuration, ticketSearchSchema } from '@/features/tickets'
+import { useTicketDashboard } from '../hooks/use-dashboard-metrics'
+import { StatTile } from './dashboard-parts'
+
+const openSearch = ticketSearchSchema.parse({ status: 'open' })
+const inProgressSearch = ticketSearchSchema.parse({ status: 'in_progress' })
+const pausedSearch = ticketSearchSchema.parse({ status: 'paused' })
+const mineSearch = ticketSearchSchema.parse({ attending: 'me' })
+
+const AGING_LABELS = [
+  ['underOneDay', 'Menos de 1 día'],
+  ['oneToThreeDays', '1 a 3 días'],
+  ['threeToSevenDays', '3 a 7 días'],
+  ['overSevenDays', 'Más de 7 días'],
+] as const
+
+function timeValue(seconds: number | null) {
+  return seconds == null ? '—' : formatDuration(seconds)
+}
+
+function AgingTiles({ aging }: { aging: Record<string, number> }) {
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {AGING_LABELS.map(([key, label]) => (
+        <StatTile key={key} label={label} value={aging[key] ?? 0} />
+      ))}
+    </div>
+  )
+}
+
+export function TicketOverviewCard() {
+  const query = useTicketDashboard()
+  const { can } = useAuth()
+  if (!query.enabled) return null
+  const data = query.data
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Cola y antigüedad de tiquets</CardTitle>
+        <CardDescription>
+          Tiquets activos según tu alcance y tiempo promedio.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        {query.isLoading ? (
+          <p className="text-xs text-muted-foreground">Cargando métricas…</p>
+        ) : null}
+        {query.error ? (
+          <p className="text-xs text-muted-foreground">
+            No se pudieron cargar las métricas de tiquets.
+          </p>
+        ) : null}
+        {data ? (
+          <>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <Link to="/tiquets" search={openSearch}>
+                <StatTile label="Abiertos" value={data.active.open} />
+              </Link>
+              <Link to="/tiquets" search={inProgressSearch}>
+                <StatTile label="En atención" value={data.active.inProgress} />
+              </Link>
+              <Link to="/tiquets" search={pausedSearch}>
+                <StatTile label="Pausados" value={data.active.paused} />
+              </Link>
+              {can('tickets.attend') ? (
+                <Link to="/tiquets" search={mineSearch}>
+                  <StatTile label="Por mí" value={data.active.mine} />
+                </Link>
+              ) : null}
+            </div>
+            <AgingTiles aging={data.active.aging} />
+            <div className="grid grid-cols-2 gap-2">
+              <StatTile
+                label="Resolución promedio"
+                value={timeValue(data.avgResolutionSeconds)}
+              />
+              <StatTile
+                label="Antigüedad activa promedio"
+                value={timeValue(data.avgActiveAgeSeconds)}
+              />
+            </div>
+          </>
+        ) : null}
+      </CardContent>
+    </Card>
+  )
+}

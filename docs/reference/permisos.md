@@ -85,6 +85,9 @@
 - **Por entregar:** la vista de personas con medios pendientes de entrega requiere al menos una
   de `personnel.view`, `media.view` o `tickets.view` y aplica el alcance configurado; las
   acciones de programación, responsiva y entrega siguen exigiendo `media.manage`.
+- **Tablero:** cada bloque de métricas exige la capacidad de vista de su módulo
+  (`personnel.view`, `media.view`, `tickets.view`) y calcula sus agregados dentro del alcance
+  del usuario.
 
 ## Estado actual
 

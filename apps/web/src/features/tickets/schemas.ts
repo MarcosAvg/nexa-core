@@ -58,14 +58,6 @@ export const ticketDetailSchema = ticketSchema.extend({
   warnings: z.array(z.string()),
 })
 
-export const ticketMetricsSchema = z.object({
-  total: z.number(),
-  byStatus: z.record(z.string(), z.number()),
-  byType: z.record(z.string(), z.number()),
-  avgResolutionSeconds: z.number().nullable(),
-  avgActiveAgeSeconds: z.number().nullable(),
-})
-
 export const ticketSearchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
   status: z
@@ -250,7 +242,6 @@ export type TicketMediaOptions = z.infer<typeof ticketMediaOptionsSchema>
 export type TicketAssignableMedia = z.infer<typeof ticketAssignableMediaSchema>
 export type TicketPage = z.infer<typeof ticketPageSchema>
 export type TicketDetail = z.infer<typeof ticketDetailSchema>
-export type TicketMetrics = z.infer<typeof ticketMetricsSchema>
 export type TicketComment = z.infer<typeof ticketCommentSchema>
 export type TicketTimelineEvent = z.infer<typeof ticketTimelineEventSchema>
 export type TicketSearch = z.infer<typeof ticketSearchSchema>

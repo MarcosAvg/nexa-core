@@ -22,11 +22,14 @@ import {
 } from '@/components/ui/card'
 import { useAuth } from '@/features/auth'
 import { dashboardLinks, type DashboardLinkKey } from '../domain/dashboard'
-import { useDashboardSummary } from '../hooks/use-dashboard-summary'
 import { DashboardKpis } from './dashboard-kpis'
-import { PendingDeliveriesCard } from './pending-deliveries-card'
-import { TicketMetricsCard } from './ticket-metrics-card'
-import { TicketQueueCard } from './ticket-queue-card'
+import { MediaCoverageCard } from './media-coverage-card'
+import { MediaStockCard } from './media-stock-card'
+import { PersonnelLocationCard } from './personnel-location-card'
+import { PersonnelOverviewCard } from './personnel-overview-card'
+import { TicketBreakdownCard } from './ticket-breakdown-card'
+import { TicketOverviewCard } from './ticket-overview-card'
+import { UnitsByBuildingCard } from './units-by-building-card'
 
 const LINK_ICONS: Record<DashboardLinkKey, LucideIcon> = {
   personnel: Users,
@@ -112,20 +115,23 @@ function SessionCard() {
 
 export function DashboardPage() {
   const { user, can } = useAuth()
-  const summary = useDashboardSummary()
   return (
     <>
       <PageHeader
         title={`Hola, ${user?.fullName ?? ''}`}
-        description="Resumen de tu instancia y accesos rápidos."
+        description="Resumen de personal, medios y tiquets de tu instancia."
       />
-      <DashboardKpis summary={summary} can={can} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
-        <QuickActions can={can} />
+      <DashboardKpis />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <PersonnelOverviewCard />
+        <TicketOverviewCard />
+        <MediaStockCard />
+        <MediaCoverageCard />
+        <PersonnelLocationCard />
+        <UnitsByBuildingCard />
+        <TicketBreakdownCard />
         <div className="flex flex-col gap-4">
-          <PendingDeliveriesCard />
-          <TicketQueueCard />
-          <TicketMetricsCard />
+          <QuickActions can={can} />
           <SessionCard />
         </div>
       </div>

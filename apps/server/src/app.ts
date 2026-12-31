@@ -10,6 +10,7 @@ import { registerAuthRoutes } from './auth/routes.js'
 import type { AuthService } from './auth/service.js'
 import { registerAuthorizationRoutes } from './authorization/routes.js'
 import type { AppConfig } from './config.js'
+import { registerDashboardRoutes } from './dashboard/routes.js'
 import type { Database } from './db/client.js'
 import { registerDeliveryRoutes } from './deliveries/routes.js'
 import { registerDocumentRoutes } from './documents/routes.js'
@@ -84,6 +85,7 @@ export async function buildApp({
   await registerTicketRoutes(app, routeDeps)
   await registerNotificationRoutes(app, routeDeps)
   await registerAuditRoutes(app, routeDeps)
+  await registerDashboardRoutes(app, routeDeps)
 
   if (config.STATIC_DIR) {
     await registerStatic(app, config.STATIC_DIR)
