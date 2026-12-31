@@ -11,53 +11,56 @@ import {
 } from '@/features/personnel'
 import { usePersonnelDashboard } from '../hooks/use-dashboard-metrics'
 import type { PersonnelDashboard } from '../schemas'
-import { StatTile } from './dashboard-parts'
+import { DonutChart, type DonutDatum } from './dashboard-charts'
 
-function StatusTiles({
-  counts,
-}: {
-  counts: PersonnelDashboard['byAdministrativeStatus']
-}) {
-  return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-      <StatTile
-        label={administrativeStatusLabels.active ?? 'Activo'}
-        value={counts.active}
-      />
-      <StatTile
-        label={administrativeStatusLabels.blocked ?? 'Bloqueado'}
-        value={counts.blocked}
-      />
-      <StatTile
-        label={administrativeStatusLabels.terminated ?? 'Baja'}
-        value={counts.terminated}
-      />
-    </div>
-  )
+function statusData(
+  counts: PersonnelDashboard['byAdministrativeStatus'],
+): DonutDatum[] {
+  return [
+    {
+      key: 'active',
+      label: administrativeStatusLabels.active ?? 'Activo',
+      value: counts.active,
+      color: 'var(--success)',
+    },
+    {
+      key: 'blocked',
+      label: administrativeStatusLabels.blocked ?? 'Bloqueado',
+      value: counts.blocked,
+      color: 'var(--warning)',
+    },
+    {
+      key: 'terminated',
+      label: administrativeStatusLabels.terminated ?? 'Baja',
+      value: counts.terminated,
+      color: 'var(--muted-foreground)',
+    },
+  ]
 }
 
-function SituationTiles({
-  counts,
-}: {
-  counts: PersonnelDashboard['byAccessSituation']
-}) {
-  return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      <StatTile
-        label={accessSituationLabels.without_access ?? 'Sin acceso'}
-        value={counts.withoutAccess}
-      />
-      <StatTile
-        label={accessSituationLabels.partial ?? 'Parcial'}
-        value={counts.partial}
-      />
-      <StatTile
-        label={accessSituationLabels.complete ?? 'Completo'}
-        value={counts.complete}
-      />
-      <StatTile label="En proceso" value={counts.inProcess} />
-    </div>
-  )
+function situationData(
+  counts: PersonnelDashboard['byAccessSituation'],
+): DonutDatum[] {
+  return [
+    {
+      key: 'without',
+      label: accessSituationLabels.without_access ?? 'Sin acceso',
+      value: counts.withoutAccess,
+      color: 'var(--destructive)',
+    },
+    {
+      key: 'partial',
+      label: accessSituationLabels.partial ?? 'Parcial',
+      value: counts.partial,
+      color: 'var(--warning)',
+    },
+    {
+      key: 'complete',
+      label: accessSituationLabels.complete ?? 'Completo',
+      value: counts.complete,
+      color: 'var(--success)',
+    },
+  ]
 }
 
 export function PersonnelOverviewCard() {
@@ -70,8 +73,7 @@ export function PersonnelOverviewCard() {
       <CardHeader>
         <CardTitle>Personal por estado y acceso</CardTitle>
         <CardDescription>
-          Estado administrativo y situación de acceso calculada del personal
-          activo.
+          Estado administrativo y situación de acceso del personal activo.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
@@ -85,8 +87,24 @@ export function PersonnelOverviewCard() {
         ) : null}
         {data ? (
           <>
-            <StatusTiles counts={data.byAdministrativeStatus} />
-            <SituationTiles counts={data.byAccessSituation} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <DonutChart
+                title="Estado administrativo"
+                data={statusData(data.byAdministrativeStatus)}
+              />
+              <DonutChart
+                title="Situación de acceso (activos)"
+                data={situationData(data.byAccessSituation)}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed px-3 py-2 text-xs">
+              <span className="text-muted-foreground">
+                En proceso: tiquet activo o medio asignado sin entregar
+              </span>
+              <span className="font-semibold tabular-nums">
+                {data.byAccessSituation.inProcess}
+              </span>
+            </div>
           </>
         ) : null}
       </CardContent>

@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 
 import {
   Card,
@@ -7,6 +8,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart'
 import { useAuth } from '@/features/auth'
 import { formatDuration, ticketSearchSchema } from '@/features/tickets'
 import { useTicketDashboard } from '../hooks/use-dashboard-metrics'
@@ -24,17 +31,39 @@ const AGING_LABELS = [
   ['overSevenDays', 'Más de 7 días'],
 ] as const
 
+const agingConfig = {
+  value: { label: 'Tiquets activos', color: 'var(--primary)' },
+} satisfies ChartConfig
+
 function timeValue(seconds: number | null) {
   return seconds == null ? '—' : formatDuration(seconds)
 }
 
-function AgingTiles({ aging }: { aging: Record<string, number> }) {
+function AgingChart({ aging }: { aging: Record<string, number> }) {
+  const rows = AGING_LABELS.map(([key, label]) => ({
+    label,
+    value: aging[key] ?? 0,
+  }))
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {AGING_LABELS.map(([key, label]) => (
-        <StatTile key={key} label={label} value={aging[key] ?? 0} />
-      ))}
-    </div>
+    <ChartContainer config={agingConfig} className="h-48 w-full">
+      <BarChart data={rows} accessibilityLayer>
+        <CartesianGrid vertical={false} />
+        <XAxis
+          dataKey="label"
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+        />
+        <YAxis
+          allowDecimals={false}
+          tickLine={false}
+          axisLine={false}
+          width={28}
+        />
+        <ChartTooltip content={<ChartTooltipContent />} />
+        <Bar dataKey="value" fill="var(--color-value)" radius={4} />
+      </BarChart>
+    </ChartContainer>
   )
 }
 
@@ -79,7 +108,7 @@ export function TicketOverviewCard() {
                 </Link>
               ) : null}
             </div>
-            <AgingTiles aging={data.active.aging} />
+            <AgingChart aging={data.active.aging} />
             <div className="grid grid-cols-2 gap-2">
               <StatTile
                 label="Resolución promedio"

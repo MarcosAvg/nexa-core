@@ -1,3 +1,5 @@
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+
 import {
   Card,
   CardContent,
@@ -5,7 +7,81 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart'
 import { usePersonnelDashboard } from '../hooks/use-dashboard-metrics'
+import type { PersonnelDashboard } from '../schemas'
+
+const chartConfig = {
+  total: { label: 'Total', color: 'var(--info)' },
+  active: { label: 'Activos', color: 'var(--success)' },
+} satisfies ChartConfig
+
+function BuildingChart({
+  buildings,
+}: {
+  buildings: PersonnelDashboard['byBuilding']
+}) {
+  const rows = buildings.map((building) => ({
+    name: building.buildingName,
+    total: building.total,
+    active: building.active,
+  }))
+  return (
+    <ChartContainer config={chartConfig} className="h-56 w-full">
+      <BarChart data={rows} accessibilityLayer>
+        <CartesianGrid vertical={false} />
+        <XAxis
+          dataKey="name"
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+        />
+        <YAxis
+          allowDecimals={false}
+          tickLine={false}
+          axisLine={false}
+          width={28}
+        />
+        <ChartTooltip content={<ChartTooltipContent />} />
+        <ChartLegend content={<ChartLegendContent />} />
+        <Bar dataKey="total" fill="var(--color-total)" radius={4} />
+        <Bar dataKey="active" fill="var(--color-active)" radius={4} />
+      </BarChart>
+    </ChartContainer>
+  )
+}
+
+function FloorList({ data }: { data: PersonnelDashboard }) {
+  return (
+    <ul className="flex flex-col gap-2 text-xs">
+      {data.byBuilding.map((building) => (
+        <li key={building.buildingId} className="flex flex-col gap-1">
+          <p className="font-medium">{building.buildingName}</p>
+          <ul className="ml-3 flex flex-col gap-1 border-l pl-3 text-muted-foreground">
+            {data.byFloor
+              .filter((floor) => floor.buildingId === building.buildingId)
+              .map((floor) => (
+                <li
+                  key={floor.floorId}
+                  className="flex items-center justify-between"
+                >
+                  <span>{floor.floorName}</span>
+                  <span className="tabular-nums">{floor.total}</span>
+                </li>
+              ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export function PersonnelLocationCard() {
   const query = usePersonnelDashboard()
@@ -17,7 +93,7 @@ export function PersonnelLocationCard() {
       <CardHeader>
         <CardTitle>Personal por edificio y piso</CardTitle>
         <CardDescription>
-          Ubicación administrativa base del personal.
+          Ubicación administrativa del personal.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
@@ -34,29 +110,12 @@ export function PersonnelLocationCard() {
             Sin personal registrado.
           </p>
         ) : null}
-        {data?.byBuilding.map((building) => (
-          <div key={building.buildingId} className="flex flex-col gap-1">
-            <div className="flex items-center justify-between font-medium">
-              <span>{building.buildingName}</span>
-              <span className="tabular-nums">
-                {building.total} · {building.active} activos
-              </span>
-            </div>
-            <ul className="ml-3 flex flex-col gap-1 border-l pl-3 text-xs text-muted-foreground">
-              {data.byFloor
-                .filter((floor) => floor.buildingId === building.buildingId)
-                .map((floor) => (
-                  <li
-                    key={floor.floorId}
-                    className="flex items-center justify-between"
-                  >
-                    <span>{floor.floorName}</span>
-                    <span className="tabular-nums">{floor.total}</span>
-                  </li>
-                ))}
-            </ul>
-          </div>
-        ))}
+        {data ? (
+          <>
+            <BuildingChart buildings={data.byBuilding} />
+            <FloorList data={data} />
+          </>
+        ) : null}
       </CardContent>
     </Card>
   )

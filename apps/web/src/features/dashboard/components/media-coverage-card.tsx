@@ -11,7 +11,6 @@ import { deliverySearchSchema } from '@/features/deliveries'
 import { useMediaDashboard } from '../hooks/use-dashboard-metrics'
 import { coveragePercent } from '../domain/coverage'
 import type { MediaDashboard } from '../schemas'
-import { StatTile } from './dashboard-parts'
 
 const pendingSearch = deliverySearchSchema.parse({})
 
@@ -43,6 +42,29 @@ function CoverageList({ items }: { items: MediaDashboard['byType'] }) {
   )
 }
 
+function PendingDeliveries({
+  pending,
+}: {
+  pending: MediaDashboard['pendingDeliveries']
+}) {
+  return (
+    <Link
+      to="/por-entregar"
+      search={pendingSearch}
+      className="block rounded-lg border px-3 py-2 text-xs transition-colors hover:bg-muted/40"
+    >
+      <p className="font-medium">
+        Entregas pendientes:{' '}
+        <span className="tabular-nums">{pending.total}</span>
+      </p>
+      <p className="text-muted-foreground">
+        De ellas, requieren programación: {pending.pendingProgramming} ·
+        requieren responsiva: {pending.pendingResponsiva}
+      </p>
+    </Link>
+  )
+}
+
 export function MediaCoverageCard() {
   const query = useMediaDashboard()
   if (!query.enabled) return null
@@ -51,10 +73,11 @@ export function MediaCoverageCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Cobertura de medios y entregas pendientes</CardTitle>
+        <CardTitle>Cobertura por tipo de medio</CardTitle>
         <CardDescription>
-          Personas activas con medio listo de cada tipo requerido y entregas por
-          completar.
+          Personas activas con medio listo de cada tipo requerido por sus
+          accesos autorizados. Listo = asignación activa, entregado y, si
+          aplica, programado.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
@@ -68,26 +91,7 @@ export function MediaCoverageCard() {
         ) : null}
         {data ? (
           <>
-            <div className="grid grid-cols-3 gap-2">
-              <Link
-                to="/por-entregar"
-                search={pendingSearch}
-                className="rounded-lg"
-              >
-                <StatTile
-                  label="Pendientes de entrega"
-                  value={data.pendingDeliveries.total}
-                />
-              </Link>
-              <StatTile
-                label="Falta programación"
-                value={data.pendingDeliveries.pendingProgramming}
-              />
-              <StatTile
-                label="Falta responsiva"
-                value={data.pendingDeliveries.pendingResponsiva}
-              />
-            </div>
+            <PendingDeliveries pending={data.pendingDeliveries} />
             <CoverageList items={data.byType} />
           </>
         ) : null}

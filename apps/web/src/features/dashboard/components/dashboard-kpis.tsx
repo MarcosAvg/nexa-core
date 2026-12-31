@@ -3,18 +3,14 @@ import { Link } from '@tanstack/react-router'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useAuth } from '@/features/auth'
-import { mediaSearchSchema } from '@/features/media'
-import { useUnreadNotifications } from '@/features/notifications'
 import { personnelSearchSchema } from '@/features/personnel'
 import { ticketSearchSchema } from '@/features/tickets'
 import {
-  useMediaDashboard,
   usePersonnelDashboard,
   useTicketDashboard,
 } from '../hooks/use-dashboard-metrics'
 
 const emptyPersonnel = personnelSearchSchema.parse({})
-const availableMedia = mediaSearchSchema.parse({ status: 'available' })
 const emptyTickets = ticketSearchSchema.parse({})
 const linkClass =
   'block h-full rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring'
@@ -52,9 +48,7 @@ function KpiCard({
 export function DashboardKpis() {
   const { can } = useAuth()
   const personnel = usePersonnelDashboard()
-  const media = useMediaDashboard()
   const tickets = useTicketDashboard()
-  const unread = useUnreadNotifications()
   const activeTickets = tickets.data
     ? tickets.data.active.open +
       tickets.data.active.inProgress +
@@ -62,7 +56,7 @@ export function DashboardKpis() {
     : null
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:max-w-2xl">
       {can('personnel.view') ? (
         <Link to="/personal" search={emptyPersonnel} className={linkClass}>
           <KpiCard
@@ -70,16 +64,6 @@ export function DashboardKpis() {
             value={personnel.data?.byAdministrativeStatus.active ?? null}
             loading={personnel.isLoading}
             hint="Estado administrativo activo"
-          />
-        </Link>
-      ) : null}
-      {can('media.view') ? (
-        <Link to="/medios" search={availableMedia} className={linkClass}>
-          <KpiCard
-            label="Medios disponibles"
-            value={media.data?.stock.available ?? null}
-            loading={media.isLoading}
-            hint="Stock listo para asignar"
           />
         </Link>
       ) : null}
@@ -93,17 +77,6 @@ export function DashboardKpis() {
           />
         </Link>
       ) : null}
-      <Link
-        to="/notificaciones"
-        search={{ page: 1, unread: '' }}
-        className={linkClass}
-      >
-        <KpiCard
-          label="Notificaciones sin leer"
-          value={unread}
-          loading={false}
-        />
-      </Link>
     </div>
   )
 }
