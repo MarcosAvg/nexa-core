@@ -8,13 +8,13 @@ export type IconButtonTone =
 
 const toneClasses: Record<IconButtonTone, string> = {
   neutral: 'text-muted-foreground hover:bg-muted hover:text-foreground',
-  primary: 'text-muted-foreground hover:bg-primary/10 hover:text-primary',
-  info: 'text-muted-foreground hover:bg-info/10 hover:text-info',
-  success: 'text-muted-foreground hover:bg-success/10 hover:text-success',
+  primary: 'text-muted-foreground hover:bg-accent hover:text-primary',
+  info: 'text-muted-foreground hover:bg-info-soft hover:text-info',
+  success: 'text-muted-foreground hover:bg-success-soft hover:text-success',
   warning:
-    'text-muted-foreground hover:bg-warning/15 hover:text-warning-foreground dark:hover:text-warning',
+    'text-muted-foreground hover:bg-warning-soft hover:text-warning-foreground dark:hover:text-warning',
   destructive:
-    'text-muted-foreground hover:bg-destructive/10 hover:text-destructive',
+    'text-muted-foreground hover:bg-destructive-soft hover:text-destructive',
 }
 
 /** Botón de solo icono, sin borde, con tono semántico al pasar el cursor. */

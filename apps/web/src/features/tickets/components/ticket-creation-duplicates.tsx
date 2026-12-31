@@ -41,7 +41,7 @@ function CandidateCard({
   return (
     <button
       type="button"
-      className="group flex w-full items-center justify-between gap-3 rounded-lg border border-warning/30 bg-card p-2.5 text-left transition-colors hover:border-warning/60 hover:bg-warning/10"
+      className="group flex w-full items-center justify-between gap-3 rounded-lg border border-warning/30 bg-card p-2.5 text-left transition-colors hover:border-warning/60 hover:bg-warning-soft-hover"
       onClick={() => openPerson(person.id)}
     >
       <span className="flex min-w-0 items-center gap-2.5">
@@ -107,7 +107,7 @@ function DuplicatesFound({
   return (
     <div
       role="status"
-      className="flex flex-col gap-3 rounded-lg border border-warning/30 bg-warning/15 p-3 text-xs text-warning-foreground"
+      className="flex flex-col gap-3 rounded-lg border border-warning/30 bg-warning-soft p-3 text-xs text-warning-foreground"
     >
       <div className="flex items-start gap-2">
         <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -137,7 +137,7 @@ function NoDuplicates() {
   return (
     <p
       role="status"
-      className="flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 p-3 text-xs text-success"
+      className="flex items-center gap-2 rounded-lg border border-success/30 bg-success-soft p-3 text-xs text-success"
     >
       <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
       Sin coincidencias con personas existentes.

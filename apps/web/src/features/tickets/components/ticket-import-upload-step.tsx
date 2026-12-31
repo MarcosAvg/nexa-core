@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 function UploadIntro() {
   return (
     <>
-      <div className="flex size-14 items-center justify-center rounded-xl bg-info/15 text-info">
+      <div className="flex size-14 items-center justify-center rounded-xl bg-info-soft text-info">
         <FileSpreadsheet aria-hidden="true" className="size-7" />
       </div>
       <div className="flex flex-col gap-1">

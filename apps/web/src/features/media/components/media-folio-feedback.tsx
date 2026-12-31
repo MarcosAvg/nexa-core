@@ -5,9 +5,9 @@ import { mediaStatusLabels } from '../domain/labels'
 import type { Media } from '../schemas'
 
 const feedbackTones = {
-  success: 'border-success/30 bg-success/10 text-success',
-  danger: 'border-destructive/30 bg-destructive/10 text-destructive',
-  warning: 'border-warning/30 bg-warning/15 text-warning-foreground',
+  success: 'border-success/30 bg-success-soft text-success',
+  danger: 'border-destructive/30 bg-destructive-soft text-destructive',
+  warning: 'border-warning/30 bg-warning-soft text-warning-foreground',
   muted: 'border-border bg-muted/40 text-muted-foreground',
 }
 

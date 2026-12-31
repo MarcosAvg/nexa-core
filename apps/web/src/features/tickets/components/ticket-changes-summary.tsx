@@ -29,7 +29,7 @@ function ChangeRow({
           aria-hidden="true"
           className="size-3.5 shrink-0 text-muted-foreground"
         />
-        <span className="rounded-md border border-warning/30 bg-warning/15 px-2 py-0.5 font-medium">
+        <span className="rounded-md border border-warning/30 bg-warning-soft px-2 py-0.5 font-medium">
           {requestedLabel}
         </span>
       </div>

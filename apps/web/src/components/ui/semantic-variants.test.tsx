@@ -8,11 +8,11 @@ import { buttonVariants } from './button'
 describe('variantes semánticas', () => {
   it('incluye variantes suaves de acción y estado', () => {
     for (const variant of ['success', 'info', 'warning'] as const) {
-      expect(buttonVariants({ variant })).toContain(`bg-${variant}/`)
+      expect(buttonVariants({ variant })).toContain(`bg-${variant}-soft`)
       expect(badgeVariants({ variant })).toContain('rounded-full')
     }
     expect(buttonVariants({ variant: 'destructive' })).toContain(
-      'bg-destructive/10',
+      'bg-destructive-soft',
     )
   })
 
@@ -20,7 +20,7 @@ describe('variantes semánticas', () => {
     const markup = renderToStaticMarkup(
       <StatusBadge tone="warning">Pausado</StatusBadge>,
     )
-    expect(markup).toContain('bg-warning/15')
+    expect(markup).toContain('bg-warning-soft')
     expect(markup).toContain('Pausado')
   })
 })

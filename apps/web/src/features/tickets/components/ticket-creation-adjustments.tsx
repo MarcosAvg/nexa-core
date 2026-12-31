@@ -122,7 +122,7 @@ export function TicketCreationAdjustments({
     requestedAccess.success && !sameAccessPayload(requestedAccess.data, access)
   if (changes.length === 0 && !accessChanged) return null
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-warning/30 bg-warning/15 p-3 text-xs">
+    <div className="flex flex-col gap-2 rounded-lg border border-warning/30 bg-warning-soft p-3 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">Datos ajustados respecto a la solicitud</p>
         <ResetButton onReset={onReset} />

@@ -1,12 +1,11 @@
 // Los anillos fuertes se reservan para marcar atención requerida por tiquets.
 const surfaceClass =
-  'bg-[color-mix(in_oklab,var(--media-color)_12%,var(--popover))]'
-const subtleClass =
-  'bg-[color-mix(in_oklab,var(--media-color)_6%,var(--popover))]'
+  'bg-[color-mix(in_oklab,var(--media-color)_12%,var(--card))]'
+const subtleClass = 'bg-[color-mix(in_oklab,var(--media-color)_6%,var(--card))]'
 const softClass =
-  'border-[color-mix(in_oklab,var(--media-color)_45%,var(--border))] bg-[color-mix(in_oklab,var(--media-color)_16%,var(--popover))] text-[color-mix(in_oklab,var(--media-color)_55%,var(--foreground))]'
+  'border-[color-mix(in_oklab,var(--media-color)_45%,var(--border))] bg-[color-mix(in_oklab,var(--media-color)_14%,var(--card))] text-[color-mix(in_oklab,var(--media-color)_72%,var(--foreground))]'
 const selectedHoverClass =
-  'hover:bg-[color-mix(in_oklab,var(--media-color)_22%,var(--popover))]'
+  'hover:bg-[color-mix(in_oklab,var(--media-color)_24%,var(--card))]'
 const selectedClass = `${softClass} ${selectedHoverClass}`
 
 const slateVar = '[--media-color:var(--media-slate)]'

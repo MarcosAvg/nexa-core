@@ -23,8 +23,8 @@ function DiffGroup({
   const Icon = tone === 'add' ? Plus : Minus
   const toneClass =
     tone === 'add'
-      ? 'border-success/30 bg-success/10 text-success'
-      : 'border-destructive/30 bg-destructive/10 text-destructive'
+      ? 'border-success/30 bg-success-soft text-success'
+      : 'border-destructive/30 bg-destructive-soft text-destructive'
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>

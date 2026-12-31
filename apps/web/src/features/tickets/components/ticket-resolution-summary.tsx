@@ -25,7 +25,7 @@ function UnassignedMediaWarning({
   return (
     <div
       role="status"
-      className="flex flex-col gap-2 rounded-lg border border-warning/30 bg-warning/15 p-3 text-xs text-warning-foreground"
+      className="flex flex-col gap-2 rounded-lg border border-warning/30 bg-warning-soft p-3 text-xs text-warning-foreground"
     >
       <p className="font-semibold">Pisos sin medio de acceso asignado</p>
       <div className="flex flex-wrap gap-1.5">
