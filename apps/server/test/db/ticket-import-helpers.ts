@@ -182,24 +182,38 @@ export async function previewWorkbook(
   return response.json<ImportPreviewDto>()
 }
 
+export async function previewRowForCookie(input: {
+  fixture: PreviewFixture
+  cookie: string
+  sheet: ImportSheet
+  values: Record<string, string>
+  decisions?: ImportDecisions
+}): Promise<ImportRowDto[]> {
+  const { fixture, cookie, sheet, values, decisions = {} } = input
+  const workbook = await getTemplateWorkbook(fixture.ctx, cookie)
+  setTemplateRow(workbook, sheet, values, 5)
+  const preview = await previewWorkbook(
+    fixture.ctx,
+    cookie,
+    workbook,
+    decisions,
+  )
+  return preview.rows
+}
+
 export async function previewSingleRow(
   fixture: PreviewFixture,
   sheet: ImportSheet,
   values: Record<string, string>,
   decisions: ImportDecisions = {},
 ): Promise<ImportRowDto[]> {
-  const workbook = await getTemplateWorkbook(
-    fixture.ctx,
-    fixture.requesterCookie,
-  )
-  setTemplateRow(workbook, sheet, values, 5)
-  const preview = await previewWorkbook(
-    fixture.ctx,
-    fixture.requesterCookie,
-    workbook,
+  return previewRowForCookie({
+    fixture,
+    cookie: fixture.requesterCookie,
+    sheet,
+    values,
     decisions,
-  )
-  return preview.rows
+  })
 }
 
 export function rowForKey(

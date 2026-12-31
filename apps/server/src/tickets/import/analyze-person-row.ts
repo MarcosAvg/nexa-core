@@ -20,7 +20,7 @@ export type PersonRowResult =
 export async function resolvePersonRowForSheet(input: {
   ctx: AnalyzeContext
   row: ParsedImportRow
-  sheet: 'termination' | 'block'
+  sheet: 'termination' | 'block' | 'assignment' | 'replacement'
   issues: ImportIssue[]
 }): Promise<PersonRowResult> {
   const { ctx, row, sheet, issues } = input

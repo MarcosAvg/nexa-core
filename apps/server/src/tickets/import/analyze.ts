@@ -1,41 +1,17 @@
-import type { TicketCreateInput } from '../schemas.js'
 import { analyzeCreationRow } from './analyze-creation.js'
 import { analyzeModificationRow } from './analyze-modification.js'
 import { analyzeBlockRow } from './analyze-block.js'
+import { analyzeMediaRow } from './analyze-media.js'
 import { analyzeTerminationRow } from './analyze-termination.js'
-import {
-  finalizeRow,
-  issue,
-  personName,
-  type AnalyzeContext,
-  type AnalyzedImportRow,
-} from './analyze-shared.js'
-import type { ImportDecisions, ImportRowDto } from './dto.js'
+import type { AnalyzeContext, AnalyzedImportRow } from './analyze-shared.js'
+import { markFileDuplicates } from './duplicates.js'
+import type { ImportDecisions } from './dto.js'
 import type { ParsedImportRow } from './parser.js'
 
 export type { AnalyzedImportRow } from './analyze-shared.js'
 export type { ImportDecisions } from './dto.js'
 
 export type { ImportRowDto, ImportIssue } from './dto.js'
-
-function unsupportedRow(
-  row: ParsedImportRow,
-  key: string,
-): { dto: ImportRowDto; input: TicketCreateInput | null } {
-  return finalizeRow({
-    sheet: row.sheet,
-    rowNumber: row.rowNumber,
-    summary: personName(row.fields),
-    issues: [
-      issue(
-        'unsupported_sheet',
-        'error',
-        `La hoja ${key} aún no está soportada en esta vista previa`,
-      ),
-    ],
-    input: null,
-  })
-}
 
 export async function analyzeImportRows(input: {
   db: AnalyzeContext['db']
@@ -61,8 +37,17 @@ export async function analyzeImportRows(input: {
     } else if (row.sheet === 'block') {
       results.push(await analyzeBlockRow(ctx, row))
     } else {
-      results.push(unsupportedRow(row, row.sheet))
+      results.push(
+        await analyzeMediaRow({
+          db: input.db,
+          actor: input.actor,
+          catalog: input.catalog,
+          row,
+          decisions: input.decisions,
+        }),
+      )
     }
   }
+  markFileDuplicates(results)
   return results
 }
