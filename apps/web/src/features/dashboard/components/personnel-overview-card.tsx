@@ -9,6 +9,7 @@ import {
   accessSituationLabels,
   administrativeStatusLabels,
 } from '@/features/personnel'
+import { useDashboardFilters } from '../hooks/dashboard-filters-context'
 import { usePersonnelDashboard } from '../hooks/use-dashboard-metrics'
 import type { PersonnelDashboard } from '../schemas'
 import { DonutChart, type DonutDatum } from './dashboard-charts'
@@ -43,7 +44,7 @@ function situationData(
 ): DonutDatum[] {
   return [
     {
-      key: 'without',
+      key: 'without_access',
       label: accessSituationLabels.without_access ?? 'Sin acceso',
       value: counts.withoutAccess,
       color: 'var(--destructive)',
@@ -65,6 +66,7 @@ function situationData(
 
 export function PersonnelOverviewCard() {
   const query = usePersonnelDashboard()
+  const { filters, toggleFilter } = useDashboardFilters()
   if (!query.enabled) return null
   const data = query.data
 
@@ -88,16 +90,20 @@ export function PersonnelOverviewCard() {
         ) : null}
         {data ? (
           <>
-            <div className="flex flex-col gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <DonutChart
                 title="Estado administrativo"
                 data={statusData(data.byAdministrativeStatus)}
                 centerLabel="Total"
+                selectedKey={filters.pStatus}
+                onSelect={(key) => toggleFilter('pStatus', key)}
               />
               <DonutChart
                 title="Situación de acceso (activos)"
                 data={situationData(data.byAccessSituation)}
                 centerLabel="Activos"
+                selectedKey={filters.pAccess}
+                onSelect={(key) => toggleFilter('pAccess', key)}
               />
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed px-3 py-2 text-xs">

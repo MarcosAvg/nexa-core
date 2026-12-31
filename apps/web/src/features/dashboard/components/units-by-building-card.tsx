@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, XAxis, YAxis } from 'recharts'
 
 import {
   Card,
@@ -13,7 +13,9 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart'
+import { cn } from '@/lib/utils'
 import { unitsChart, type UnitSeriesEntry } from '../domain/chart-data'
+import { useDashboardFilters } from '../hooks/dashboard-filters-context'
 import { usePersonnelDashboard } from '../hooks/use-dashboard-metrics'
 import type { PersonnelDashboard } from '../schemas'
 
@@ -41,7 +43,6 @@ function UnitsChart({
       style={{ height: Math.max(150, rows.length * 52) }}
     >
       <BarChart data={rows} layout="vertical" accessibilityLayer>
-        <CartesianGrid vertical={false} />
         <XAxis
           type="number"
           allowDecimals={false}
@@ -53,10 +54,9 @@ function UnitsChart({
           dataKey="name"
           width={110}
           tickLine={false}
-          tickMargin={10}
           axisLine={false}
         />
-        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+        <ChartTooltip content={<ChartTooltipContent />} />
         {units.map((unit) => (
           <Bar
             key={unit.key}
@@ -67,6 +67,60 @@ function UnitsChart({
         ))}
       </BarChart>
     </ChartContainer>
+  )
+}
+
+function UnitBuildingRow({
+  building,
+  units,
+}: {
+  building: PersonnelDashboard['unitsByBuilding'][number]
+  units: UnitSeriesEntry[]
+}) {
+  const { filters, toggleFilter } = useDashboardFilters()
+  const buildingUnits = units.filter(
+    (unit) => unit.buildingId === building.buildingId,
+  )
+  const total = buildingUnits.reduce((sum, unit) => sum + unit.total, 0)
+  return (
+    <li className="flex flex-col gap-1">
+      <button
+        type="button"
+        onClick={() => toggleFilter('pBuilding', building.buildingId)}
+        aria-pressed={filters.pBuilding === building.buildingId}
+        className={cn(
+          'flex min-h-11 w-full items-center justify-between rounded px-1 text-left font-medium transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none',
+          filters.pBuilding === building.buildingId && 'bg-muted',
+        )}
+      >
+        <span>{building.buildingName}</span>
+        <span className="tabular-nums">{total}</span>
+      </button>
+      <ul className="ml-3 flex flex-col gap-1 border-l pl-3 text-muted-foreground">
+        {buildingUnits.map((unit) => (
+          <li key={unit.key}>
+            <button
+              type="button"
+              onClick={() => toggleFilter('pUnit', unit.unitId)}
+              aria-pressed={filters.pUnit === unit.unitId}
+              className={cn(
+                'flex min-h-11 w-full items-center justify-between gap-2 rounded px-1 text-left transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none',
+                filters.pUnit === unit.unitId && 'bg-muted font-medium',
+              )}
+            >
+              <span className="flex items-center gap-1.5">
+                <span
+                  className="size-2 shrink-0 rounded-[2px]"
+                  style={{ backgroundColor: unit.color }}
+                />
+                {unit.unitName}
+              </span>
+              <span className="tabular-nums">{unit.total}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </li>
   )
 }
 
@@ -86,37 +140,13 @@ function UnitsList({
   }
   return (
     <ul className="flex flex-col gap-2 text-xs">
-      {data.unitsByBuilding.map((building) => {
-        const buildingUnits = units.filter(
-          (unit) => unit.buildingId === building.buildingId,
-        )
-        const total = buildingUnits.reduce((sum, unit) => sum + unit.total, 0)
-        return (
-          <li key={building.buildingId} className="flex flex-col gap-1">
-            <div className="flex items-center justify-between font-medium">
-              <span>{building.buildingName}</span>
-              <span className="tabular-nums">{total}</span>
-            </div>
-            <ul className="ml-3 flex flex-col gap-1 border-l pl-3 text-muted-foreground">
-              {buildingUnits.map((unit) => (
-                <li
-                  key={unit.key}
-                  className="flex items-center justify-between gap-2"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <span
-                      className="size-2 shrink-0 rounded-[2px]"
-                      style={{ backgroundColor: unit.color }}
-                    />
-                    {unit.unitName}
-                  </span>
-                  <span className="tabular-nums">{unit.total}</span>
-                </li>
-              ))}
-            </ul>
-          </li>
-        )
-      })}
+      {data.unitsByBuilding.map((building) => (
+        <UnitBuildingRow
+          key={building.buildingId}
+          building={building}
+          units={units}
+        />
+      ))}
     </ul>
   )
 }
@@ -132,7 +162,8 @@ export function UnitsByBuildingCard() {
       <CardHeader>
         <CardTitle>Unidades por edificio</CardTitle>
         <CardDescription>
-          Una barra por edificio dividida por unidad organizacional.
+          Una barra por edificio dividida por unidad organizacional. Selecciona
+          un edificio o unidad para filtrar.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">

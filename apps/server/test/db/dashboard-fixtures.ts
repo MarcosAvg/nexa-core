@@ -99,9 +99,6 @@ async function seedPersonWithMedia(
     firstName: 'Dos',
     email: 'dos@example.com',
   })
-  await setPersonAccess(ctx, adminCookie, p2, {
-    floorAccess: [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
-  })
   const pendingResponsiva = await createMedia(ctx, adminCookie, base, {
     identifier: 'DASH-2',
   })

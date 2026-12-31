@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Cell, Pie, PieChart } from 'recharts'
+import { PolarAngleAxis, RadialBar, RadialBarChart } from 'recharts'
 
 import {
   Card,
@@ -8,134 +8,66 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@/components/ui/chart'
+import { ChartContainer, type ChartConfig } from '@/components/ui/chart'
 import { deliverySearchSchema } from '@/features/deliveries'
+import { cn } from '@/lib/utils'
 import { coveragePercent } from '../domain/coverage'
+import { useDashboardFilters } from '../hooks/dashboard-filters-context'
 import { useMediaDashboard } from '../hooks/use-dashboard-metrics'
 import type { MediaDashboard } from '../schemas'
 
 const pendingSearch = deliverySearchSchema.parse({})
 
-const SEGMENT_COLORS = {
-  ready: 'var(--success)',
-  pending: 'var(--warning)',
-  missing: 'var(--destructive)',
-} as const
-
-const coverageConfig = {
-  ready: { label: 'Listos', color: SEGMENT_COLORS.ready },
-  pending: { label: 'Pendientes de entrega', color: SEGMENT_COLORS.pending },
-  missing: { label: 'Faltan', color: SEGMENT_COLORS.missing },
+const gaugeConfig = {
+  value: { label: 'Cobertura', color: 'var(--primary)' },
 } satisfies ChartConfig
 
-function CoverageLegend({
-  ready,
-  pending,
-  missing,
-}: {
-  ready: number
-  pending: number
-  missing: number
-}) {
-  const rows = [
-    { key: 'ready', label: 'Listos', value: ready },
-    { key: 'pending', label: 'Pendientes de entrega', value: pending },
-    { key: 'missing', label: 'Faltan', value: missing },
-  ] as const
-  return (
-    <ul className="flex w-full flex-col gap-1 text-left text-[11px]">
-      {rows.map((row) => (
-        <li key={row.key} className="flex items-center justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
-            <span
-              className="size-2 shrink-0 rounded-[2px]"
-              style={{ backgroundColor: SEGMENT_COLORS[row.key] }}
-            />
-            <span className="truncate">{row.label}</span>
-          </span>
-          <span className="shrink-0 font-medium tabular-nums">{row.value}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function CoverageDonut({
-  items,
-  percent,
-}: {
-  items: Array<{ key: 'ready' | 'pending' | 'missing'; value: number }>
-  percent: number
-}) {
-  const rows = items.map((item) => ({
-    ...item,
-    fill: `var(--color-${item.key})`,
-  }))
-  return (
-    <div className="relative shrink-0">
-      <ChartContainer config={coverageConfig} className="h-24 w-24">
-        <PieChart accessibilityLayer>
-          <ChartTooltip
-            content={<ChartTooltipContent nameKey="key" hideLabel />}
-          />
-          <Pie
-            data={rows}
-            dataKey="value"
-            nameKey="key"
-            innerRadius="56%"
-            outerRadius="88%"
-            strokeWidth={2}
-          >
-            {rows.map((row) => (
-              <Cell key={row.key} fill={row.fill} />
-            ))}
-          </Pie>
-        </PieChart>
-      </ChartContainer>
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-sm font-semibold tabular-nums">{percent}%</span>
-        <span className="text-[9px] text-muted-foreground">cobertura</span>
-      </div>
-    </div>
-  )
-}
-
 function CoverageGauge({ item }: { item: MediaDashboard['byType'][number] }) {
-  const required = item.requiredPeople
-  const ready = item.readyPeople
-  const pending = item.pendingPeople
-  const missing = Math.max(required - ready - pending, 0)
-  const percent = coveragePercent(ready, required)
-  if (required === 0) {
-    return (
-      <li className="flex items-center rounded-lg border p-3 text-xs">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="font-medium">{item.name}</p>
-          <p className="text-muted-foreground">Sin demanda</p>
-        </div>
-      </li>
-    )
-  }
-  const items = [
-    { key: 'ready' as const, value: ready },
-    { key: 'pending' as const, value: pending },
-    { key: 'missing' as const, value: missing },
-  ]
+  const { filters, toggleFilter } = useDashboardFilters()
+  const percent = coveragePercent(item.readyPeople, item.requiredPeople)
+  const missing = Math.max(item.requiredPeople - item.readyPeople, 0)
+  const rows = [{ name: item.name, value: percent ?? 0 }]
+  const selected = filters.mType === item.mediaTypeId
   return (
-    <li className="flex items-center gap-3 rounded-lg border p-3 text-xs">
-      <CoverageDonut items={items} percent={percent ?? 0} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <p className="font-medium">{item.name}</p>
-        <CoverageLegend ready={ready} pending={pending} missing={missing} />
-        <p className="text-[11px] text-muted-foreground">
-          {required} personas requieren este tipo
-        </p>
-      </div>
+    <li>
+      <button
+        type="button"
+        onClick={() => toggleFilter('mType', item.mediaTypeId)}
+        aria-pressed={selected}
+        className={cn(
+          'flex w-full flex-col items-center gap-2 rounded-lg border p-3 text-center text-xs transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none',
+          selected && 'border-primary bg-muted/40',
+        )}
+      >
+        <span className="font-medium">{item.name}</span>
+        <span className="relative">
+          <ChartContainer config={gaugeConfig} className="h-28 w-28">
+            <RadialBarChart
+              data={rows}
+              startAngle={90}
+              endAngle={-270}
+              innerRadius="72%"
+              outerRadius="100%"
+            >
+              <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+              <RadialBar
+                dataKey="value"
+                background
+                cornerRadius={8}
+                fill="var(--color-value)"
+              />
+            </RadialBarChart>
+          </ChartContainer>
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">
+            {percent == null ? '—' : `${percent}%`}
+          </span>
+        </span>
+        <span className="text-muted-foreground">
+          {item.requiredPeople === 0
+            ? 'Sin demanda'
+            : `${item.readyPeople} de ${item.requiredPeople} listos · faltan ${missing}`}
+        </span>
+      </button>
     </li>
   )
 }
@@ -145,7 +77,7 @@ function CoverageList({ items }: { items: MediaDashboard['byType'] }) {
     return <p className="text-xs text-muted-foreground">Sin tipos de medio.</p>
   }
   return (
-    <ul className="grid gap-3 2xl:grid-cols-2">
+    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
         <CoverageGauge key={item.mediaTypeId} item={item} />
       ))}
