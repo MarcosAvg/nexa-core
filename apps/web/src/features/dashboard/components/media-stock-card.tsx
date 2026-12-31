@@ -77,6 +77,44 @@ function StockChart({ items }: { items: MediaDashboard['byType'] }) {
   )
 }
 
+function StockTable({ items }: { items: MediaDashboard['byType'] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-xs">
+        <thead className="text-muted-foreground">
+          <tr className="border-b text-left">
+            <th className="py-1 pr-2 font-medium">Tipo</th>
+            {STATUS_KEYS.map((status) => (
+              <th key={status} className="px-1.5 py-1 text-right font-medium">
+                {mediaStatusLabels[status] ?? status}
+              </th>
+            ))}
+            <th className="py-1 pl-2 text-right font-medium">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((type) => (
+            <tr key={type.mediaTypeId} className="border-b last:border-0">
+              <td className="py-1 pr-2">{type.name}</td>
+              {STATUS_KEYS.map((status) => (
+                <td
+                  key={status}
+                  className="px-1.5 py-1 text-right tabular-nums"
+                >
+                  {type[status]}
+                </td>
+              ))}
+              <td className="py-1 pl-2 text-right font-medium tabular-nums">
+                {type.total}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 export function MediaStockCard() {
   const query = useMediaDashboard()
   if (!query.enabled) return null
@@ -90,7 +128,7 @@ export function MediaStockCard() {
           Inventario por estado del ciclo de vida de cada tipo de medio.
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2 text-sm">
+      <CardContent className="flex flex-col gap-3 text-sm">
         {query.isLoading ? (
           <p className="text-xs text-muted-foreground">Cargando métricas…</p>
         ) : null}
@@ -103,7 +141,10 @@ export function MediaStockCard() {
           <p className="text-xs text-muted-foreground">Sin tipos de medio.</p>
         ) : null}
         {data && data.byType.length > 0 ? (
-          <StockChart items={data.byType} />
+          <>
+            <StockChart items={data.byType} />
+            <StockTable items={data.byType} />
+          </>
         ) : null}
       </CardContent>
     </Card>

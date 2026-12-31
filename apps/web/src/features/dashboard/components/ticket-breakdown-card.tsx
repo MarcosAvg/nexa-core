@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts'
 
 import {
   Card,
@@ -59,7 +59,7 @@ function StatusChart({ counts }: { counts: Record<string, number> }) {
     <div className="flex flex-col gap-1">
       <p className="text-xs font-medium text-muted-foreground">Por estado</p>
       <ChartContainer config={statusConfig} className="h-56 w-full">
-        <BarChart data={rows} accessibilityLayer>
+        <BarChart data={rows} accessibilityLayer margin={{ top: 16 }}>
           <CartesianGrid vertical={false} />
           <XAxis
             dataKey="label"
@@ -74,7 +74,14 @@ function StatusChart({ counts }: { counts: Record<string, number> }) {
             width={28}
           />
           <ChartTooltip content={<ChartTooltipContent />} />
-          <Bar dataKey="value" fill="var(--color-value)" radius={4} />
+          <Bar dataKey="value" fill="var(--color-value)" radius={4}>
+            <LabelList
+              dataKey="value"
+              position="top"
+              fill="var(--foreground)"
+              fontSize={10}
+            />
+          </Bar>
         </BarChart>
       </ChartContainer>
     </div>
@@ -90,7 +97,12 @@ function TypeChart({ counts }: { counts: Record<string, number> }) {
     <div className="flex flex-col gap-1">
       <p className="text-xs font-medium text-muted-foreground">Por tipo</p>
       <ChartContainer config={typeConfig} className="h-56 w-full">
-        <BarChart data={rows} layout="vertical" accessibilityLayer>
+        <BarChart
+          data={rows}
+          layout="vertical"
+          accessibilityLayer
+          margin={{ right: 20 }}
+        >
           <XAxis
             type="number"
             allowDecimals={false}
@@ -105,7 +117,14 @@ function TypeChart({ counts }: { counts: Record<string, number> }) {
             axisLine={false}
           />
           <ChartTooltip content={<ChartTooltipContent />} />
-          <Bar dataKey="value" fill="var(--color-value)" radius={4} />
+          <Bar dataKey="value" fill="var(--color-value)" radius={4}>
+            <LabelList
+              dataKey="value"
+              position="right"
+              fill="var(--foreground)"
+              fontSize={10}
+            />
+          </Bar>
         </BarChart>
       </ChartContainer>
     </div>

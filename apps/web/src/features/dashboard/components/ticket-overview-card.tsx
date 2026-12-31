@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts'
 
 import {
   Card,
@@ -46,7 +46,7 @@ function AgingChart({ aging }: { aging: Record<string, number> }) {
   }))
   return (
     <ChartContainer config={agingConfig} className="h-48 w-full">
-      <BarChart data={rows} accessibilityLayer>
+      <BarChart data={rows} accessibilityLayer margin={{ top: 16 }}>
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="label"
@@ -61,7 +61,14 @@ function AgingChart({ aging }: { aging: Record<string, number> }) {
           width={28}
         />
         <ChartTooltip content={<ChartTooltipContent />} />
-        <Bar dataKey="value" fill="var(--color-value)" radius={4} />
+        <Bar dataKey="value" fill="var(--color-value)" radius={4}>
+          <LabelList
+            dataKey="value"
+            position="top"
+            fill="var(--foreground)"
+            fontSize={11}
+          />
+        </Bar>
       </BarChart>
     </ChartContainer>
   )

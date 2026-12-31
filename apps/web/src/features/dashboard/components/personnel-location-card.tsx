@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts'
 
 import {
   Card,
@@ -35,7 +35,7 @@ function BuildingChart({
   }))
   return (
     <ChartContainer config={chartConfig} className="h-56 w-full">
-      <BarChart data={rows} accessibilityLayer>
+      <BarChart data={rows} accessibilityLayer margin={{ top: 16 }}>
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="name"
@@ -51,8 +51,22 @@ function BuildingChart({
         />
         <ChartTooltip content={<ChartTooltipContent />} />
         <ChartLegend content={<ChartLegendContent />} />
-        <Bar dataKey="total" fill="var(--color-total)" radius={4} />
-        <Bar dataKey="active" fill="var(--color-active)" radius={4} />
+        <Bar dataKey="total" fill="var(--color-total)" radius={4}>
+          <LabelList
+            dataKey="total"
+            position="top"
+            fill="var(--foreground)"
+            fontSize={10}
+          />
+        </Bar>
+        <Bar dataKey="active" fill="var(--color-active)" radius={4}>
+          <LabelList
+            dataKey="active"
+            position="top"
+            fill="var(--foreground)"
+            fontSize={10}
+          />
+        </Bar>
       </BarChart>
     </ChartContainer>
   )
