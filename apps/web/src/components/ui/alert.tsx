@@ -13,7 +13,7 @@ function Alert({
       className={cn(
         'relative flex w-full items-start gap-2 rounded-lg border px-3 py-2 text-sm',
         variant === 'destructive' &&
-          'border-destructive/30 bg-destructive-soft text-destructive',
+          'border-destructive/40 bg-destructive/10 text-destructive',
         variant === 'default' && 'bg-card',
         className,
       )}

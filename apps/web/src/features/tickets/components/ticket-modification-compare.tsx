@@ -73,7 +73,7 @@ function ValueBox({
       className={cn(
         'rounded-lg border p-3',
         highlight
-          ? 'border-warning/40 bg-warning-soft ring-1 ring-warning/25'
+          ? 'border-warning/40 bg-warning/15 ring-1 ring-warning/25'
           : muted
             ? 'border-border/70 bg-muted/40'
             : 'border-border bg-background/60',
@@ -114,7 +114,7 @@ function ComparisonRow({
       />
       <div className="flex items-center justify-center">
         {row.changed ? (
-          <span className="flex size-6 items-center justify-center rounded-full bg-warning-soft-hover text-warning-foreground">
+          <span className="flex size-6 items-center justify-center rounded-full bg-warning/20 text-warning-foreground">
             <ArrowRight
               aria-hidden="true"
               className="size-3.5 rotate-90 sm:rotate-0"

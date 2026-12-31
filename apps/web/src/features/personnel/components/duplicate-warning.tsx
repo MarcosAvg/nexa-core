@@ -32,7 +32,7 @@ export function DuplicateWarning({
   return (
     <div
       role="status"
-      className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft p-2.5 text-xs text-warning-foreground"
+      className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/15 p-2.5 text-xs text-warning-foreground"
     >
       <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <div className="flex min-w-0 flex-col gap-1">

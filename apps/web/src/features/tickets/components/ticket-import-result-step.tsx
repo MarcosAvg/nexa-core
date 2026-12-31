@@ -8,7 +8,7 @@ import type { ImportCommitResult } from '../import-schemas'
 function ResultSummary({ result }: { result: ImportCommitResult }) {
   return (
     <div className="flex flex-col items-center gap-2 py-4 text-center">
-      <div className="flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
+      <div className="flex size-14 items-center justify-center rounded-full bg-success/15 text-success">
         <CheckCircle2 aria-hidden="true" className="size-7" />
       </div>
       <p className="text-base font-bold">Importación completada</p>

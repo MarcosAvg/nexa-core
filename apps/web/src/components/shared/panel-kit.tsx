@@ -143,14 +143,17 @@ export function QuickActionGrid({ children }: { children: ReactNode }) {
 
 export type QuickActionTone = IconButtonTone
 
-const quickActionHover = 'hover:bg-card hover:shadow-sm dark:hover:bg-muted'
 const quickActionToneClasses: Record<QuickActionTone, string> = {
-  neutral: `text-muted-foreground hover:text-primary ${quickActionHover}`,
-  primary: `text-primary ${quickActionHover}`,
-  info: `text-info ${quickActionHover}`,
-  success: `text-success ${quickActionHover}`,
-  warning: `text-warning-foreground dark:text-warning ${quickActionHover}`,
-  destructive: `text-destructive ${quickActionHover}`,
+  neutral:
+    'text-muted-foreground hover:bg-primary/10 hover:text-primary hover:shadow-sm',
+  primary: 'text-primary hover:bg-primary/10 hover:shadow-sm',
+  info: 'text-info hover:bg-info/15 hover:shadow-sm dark:hover:bg-info/15',
+  success:
+    'text-success hover:bg-success/15 hover:shadow-sm dark:hover:bg-success/15',
+  warning:
+    'text-warning-foreground [&_svg]:text-warning hover:bg-warning/20 hover:shadow-sm dark:hover:bg-warning/5 dark:hover:ring-1 dark:hover:ring-warning/60',
+  destructive:
+    'text-destructive hover:bg-destructive/15 hover:shadow-sm dark:hover:bg-destructive/15',
 }
 
 export function QuickAction({

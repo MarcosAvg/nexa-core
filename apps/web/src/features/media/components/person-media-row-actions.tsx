@@ -80,7 +80,7 @@ function ResponsivaAction({
   onViewResponsiva,
 }: ResponsivaActionProps) {
   const className =
-    'min-h-11 gap-1.5 px-3 text-success hover:bg-success-soft-hover hover:text-success'
+    'min-h-11 gap-1.5 px-3 text-success hover:bg-success/10 hover:text-success'
   const content = (
     <>
       <FileText aria-hidden="true" />

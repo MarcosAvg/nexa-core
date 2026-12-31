@@ -1,19 +1,25 @@
 // Los anillos fuertes se reservan para marcar atención requerida por tiquets.
 const surfaceClass =
-  'bg-[color-mix(in_oklab,var(--media-color)_12%,var(--card))]'
-const subtleClass = 'bg-[color-mix(in_oklab,var(--media-color)_6%,var(--card))]'
+  'bg-[color-mix(in_oklab,var(--media-color)_14%,var(--card))]'
+const subtleClass = 'bg-[color-mix(in_oklab,var(--media-color)_8%,var(--card))]'
 const softClass =
-  'border-[color-mix(in_oklab,var(--media-color)_45%,var(--border))] bg-[color-mix(in_oklab,var(--media-color)_14%,var(--card))] text-[color-mix(in_oklab,var(--media-color)_72%,var(--foreground))]'
+  'border-[color-mix(in_oklab,var(--media-color)_40%,var(--border))] bg-[color-mix(in_oklab,var(--media-color)_16%,var(--card))] text-[var(--media-ink)]'
 const selectedHoverClass =
   'hover:bg-[color-mix(in_oklab,var(--media-color)_24%,var(--card))]'
 const selectedClass = `${softClass} ${selectedHoverClass}`
 
-const slateVar = '[--media-color:var(--media-slate)]'
-const blueVar = '[--media-color:var(--media-blue)]'
-const emeraldVar = '[--media-color:var(--media-emerald)]'
-const amberVar = '[--media-color:var(--media-amber)]'
-const roseVar = '[--media-color:var(--media-rose)]'
-const violetVar = '[--media-color:var(--media-violet)]'
+const slateVar =
+  '[--media-color:var(--media-slate)] [--media-ink:var(--media-slate-ink)]'
+const blueVar =
+  '[--media-color:var(--media-blue)] [--media-ink:var(--media-blue-ink)]'
+const emeraldVar =
+  '[--media-color:var(--media-emerald)] [--media-ink:var(--media-emerald-ink)]'
+const amberVar =
+  '[--media-color:var(--media-amber)] [--media-ink:var(--media-amber-ink)]'
+const roseVar =
+  '[--media-color:var(--media-rose)] [--media-ink:var(--media-rose-ink)]'
+const violetVar =
+  '[--media-color:var(--media-violet)] [--media-ink:var(--media-violet-ink)]'
 
 const slate = {
   id: 'slate',

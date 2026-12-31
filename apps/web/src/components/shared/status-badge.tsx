@@ -6,11 +6,13 @@ import { cn } from '@/lib/utils'
 
 const toneClasses: Record<StatusTone, string> = {
   neutral: 'border-border bg-muted text-foreground/80',
-  info: 'border-info/30 bg-info-soft text-info',
-  success: 'border-success/30 bg-success-soft text-success',
+  info: 'border-info/25 bg-info/10 text-info dark:border-info/35 dark:bg-info/20',
+  success:
+    'border-success/25 bg-success/10 text-success dark:border-success/35 dark:bg-success/20',
   warning:
-    'border-warning/40 bg-warning-soft text-warning-foreground dark:text-warning',
-  destructive: 'border-destructive/30 bg-destructive-soft text-destructive',
+    'border-warning/35 bg-warning/15 text-warning-foreground dark:border-warning/35 dark:bg-warning/20 dark:text-warning',
+  destructive:
+    'border-destructive/25 bg-destructive/10 text-destructive dark:border-destructive/35 dark:bg-destructive/20',
 }
 
 /** Insignia de estado con tinte suave según el semántico del dominio. */

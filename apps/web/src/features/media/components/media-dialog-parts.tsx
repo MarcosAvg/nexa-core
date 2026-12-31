@@ -287,7 +287,7 @@ export function CreateAssignmentConfirmation({
   return (
     <div
       role="status"
-      className="rounded-lg border border-warning/30 bg-warning-soft p-2.5 text-xs text-warning-foreground"
+      className="rounded-lg border border-warning/30 bg-warning/15 p-2.5 text-xs text-warning-foreground"
     >
       <p className="font-semibold">Confirmar creación</p>
       <p>
