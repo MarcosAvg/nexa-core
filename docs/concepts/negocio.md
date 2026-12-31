@@ -222,8 +222,9 @@ distinto de activo.
   (“Persona bloqueada”), baja `terminated` (“Persona dada de baja”), asignación `assigned`
   (“Medio asignado”), reposición `replaced` (“Medio repuesto”) y reporte de falla `repaired`
   (“Falla reparada”), `no_change` (“Sin cambio”) o `replaced` (“Medio repuesto”). En los tipos
-  distintos de falla el servidor deriva el resultado de la acción; en falla se elige y debe ser
-  coherente con el medio de reemplazo.
+  distintos de falla el servidor deriva el resultado de la acción, pero también aceptan
+  `no_change` explícito para cerrar sin aplicar inventario cuando el estado cambió o la
+  solicitud quedó obsoleta; en falla se elige y debe ser coherente con el medio de reemplazo.
   La nota de resolución es opcional y de texto libre. Rechazar y cancelar cierran sin cambiar
   el inventario. Pausar y rechazar guardan motivo.
 - Al crear una acción que genera tiquet, si ya existe otro tiquet abierto del mismo tipo y

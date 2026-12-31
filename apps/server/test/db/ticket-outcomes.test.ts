@@ -4,6 +4,7 @@ import { assertStatus, cookieHeaders } from './api-helpers.js'
 import {
   closeActionTickets,
   createTicketFromAction,
+  postPerson,
   setupActionTickets,
   type ActionTicketsFixture,
 } from './action-ticket-fixtures.js'
@@ -61,6 +62,42 @@ it('deriva el resultado del tipo de tiquet y rechaza uno incompatible', async ()
     payload: { outcome: 'repaired' },
   })
   expect(invalid.statusCode).toBe(422)
+})
+
+it('permite resolver sin cambio un tiquet que no es de falla', async () => {
+  const { ctx, adminCookie, requester, personnelManager } = fixture
+  const person = await postPerson(fixture, adminCookie)
+  assertStatus(person, 201, 'create person for no-change block')
+  const personId = person.json<{ id: string }>().id
+  const created = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'block',
+    { personId },
+  )
+  await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${created.id}/start`,
+    headers: cookieHeaders(personnelManager.cookie),
+  })
+  const resolved = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${created.id}/resolve`,
+    headers: cookieHeaders(personnelManager.cookie),
+    payload: { outcome: 'no_change' },
+  })
+  assertStatus(resolved, 200, 'resolve non-failure without change')
+  expect(resolved.json<{ resolutionOutcome: string }>().resolutionOutcome).toBe(
+    'no_change',
+  )
+  const loaded = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/personnel/${personId}`,
+    headers: cookieHeaders(adminCookie),
+  })
+  expect(
+    loaded.json<{ administrativeStatus: string }>().administrativeStatus,
+  ).toBe('active')
 })
 
 it('exige elegir el resultado de un reporte de falla', async () => {

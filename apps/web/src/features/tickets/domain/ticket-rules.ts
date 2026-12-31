@@ -64,6 +64,11 @@ export const canCancelTicket = (
   actorId: string | undefined,
 ): boolean => ACTIVE_STATUSES.includes(status) && actorId === requesterId
 
+export const canResolveWithoutChange = (ticket: {
+  type: string
+  warnings: string[]
+}): boolean => ticket.type !== 'failure_report' && ticket.warnings.length > 0
+
 export const ticketRequiredCapability = (
   type: TicketType,
 ): 'personnel.manage' | 'media.manage' =>

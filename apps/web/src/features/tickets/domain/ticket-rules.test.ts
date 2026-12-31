@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   canCancelTicket,
+  canResolveWithoutChange,
   commentAuthorLabel,
   targetKindForType,
   ticketOutcomeLabel,
@@ -48,6 +49,22 @@ describe('reglas de tiquets', () => {
       commentAuthorLabel({ ...ticket, attendingByName: null }, 'attendant-1'),
     ).toBe('attendant-1')
   })
+})
+
+it('permite resolver sin cambio solo con avisos y fuera de fallas', () => {
+  expect(
+    canResolveWithoutChange({
+      type: 'block',
+      warnings: ['La persona no está activa.'],
+    }),
+  ).toBe(true)
+  expect(
+    canResolveWithoutChange({
+      type: 'failure_report',
+      warnings: ['El medio ya está dado de baja.'],
+    }),
+  ).toBe(false)
+  expect(canResolveWithoutChange({ type: 'block', warnings: [] })).toBe(false)
 })
 
 it('asigna la capacidad de módulo según el tipo de tiquet', () => {

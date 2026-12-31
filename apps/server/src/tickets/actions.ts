@@ -228,6 +228,12 @@ async function resolveMediaTicket(
 export async function applyTicketResolution(
   context: ResolutionContext,
 ): Promise<Record<string, unknown>> {
+  if (
+    context.outcome === 'no_change' &&
+    context.ticket.type !== 'failure_report'
+  ) {
+    return {}
+  }
   if (context.ticket.type === 'creation') {
     return resolveCreation({
       tx: context.tx,

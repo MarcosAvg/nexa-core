@@ -4,6 +4,7 @@ import { TicketAssignmentResolve } from './ticket-assignment-resolve'
 import { TicketCreationResolve } from './ticket-creation-resolve'
 import { TicketFailureResolve } from './ticket-failure-resolve'
 import { TicketModificationResolve } from './ticket-modification-resolve'
+import { TicketNoChangeAction } from './ticket-no-change-action'
 import { TicketReplacementResolve } from './ticket-replacement-resolve'
 import { SimpleResolveFields } from './ticket-simple-resolve'
 import { TicketWarnings } from './ticket-warnings'
@@ -100,6 +101,7 @@ export function TicketResolveDialog({
     >
       <div className="flex flex-col gap-4">
         <TicketWarnings warnings={ticket.warnings} />
+        <TicketNoChangeAction ticket={ticket} onClose={onClose} />
         <ResolveBody ticket={ticket} onClose={onClose} />
       </div>
     </Modal>

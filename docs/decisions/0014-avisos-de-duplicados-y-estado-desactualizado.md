@@ -16,6 +16,9 @@ podía dejar un tiquet obsoleto sin que quien lo abriera o resolviera lo supiera
   medio retirado, y alta con datos similares ya existentes.
 - La resolución de bloqueo y baja es idempotente cuando el estado final ya se alcanzó y
   guarda `alreadyApplied` en `resolution_data`; los demás tipos conservan sus validaciones.
+- Los tipos distintos de reporte de falla también aceptan `no_change` explícito para resolver
+  sin aplicar inventario cuando el estado cambió o la solicitud quedó obsoleta. La interfaz
+  ofrece esa acción cuando el tiquet tiene avisos y no es un reporte de falla.
 - No hay cierres automáticos ni fusión de tiquets: quien tiene capacidad decide continuar,
   resolver sin cambio, rechazar o cancelar.
 

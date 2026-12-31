@@ -245,6 +245,39 @@ it('resuelve una sola vez un tiquet con dos resoluciones simultáneas', async ()
   expect(statuses.filter((status) => status === 'available')).toHaveLength(1)
 })
 
+it('permite resolver sin cambio un tiquet de asignación', async () => {
+  const created = await requestAssignment(fixture.requester.cookie)
+  assertStatus(created, 202, 'create assignment ticket for no change')
+  const ticketId = created.json<{ ticket: { id: string } }>().ticket.id
+  await startTicket(ticketId)
+  const before = await fixture.ctx.app.inject({
+    method: 'GET',
+    url: `/api/personnel/${fixture.personId}/media`,
+    headers: cookieHeaders(fixture.adminCookie),
+  })
+  const beforeIds = before
+    .json<{ items: Array<{ id: string }> }>()
+    .items.map((item) => item.id)
+  const resolved = await fixture.ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticketId}/resolve`,
+    headers: cookieHeaders(fixture.mediaManager.cookie),
+    payload: { outcome: 'no_change' },
+  })
+  assertStatus(resolved, 200, 'resolve assignment without change')
+  expect(resolved.json<{ resolutionOutcome: string }>().resolutionOutcome).toBe(
+    'no_change',
+  )
+  const after = await fixture.ctx.app.inject({
+    method: 'GET',
+    url: `/api/personnel/${fixture.personId}/media`,
+    headers: cookieHeaders(fixture.adminCookie),
+  })
+  expect(
+    after.json<{ items: Array<{ id: string }> }>().items.map((item) => item.id),
+  ).toEqual(beforeIds)
+})
+
 it('impide solicitar asignación para una persona inactiva', async () => {
   await fixture.ctx.app.inject({
     method: 'POST',
