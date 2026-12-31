@@ -11,6 +11,7 @@ import {
   type PersonAccessPayload,
   type Personnel,
 } from '@/features/personnel'
+import { personnelKeys } from '@/lib/query-keys'
 import { resolveTicket } from '../api/tickets-api'
 import type { TicketDetail } from '../schemas'
 import { TicketAccessSummary } from './ticket-access-summary'
@@ -26,7 +27,7 @@ function useAccessResolution(ticket: TicketDetail, onClose: () => void) {
   const queryClient = useQueryClient()
   const [note, setNote] = useState('')
   const query = useQuery({
-    queryKey: ['personnel', 'access-options'],
+    queryKey: personnelKeys.accessOptions,
     queryFn: fetchPersonAccessOptions,
   })
   const mutation = useMutation({

@@ -10,7 +10,7 @@ import type {
 } from '@/features/structure'
 import { getRequestedChanges } from './requested-changes'
 
-type AccountOption = { id: string; fullName: string; email: string }
+export type AccountOption = { id: string; fullName: string; email: string }
 
 export type ModificationComparisonOptions = {
   units: OrganizationalUnit[]

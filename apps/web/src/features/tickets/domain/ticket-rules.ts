@@ -74,6 +74,7 @@ export const canManageTicket = (input: {
   const { status, attendingById, attendingOwnerEligible, canAttend, userId } =
     input
   if (!canAttend) return false
+  if (!ACTIVE_STATUSES.includes(status)) return false
   if (status === 'open') return true
   if (attendingById === userId) return true
   return !attendingOwnerEligible

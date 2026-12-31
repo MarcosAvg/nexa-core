@@ -171,7 +171,14 @@ export function useTicketFailureResolution(input: {
   const canReplace =
     queries.targetMedia?.status === 'assigned' ||
     queries.targetMedia?.status === 'delivered'
-  const submit = () =>
+  const disabled = !canSubmit(
+    state.outcome,
+    state.replacementId,
+    Boolean(queries.targetMedia),
+    canReplace,
+  )
+  const submit = () => {
+    if (disabled) return
     submitFailure({
       outcome: state.outcome,
       replacementId: state.replacementId,
@@ -181,6 +188,7 @@ export function useTicketFailureResolution(input: {
       mutate: mutation.mutate,
       ask: confirm.ask,
     })
+  }
   return {
     ...state,
     ...queries,
@@ -189,12 +197,7 @@ export function useTicketFailureResolution(input: {
     submit,
     canReplace,
     confirmDialog: confirm.dialog,
-    disabled: !canSubmit(
-      state.outcome,
-      state.replacementId,
-      Boolean(queries.targetMedia),
-      canReplace,
-    ),
+    disabled,
     submitLabel:
       state.outcome === 'replaced' ? 'Reponer y resolver' : 'Resolver',
     loadError: queries.context.error,

@@ -126,17 +126,18 @@ export async function transitionTicket(
     const ticket = await loadTicketRow(tx, input.id)
     await requireTicketAccess(tx, actor, ticket, input.action !== 'cancel')
     assertTransitionAllowed(ticket, actor, input.action)
+    const takesOver =
+      input.action === 'pause' ||
+      input.action === 'resume' ||
+      input.action === 'reject'
+    const takeOver = takesOver
+      ? await takeOverIfOwnerIneligible(tx, actor, ticket)
+      : false
     const rule = TRANSITION_RULES[input.action]
     if (!rule.from.includes(ticket.status)) {
       throw new AppError(409, 'invalid_transition', 'Transición no permitida')
     }
     const reason = input.reason ?? null
-    const takeOver =
-      input.action === 'pause' ||
-      input.action === 'resume' ||
-      input.action === 'reject'
-        ? await takeOverIfOwnerIneligible(tx, actor, ticket)
-        : false
     await applyTransitionUpdate({
       tx,
       actor,

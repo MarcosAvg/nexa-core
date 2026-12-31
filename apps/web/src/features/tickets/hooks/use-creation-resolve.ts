@@ -17,6 +17,7 @@ import {
   type PersonAccessPayload,
   type PersonnelFormValues,
 } from '@/features/personnel'
+import { personnelKeys } from '@/lib/query-keys'
 import { resolveTicket, type TicketMediaAssignment } from '../api/tickets-api'
 import { requiredMediaTypesForAccess } from '../domain/media-options'
 import type { TicketDetail } from '../schemas'
@@ -119,7 +120,7 @@ export function useCreationResolve(ticket: TicketDetail, onClose: () => void) {
     initialAccessFromRequest(ticket.requestData),
   )
   const accessOptions = useQuery({
-    queryKey: ['personnel', 'access-options'],
+    queryKey: personnelKeys.accessOptions,
     queryFn: fetchPersonAccessOptions,
   })
   const canManageMedia = useAuth().can('media.manage')

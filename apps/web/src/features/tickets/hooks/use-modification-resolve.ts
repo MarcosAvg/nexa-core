@@ -14,6 +14,7 @@ import {
   type Personnel,
   type PersonnelFormValues,
 } from '@/features/personnel'
+import { personnelKeys } from '@/lib/query-keys'
 import { resolveTicket } from '../api/tickets-api'
 import { ticketAccessRequest } from '../components/ticket-access-resolve'
 import {
@@ -67,7 +68,7 @@ export function useModificationResolve({
     ticketAccessRequest(ticket),
   )
   const accessOptions = useQuery({
-    queryKey: ['personnel', 'access-options'],
+    queryKey: personnelKeys.accessOptions,
     queryFn: fetchPersonAccessOptions,
     enabled: access !== null,
   })

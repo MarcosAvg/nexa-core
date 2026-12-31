@@ -91,4 +91,20 @@ it('decide quién puede gestionar un tiquet en atención', () => {
   expect(canManageTicket(base)).toBe(false)
   expect(canManageTicket({ ...base, attendingOwnerEligible: false })).toBe(true)
   expect(canManageTicket({ ...base, canAttend: false })).toBe(false)
+  expect(
+    canManageTicket({ ...base, status: 'paused', userId: 'attendant-1' }),
+  ).toBe(true)
+  expect(
+    canManageTicket({ ...base, status: 'resolved', userId: 'attendant-1' }),
+  ).toBe(false)
+  expect(
+    canManageTicket({
+      ...base,
+      status: 'rejected',
+      attendingOwnerEligible: false,
+    }),
+  ).toBe(false)
+  expect(
+    canManageTicket({ ...base, status: 'cancelled', userId: 'attendant-1' }),
+  ).toBe(false)
 })

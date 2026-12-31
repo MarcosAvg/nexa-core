@@ -40,4 +40,8 @@ es elegible, para no debilitar la exclusividad mientras sigue pudiendo atender.
 Restaurar las validaciones estrictas de reemplazo y destino en la resolución de reposición,
 rechazar `no_change` fuera de fallas, recuperar el 403 ante cualquier responsable distinto,
 volver a mapear toda violación de unicidad a `identifier_taken` y retirar la edición del
-formulario de modificación combinada. No requiere migración de datos.
+formulario de modificación combinada. Para restaurar la restricción estricta del resultado hay
+que revertir la migración `0030_allow_ticket_no_change_outcome.sql` con una migración nueva que
+vuelva a crear el check anterior, y antes limpiar o convertir los tiquets de tipos distintos de
+`failure_report` que ya tengan `resolution_outcome = 'no_change'` para que cumplan la
+restricción restaurada.

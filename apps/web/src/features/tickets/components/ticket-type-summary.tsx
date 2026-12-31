@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/card'
 import { useAuth } from '@/features/auth'
 import { fetchPersonAccessOptions } from '@/features/personnel'
-import { ticketsKeys } from '@/lib/query-keys'
+import { personnelKeys, ticketsKeys } from '@/lib/query-keys'
 import { fetchTicketResolveContext } from '../api/tickets-api'
 import {
   requestDataEntries,
@@ -82,7 +82,7 @@ function useSummaryQueries(ticket: TicketDetail) {
   const hasAccessOptions = hasAccess || 'access' in ticket.resolutionData
   const canAccessOptions = can('personnel.view') || canOptions
   const accessOptions = useQuery({
-    queryKey: ['personnel', 'access-options'],
+    queryKey: personnelKeys.accessOptions,
     queryFn: fetchPersonAccessOptions,
     enabled: hasAccessOptions && canAccessOptions,
   })

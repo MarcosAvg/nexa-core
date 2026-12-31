@@ -8,9 +8,8 @@ import {
   PersonnelFields,
 } from '@/features/personnel'
 import type { OrganizationalUnit, Schedule } from '@/features/structure'
+import type { AccountOption } from '../domain/modification-comparison'
 import { useModificationResolve } from '../hooks/use-modification-resolve'
-
-type AccountOption = { id: string; fullName: string; email: string }
 
 function ModificationAccessSection({
   form,

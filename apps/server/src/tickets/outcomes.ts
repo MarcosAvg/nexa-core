@@ -45,9 +45,9 @@ export function resolveTicketOutcome(
   input: ResolveTicketInput,
 ): TicketOutcome {
   if (type === 'failure_report') return failureOutcome(input)
-  if (input.outcome === 'no_change') return 'no_change'
   const derived = DERIVED_OUTCOMES[type]
   if (!derived) invalidOutcome()
+  if (input.outcome === 'no_change') return 'no_change'
   if (input.outcome && input.outcome !== derived) invalidOutcome()
   return derived
 }

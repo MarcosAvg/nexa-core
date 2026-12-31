@@ -99,6 +99,42 @@ it('solo la cuenta que toma el tiquet puede pausarlo o resolverlo', async () => 
   expect(otherResolve.statusCode).toBe(403)
 })
 
+it('da prioridad al 403 del responsable aunque la transición sea inválida', async () => {
+  const { ctx, adminCookie, personId, requester, personnelManager } = fixture
+  const ticket = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'block',
+    { personId },
+  )
+  await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticket.id}/start`,
+    headers: cookieHeaders(personnelManager.cookie),
+  })
+  const resolved = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticket.id}/resolve`,
+    headers: cookieHeaders(personnelManager.cookie),
+    payload: { outcome: 'blocked' },
+  })
+  assertStatus(resolved, 200, 'resolve owner ticket')
+  const foreignPause = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticket.id}/pause`,
+    headers: cookieHeaders(adminCookie),
+    payload: { reason: 'Intento ajeno tardío' },
+  })
+  expect(foreignPause.statusCode).toBe(403)
+  const ownerPause = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticket.id}/pause`,
+    headers: cookieHeaders(personnelManager.cookie),
+    payload: { reason: 'Intento propietario tardío' },
+  })
+  expect(ownerPause.statusCode).toBe(409)
+})
+
 it('devuelve línea de tiempo y el filtro de mis tiquets', async () => {
   const { ctx, personId, requester, personnelManager } = fixture
   const ticket = await createTicketFromAction(

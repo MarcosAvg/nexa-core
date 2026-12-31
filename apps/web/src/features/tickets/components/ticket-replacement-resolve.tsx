@@ -250,6 +250,22 @@ export function TicketReplacementResolve({
     return <p className="text-sm text-muted-foreground">Cargando medios…</p>
   }
   if (oldMediaState.error) return <ErrorAlert error={oldMediaState.error} />
+  const requestedId = initialOldMediaId(ticket)
+  if (
+    ticket.targetPersonId &&
+    !oldMediaState.options.some((item) => item.id === requestedId)
+  ) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-muted-foreground">
+          El medio solicitado ya no está disponible.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Usa «Resolver sin cambio» o rechaza el tiquet.
+        </p>
+      </div>
+    )
+  }
   return (
     <ReplacementForm
       ticket={ticket}

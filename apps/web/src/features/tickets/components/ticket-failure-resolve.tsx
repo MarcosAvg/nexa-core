@@ -21,10 +21,12 @@ function OutcomeField({
   value,
   onChange,
   canReplace,
+  loading,
 }: {
   value: FailureOutcome
   onChange: (value: FailureOutcome) => void
   canReplace: boolean
+  loading: boolean
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -47,7 +49,7 @@ function OutcomeField({
           </option>
         ))}
       </Select>
-      {!canReplace ? (
+      {!loading && !canReplace ? (
         <p className="text-sm text-muted-foreground">
           Solo se puede reponer un medio asignado o entregado.
         </p>
@@ -132,6 +134,7 @@ function FailureFormBody({
           value={form.outcome}
           onChange={form.changeOutcome}
           canReplace={form.canReplace}
+          loading={form.loading}
         />
         <FailureReplacementFields form={form} />
         <ResolutionNoteField value={form.note} onChange={form.setNote} />
