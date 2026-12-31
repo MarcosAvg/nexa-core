@@ -2,15 +2,23 @@ import { Link } from '@tanstack/react-router'
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import type { Capability } from '@/features/auth'
-import { mediaSearchSchema } from '@/features/media'
+import { deliverySearchSchema } from '@/features/deliveries'
 import { personnelSearchSchema } from '@/features/personnel'
-import { ticketSearchSchema } from '@/features/tickets'
-import type { DashboardSummary } from '../hooks/use-dashboard-summary'
+import { formatDuration, ticketSearchSchema } from '@/features/tickets'
+import {
+  useMediaDashboard,
+  usePersonnelDashboard,
+  useTicketDashboard,
+} from '../hooks/use-dashboard-metrics'
 
 const emptyPersonnel = personnelSearchSchema.parse({})
-const emptyMedia = mediaSearchSchema.parse({})
+const inProcessPersonnel = personnelSearchSchema.parse({ inProcess: 'true' })
+const withoutAccessPersonnel = personnelSearchSchema.parse({
+  accessSituation: 'without_access',
+})
+const pendingDeliveries = deliverySearchSchema.parse({})
 const emptyTickets = ticketSearchSchema.parse({})
+const resolvedTickets = ticketSearchSchema.parse({ status: 'resolved' })
 const linkClass =
   'block h-full rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring'
 
@@ -18,10 +26,12 @@ function KpiCard({
   label,
   value,
   loading,
+  hint,
 }: {
   label: string
-  value: number | null
+  value: string | number | null
   loading: boolean
+  hint?: string
 }) {
   return (
     <Card className="h-full transition-colors hover:bg-muted/30">
@@ -36,58 +46,115 @@ function KpiCard({
         ) : (
           <p className="text-2xl font-semibold tabular-nums">{value}</p>
         )}
+        {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
       </CardContent>
     </Card>
   )
 }
 
-export function DashboardKpis({
-  summary,
-  can,
-}: {
-  summary: DashboardSummary
-  can: (capability: Capability) => boolean
-}) {
+function PersonnelKpis() {
+  const query = usePersonnelDashboard()
+  if (!query.enabled) return null
+  const data = query.data
+  const situation = data?.byAccessSituation
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {can('personnel.view') ? (
-        <Link to="/personal" search={emptyPersonnel} className={linkClass}>
-          <KpiCard
-            label="Personas"
-            value={summary.personnel}
-            loading={summary.loading}
-          />
-        </Link>
-      ) : null}
-      {can('media.view') ? (
-        <Link to="/medios" search={emptyMedia} className={linkClass}>
-          <KpiCard
-            label="Medios de acceso"
-            value={summary.media}
-            loading={summary.loading}
-          />
-        </Link>
-      ) : null}
-      {can('tickets.view') ? (
-        <Link to="/tiquets" search={emptyTickets} className={linkClass}>
-          <KpiCard
-            label="Tiquets"
-            value={summary.tickets}
-            loading={summary.loading}
-          />
-        </Link>
-      ) : null}
+    <>
+      <Link to="/personal" search={emptyPersonnel} className={linkClass}>
+        <KpiCard
+          label="Personal activo"
+          value={data?.byAdministrativeStatus.active ?? null}
+          loading={query.isLoading}
+          hint={data ? `de ${data.total} registrados` : undefined}
+        />
+      </Link>
+      <Link to="/personal" search={inProcessPersonnel} className={linkClass}>
+        <KpiCard
+          label="Personal en proceso"
+          value={situation?.inProcess ?? null}
+          loading={query.isLoading}
+          hint="Tiquet activo o medio sin entregar"
+        />
+      </Link>
       <Link
-        to="/notificaciones"
-        search={{ page: 1, unread: '' }}
+        to="/personal"
+        search={withoutAccessPersonnel}
         className={linkClass}
       >
         <KpiCard
-          label="Notificaciones sin leer"
-          value={summary.unread}
-          loading={false}
+          label="Personal sin acceso"
+          value={situation?.withoutAccess ?? null}
+          loading={query.isLoading}
+          hint="Activos sin medio listo"
         />
       </Link>
+    </>
+  )
+}
+
+function MediaKpi() {
+  const query = useMediaDashboard()
+  if (!query.enabled) return null
+  const pending = query.data?.pendingDeliveries
+  return (
+    <Link to="/por-entregar" search={pendingDeliveries} className={linkClass}>
+      <KpiCard
+        label="Entregas pendientes"
+        value={pending?.total ?? null}
+        loading={query.isLoading}
+        hint={
+          pending
+            ? `${pending.pendingProgramming} sin programación · ${pending.pendingResponsiva} sin responsiva`
+            : undefined
+        }
+      />
+    </Link>
+  )
+}
+
+function TicketKpis() {
+  const query = useTicketDashboard()
+  if (!query.enabled) return null
+  const data = query.data
+  const active = data
+    ? data.active.open + data.active.inProgress + data.active.paused
+    : null
+  const resolution = data
+    ? data.avgResolutionSeconds == null
+      ? '—'
+      : formatDuration(data.avgResolutionSeconds)
+    : null
+  return (
+    <>
+      <Link to="/tiquets" search={emptyTickets} className={linkClass}>
+        <KpiCard
+          label="Tiquets activos"
+          value={active}
+          loading={query.isLoading}
+          hint={
+            data
+              ? `${data.active.open} abiertos · ${data.active.aging.overSevenDays} con más de 7 días`
+              : undefined
+          }
+        />
+      </Link>
+      <Link to="/tiquets" search={resolvedTickets} className={linkClass}>
+        <KpiCard
+          label="Resolución promedio"
+          value={resolution}
+          loading={query.isLoading}
+          hint="Tiquets resueltos"
+        />
+      </Link>
+    </>
+  )
+}
+
+export function DashboardKpis() {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <PersonnelKpis />
+      <MediaKpi />
+      <TicketKpis />
     </div>
   )
 }

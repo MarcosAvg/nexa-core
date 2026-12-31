@@ -54,6 +54,11 @@
   de falla y la solicitud de asignación siempre crean tiquet: el reporte puede solicitarlo
   quien tenga `tickets.create` o `media.manage`; la solicitud de asignación requiere
   `tickets.create` y la asignación directa requiere `media.manage`.
+- **Importación de tiquets:** descargar la plantilla, previsualizar y confirmar exige
+  `tickets.create`; siempre crea tiquets, incluso para cuentas con capacidad de gestión
+  directa. El servidor valida cada fila con el alcance del actor, resuelve candidatos dentro
+  del alcance y rechaza con 403 a cuentas sin `tickets.create`; las filas fuera de alcance no
+  revelan recursos.
 - **Atención de tiquets:** todas las transiciones y la resolución exigen `tickets.attend`
   más la capacidad del módulo (`personnel.manage` para personas, `media.manage` para medios)
   y alcance sobre el recurso. Las altas se evalúan contra los datos y accesos solicitados. En
@@ -85,6 +90,9 @@
 - **Por entregar:** la vista de personas con medios pendientes de entrega requiere al menos una
   de `personnel.view`, `media.view` o `tickets.view` y aplica el alcance configurado; las
   acciones de programación, responsiva y entrega siguen exigiendo `media.manage`.
+- **Tablero:** cada bloque de métricas exige la capacidad de vista de su módulo
+  (`personnel.view`, `media.view`, `tickets.view`) y calcula sus agregados dentro del alcance
+  del usuario.
 
 ## Estado actual
 

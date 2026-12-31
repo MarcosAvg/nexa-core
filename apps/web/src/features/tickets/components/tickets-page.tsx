@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Ticket } from 'lucide-react'
+import { Ticket, Upload } from 'lucide-react'
+import { useState } from 'react'
 
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
@@ -7,10 +8,12 @@ import { LoadingList } from '@/components/shared/loading-list'
 import { PageHeader } from '@/components/shared/page-header'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/features/auth'
 import { ticketsKeys } from '@/lib/query-keys'
 import { fetchTickets } from '../api/tickets-api'
 import type { TicketPage, TicketSearch } from '../schemas'
 import { emptyTicketFilters, TicketsFilters } from './tickets-filters'
+import { TicketImportModal } from './ticket-import-modal'
 import { TicketsTable } from './tickets-table'
 
 function hasTicketFilters(query: TicketSearch): boolean {
@@ -60,11 +63,30 @@ function TicketResults({
   )
 }
 
-function TicketsHeader() {
+export function TicketsHeader({
+  canImport,
+  onImport,
+}: {
+  canImport: boolean
+  onImport: () => void
+}) {
   return (
     <PageHeader
       title="Tiquets"
       description="Solicitudes de alta, modificación, baja, bloqueo, falla y reposición."
+      actions={
+        canImport ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={onImport}
+          >
+            <Upload aria-hidden="true" />
+            Importar tiquets
+          </Button>
+        ) : undefined
+      }
     />
   )
 }
@@ -76,6 +98,8 @@ export function TicketsPage({
   query: TicketSearch
   onUpdate: (patch: Partial<TicketSearch>) => void
 }) {
+  const auth = useAuth()
+  const [importOpen, setImportOpen] = useState(false)
   const ticketsQuery = useQuery({
     queryKey: ticketsKeys.list(JSON.stringify(query)),
     queryFn: () => fetchTickets(query),
@@ -84,7 +108,10 @@ export function TicketsPage({
   const data = ticketsQuery.data
   return (
     <>
-      <TicketsHeader />
+      <TicketsHeader
+        canImport={auth.can('tickets.create')}
+        onImport={() => setImportOpen(true)}
+      />
       <TicketsFilters query={query} onUpdate={onUpdate} />
       {ticketsQuery.error ? (
         <ErrorAlert
@@ -106,6 +133,10 @@ export function TicketsPage({
       {data ? (
         <TicketResults data={data} query={query} onUpdate={onUpdate} />
       ) : null}
+      <TicketImportModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+      />
     </>
   )
 }

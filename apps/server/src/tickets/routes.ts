@@ -6,6 +6,7 @@ import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { uuidParamSchema } from '../http/pagination.js'
+import { registerTicketImportRoutes } from './import/routes.js'
 import { addComment } from './interactions.js'
 import { getTicketMetrics } from './metrics.js'
 import {
@@ -145,4 +146,5 @@ export async function registerTicketRoutes(
   await registerTicketCrud(app, deps)
   await registerTicketTransitions(app, deps)
   await registerTicketInteractions(app, deps)
+  await registerTicketImportRoutes(app, deps)
 }

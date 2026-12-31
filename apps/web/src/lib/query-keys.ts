@@ -1,3 +1,9 @@
+export const dashboardKeys = {
+  personnel: ['dashboard', 'personnel'] as const,
+  media: ['dashboard', 'media'] as const,
+  tickets: ['dashboard', 'tickets'] as const,
+}
+
 export const authKeys = {
   setupStatus: ['auth', 'setup-status'] as const,
   session: ['auth', 'session'] as const,

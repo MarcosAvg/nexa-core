@@ -17,6 +17,10 @@ export {
   PersonnelFields,
 } from './components/personnel-fields'
 export { PersonnelPage } from './components/personnel-page'
+export {
+  accessSituationLabels,
+  administrativeStatusLabels,
+} from './domain/labels'
 export { useDuplicatePeople } from './hooks/use-duplicate-people'
 export {
   buildingOptions,

@@ -10,6 +10,7 @@ import {
   valueOr,
   type ActionBase,
 } from './action-support.js'
+import { assertFloorInBuilding } from './location.js'
 import { loadPersonnelRow, type PersonnelRow } from './repository.js'
 import type { PersonnelCreateInput, PersonnelUpdateInput } from './schemas.js'
 
@@ -146,6 +147,7 @@ export async function updatePersonnelRecord({
   if (!personnelInScope(scope, nextTarget)) {
     throw new AppError(404, 'not_found', 'Recurso fuera de alcance')
   }
+  await assertFloorInBuilding(tx, values.buildingId, values.baseFloorId)
   await applyPersonnelUpdate(tx, id, values)
   const updated = await loadPersonnelRow(tx, id)
   await recordPersonnelAction({

@@ -179,7 +179,12 @@ distinto de activo.
   servidor ejecuta directo si la cuenta tiene la capacidad de gestión y, si solo tiene
   `tickets.create`, registra el tiquet con los mismos datos validados. La asignación directa
   de un medio concreto sigue disponible para `media.manage`; el reporte de falla y la
-  solicitud de asignación siempre crean tiquet. No hay creación manual genérica de tiquets. Un
+  solicitud de asignación siempre crean tiquet. No hay creación manual genérica de tiquets; la
+  importación XLSX es una carga masiva que crea tiquets individuales con los mismos contratos y
+  validaciones que las acciones originales, siempre exige `tickets.create` y nunca ejecuta
+  cambios directos de inventario aunque la cuenta gestione módulos. Cada fila se procesa por
+  separado: un error no revierte los tiquets ya creados; la plantilla nueva no admite la
+  plantilla anterior y no importa medios de inventario. Un
   administrador tiene control absoluto del inventario; si cambia inventario que gestiona otro
   usuario, se notifica al gestor.
 - Quien atiende el tiquet necesita `tickets.attend`, la capacidad de gestión del módulo
@@ -273,7 +278,7 @@ correo.
 
 - Operación offline: la aplicación requiere conexión; la PWA puede ser instalable.
 - Acceso temporal con QR y registro sin tarjeta.
-- Reportes, exportaciones (Excel/PDF) e importaciones.
+- Reportes, exportaciones (Excel/PDF) e importación de inventario de medios.
 - Migración de datos desde la aplicación anterior.
 - Delegación para actuar en nombre de otra cuenta.
 

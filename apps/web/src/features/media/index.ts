@@ -1,5 +1,4 @@
 export {
-  fetchMediaList,
   fetchMediaTypes,
   lookupMediaByIdentifier,
   toAvailableMediaOption,
@@ -12,7 +11,7 @@ export {
   SelectedMediaCard,
 } from './components/media-dialog-parts'
 export { FolioFeedback } from './components/media-folio-feedback'
-export { assignmentOriginLabels } from './domain/labels'
+export { assignmentOriginLabels, mediaStatusLabels } from './domain/labels'
 export {
   ReplacementOldMediaSection,
   type MediaDestination,

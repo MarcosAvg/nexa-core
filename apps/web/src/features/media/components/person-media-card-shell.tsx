@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { PanelSection } from '@/components/shared/panel-kit'
-import { IconButton } from '@/components/ui/icon-button'
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -24,13 +24,15 @@ function AssignButton({
 }) {
   if (!canAssign && !canRequest) return null
   return (
-    <IconButton
-      label={canAssign ? 'Asignar medio' : 'Solicitar medio'}
-      icon={<Plus aria-hidden="true" />}
-      tone="primary"
+    <Button
+      type="button"
       size="sm"
+      className="min-h-11"
       onClick={canAssign ? onAssign : onRequest}
-    />
+    >
+      <Plus aria-hidden="true" />
+      {canAssign ? 'Asignar medio' : 'Solicitar medio'}
+    </Button>
   )
 }
 
