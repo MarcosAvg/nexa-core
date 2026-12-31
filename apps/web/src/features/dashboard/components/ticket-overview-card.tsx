@@ -60,7 +60,7 @@ function AgingChart({ aging }: { aging: Record<string, number> }) {
           axisLine={false}
           width={28}
         />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
         <Bar dataKey="value" fill="var(--color-value)" radius={4}>
           <LabelList
             dataKey="value"

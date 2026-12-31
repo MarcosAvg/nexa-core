@@ -1,4 +1,4 @@
-import { Bar, BarChart, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 
 import {
   Card,
@@ -49,6 +49,7 @@ function StockChart({ items }: { items: MediaDashboard['byType'] }) {
   return (
     <ChartContainer config={chartConfig} className="h-64 w-full">
       <BarChart data={items} layout="vertical" accessibilityLayer>
+        <CartesianGrid vertical={false} />
         <XAxis
           type="number"
           allowDecimals={false}
@@ -60,9 +61,10 @@ function StockChart({ items }: { items: MediaDashboard['byType'] }) {
           dataKey="name"
           width={110}
           tickLine={false}
+          tickMargin={10}
           axisLine={false}
         />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
         <ChartLegend content={<ChartLegendContent />} />
         {STATUS_KEYS.map((status) => (
           <Bar

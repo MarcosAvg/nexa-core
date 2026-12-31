@@ -44,7 +44,7 @@ function BuildingChart({ data }: { data: PersonnelDashboard }) {
           axisLine={false}
           width={28}
         />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
         {floors.length > 0 ? (
           floors.map((floor) => (
             <Bar

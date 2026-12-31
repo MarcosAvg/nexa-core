@@ -1,4 +1,4 @@
-import { Bar, BarChart, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 
 import {
   Card,
@@ -41,6 +41,7 @@ function UnitsChart({
       style={{ height: Math.max(150, rows.length * 52) }}
     >
       <BarChart data={rows} layout="vertical" accessibilityLayer>
+        <CartesianGrid vertical={false} />
         <XAxis
           type="number"
           allowDecimals={false}
@@ -52,9 +53,10 @@ function UnitsChart({
           dataKey="name"
           width={110}
           tickLine={false}
+          tickMargin={10}
           axisLine={false}
         />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
         {units.map((unit) => (
           <Bar
             key={unit.key}

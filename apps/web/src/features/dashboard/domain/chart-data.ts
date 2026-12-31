@@ -1,7 +1,7 @@
 import type { PersonnelDashboard } from '../schemas'
 
 export function chartColor(index: number): string {
-  return `var(--chart-${(index % 7) + 1})`
+  return `var(--chart-${(index % 5) + 1})`
 }
 
 export type FloorSeriesEntry = {

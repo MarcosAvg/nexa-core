@@ -18,6 +18,7 @@ import {
   ticketStatusLabels,
   ticketTypeLabels,
 } from '@/features/tickets'
+import { chartColor } from '../domain/chart-data'
 import { useTicketDashboard } from '../hooks/use-dashboard-metrics'
 import type { TicketDashboard } from '../schemas'
 import { DonutChart, type DonutDatum } from './dashboard-charts'
@@ -39,16 +40,16 @@ const typeConfig = {
   value: { label: 'Tiquets', color: 'var(--info)' },
 } satisfies ChartConfig
 
-const OUTCOME_COLORS: Record<string, string> = {
-  created: 'var(--success)',
-  updated: 'var(--info)',
-  blocked: 'var(--warning)',
-  terminated: 'var(--destructive)',
-  repaired: 'var(--primary)',
-  no_change: 'var(--muted-foreground)',
-  replaced: 'var(--media-violet)',
-  assigned: 'var(--media-blue)',
-}
+const OUTCOME_ORDER = [
+  'created',
+  'updated',
+  'blocked',
+  'terminated',
+  'repaired',
+  'no_change',
+  'replaced',
+  'assigned',
+] as const
 
 function StatusChart({ counts }: { counts: Record<string, number> }) {
   const rows = STATUS_ORDER.map((status) => ({
@@ -73,7 +74,7 @@ function StatusChart({ counts }: { counts: Record<string, number> }) {
             axisLine={false}
             width={28}
           />
-          <ChartTooltip content={<ChartTooltipContent />} />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
           <Bar dataKey="value" fill="var(--color-value)" radius={4}>
             <LabelList
               dataKey="value"
@@ -103,6 +104,7 @@ function TypeChart({ counts }: { counts: Record<string, number> }) {
           accessibilityLayer
           margin={{ right: 20 }}
         >
+          <CartesianGrid vertical={false} />
           <XAxis
             type="number"
             allowDecimals={false}
@@ -114,9 +116,10 @@ function TypeChart({ counts }: { counts: Record<string, number> }) {
             dataKey="label"
             width={110}
             tickLine={false}
+            tickMargin={10}
             axisLine={false}
           />
-          <ChartTooltip content={<ChartTooltipContent />} />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
           <Bar dataKey="value" fill="var(--color-value)" radius={4}>
             <LabelList
               dataKey="value"
@@ -132,12 +135,18 @@ function TypeChart({ counts }: { counts: Record<string, number> }) {
 }
 
 function outcomeData(counts: TicketDashboard['byOutcome']): DonutDatum[] {
-  return Object.entries(counts).map(([outcome, count]) => ({
-    key: outcome,
-    label: ticketOutcomeLabel(outcome) || outcome,
-    value: count,
-    color: OUTCOME_COLORS[outcome] ?? 'var(--primary)',
-  }))
+  const items: DonutDatum[] = []
+  for (const outcome of OUTCOME_ORDER) {
+    const count = counts[outcome]
+    if (!count) continue
+    items.push({
+      key: outcome,
+      label: ticketOutcomeLabel(outcome) || outcome,
+      value: count,
+      color: chartColor(items.length),
+    })
+  }
+  return items
 }
 
 export function TicketBreakdownCard() {

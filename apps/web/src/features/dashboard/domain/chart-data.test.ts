@@ -48,10 +48,10 @@ const unitsByBuilding = [
 ]
 
 describe('datos para gráficas de estructura', () => {
-  it('cicla la paleta de gráficas', () => {
+  it('cicla la paleta de gráficas de shadcn', () => {
     expect(chartColor(0)).toBe('var(--chart-1)')
-    expect(chartColor(7)).toBe('var(--chart-1)')
-    expect(chartColor(8)).toBe('var(--chart-2)')
+    expect(chartColor(5)).toBe('var(--chart-1)')
+    expect(chartColor(6)).toBe('var(--chart-2)')
   })
 
   it('apila los pisos de cada edificio en una sola fila', () => {
