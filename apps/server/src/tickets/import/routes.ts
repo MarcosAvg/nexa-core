@@ -1,0 +1,38 @@
+import type { FastifyInstance } from 'fastify'
+
+import type { AuthService } from '../../auth/service.js'
+import { requireActor } from '../../authorization/guards.js'
+import type { AppConfig } from '../../config.js'
+import type { Database } from '../../db/client.js'
+import { buildTicketImportTemplate } from './template.js'
+
+type RouteDeps = {
+  db: Database
+  auth: AuthService
+  config: AppConfig
+}
+
+const XLSX_MIME =
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+export async function registerTicketImportRoutes(
+  app: FastifyInstance,
+  deps: RouteDeps,
+): Promise<void> {
+  app.get('/api/tickets/import/template', async (request, reply) => {
+    const actor = await requireActor(
+      deps.auth,
+      request,
+      deps.config,
+      'tickets.create',
+    )
+    const buffer = await buildTicketImportTemplate(deps.db, actor)
+    return reply
+      .header('content-type', XLSX_MIME)
+      .header(
+        'content-disposition',
+        'attachment; filename="Plantilla_Tiquets_Nexa.xlsx"',
+      )
+      .send(buffer)
+  })
+}
