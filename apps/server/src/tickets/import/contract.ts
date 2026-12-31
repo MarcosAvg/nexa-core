@@ -85,13 +85,25 @@ function lookupColumns(): ImportColumn[] {
   ]
 }
 
+function visibleBuildingIds(catalog: ImportCatalog): Set<string> {
+  return new Set(catalog.buildings.map((building) => building.id))
+}
+
+function hasSpecialAccesses(catalog: ImportCatalog): boolean {
+  return catalog.buildings.some(
+    (building) => building.specialAccesses.length > 0,
+  )
+}
+
 function mediaFloorColumns(
   catalog: ImportCatalog,
   withAction: boolean,
 ): ImportColumn[] {
   const columns: ImportColumn[] = []
+  const visibleBuildings = visibleBuildingIds(catalog)
   for (const mediaType of catalog.mediaTypes) {
     if (!mediaType.hasFloors) continue
+    if (!mediaType.buildingIds.some((id) => visibleBuildings.has(id))) continue
     const group = `Accesos ${mediaType.name}`
     if (withAction) {
       columns.push(
@@ -132,7 +144,16 @@ function creationColumns(catalog: ImportCatalog): ImportColumn[] {
     requiredCol('areaTeam', 'Área o equipo', 'Puesto', 24),
     requiredCol('position', 'Puesto o función', 'Puesto', 24),
     ...mediaFloorColumns(catalog, false),
-    recommendedCol('specialAccesses', 'Accesos especiales', 'Accesos', 28),
+    ...(hasSpecialAccesses(catalog)
+      ? [
+          recommendedCol(
+            'specialAccesses',
+            'Accesos especiales',
+            'Accesos especiales',
+            28,
+          ),
+        ]
+      : []),
     requiredCol('scheduleId', 'Horario', 'Jornada', 22),
     requiredCol('scheduleStartTime', 'Hora de entrada', 'Jornada', 13),
     requiredCol('scheduleEndTime', 'Hora de salida', 'Jornada', 13),
@@ -161,18 +182,22 @@ function modificationColumns(catalog: ImportCatalog): ImportColumn[] {
     optionalCol('scheduleStartTime', 'Nueva hora de entrada', 'Jornada', 13),
     optionalCol('scheduleEndTime', 'Nueva hora de salida', 'Jornada', 13),
     ...mediaFloorColumns(catalog, true),
-    optionalCol(
-      'specialAction',
-      'Acción accesos especiales',
-      'Accesos especiales',
-      16,
-    ),
-    optionalCol(
-      'specialAccesses',
-      'Accesos especiales',
-      'Accesos especiales',
-      28,
-    ),
+    ...(hasSpecialAccesses(catalog)
+      ? [
+          optionalCol(
+            'specialAction',
+            'Acción accesos especiales',
+            'Accesos especiales',
+            16,
+          ),
+          optionalCol(
+            'specialAccesses',
+            'Accesos especiales',
+            'Accesos especiales',
+            28,
+          ),
+        ]
+      : []),
     optionalCol('description', 'Observaciones', 'Notas', 40),
   ]
 }
@@ -182,19 +207,19 @@ function simpleColumns(sheet: ImportSheet): ImportColumn[] {
     return [
       ...lookupColumns(),
       requiredCol('mediaAction', 'Destino de medios', 'Acción', 20),
-      optionalCol('description', 'Motivo', 'Acción', 40),
+      optionalCol('description', 'Observaciones', 'Notas', 40),
     ]
   }
   if (sheet === 'block') {
     return [
       ...lookupColumns(),
-      optionalCol('description', 'Motivo', 'Motivo', 40),
+      optionalCol('description', 'Observaciones', 'Notas', 40),
     ]
   }
   return [
     ...lookupColumns(),
     requiredCol('mediaTypeId', 'Tipo de medio', 'Medio solicitado', 24),
-    optionalCol('description', 'Motivo', 'Medio solicitado', 40),
+    optionalCol('description', 'Observaciones', 'Notas', 40),
   ]
 }
 
@@ -203,9 +228,6 @@ function failureColumns(): ImportColumn[] {
     requiredCol('mediaTypeId', 'Tipo de medio', 'Medio', 24),
     requiredCol('mediaIdentifier', 'Folio', 'Medio', 18),
     requiredCol('failureDescription', 'Descripción del problema', 'Falla', 40),
-    optionalCol('failureLocation', 'Ubicación', 'Falla', 24),
-    optionalCol('failureSince', 'Desde cuándo', 'Falla', 20),
-    recommendedCol('failureUrgency', 'Urgencia', 'Falla', 14),
   ]
 }
 
@@ -221,7 +243,7 @@ function replacementColumns(): ImportColumn[] {
       20,
     ),
     requiredCol('oldMediaAction', 'Destino del medio anterior', 'Medio', 20),
-    optionalCol('description', 'Motivo', 'Motivo', 40),
+    optionalCol('description', 'Observaciones', 'Notas', 40),
   ]
 }
 

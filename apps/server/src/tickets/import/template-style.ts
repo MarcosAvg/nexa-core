@@ -10,37 +10,88 @@ import {
 const FONT_NAME = 'Aptos'
 
 export const TEMPLATE_COLORS = {
-  background: 'FFF5F6F8',
+  background: 'FFF8FAFC',
   card: 'FFFFFFFF',
-  foreground: 'FF0F1926',
-  muted: 'FFF0F5FA',
-  mutedForeground: 'FF6A727D',
-  border: 'FFE1E5E9',
-  borderStrong: 'FFC0C4CB',
-  primary: 'FF186CCE',
-  accent: 'FFE8F1FE',
-  accentForeground: 'FF0A3467',
-  destructive: 'FFC30000',
-  requiredFill: 'FFF9E5E5',
-  dataRequiredFill: 'FFFCF4F4',
-  dataRecommendedFill: 'FFF7FAFF',
-  recommendedFill: 'FFE8F1FE',
-  optionalFill: 'FFF5F6F8',
-  noteFill: 'FFF8F0E3',
-  success: 'FF007338',
-  warning: 'FFA05D00',
-  info: 'FF005EB3',
-  violet: 'FF8E51FF',
+  foreground: 'FF1E293B',
+  muted: 'FFF1F5F9',
+  mutedForeground: 'FF475569',
+  border: 'FFCBD5E1',
+  borderStrong: 'FF94A3B8',
+  primary: 'FF1E40AF',
+  section: 'FF0F172A',
+  accent: 'FFDBEAFE',
+  accentForeground: 'FF1D4ED8',
+  destructive: 'FF991B1B',
+  requiredFill: 'FFFEE2E2',
+  dataRequiredFill: 'FFFEE2E2',
+  dataRecommendedFill: 'FFEFF6FF',
+  recommendedFill: 'FFEFF6FF',
+  optionalFill: 'FFF8FAFC',
+  noteFill: 'FFFFFBEB',
+  success: 'FF065F46',
+  warning: 'FF92400E',
+  info: 'FF075985',
+  violet: 'FF5B21B6',
 } as const
 
+export type SheetTheme = { strong: string; fill: string }
+
+export const SHEET_THEMES: Record<ImportSheet, SheetTheme> = {
+  creation: { strong: 'FF065F46', fill: 'FFD1FAE5' },
+  modification: { strong: 'FF92400E', fill: 'FFFEF3C7' },
+  termination: { strong: 'FF9D174D', fill: 'FFFCE7F3' },
+  block: { strong: 'FF334155', fill: 'FFF1F5F9' },
+  assignment: { strong: 'FF075985', fill: 'FFE0F2FE' },
+  failure_report: { strong: 'FF5B21B6', fill: 'FFEDE9FE' },
+  replacement: { strong: 'FF9A3412', fill: 'FFFED7AA' },
+}
+
 export const SHEET_ACCENTS: Record<ImportSheet, string> = {
-  creation: 'FF009B64',
-  modification: 'FFDC8900',
-  termination: 'FFFF2056',
-  block: 'FF62748E',
-  assignment: 'FF186CCE',
-  failure_report: 'FF8E51FF',
-  replacement: 'FF008BB3',
+  creation: SHEET_THEMES.creation.strong,
+  modification: SHEET_THEMES.modification.strong,
+  termination: SHEET_THEMES.termination.strong,
+  block: SHEET_THEMES.block.strong,
+  assignment: SHEET_THEMES.assignment.strong,
+  failure_report: SHEET_THEMES.failure_report.strong,
+  replacement: SHEET_THEMES.replacement.strong,
+}
+
+type GroupTheme = { fill: string; color: string }
+
+const GROUP_THEMES: Record<string, GroupTheme> = {
+  Identificación: { fill: 'FFDBEAFE', color: 'FF1E40AF' },
+  'Datos personales': { fill: 'FFE0F2FE', color: 'FF075985' },
+  Ubicación: { fill: 'FFF1F5F9', color: 'FF334155' },
+  Puesto: { fill: 'FFF1F5F9', color: 'FF334155' },
+  Jornada: { fill: 'FFD1FAE5', color: 'FF065F46' },
+  'Accesos especiales': { fill: 'FFEDE9FE', color: 'FF5B21B6' },
+  Acción: { fill: 'FFFCE7F3', color: 'FF9D174D' },
+  Medio: { fill: 'FFFEF3C7', color: 'FF92400E' },
+  'Medio solicitado': { fill: 'FFE0F2FE', color: 'FF075985' },
+  Falla: { fill: 'FFEDE9FE', color: 'FF5B21B6' },
+  Notas: { fill: 'FFF1F5F9', color: 'FF334155' },
+}
+
+const MEDIA_GROUP_THEMES: GroupTheme[] = [
+  { fill: 'FFFEF3C7', color: 'FF92400E' },
+  { fill: 'FFE0F2FE', color: 'FF075985' },
+]
+
+function groupTheme(group: string, mediaIndex: number): GroupTheme {
+  const exact = GROUP_THEMES[group]
+  if (exact) return exact
+  if (group.startsWith('Accesos ')) {
+    return (
+      MEDIA_GROUP_THEMES[mediaIndex % MEDIA_GROUP_THEMES.length] ?? {
+        fill: TEMPLATE_COLORS.muted,
+        color: TEMPLATE_COLORS.mutedForeground,
+      }
+    )
+  }
+  return {
+    fill: TEMPLATE_COLORS.muted,
+    color: TEMPLATE_COLORS.mutedForeground,
+  }
 }
 
 export function colLetter(col: number): string {
@@ -63,7 +114,7 @@ export function addSheetTitle(
   sheet: ExcelJS.Worksheet,
   title: string,
   totalCols: number,
-  accent: string,
+  theme: SheetTheme,
 ): void {
   const last = colLetter(totalCols)
   sheet.mergeCells(`A1:${last}1`)
@@ -71,28 +122,27 @@ export function addSheetTitle(
   cell.value = title
   cell.font = {
     name: FONT_NAME,
-    size: 15,
+    size: 16,
     bold: true,
-    color: { argb: TEMPLATE_COLORS.foreground },
+    color: { argb: TEMPLATE_COLORS.card },
   }
   cell.fill = {
     type: 'pattern',
     pattern: 'solid',
-    fgColor: { argb: TEMPLATE_COLORS.card },
+    fgColor: { argb: theme.strong },
   }
   cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
   cell.border = {
-    left: { style: 'medium', color: { argb: accent } },
-    bottom: { style: 'thin', color: { argb: TEMPLATE_COLORS.border } },
+    bottom: { style: 'medium', color: { argb: theme.strong } },
   }
-  sheet.getRow(1).height = 38
+  sheet.getRow(1).height = 40
 }
 
 export function addSheetBanner(
   sheet: ExcelJS.Worksheet,
   description: string,
   totalCols: number,
-  accent: string,
+  theme: SheetTheme,
 ): void {
   const last = colLetter(totalCols)
   sheet.mergeCells(`A2:${last}2`)
@@ -101,12 +151,12 @@ export function addSheetBanner(
   cell.font = {
     name: FONT_NAME,
     size: 9,
-    color: { argb: TEMPLATE_COLORS.mutedForeground },
+    color: { argb: theme.strong },
   }
   cell.fill = {
     type: 'pattern',
     pattern: 'solid',
-    fgColor: { argb: TEMPLATE_COLORS.background },
+    fgColor: { argb: theme.fill },
   }
   cell.alignment = {
     vertical: 'middle',
@@ -115,22 +165,17 @@ export function addSheetBanner(
     indent: 1,
   }
   cell.border = {
-    left: { style: 'medium', color: { argb: accent } },
-    bottom: { style: 'thin', color: { argb: TEMPLATE_COLORS.border } },
+    bottom: { style: 'thin', color: { argb: theme.strong } },
   }
   sheet.getRow(2).height = 28
 }
 
 function styledGroupCell(
   sheet: ExcelJS.Worksheet,
-  start: number,
-  end: number,
-  label: string,
+  input: { start: number; end: number; label: string; theme: GroupTheme },
 ): void {
-  const range =
-    start === end
-      ? `${colLetter(start)}3:${colLetter(end)}3`
-      : `${colLetter(start)}3:${colLetter(end)}3`
+  const { start, end, label, theme } = input
+  const range = `${colLetter(start)}3:${colLetter(end)}3`
   if (start !== end) sheet.mergeCells(range)
   const cell = sheet.getCell(`${colLetter(start)}3`)
   cell.value = label.toUpperCase()
@@ -138,19 +183,19 @@ function styledGroupCell(
     name: FONT_NAME,
     size: 8,
     bold: true,
-    color: { argb: TEMPLATE_COLORS.mutedForeground },
+    color: { argb: theme.color },
   }
   cell.fill = {
     type: 'pattern',
     pattern: 'solid',
-    fgColor: { argb: TEMPLATE_COLORS.muted },
+    fgColor: { argb: theme.fill },
   }
   cell.alignment = { vertical: 'middle', horizontal: 'center' }
   cell.border = {
     top: { style: 'thin', color: { argb: TEMPLATE_COLORS.border } },
     bottom: { style: 'thin', color: { argb: TEMPLATE_COLORS.border } },
     left: { style: 'thin', color: { argb: TEMPLATE_COLORS.border } },
-    right: { style: 'medium', color: { argb: TEMPLATE_COLORS.borderStrong } },
+    right: { style: 'medium', color: { argb: TEMPLATE_COLORS.card } },
   }
 }
 
@@ -159,13 +204,16 @@ export function addGroupHeaders(
   columns: ImportColumn[],
 ): void {
   let start = 1
+  let mediaIndex = 0
   while (start <= columns.length) {
     const group = columns[start - 1]?.group ?? ''
     let end = start
     while (end < columns.length && (columns[end]?.group ?? '') === group) {
       end += 1
     }
-    styledGroupCell(sheet, start, end, group)
+    const theme = groupTheme(group, mediaIndex)
+    if (!GROUP_THEMES[group] && group.startsWith('Accesos ')) mediaIndex += 1
+    styledGroupCell(sheet, { start, end, label: group, theme })
     start = end + 1
   }
   sheet.getRow(3).height = 24
@@ -230,7 +278,7 @@ export function paintDataRows(
         ? TEMPLATE_COLORS.dataRequiredFill
         : column.recommended
           ? TEMPLATE_COLORS.dataRecommendedFill
-          : TEMPLATE_COLORS.card
+          : TEMPLATE_COLORS.optionalFill
       cell.fill = {
         type: 'pattern',
         pattern: 'solid',

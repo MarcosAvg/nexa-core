@@ -21,7 +21,7 @@ import {
   colLetter,
   paintDataRows,
   setColumnWidths,
-  SHEET_ACCENTS,
+  SHEET_THEMES,
 } from './template-style.js'
 
 const IMPORT_LAST_ROW = DATA_START_ROW + IMPORT_MAX_ROWS - 1
@@ -33,7 +33,6 @@ const DIRECT_RANGES: Record<string, keyof CatalogRanges> = {
   scheduleId: 'schedules',
   mediaTypeId: 'mediaTypes',
   specialAccesses: 'specialAccesses',
-  failureUrgency: 'urgencies',
   specialAction: 'actions',
   mediaAction: 'destinations',
   oldMediaAction: 'destinations',
@@ -71,10 +70,10 @@ export function addDataSheet(
 ): void {
   const label = IMPORT_SHEET_LABELS[sheetKey]
   const info = SHEET_INFO[sheetKey]
-  const accent = SHEET_ACCENTS[sheetKey]
+  const theme = SHEET_THEMES[sheetKey]
   const columns = buildSheetColumns(sheetKey, catalog)
   const sheet = workbook.addWorksheet(label)
-  sheet.properties.tabColor = { argb: accent }
+  sheet.properties.tabColor = { argb: theme.strong }
   sheet.views = [
     {
       state: 'frozen',
@@ -84,8 +83,8 @@ export function addDataSheet(
     },
   ]
   setColumnWidths(sheet, columns)
-  addSheetTitle(sheet, info.title, columns.length, accent)
-  addSheetBanner(sheet, info.description, columns.length, accent)
+  addSheetTitle(sheet, info.title, columns.length, theme)
+  addSheetBanner(sheet, info.description, columns.length, theme)
   addGroupHeaders(sheet, columns)
   addColumnHeaders(sheet, columns)
   paintDataRows(sheet, columns, IMPORT_LAST_ROW)

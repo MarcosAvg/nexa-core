@@ -68,7 +68,7 @@ it('valida asignaciones y personas activas', async () => {
     Apellidos: 'Válida',
     Nombres: 'Asignación',
     'Tipo de medio': 'Tarjeta RFID',
-    Motivo: 'Credencial extra',
+    Observaciones: 'Credencial extra',
   }
   const rows = await mediaPreview('assignment', values)
   const row = rowForKey(rows, 'assignment')
@@ -115,19 +115,14 @@ it('valida reportes de falla con medio existente y alcance', async () => {
   const values = {
     'Tipo de medio': 'Tarjeta RFID',
     Folio: 'FALLA-1',
-    'Descripción del problema': 'No abre la puerta',
-    Ubicación: 'Puerta principal',
-    'Desde cuándo': 'Ayer',
-    Urgencia: 'Alta',
+    'Descripción del problema': 'No abre la puerta en puerta principal',
   }
   const rows = await mediaPreview('failure_report', values)
   const row = rowForKey(rows, 'failure_report')
   expect(row.status).toBe('ready')
   expect(row.summary).toContain('FALLA-1')
   const entries = row.details.entries.map((entry) => entry.value).join(' | ')
-  expect(entries).toContain('No abre la puerta')
-  expect(entries).toContain('Puerta principal')
-  expect(entries).toContain('Ayer')
+  expect(entries).toContain('No abre la puerta en puerta principal')
 
   const missing = await mediaPreview('failure_report', {
     ...values,

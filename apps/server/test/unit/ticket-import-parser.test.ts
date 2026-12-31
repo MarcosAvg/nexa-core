@@ -10,7 +10,16 @@ import { parseImportWorkbook } from '../../src/tickets/import/parser.js'
 
 const catalog: ImportCatalog = {
   units: [],
-  buildings: [],
+  buildings: [
+    {
+      id: 'building-1',
+      name: 'Edificio Central',
+      sortOrder: null,
+      isActive: true,
+      floors: [],
+      specialAccesses: [],
+    },
+  ],
   schedules: [],
   mediaTypes: [
     {
@@ -20,7 +29,7 @@ const catalog: ImportCatalog = {
       color: 'blue',
       sortOrder: null,
       isActive: true,
-      buildingIds: [],
+      buildingIds: ['building-1'],
       hasFloors: true,
       requiresProgramming: false,
       requiresResponsiva: true,

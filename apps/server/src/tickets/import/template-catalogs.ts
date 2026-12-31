@@ -13,7 +13,6 @@ export type CatalogLists = {
   mediaTypes: string[]
   actions: string[]
   destinations: string[]
-  urgencies: string[]
 }
 
 export type CatalogRanges = Record<keyof CatalogLists, string | null>
@@ -31,7 +30,6 @@ const CATALOG_COLUMNS: Array<{
   { key: 'mediaTypes', label: 'Tipos de medio', width: 24 },
   { key: 'actions', label: 'Acciones', width: 18 },
   { key: 'destinations', label: 'Destinos', width: 18 },
-  { key: 'urgencies', label: 'Urgencias', width: 16 },
 ]
 
 function uniqueSorted(values: string[]): string[] {
@@ -58,7 +56,6 @@ export function buildCatalogLists(catalog: ImportCatalog): CatalogLists {
     mediaTypes: catalog.mediaTypes.map((type) => type.name),
     actions: ['Reemplazar', 'Agregar', 'Quitar'],
     destinations: ['Devolver', 'Retirar'],
-    urgencies: ['Baja', 'Media', 'Alta'],
   }
 }
 

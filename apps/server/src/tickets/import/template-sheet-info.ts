@@ -32,7 +32,7 @@ export const SHEET_INFO: Record<
   failure_report: {
     title: 'Reporte de falla',
     description:
-      'Reporta una falla sobre un medio existente identificado por tipo y folio.',
+      'Reporta una falla sobre un medio existente identificado por tipo y folio; captura todo el detalle en la descripción del problema.',
   },
   replacement: {
     title: 'Reposición de medio',

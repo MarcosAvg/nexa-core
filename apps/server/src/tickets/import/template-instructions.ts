@@ -96,18 +96,14 @@ function addTitle(sheet: ExcelJS.Worksheet): void {
     name: FONT,
     size: 18,
     bold: true,
-    color: { argb: TEMPLATE_COLORS.foreground },
+    color: { argb: TEMPLATE_COLORS.card },
   }
   title.fill = {
     type: 'pattern',
     pattern: 'solid',
-    fgColor: { argb: TEMPLATE_COLORS.card },
+    fgColor: { argb: TEMPLATE_COLORS.primary },
   }
   title.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
-  title.border = {
-    left: { style: 'medium', color: { argb: TEMPLATE_COLORS.primary } },
-    bottom: { style: 'thin', color: { argb: TEMPLATE_COLORS.border } },
-  }
   sheet.getRow(1).height = 48
 
   sheet.mergeCells('A2:C2')
@@ -123,7 +119,7 @@ function addTitle(sheet: ExcelJS.Worksheet): void {
   subtitle.fill = {
     type: 'pattern',
     pattern: 'solid',
-    fgColor: { argb: TEMPLATE_COLORS.background },
+    fgColor: { argb: TEMPLATE_COLORS.muted },
   }
   subtitle.alignment = {
     vertical: 'middle',
@@ -132,7 +128,6 @@ function addTitle(sheet: ExcelJS.Worksheet): void {
     wrapText: true,
   }
   subtitle.border = {
-    left: { style: 'medium', color: { argb: TEMPLATE_COLORS.primary } },
     bottom: { style: 'thin', color: { argb: TEMPLATE_COLORS.border } },
   }
   sheet.getRow(2).height = 26
@@ -150,12 +145,12 @@ function addSection(
     name: FONT,
     size: 10,
     bold: true,
-    color: { argb: TEMPLATE_COLORS.foreground },
+    color: { argb: TEMPLATE_COLORS.card },
   }
   cell.fill = {
     type: 'pattern',
     pattern: 'solid',
-    fgColor: { argb: TEMPLATE_COLORS.muted },
+    fgColor: { argb: TEMPLATE_COLORS.section },
   }
   cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
   cell.border = {

@@ -222,7 +222,44 @@ it('agrega desplegables planos desde la hoja de catálogos', async () => {
   catalogs.eachRow((row) =>
     row.eachCell((cell) => values.push(String(cell.value ?? ''))),
   )
-  expect(values).toContain('Urgencias')
+  expect(values).not.toContain('Urgencias')
   expect(values).toContain('Reemplazar')
   expect(values).toContain('Piso 1')
+})
+
+it('omite columnas sin campo de importación o sin catálogo visible', async () => {
+  const adminResponse = await templateFor(adminCookie)
+  const adminBook = await loadWorkbook(adminResponse.rawPayload)
+  const failure = adminBook.getWorksheet(
+    'Reportes de falla',
+  ) as ExcelJS.Worksheet
+  const failureHeaders = rowValues(failure, HEADER_ROW)
+  expect(failureHeaders).toContain('Descripción del problema *')
+  expect(failureHeaders).not.toContain('Ubicación')
+  expect(failureHeaders).not.toContain('Desde cuándo')
+  expect(failureHeaders).not.toContain('Urgencia')
+
+  const building = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/buildings',
+    headers: cookieHeaders(adminCookie),
+    payload: { name: 'Edificio Sin Especiales' },
+  })
+  assertStatus(building, 201, 'create building without specials')
+  const buildingId = building.json<{ id: string }>().id
+  const requester = await createScopedUser(ctx, adminCookie, {
+    email: 'import-empty-catalog@example.com',
+    password: 'contraseña-import-3',
+    roleName: 'Solicitante sin catálogos',
+    capabilities: ['tickets.create'],
+    scopeEntries: [{ kind: 'location', id: buildingId }],
+  })
+  const response = await templateFor(requester.cookie)
+  assertStatus(response, 200, 'template without specials')
+  const workbook = await loadWorkbook(response.rawPayload)
+  const altas = workbook.getWorksheet('Altas') as ExcelJS.Worksheet
+  const mods = workbook.getWorksheet('Modificaciones') as ExcelJS.Worksheet
+  expect(rowValues(altas, HEADER_ROW)).not.toContain('Accesos especiales')
+  expect(rowValues(altas, HEADER_ROW)).not.toContain('Pisos Tarjeta RFID')
+  expect(rowValues(mods, HEADER_ROW)).not.toContain('Acción accesos especiales')
 })

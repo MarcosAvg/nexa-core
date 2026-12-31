@@ -16,28 +16,17 @@ import { lookupMedia, mediaEntries, resolveMediaType } from './media-lookup.js'
 import type { ParsedImportRow } from './parser.js'
 
 function failureDescription(fields: Record<string, string>): string {
-  const parts = [
-    { label: 'Descripción', value: (fields.failureDescription ?? '').trim() },
-    { label: 'Ubicación', value: (fields.failureLocation ?? '').trim() },
-    { label: 'Desde cuándo', value: (fields.failureSince ?? '').trim() },
-    { label: 'Urgencia', value: (fields.failureUrgency ?? '').trim() },
-  ]
-  return parts
-    .filter((item) => item.value)
-    .map((item) => `${item.label}: ${item.value}`)
-    .join('\n')
+  return (fields.failureDescription ?? '').trim()
 }
 
 function failureEntries(
   fields: Record<string, string>,
   media: MediaDto,
 ): Array<{ label: string; value: string }> {
-  const extra = [
-    { label: 'Descripción', value: (fields.failureDescription ?? '').trim() },
-    { label: 'Ubicación', value: (fields.failureLocation ?? '').trim() },
-    { label: 'Desde cuándo', value: (fields.failureSince ?? '').trim() },
-    { label: 'Urgencia', value: (fields.failureUrgency ?? '').trim() },
-  ].filter((item) => item.value)
+  const description = failureDescription(fields)
+  const extra = description
+    ? [{ label: 'Descripción del problema', value: description }]
+    : []
   return mediaEntries(media, extra)
 }
 
