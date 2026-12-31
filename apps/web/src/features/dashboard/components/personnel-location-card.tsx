@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 
 import {
   Card,
@@ -9,33 +9,28 @@ import {
 } from '@/components/ui/card'
 import {
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart'
+import { buildingFloorChart, type FloorSeriesEntry } from '../domain/chart-data'
 import { usePersonnelDashboard } from '../hooks/use-dashboard-metrics'
 import type { PersonnelDashboard } from '../schemas'
 
-const chartConfig = {
-  total: { label: 'Total', color: 'var(--info)' },
-  active: { label: 'Activos', color: 'var(--success)' },
-} satisfies ChartConfig
+function floorConfig(floors: FloorSeriesEntry[]): ChartConfig {
+  return Object.fromEntries(
+    floors.map((floor) => [
+      floor.key,
+      { label: floor.floorName, color: floor.color },
+    ]),
+  )
+}
 
-function BuildingChart({
-  buildings,
-}: {
-  buildings: PersonnelDashboard['byBuilding']
-}) {
-  const rows = buildings.map((building) => ({
-    name: building.buildingName,
-    total: building.total,
-    active: building.active,
-  }))
+function BuildingChart({ data }: { data: PersonnelDashboard }) {
+  const { floors, rows } = buildingFloorChart(data)
   return (
-    <ChartContainer config={chartConfig} className="h-56 w-full">
-      <BarChart data={rows} accessibilityLayer margin={{ top: 16 }}>
+    <ChartContainer config={floorConfig(floors)} className="h-56 w-full">
+      <BarChart data={rows} accessibilityLayer>
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="name"
@@ -50,43 +45,53 @@ function BuildingChart({
           width={28}
         />
         <ChartTooltip content={<ChartTooltipContent />} />
-        <ChartLegend content={<ChartLegendContent />} />
-        <Bar dataKey="total" fill="var(--color-total)" radius={4}>
-          <LabelList
-            dataKey="total"
-            position="top"
-            fill="var(--foreground)"
-            fontSize={10}
-          />
-        </Bar>
-        <Bar dataKey="active" fill="var(--color-active)" radius={4}>
-          <LabelList
-            dataKey="active"
-            position="top"
-            fill="var(--foreground)"
-            fontSize={10}
-          />
-        </Bar>
+        {floors.length > 0 ? (
+          floors.map((floor) => (
+            <Bar
+              key={floor.key}
+              dataKey={floor.key}
+              stackId="floors"
+              fill={`var(--color-${floor.key})`}
+            />
+          ))
+        ) : (
+          <Bar dataKey="total" fill="var(--chart-1)" />
+        )}
       </BarChart>
     </ChartContainer>
   )
 }
 
-function FloorList({ data }: { data: PersonnelDashboard }) {
+function FloorList({
+  data,
+  floors,
+}: {
+  data: PersonnelDashboard
+  floors: FloorSeriesEntry[]
+}) {
   return (
     <ul className="flex flex-col gap-2 text-xs">
       {data.byBuilding.map((building) => (
         <li key={building.buildingId} className="flex flex-col gap-1">
-          <p className="font-medium">{building.buildingName}</p>
+          <div className="flex items-center justify-between font-medium">
+            <span>{building.buildingName}</span>
+            <span className="tabular-nums">{building.total}</span>
+          </div>
           <ul className="ml-3 flex flex-col gap-1 border-l pl-3 text-muted-foreground">
-            {data.byFloor
+            {floors
               .filter((floor) => floor.buildingId === building.buildingId)
               .map((floor) => (
                 <li
                   key={floor.floorId}
-                  className="flex items-center justify-between"
+                  className="flex items-center justify-between gap-2"
                 >
-                  <span>{floor.floorName}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      className="size-2 shrink-0 rounded-[2px]"
+                      style={{ backgroundColor: floor.color }}
+                    />
+                    {floor.floorName}
+                  </span>
                   <span className="tabular-nums">{floor.total}</span>
                 </li>
               ))}
@@ -101,13 +106,14 @@ export function PersonnelLocationCard() {
   const query = usePersonnelDashboard()
   if (!query.enabled) return null
   const data = query.data
+  const floors = data ? buildingFloorChart(data).floors : []
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Personal por edificio y piso</CardTitle>
         <CardDescription>
-          Ubicación administrativa del personal.
+          Una barra por edificio dividida por piso, con su total.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
@@ -126,8 +132,8 @@ export function PersonnelLocationCard() {
         ) : null}
         {data ? (
           <>
-            <BuildingChart buildings={data.byBuilding} />
-            <FloorList data={data} />
+            <BuildingChart data={data} />
+            <FloorList data={data} floors={floors} />
           </>
         ) : null}
       </CardContent>

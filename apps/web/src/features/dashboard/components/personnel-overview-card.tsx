@@ -73,6 +73,7 @@ export function PersonnelOverviewCard() {
       <CardHeader>
         <CardTitle>Personal por estado y acceso</CardTitle>
         <CardDescription>
+          {data ? `Total de personal: ${data.total}. ` : null}
           Estado administrativo y situación de acceso del personal activo.
         </CardDescription>
       </CardHeader>
@@ -91,10 +92,12 @@ export function PersonnelOverviewCard() {
               <DonutChart
                 title="Estado administrativo"
                 data={statusData(data.byAdministrativeStatus)}
+                centerLabel="Total"
               />
               <DonutChart
                 title="Situación de acceso (activos)"
                 data={situationData(data.byAccessSituation)}
+                centerLabel="Activos"
               />
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed px-3 py-2 text-xs">

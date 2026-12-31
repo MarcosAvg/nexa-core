@@ -170,6 +170,7 @@ export function TicketBreakdownCard() {
               <DonutChart
                 title="Por resultado"
                 data={outcomeData(data.byOutcome)}
+                centerLabel="Resueltos"
               />
             ) : (
               <div className="flex flex-col gap-1">

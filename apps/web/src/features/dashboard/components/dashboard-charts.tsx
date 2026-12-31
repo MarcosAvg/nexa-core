@@ -45,9 +45,11 @@ function DonutLegend({ data }: { data: DonutDatum[] }) {
 export function DonutChart({
   title,
   data,
+  centerLabel,
 }: {
   title: string
   data: DonutDatum[]
+  centerLabel?: string
 }) {
   const config: ChartConfig = Object.fromEntries(
     data.map((item) => [item.key, { label: item.label, color: item.color }]),
@@ -56,28 +58,39 @@ export function DonutChart({
     ...item,
     fill: `var(--color-${item.key})`,
   }))
+  const total = data.reduce((sum, item) => sum + item.value, 0)
   return (
     <div className="flex flex-col gap-1">
       <p className="text-xs font-medium text-muted-foreground">{title}</p>
-      <ChartContainer config={config} className="mx-auto h-44 w-full">
-        <PieChart accessibilityLayer>
-          <ChartTooltip
-            content={<ChartTooltipContent nameKey="key" hideLabel />}
-          />
-          <Pie
-            data={rows}
-            dataKey="value"
-            nameKey="key"
-            innerRadius={44}
-            outerRadius={64}
-            strokeWidth={2}
-          >
-            {rows.map((row) => (
-              <Cell key={row.key} fill={row.fill} />
-            ))}
-          </Pie>
-        </PieChart>
-      </ChartContainer>
+      <div className="relative">
+        <ChartContainer config={config} className="mx-auto h-44 w-full">
+          <PieChart accessibilityLayer>
+            <ChartTooltip
+              content={<ChartTooltipContent nameKey="key" hideLabel />}
+            />
+            <Pie
+              data={rows}
+              dataKey="value"
+              nameKey="key"
+              innerRadius={44}
+              outerRadius={64}
+              strokeWidth={2}
+            >
+              {rows.map((row) => (
+                <Cell key={row.key} fill={row.fill} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ChartContainer>
+        {centerLabel ? (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-lg font-semibold tabular-nums">{total}</span>
+            <span className="text-[10px] text-muted-foreground">
+              {centerLabel}
+            </span>
+          </div>
+        ) : null}
+      </div>
       <DonutLegend data={data} />
     </div>
   )

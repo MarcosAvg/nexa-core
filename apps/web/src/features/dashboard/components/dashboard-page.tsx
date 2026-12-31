@@ -18,14 +18,26 @@ export function DashboardPage() {
         description="Resumen de personal, medios y tiquets de tu instancia."
       />
       <DashboardKpis />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <PersonnelOverviewCard />
-        <PersonnelLocationCard />
-        <MediaStockCard />
-        <MediaCoverageCard />
-        <TicketOverviewCard />
-        <UnitsByBuildingCard />
-        <div className="lg:col-span-2">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-12">
+        <div className="[&>*]:h-full xl:col-span-7">
+          <PersonnelOverviewCard />
+        </div>
+        <div className="[&>*]:h-full xl:col-span-5">
+          <TicketOverviewCard />
+        </div>
+        <div className="[&>*]:h-full xl:col-span-5">
+          <PersonnelLocationCard />
+        </div>
+        <div className="[&>*]:h-full xl:col-span-7">
+          <MediaStockCard />
+        </div>
+        <div className="[&>*]:h-full xl:col-span-5">
+          <MediaCoverageCard />
+        </div>
+        <div className="[&>*]:h-full xl:col-span-7">
+          <UnitsByBuildingCard />
+        </div>
+        <div className="md:col-span-2 xl:col-span-12">
           <TicketBreakdownCard />
         </div>
       </div>

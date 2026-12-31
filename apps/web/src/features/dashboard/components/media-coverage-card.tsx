@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { PolarAngleAxis, RadialBar, RadialBarChart } from 'recharts'
 
 import {
   Card,
@@ -7,37 +8,65 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { ChartContainer, type ChartConfig } from '@/components/ui/chart'
 import { deliverySearchSchema } from '@/features/deliveries'
-import { useMediaDashboard } from '../hooks/use-dashboard-metrics'
 import { coveragePercent } from '../domain/coverage'
+import { useMediaDashboard } from '../hooks/use-dashboard-metrics'
 import type { MediaDashboard } from '../schemas'
 
 const pendingSearch = deliverySearchSchema.parse({})
 
-function CoverageList({ items }: { items: MediaDashboard['byType'] }) {
+const gaugeConfig = {
+  value: { label: 'Cobertura', color: 'var(--primary)' },
+} satisfies ChartConfig
+
+function CoverageGauge({ item }: { item: MediaDashboard['byType'][number] }) {
+  const percent = coveragePercent(item.readyPeople, item.requiredPeople)
+  const missing = Math.max(item.requiredPeople - item.readyPeople, 0)
+  const rows = [{ name: item.name, value: percent ?? 0 }]
   return (
-    <ul className="flex flex-col gap-2">
-      {items.map((type) => {
-        const percent = coveragePercent(type.readyPeople, type.requiredPeople)
-        return (
-          <li key={type.mediaTypeId} className="flex flex-col gap-1">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span>{type.name}</span>
-              <span className="tabular-nums text-muted-foreground">
-                {type.requiredPeople === 0
-                  ? 'Sin demanda'
-                  : `${type.readyPeople} de ${type.requiredPeople} (${percent ?? 0}%)`}
-              </span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary"
-                style={{ width: `${percent ?? 0}%` }}
-              />
-            </div>
-          </li>
-        )
-      })}
+    <li className="flex flex-col items-center gap-2 rounded-lg border p-3 text-center text-xs">
+      <p className="font-medium">{item.name}</p>
+      <div className="relative">
+        <ChartContainer config={gaugeConfig} className="h-28 w-28">
+          <RadialBarChart
+            data={rows}
+            startAngle={90}
+            endAngle={-270}
+            innerRadius="72%"
+            outerRadius="100%"
+          >
+            <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+            <RadialBar
+              dataKey="value"
+              background
+              cornerRadius={8}
+              fill="var(--color-value)"
+            />
+          </RadialBarChart>
+        </ChartContainer>
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">
+          {percent == null ? '—' : `${percent}%`}
+        </span>
+      </div>
+      <p className="text-muted-foreground">
+        {item.requiredPeople === 0
+          ? 'Sin demanda'
+          : `${item.readyPeople} de ${item.requiredPeople} listos · faltan ${missing}`}
+      </p>
+    </li>
+  )
+}
+
+function CoverageList({ items }: { items: MediaDashboard['byType'] }) {
+  if (items.length === 0) {
+    return <p className="text-xs text-muted-foreground">Sin tipos de medio.</p>
+  }
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {items.map((item) => (
+        <CoverageGauge key={item.mediaTypeId} item={item} />
+      ))}
     </ul>
   )
 }
@@ -59,7 +88,8 @@ function PendingDeliveries({
       </p>
       <p className="text-muted-foreground">
         De ellas, requieren programación: {pending.pendingProgramming} ·
-        requieren responsiva: {pending.pendingResponsiva}
+        requieren responsiva: {pending.pendingResponsiva}. No forman parte del
+        porcentaje de cobertura.
       </p>
     </Link>
   )
@@ -75,9 +105,9 @@ export function MediaCoverageCard() {
       <CardHeader>
         <CardTitle>Cobertura por tipo de medio</CardTitle>
         <CardDescription>
-          Personas activas con medio listo de cada tipo requerido por sus
-          accesos autorizados. Listo = asignación activa, entregado y, si
-          aplica, programado.
+          Porcentaje de personas activas con medio listo sobre las que requieren
+          cada tipo según sus accesos autorizados. Listo = asignación activa,
+          entregado y, si aplica, programado.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
