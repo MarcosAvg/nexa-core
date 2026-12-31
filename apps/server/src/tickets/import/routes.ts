@@ -4,9 +4,10 @@ import type { AuthService } from '../../auth/service.js'
 import { requireActor } from '../../authorization/guards.js'
 import type { AppConfig } from '../../config.js'
 import type { Database } from '../../db/client.js'
+import { commitTicketImport } from './commit.js'
 import { IMPORT_ROUTE_BODY_LIMIT } from './contract.js'
 import { previewTicketImport } from './preview.js'
-import { importPreviewSchema } from './schemas.js'
+import { importCommitSchema, importPreviewSchema } from './schemas.js'
 import { buildTicketImportTemplate } from './template.js'
 
 type RouteDeps = {
@@ -18,10 +19,7 @@ type RouteDeps = {
 const XLSX_MIME =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
-export async function registerTicketImportRoutes(
-  app: FastifyInstance,
-  deps: RouteDeps,
-): Promise<void> {
+function registerTemplateRoute(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/api/tickets/import/template', async (request, reply) => {
     const actor = await requireActor(
       deps.auth,
@@ -38,7 +36,9 @@ export async function registerTicketImportRoutes(
       )
       .send(buffer)
   })
+}
 
+function registerPreviewRoute(app: FastifyInstance, deps: RouteDeps): void {
   app.post(
     '/api/tickets/import/preview',
     { bodyLimit: IMPORT_ROUTE_BODY_LIMIT },
@@ -59,4 +59,37 @@ export async function registerTicketImportRoutes(
       })
     },
   )
+}
+
+function registerCommitRoute(app: FastifyInstance, deps: RouteDeps): void {
+  app.post(
+    '/api/tickets/import/commit',
+    { bodyLimit: IMPORT_ROUTE_BODY_LIMIT },
+    async (request) => {
+      const actor = await requireActor(
+        deps.auth,
+        request,
+        deps.config,
+        'tickets.create',
+      )
+      const body = importCommitSchema.parse(request.body)
+      return commitTicketImport({
+        db: deps.db,
+        actor,
+        fileName: body.fileName,
+        fileBase64: body.fileBase64,
+        selected: body.selected,
+        decisions: body.decisions,
+      })
+    },
+  )
+}
+
+export async function registerTicketImportRoutes(
+  app: FastifyInstance,
+  deps: RouteDeps,
+): Promise<void> {
+  registerTemplateRoute(app, deps)
+  registerPreviewRoute(app, deps)
+  registerCommitRoute(app, deps)
 }

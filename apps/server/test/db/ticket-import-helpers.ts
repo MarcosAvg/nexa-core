@@ -27,6 +27,7 @@ export type PreviewFixture = {
   ctx: TestContext
   adminCookie: string
   base: BaseStructure
+  requesterId: string
   requesterCookie: string
   secondFloorId: string
   secondMediaTypeId: string
@@ -83,6 +84,7 @@ export async function setupPreviewFixture(): Promise<PreviewFixture> {
     ctx,
     adminCookie,
     base,
+    requesterId: requester.id,
     requesterCookie: requester.cookie,
     secondFloorId: secondFloor.id,
     secondMediaTypeId: secondType.id,
