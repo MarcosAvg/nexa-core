@@ -1,8 +1,5 @@
 import { PageHeader } from '@/components/shared/page-header'
 import { useAuth } from '@/features/auth'
-import { DashboardFiltersProvider } from '../hooks/dashboard-filters-context'
-import type { DashboardSearch } from '../schemas'
-import { DashboardFilterBar } from './dashboard-filter-bar'
 import { DashboardKpis } from './dashboard-kpis'
 import { MediaCoverageCard } from './media-coverage-card'
 import { MediaStockCard } from './media-stock-card'
@@ -12,21 +9,14 @@ import { TicketBreakdownCard } from './ticket-breakdown-card'
 import { TicketOverviewCard } from './ticket-overview-card'
 import { UnitsByBuildingCard } from './units-by-building-card'
 
-export function DashboardPage({
-  filters,
-  onFiltersChange,
-}: {
-  filters: DashboardSearch
-  onFiltersChange: (patch: Partial<DashboardSearch>) => void
-}) {
+export function DashboardPage() {
   const { user } = useAuth()
   return (
-    <DashboardFiltersProvider filters={filters} onChange={onFiltersChange}>
+    <>
       <PageHeader
         title={`Hola, ${user?.fullName ?? ''}`}
         description="Resumen de personal, medios y tiquets de tu instancia."
       />
-      <DashboardFilterBar />
       <DashboardKpis />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-12">
         <div className="[&>*]:h-full xl:col-span-7">
@@ -51,6 +41,6 @@ export function DashboardPage({
           <TicketBreakdownCard />
         </div>
       </div>
-    </DashboardFiltersProvider>
+    </>
   )
 }

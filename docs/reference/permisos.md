@@ -92,9 +92,7 @@
   acciones de programación, responsiva y entrega siguen exigiendo `media.manage`.
 - **Tablero:** cada bloque de métricas exige la capacidad de vista de su módulo
   (`personnel.view`, `media.view`, `tickets.view`) y calcula sus agregados dentro del alcance
-  del usuario. Los filtros de cada bloque (edificio, piso, unidad, estado administrativo,
-  situación de acceso, tipo de medio y estado, tipo, resultado o antigüedad de tiquet) se
-  validan en servidor y se combinan con el alcance.
+  del usuario.
 
 ## Estado actual
 

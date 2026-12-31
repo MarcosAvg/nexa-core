@@ -6,11 +6,6 @@ import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { getMediaDashboard } from './media-metrics.js'
 import { getPersonnelDashboard } from './personnel-metrics.js'
-import {
-  mediaDashboardQuerySchema,
-  personnelDashboardQuerySchema,
-  ticketDashboardQuerySchema,
-} from './schemas.js'
 import { getTicketDashboard } from './ticket-metrics.js'
 
 type RouteDeps = {
@@ -25,19 +20,16 @@ export async function registerDashboardRoutes(
 ): Promise<void> {
   app.get('/api/dashboard/personnel', async (request) => {
     const actor = await requireActor(auth, request, config, 'personnel.view')
-    const filters = personnelDashboardQuerySchema.parse(request.query)
-    return getPersonnelDashboard(db, actor, filters)
+    return getPersonnelDashboard(db, actor)
   })
 
   app.get('/api/dashboard/media', async (request) => {
     const actor = await requireActor(auth, request, config, 'media.view')
-    const filters = mediaDashboardQuerySchema.parse(request.query)
-    return getMediaDashboard(db, actor, filters)
+    return getMediaDashboard(db, actor)
   })
 
   app.get('/api/dashboard/tickets', async (request) => {
     const actor = await requireActor(auth, request, config, 'tickets.view')
-    const filters = ticketDashboardQuerySchema.parse(request.query)
-    return getTicketDashboard(db, actor, filters)
+    return getTicketDashboard(db, actor)
   })
 }

@@ -1,4 +1,4 @@
-import { sql, type SQL } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 
 import type { Actor } from '../auth/authorization.js'
 import { loadScope } from '../authorization/scope.js'
@@ -27,11 +27,9 @@ type TimeRow = {
 export async function getTicketMetrics(
   db: Database,
   actor: Actor,
-  filter?: SQL,
 ): Promise<TicketMetricsDto> {
   const scope = await loadScope(db, actor)
-  const scopeWhere = ticketScopeCondition(actor, scope)
-  const where = filter ? sql`${scopeWhere} and ${filter}` : scopeWhere
+  const where = ticketScopeCondition(actor, scope)
   const grouped = await db.execute(sql`
     select t.status, t.type, count(*)::int as count
     from public.tickets t

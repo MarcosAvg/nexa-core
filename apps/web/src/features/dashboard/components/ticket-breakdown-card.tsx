@@ -18,7 +18,6 @@ import {
   ticketStatusLabels,
   ticketTypeLabels,
 } from '@/features/tickets'
-import { useDashboardFilters } from '../hooks/dashboard-filters-context'
 import { useTicketDashboard } from '../hooks/use-dashboard-metrics'
 import type { TicketDashboard } from '../schemas'
 import { DonutChart, type DonutDatum } from './dashboard-charts'
@@ -51,20 +50,8 @@ const OUTCOME_COLORS: Record<string, string> = {
   assigned: 'var(--media-blue)',
 }
 
-function statusFromBar(data: { payload?: { status?: unknown } }) {
-  const value = data.payload?.status
-  return typeof value === 'string' ? value : null
-}
-
-function typeFromBar(data: { payload?: { type?: unknown } }) {
-  const value = data.payload?.type
-  return typeof value === 'string' ? value : null
-}
-
 function StatusChart({ counts }: { counts: Record<string, number> }) {
-  const { toggleFilter } = useDashboardFilters()
   const rows = STATUS_ORDER.map((status) => ({
-    status,
     label: ticketStatusLabels[status] ?? status,
     value: counts[status] ?? 0,
   }))
@@ -87,16 +74,7 @@ function StatusChart({ counts }: { counts: Record<string, number> }) {
             width={28}
           />
           <ChartTooltip content={<ChartTooltipContent />} />
-          <Bar
-            dataKey="value"
-            fill="var(--color-value)"
-            radius={4}
-            className="cursor-pointer"
-            onClick={(data) => {
-              const status = statusFromBar(data)
-              if (status) toggleFilter('tStatus', status)
-            }}
-          >
+          <Bar dataKey="value" fill="var(--color-value)" radius={4}>
             <LabelList
               dataKey="value"
               position="top"
@@ -111,9 +89,7 @@ function StatusChart({ counts }: { counts: Record<string, number> }) {
 }
 
 function TypeChart({ counts }: { counts: Record<string, number> }) {
-  const { toggleFilter } = useDashboardFilters()
   const rows = Object.entries(counts).map(([type, count]) => ({
-    type,
     label: ticketTypeLabels[type] ?? type,
     value: count,
   }))
@@ -141,16 +117,7 @@ function TypeChart({ counts }: { counts: Record<string, number> }) {
             axisLine={false}
           />
           <ChartTooltip content={<ChartTooltipContent />} />
-          <Bar
-            dataKey="value"
-            fill="var(--color-value)"
-            radius={4}
-            className="cursor-pointer"
-            onClick={(data) => {
-              const type = typeFromBar(data)
-              if (type) toggleFilter('tType', type)
-            }}
-          >
+          <Bar dataKey="value" fill="var(--color-value)" radius={4}>
             <LabelList
               dataKey="value"
               position="right"
@@ -175,7 +142,6 @@ function outcomeData(counts: TicketDashboard['byOutcome']): DonutDatum[] {
 
 export function TicketBreakdownCard() {
   const query = useTicketDashboard()
-  const { filters, toggleFilter } = useDashboardFilters()
   if (!query.enabled) return null
   const data = query.data
 
@@ -184,8 +150,7 @@ export function TicketBreakdownCard() {
       <CardHeader>
         <CardTitle>Distribución de tiquets</CardTitle>
         <CardDescription>
-          Tiquets por estado, tipo y resultado en tu alcance. Selecciona una
-          barra o un resultado para filtrar.
+          Tiquets por estado, tipo y resultado en tu alcance.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
@@ -206,8 +171,6 @@ export function TicketBreakdownCard() {
                 title="Por resultado"
                 data={outcomeData(data.byOutcome)}
                 centerLabel="Resueltos"
-                selectedKey={filters.tOutcome}
-                onSelect={(key) => toggleFilter('tOutcome', key)}
               />
             ) : (
               <div className="flex flex-col gap-1">

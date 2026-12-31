@@ -96,7 +96,7 @@ afterAll(async () => {
   await rm(filesDir, { recursive: true, force: true })
 })
 
-it('agrupa por persona los medios pendientes y excluye los entregados', async () => {
+it('agrupa por persona los medios pendientes y expone sus datos', async () => {
   const typeId = await createType('Tipo cola entrega')
   const firstMediaId = await createMedia(ctx, adminCookie, base, {
     identifier: 'PEND-A1',
@@ -119,6 +119,15 @@ it('agrupa por persona los medios pendientes y excluye los entregados', async ()
   expect(listed.items[0]).toMatchObject({
     personId,
     personName: 'Ana Pendiente',
+    employeeNumber: null,
+    unitName: 'Dirección General',
+    position: 'Guardia',
+    areaTeam: 'Seguridad',
+    email: 'ana@example.com',
+    buildingName: 'Edificio Central',
+    floorName: 'Piso 1',
+    scheduleStartTime: '08:00',
+    scheduleEndTime: '17:00',
     pendingCount: 2,
   })
   expect(listed.items[0]?.deliveries).toHaveLength(2)

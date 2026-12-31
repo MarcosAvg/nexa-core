@@ -9,7 +9,6 @@ import {
   type Scope,
 } from '../authorization/scope.js'
 import type { Database } from '../db/client.js'
-import type { MediaDashboardFilters } from './schemas.js'
 
 type StatusCounts = {
   available: number
@@ -51,13 +50,11 @@ function applyStatusCounts(
   }
 }
 
-async function stockTotals(db: Database, scope: Scope, mediaTypeId?: string) {
-  const conditions: SQL[] = [mediaScopeCondition(scope, sql`m.id`)]
-  if (mediaTypeId) conditions.push(sql`m.media_type_id = ${mediaTypeId}`)
+async function stockTotals(db: Database, scope: Scope) {
   const result = await db.execute(sql`
     select m.status, count(*)::int as count
     from public.access_media m
-    where ${sql.join(conditions, sql` and `)}
+    where ${mediaScopeCondition(scope, sql`m.id`)}
     group by m.status
   `)
   const totals = { ...emptyCounts(), total: 0 }
@@ -116,11 +113,8 @@ function toTypeRow(row: Record<string, string | number | null>) {
   }
 }
 
-async function typeRows(db: Database, scope: Scope, mediaTypeId?: string) {
+async function typeRows(db: Database, scope: Scope) {
   const peopleWhere = personnelScope(scope)
-  const typeWhere = mediaTypeId
-    ? sql`${mediaTypeScopeCondition(scope, sql`mt.id`)} and mt.id = ${mediaTypeId}`
-    : mediaTypeScopeCondition(scope, sql`mt.id`)
   const result = await db.execute(sql`
     with scoped_people as (
       select p.id
@@ -143,7 +137,7 @@ async function typeRows(db: Database, scope: Scope, mediaTypeId?: string) {
       and ${mediaScopeCondition(scope, sql`m.id`)}
     left join required req on req.media_type_id = mt.id
     left join ready rdy on rdy.media_type_id = mt.id
-    where ${typeWhere}
+    where ${mediaTypeScopeCondition(scope, sql`mt.id`)}
     group by mt.id, mt.name, mt.color, mt.sort_order,
       req.required_people, rdy.ready_people
     order by mt.sort_order nulls last, mt.name
@@ -153,11 +147,7 @@ async function typeRows(db: Database, scope: Scope, mediaTypeId?: string) {
   )
 }
 
-async function pendingDeliveries(
-  db: Database,
-  scope: Scope,
-  mediaTypeId?: string,
-) {
+async function pendingDeliveries(db: Database, scope: Scope) {
   const result = await db.execute(sql`
     select
       count(*)::int as total,
@@ -179,7 +169,6 @@ async function pendingDeliveries(
       and m.status = 'assigned'
       and p.administrative_status = 'active'
       and ${personnelScope(scope)}
-      ${mediaTypeId ? sql`and m.media_type_id = ${mediaTypeId}` : sql``}
   `)
   const row = result.rows[0] as
     | {
@@ -198,14 +187,12 @@ async function pendingDeliveries(
 export async function getMediaDashboard(
   db: Database,
   actor: Actor,
-  filters: MediaDashboardFilters = {},
 ): Promise<MediaDashboardDto> {
   const scope = await loadScope(db, actor)
-  const mediaTypeId = filters.mediaTypeId
   const [stock, byType, pending] = await Promise.all([
-    stockTotals(db, scope, mediaTypeId),
-    typeRows(db, scope, mediaTypeId),
-    pendingDeliveries(db, scope, mediaTypeId),
+    stockTotals(db, scope),
+    typeRows(db, scope),
+    pendingDeliveries(db, scope),
   ])
   return { stock, byType, pendingDeliveries: pending }
 }

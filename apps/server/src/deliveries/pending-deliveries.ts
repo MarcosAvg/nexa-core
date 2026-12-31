@@ -7,6 +7,7 @@ import { fuzzySearchCondition } from '../db/search.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
 import { toIsoTimestamp, toIsoTimestampOrNull } from '../http/time.js'
 import type { AssignmentOrigin } from '../media/assignments.js'
+import { shortTime } from '../personnel/repository.js'
 import type { PendingDeliveriesQuery } from './schemas.js'
 
 type PendingDeliveryEntry = {
@@ -28,6 +29,13 @@ export type PendingDeliveryPerson = {
   personName: string
   employeeNumber: string | null
   unitName: string | null
+  position: string
+  areaTeam: string
+  email: string | null
+  buildingName: string | null
+  floorName: string | null
+  scheduleStartTime: string
+  scheduleEndTime: string
   pendingCount: number
   deliveries: PendingDeliveryEntry[]
 }
@@ -38,6 +46,13 @@ type PersonRow = {
   last_name: string
   employee_number: string | null
   unit_name: string | null
+  position: string
+  area_team: string
+  email: string | null
+  building_name: string | null
+  floor_name: string | null
+  schedule_start_time: string
+  schedule_end_time: string
   pending_count: number
 }
 
@@ -96,15 +111,22 @@ async function listPersonPage(
 ): Promise<PersonRow[]> {
   const rows = await db.execute(sql`
     select p.id as person_id, p.first_name, p.last_name,
-      p.employee_number, u.name as unit_name,
+      p.employee_number, p.email, p.position, p.area_team,
+      p.schedule_start_time::text as schedule_start_time,
+      p.schedule_end_time::text as schedule_end_time,
+      u.name as unit_name, b.name as building_name, f.name as floor_name,
       count(distinct ma.id)::int as pending_count
     from public.media_assignments ma
     join public.access_media m on m.id = ma.media_id
     join public.personnel p on p.id = ma.person_id
     left join public.organizational_units u
       on u.id = p.organizational_unit_id
+    left join public.buildings b on b.id = p.building_id
+    left join public.floors f on f.id = p.base_floor_id
     where ${where}
-    group by p.id, p.first_name, p.last_name, p.employee_number, u.name
+    group by p.id, p.first_name, p.last_name, p.employee_number, p.email,
+      p.position, p.area_team, p.schedule_start_time, p.schedule_end_time,
+      u.name, b.name, f.name
     order by min(ma.assigned_at) asc, p.id asc
     limit ${query.pageSize} offset ${offsetOf(query.page, query.pageSize)}
   `)
@@ -185,6 +207,13 @@ export async function listPendingDeliveries(
     personName: `${person.first_name} ${person.last_name}`,
     employeeNumber: person.employee_number,
     unitName: person.unit_name,
+    position: person.position,
+    areaTeam: person.area_team,
+    email: person.email,
+    buildingName: person.building_name,
+    floorName: person.floor_name,
+    scheduleStartTime: shortTime(person.schedule_start_time),
+    scheduleEndTime: shortTime(person.schedule_end_time),
     pendingCount: person.pending_count,
     deliveries: deliveriesByPerson.get(person.person_id) ?? [],
   }))

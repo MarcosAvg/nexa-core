@@ -5,7 +5,6 @@ import { loadScope } from '../authorization/scope.js'
 import type { Database } from '../db/client.js'
 import { getTicketMetrics, type TicketMetricsDto } from '../tickets/metrics.js'
 import { ticketScopeCondition } from '../tickets/repository.js'
-import type { TicketDashboardFilters } from './schemas.js'
 
 export type TicketDashboardDto = TicketMetricsDto & {
   byOutcome: Record<string, number>
@@ -83,46 +82,14 @@ async function outcomeCounts(db: Database, where: SQL) {
   return byOutcome
 }
 
-function activeAgeFilter(
-  age: NonNullable<TicketDashboardFilters['activeAge']>,
-): SQL {
-  const active = sql`t.status in ('open', 'in_progress', 'paused')`
-  if (age === 'under_1d') {
-    return sql`(${active} and now() - t.created_at < interval '1 day')`
-  }
-  if (age === '1_3d') {
-    return sql`(${active} and now() - t.created_at >= interval '1 day' and now() - t.created_at < interval '3 days')`
-  }
-  if (age === '3_7d') {
-    return sql`(${active} and now() - t.created_at >= interval '3 days' and now() - t.created_at < interval '7 days')`
-  }
-  return sql`(${active} and now() - t.created_at >= interval '7 days')`
-}
-
-function ticketFilter(filters: TicketDashboardFilters): SQL | null {
-  const conditions: SQL[] = []
-  if (filters.status) conditions.push(sql`t.status = ${filters.status}`)
-  if (filters.type) conditions.push(sql`t.type = ${filters.type}`)
-  if (filters.outcome) {
-    conditions.push(sql`t.resolution_outcome = ${filters.outcome}`)
-  }
-  if (filters.activeAge) {
-    conditions.push(activeAgeFilter(filters.activeAge))
-  }
-  return conditions.length > 0 ? sql.join(conditions, sql` and `) : null
-}
-
 export async function getTicketDashboard(
   db: Database,
   actor: Actor,
-  filters: TicketDashboardFilters = {},
 ): Promise<TicketDashboardDto> {
   const scope = await loadScope(db, actor)
-  const scopeWhere = ticketScopeCondition(actor, scope)
-  const filter = ticketFilter(filters)
-  const where = filter ? sql`${scopeWhere} and ${filter}` : scopeWhere
+  const where = ticketScopeCondition(actor, scope)
   const [metrics, active, byOutcome] = await Promise.all([
-    getTicketMetrics(db, actor, filter ?? undefined),
+    getTicketMetrics(db, actor),
     activeCounts(db, where, actor.id),
     outcomeCounts(db, where),
   ])

@@ -10,9 +10,7 @@ import {
 } from '@/components/ui/card'
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart'
 import { deliverySearchSchema } from '@/features/deliveries'
-import { cn } from '@/lib/utils'
 import { coveragePercent } from '../domain/coverage'
-import { useDashboardFilters } from '../hooks/dashboard-filters-context'
 import { useMediaDashboard } from '../hooks/use-dashboard-metrics'
 import type { MediaDashboard } from '../schemas'
 
@@ -23,51 +21,39 @@ const gaugeConfig = {
 } satisfies ChartConfig
 
 function CoverageGauge({ item }: { item: MediaDashboard['byType'][number] }) {
-  const { filters, toggleFilter } = useDashboardFilters()
   const percent = coveragePercent(item.readyPeople, item.requiredPeople)
   const missing = Math.max(item.requiredPeople - item.readyPeople, 0)
   const rows = [{ name: item.name, value: percent ?? 0 }]
-  const selected = filters.mType === item.mediaTypeId
   return (
-    <li>
-      <button
-        type="button"
-        onClick={() => toggleFilter('mType', item.mediaTypeId)}
-        aria-pressed={selected}
-        className={cn(
-          'flex w-full flex-col items-center gap-2 rounded-lg border p-3 text-center text-xs transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none',
-          selected && 'border-primary bg-muted/40',
-        )}
-      >
-        <span className="font-medium">{item.name}</span>
-        <span className="relative">
-          <ChartContainer config={gaugeConfig} className="h-28 w-28">
-            <RadialBarChart
-              data={rows}
-              startAngle={90}
-              endAngle={-270}
-              innerRadius="72%"
-              outerRadius="100%"
-            >
-              <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
-              <RadialBar
-                dataKey="value"
-                background
-                cornerRadius={8}
-                fill="var(--color-value)"
-              />
-            </RadialBarChart>
-          </ChartContainer>
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">
-            {percent == null ? '—' : `${percent}%`}
-          </span>
+    <li className="flex flex-col items-center gap-2 rounded-lg border p-3 text-center text-xs">
+      <p className="font-medium">{item.name}</p>
+      <div className="relative">
+        <ChartContainer config={gaugeConfig} className="h-28 w-28">
+          <RadialBarChart
+            data={rows}
+            startAngle={90}
+            endAngle={-270}
+            innerRadius="72%"
+            outerRadius="100%"
+          >
+            <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+            <RadialBar
+              dataKey="value"
+              background
+              cornerRadius={8}
+              fill="var(--color-value)"
+            />
+          </RadialBarChart>
+        </ChartContainer>
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">
+          {percent == null ? '—' : `${percent}%`}
         </span>
-        <span className="text-muted-foreground">
-          {item.requiredPeople === 0
-            ? 'Sin demanda'
-            : `${item.readyPeople} de ${item.requiredPeople} listos · faltan ${missing}`}
-        </span>
-      </button>
+      </div>
+      <p className="text-muted-foreground">
+        {item.requiredPeople === 0
+          ? 'Sin demanda'
+          : `${item.readyPeople} de ${item.requiredPeople} listos · faltan ${missing}`}
+      </p>
     </li>
   )
 }

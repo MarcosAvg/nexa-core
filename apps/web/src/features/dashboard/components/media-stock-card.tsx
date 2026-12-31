@@ -16,8 +16,6 @@ import {
   type ChartConfig,
 } from '@/components/ui/chart'
 import { mediaStatusLabels } from '@/features/media'
-import { cn } from '@/lib/utils'
-import { useDashboardFilters } from '../hooks/dashboard-filters-context'
 import { useMediaDashboard } from '../hooks/use-dashboard-metrics'
 import type { MediaDashboard } from '../schemas'
 
@@ -47,13 +45,7 @@ const chartConfig = Object.fromEntries(
   ]),
 ) satisfies ChartConfig
 
-function mediaTypeIdFromBar(data: { payload?: { mediaTypeId?: unknown } }) {
-  const value = data.payload?.mediaTypeId
-  return typeof value === 'string' ? value : null
-}
-
 function StockChart({ items }: { items: MediaDashboard['byType'] }) {
-  const { toggleFilter } = useDashboardFilters()
   return (
     <ChartContainer config={chartConfig} className="h-64 w-full">
       <BarChart data={items} layout="vertical" accessibilityLayer>
@@ -78,11 +70,6 @@ function StockChart({ items }: { items: MediaDashboard['byType'] }) {
             dataKey={status}
             stackId="stock"
             fill={`var(--color-${status})`}
-            className="cursor-pointer"
-            onClick={(data) => {
-              const mediaTypeId = mediaTypeIdFromBar(data)
-              if (mediaTypeId) toggleFilter('mType', mediaTypeId)
-            }}
           />
         ))}
       </BarChart>
@@ -91,7 +78,6 @@ function StockChart({ items }: { items: MediaDashboard['byType'] }) {
 }
 
 function StockTable({ items }: { items: MediaDashboard['byType'] }) {
-  const { filters, toggleFilter } = useDashboardFilters()
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-xs">
@@ -109,19 +95,7 @@ function StockTable({ items }: { items: MediaDashboard['byType'] }) {
         <tbody>
           {items.map((type) => (
             <tr key={type.mediaTypeId} className="border-b last:border-0">
-              <td className="py-1 pr-2">
-                <button
-                  type="button"
-                  onClick={() => toggleFilter('mType', type.mediaTypeId)}
-                  aria-pressed={filters.mType === type.mediaTypeId}
-                  className={cn(
-                    'flex min-h-11 w-full items-center text-left hover:underline focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none',
-                    filters.mType === type.mediaTypeId && 'font-semibold',
-                  )}
-                >
-                  {type.name}
-                </button>
-              </td>
+              <td className="py-1 pr-2">{type.name}</td>
               {STATUS_KEYS.map((status) => (
                 <td
                   key={status}
@@ -152,7 +126,6 @@ export function MediaStockCard() {
         <CardTitle>Stock de medios por tipo</CardTitle>
         <CardDescription>
           Inventario por estado del ciclo de vida de cada tipo de medio.
-          Selecciona un tipo para filtrar.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">

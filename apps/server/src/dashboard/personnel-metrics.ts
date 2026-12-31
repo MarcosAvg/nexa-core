@@ -1,10 +1,12 @@
 import { sql, type SQL } from 'drizzle-orm'
 
 import type { Actor } from '../auth/authorization.js'
-import { loadScope } from '../authorization/scope.js'
+import {
+  loadScope,
+  personnelScopeCondition,
+  type Scope,
+} from '../authorization/scope.js'
 import type { Database } from '../db/client.js'
-import { personnelWhere } from './personnel-filters.js'
-import type { PersonnelDashboardFilters } from './schemas.js'
 
 export type PersonnelDashboardDto = {
   total: number
@@ -43,6 +45,14 @@ export type PersonnelDashboardDto = {
     buildingName: string
     units: Array<{ unitId: string; unitName: string; total: number }>
   }>
+}
+
+function personnelScope(scope: Scope): SQL {
+  return personnelScopeCondition(
+    scope,
+    sql`p.building_id`,
+    sql`p.organizational_unit_id`,
+  )
 }
 
 async function administrativeStatusCounts(db: Database, where: SQL) {
@@ -263,10 +273,9 @@ async function unitsByBuilding(db: Database, where: SQL) {
 export async function getPersonnelDashboard(
   db: Database,
   actor: Actor,
-  filters: PersonnelDashboardFilters = {},
 ): Promise<PersonnelDashboardDto> {
   const scope = await loadScope(db, actor)
-  const where = personnelWhere(scope, filters)
+  const where = personnelScope(scope)
   const [status, situation, buildings, floors, units, unitBuildings] =
     await Promise.all([
       administrativeStatusCounts(db, where),

@@ -21,6 +21,13 @@ const pendingDeliveryPersonSchema = z.object({
   personName: z.string(),
   employeeNumber: z.string().nullable(),
   unitName: z.string().nullable(),
+  position: z.string(),
+  areaTeam: z.string(),
+  email: z.string().nullable(),
+  buildingName: z.string().nullable(),
+  floorName: z.string().nullable(),
+  scheduleStartTime: z.string(),
+  scheduleEndTime: z.string(),
   pendingCount: z.number(),
   deliveries: z.array(pendingDeliveryEntrySchema),
 })

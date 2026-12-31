@@ -13,9 +13,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart'
-import { cn } from '@/lib/utils'
 import { buildingFloorChart, type FloorSeriesEntry } from '../domain/chart-data'
-import { useDashboardFilters } from '../hooks/dashboard-filters-context'
 import { usePersonnelDashboard } from '../hooks/use-dashboard-metrics'
 import type { PersonnelDashboard } from '../schemas'
 
@@ -64,58 +62,6 @@ function BuildingChart({ data }: { data: PersonnelDashboard }) {
   )
 }
 
-function BuildingFloorRow({
-  building,
-  floors,
-}: {
-  building: PersonnelDashboard['byBuilding'][number]
-  floors: FloorSeriesEntry[]
-}) {
-  const { filters, toggleFilter } = useDashboardFilters()
-  return (
-    <li className="flex flex-col gap-1">
-      <button
-        type="button"
-        onClick={() => toggleFilter('pBuilding', building.buildingId)}
-        aria-pressed={filters.pBuilding === building.buildingId}
-        className={cn(
-          'flex min-h-11 w-full items-center justify-between rounded px-1 text-left font-medium transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none',
-          filters.pBuilding === building.buildingId && 'bg-muted',
-        )}
-      >
-        <span>{building.buildingName}</span>
-        <span className="tabular-nums">{building.total}</span>
-      </button>
-      <ul className="ml-3 flex flex-col gap-1 border-l pl-3 text-muted-foreground">
-        {floors
-          .filter((floor) => floor.buildingId === building.buildingId)
-          .map((floor) => (
-            <li key={floor.floorId}>
-              <button
-                type="button"
-                onClick={() => toggleFilter('pFloor', floor.floorId)}
-                aria-pressed={filters.pFloor === floor.floorId}
-                className={cn(
-                  'flex min-h-11 w-full items-center justify-between gap-2 rounded px-1 text-left transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none',
-                  filters.pFloor === floor.floorId && 'bg-muted font-medium',
-                )}
-              >
-                <span className="flex items-center gap-1.5">
-                  <span
-                    className="size-2 shrink-0 rounded-[2px]"
-                    style={{ backgroundColor: floor.color }}
-                  />
-                  {floor.floorName}
-                </span>
-                <span className="tabular-nums">{floor.total}</span>
-              </button>
-            </li>
-          ))}
-      </ul>
-    </li>
-  )
-}
-
 function FloorList({
   data,
   floors,
@@ -126,11 +72,31 @@ function FloorList({
   return (
     <ul className="flex flex-col gap-2 text-xs">
       {data.byBuilding.map((building) => (
-        <BuildingFloorRow
-          key={building.buildingId}
-          building={building}
-          floors={floors}
-        />
+        <li key={building.buildingId} className="flex flex-col gap-1">
+          <div className="flex items-center justify-between font-medium">
+            <span>{building.buildingName}</span>
+            <span className="tabular-nums">{building.total}</span>
+          </div>
+          <ul className="ml-3 flex flex-col gap-1 border-l pl-3 text-muted-foreground">
+            {floors
+              .filter((floor) => floor.buildingId === building.buildingId)
+              .map((floor) => (
+                <li
+                  key={floor.floorId}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      className="size-2 shrink-0 rounded-[2px]"
+                      style={{ backgroundColor: floor.color }}
+                    />
+                    {floor.floorName}
+                  </span>
+                  <span className="tabular-nums">{floor.total}</span>
+                </li>
+              ))}
+          </ul>
+        </li>
       ))}
     </ul>
   )
@@ -147,8 +113,7 @@ export function PersonnelLocationCard() {
       <CardHeader>
         <CardTitle>Personal por edificio y piso</CardTitle>
         <CardDescription>
-          Una barra por edificio dividida por piso, con su total. Selecciona un
-          edificio o piso para filtrar.
+          Una barra por edificio dividida por piso, con su total.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
