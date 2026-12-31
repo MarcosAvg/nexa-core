@@ -71,6 +71,7 @@ export const mediaDashboardSchema = z.object({
       total: z.number(),
       requiredPeople: z.number(),
       readyPeople: z.number(),
+      pendingPeople: z.number(),
     }),
   ),
   pendingDeliveries: z.object({

@@ -63,7 +63,7 @@ it('resume personal por estado, situación, edificio, piso y unidad', async () =
     withoutAccess: 4,
     partial: 0,
     complete: 1,
-    inProcess: 3,
+    inProcess: 4,
   })
   const { base, buildingB } = fixture
   expect(
@@ -93,6 +93,7 @@ it('resume stock, cobertura por tipo y pendientes de entrega', async () => {
       delivered: number
       requiredPeople: number
       readyPeople: number
+      pendingPeople: number
     }>
     pendingDeliveries: Record<string, number>
   }>('/api/dashboard/media')
@@ -112,12 +113,18 @@ it('resume stock, cobertura por tipo y pendientes de entrega', async () => {
     available: 1,
     assigned: 2,
     delivered: 1,
-    requiredPeople: 1,
+    requiredPeople: 2,
     readyPeople: 1,
+    pendingPeople: 1,
   })
   expect(
     data.byType.find((item) => item.mediaTypeId === mediaTypeB),
-  ).toMatchObject({ available: 1, requiredPeople: 0, readyPeople: 0 })
+  ).toMatchObject({
+    available: 1,
+    requiredPeople: 0,
+    readyPeople: 0,
+    pendingPeople: 0,
+  })
   expect(data.pendingDeliveries).toEqual({
     total: 3,
     pendingProgramming: 1,

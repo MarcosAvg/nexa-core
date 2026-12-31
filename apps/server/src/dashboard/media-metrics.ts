@@ -28,6 +28,7 @@ export type MediaDashboardDto = {
       total: number
       requiredPeople: number
       readyPeople: number
+      pendingPeople: number
     }
   >
   pendingDeliveries: {
@@ -96,6 +97,31 @@ const TYPE_COVERAGE_SQL = sql`
       join public.media_types mtr on mtr.id = m.media_type_id
       where not mtr.requires_programming or ma.programmed_at is not null
       group by pfa.media_type_id
+    ),
+    pending as (
+      select pfa.media_type_id, count(distinct pfa.person_id)::int as pending_people
+      from public.person_floor_access pfa
+      join scoped_people sp on sp.id = pfa.person_id
+      join public.media_assignments ma
+        on ma.person_id = pfa.person_id
+        and ma.ended_at is null
+        and ma.delivered_at is null
+      join public.access_media m
+        on m.id = ma.media_id
+        and m.media_type_id = pfa.media_type_id
+        and m.status = 'assigned'
+      where not exists (
+        select 1
+        from public.media_assignments rma
+        join public.access_media rm on rm.id = rma.media_id
+        join public.media_types rmt on rmt.id = rm.media_type_id
+        where rma.person_id = pfa.person_id
+          and rma.ended_at is null
+          and rm.media_type_id = pfa.media_type_id
+          and rm.status = 'delivered'
+          and (not rmt.requires_programming or rma.programmed_at is not null)
+      )
+      group by pfa.media_type_id
     )
 `
 
@@ -110,6 +136,7 @@ function toTypeRow(row: Record<string, string | number | null>) {
     total: Number(row.total ?? 0),
     requiredPeople: Number(row.required_people ?? 0),
     readyPeople: Number(row.ready_people ?? 0),
+    pendingPeople: Number(row.pending_people ?? 0),
   }
 }
 
@@ -130,16 +157,18 @@ async function typeRows(db: Database, scope: Scope) {
       count(m.id) filter (where m.status = 'retired')::int as retired,
       count(m.id)::int as total,
       coalesce(req.required_people, 0)::int as required_people,
-      coalesce(rdy.ready_people, 0)::int as ready_people
+      coalesce(rdy.ready_people, 0)::int as ready_people,
+      coalesce(pen.pending_people, 0)::int as pending_people
     from public.media_types mt
     left join public.access_media m
       on m.media_type_id = mt.id
       and ${mediaScopeCondition(scope, sql`m.id`)}
     left join required req on req.media_type_id = mt.id
     left join ready rdy on rdy.media_type_id = mt.id
+    left join pending pen on pen.media_type_id = mt.id
     where ${mediaTypeScopeCondition(scope, sql`mt.id`)}
     group by mt.id, mt.name, mt.color, mt.sort_order,
-      req.required_people, rdy.ready_people
+      req.required_people, rdy.ready_people, pen.pending_people
     order by mt.sort_order nulls last, mt.name
   `)
   return (result.rows as Array<Record<string, string | number | null>>).map(
