@@ -18,6 +18,7 @@ import { applyTicketResolution } from './actions.js'
 import { validateAssignmentRequest } from './assignment-request.js'
 import { findDuplicateTickets } from './duplicates.js'
 import { loadDetail, type TicketDetailDto } from './detail.js'
+import { takeOverIfOwnerIneligible } from './owner.js'
 import {
   loadTicketRow,
   requireTicketAccess,
@@ -237,13 +238,7 @@ async function resolveTicketInTransaction(
   const ticket = await loadTicketRow(tx, id)
   const { target } = await requireTicketAccess(tx, actor, ticket, true)
   assertCanAttendTicket(actor, ticket.type)
-  if (ticket.attending_by && ticket.attending_by !== actor.id) {
-    throw new AppError(
-      403,
-      'forbidden',
-      'El tiquet está en atención por otra cuenta',
-    )
-  }
+  const takeOver = await takeOverIfOwnerIneligible(tx, actor, ticket)
   if (!['in_progress', 'paused'].includes(ticket.status)) {
     throw new AppError(409, 'invalid_transition', 'Transición no permitida')
   }
@@ -261,6 +256,10 @@ async function resolveTicketInTransaction(
     update public.tickets
     set
       status = 'resolved',
+      attending_by = case
+        when ${takeOver} then ${actor.id}::uuid
+        else attending_by
+      end,
       resolution_outcome = ${outcome},
       resolution_data = ${JSON.stringify(resolutionData)}::jsonb,
       pause_reason = null

@@ -24,6 +24,7 @@ import {
 } from '../api/tickets-api'
 import {
   canCancelTicket,
+  canManageTicket,
   ticketRequiredCapability,
 } from '../domain/ticket-rules'
 import type { TicketDetail } from '../schemas'
@@ -68,12 +69,14 @@ function attendActions(input: {
       run: () => mutate({ kind: 'start' }),
     })
   }
-  if (ticket.status === 'in_progress') {
+  if (ticket.status === 'in_progress' || ticket.status === 'paused') {
     actions.push({
       key: 'resolve',
       label: 'Resolver',
       run: () => openDialog('resolve'),
     })
+  }
+  if (ticket.status === 'in_progress') {
     actions.push({
       key: 'pause',
       label: 'Pausar',
@@ -81,11 +84,6 @@ function attendActions(input: {
     })
   }
   if (ticket.status === 'paused') {
-    actions.push({
-      key: 'resolve',
-      label: 'Resolver',
-      run: () => openDialog('resolve'),
-    })
     actions.push({
       key: 'resume',
       label: 'Reanudar',
@@ -266,12 +264,14 @@ export function TicketMobileActionBar({ ticket }: { ticket: TicketDetail }) {
   })
   const canAttend =
     can('tickets.attend') && can(ticketRequiredCapability(ticket.type))
-  const isOwner = ticket.attendingById === user?.id
-  const canManageTicket = canAttend && (ticket.status === 'open' || isOwner)
   const canCancel = canCancelTicket(ticket.status, ticket.requesterId, user?.id)
   const actions = buildActions({
     ticket,
-    canAttend: canManageTicket,
+    canAttend: canManageTicket({
+      ...ticket,
+      canAttend,
+      userId: user?.id,
+    }),
     canCancel,
     mutate: (action) => mutation.mutate(action),
     openDialog: setDialog,

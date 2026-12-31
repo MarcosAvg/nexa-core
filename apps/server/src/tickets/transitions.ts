@@ -4,6 +4,7 @@ import type { Actor } from '../auth/authorization.js'
 import type { Database, Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { loadDetail, type TicketDetailDto } from './detail.js'
+import { takeOverIfOwnerIneligible } from './owner.js'
 import {
   loadTicketRow,
   loadTicketTarget,
@@ -55,18 +56,6 @@ function assertTransitionAllowed(
     throw new AppError(403, 'forbidden', 'Solo el solicitante puede cancelar')
   }
   if (action !== 'cancel') assertCanAttendTicket(actor, ticket.type)
-  if (
-    action !== 'start' &&
-    action !== 'cancel' &&
-    ticket.attending_by &&
-    ticket.attending_by !== actor.id
-  ) {
-    throw new AppError(
-      403,
-      'forbidden',
-      'El tiquet está en atención por otra cuenta',
-    )
-  }
 }
 
 async function applyTransitionUpdate(input: {
@@ -75,14 +64,15 @@ async function applyTransitionUpdate(input: {
   transition: TransitionInput
   to: string
   reason: string | null
+  takeOver: boolean
 }): Promise<void> {
-  const { tx, actor, transition, to, reason } = input
+  const { tx, actor, transition, to, reason, takeOver } = input
   await tx.execute(sql`
     update public.tickets
     set
       status = ${to},
       attending_by = case
-        when ${transition.action === 'start'} then ${actor.id}::uuid
+        when ${transition.action === 'start' || takeOver} then ${actor.id}::uuid
         else attending_by
       end,
       pause_reason = case
@@ -141,12 +131,19 @@ export async function transitionTicket(
       throw new AppError(409, 'invalid_transition', 'Transición no permitida')
     }
     const reason = input.reason ?? null
+    const takeOver =
+      input.action === 'pause' ||
+      input.action === 'resume' ||
+      input.action === 'reject'
+        ? await takeOverIfOwnerIneligible(tx, actor, ticket)
+        : false
     await applyTransitionUpdate({
       tx,
       actor,
       transition: input,
       to: rule.to,
       reason,
+      takeOver,
     })
     await auditTicket({
       tx,

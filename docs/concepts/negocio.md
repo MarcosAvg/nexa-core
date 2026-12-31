@@ -186,9 +186,12 @@ distinto de activo.
   (`personnel.manage` para personas; `media.manage` para medios) y alcance sobre el recurso,
   incluidas las altas contra los datos y accesos solicitados; no hay cadena de aprobación de varios
   pasos. Al iniciar la atención la cuenta queda como responsable; una vez tomado, solo esa
-  cuenta puede pausar, reanudar, rechazar o resolver. Los tiquets abiertos pueden ser
-  rechazados por cualquier cuenta con capacidad de atención. El solicitante puede cancelar su
-  propio tiquet activo.
+  cuenta puede pausar, reanudar, rechazar o resolver. Si la cuenta responsable queda inactiva,
+  pierde `tickets.attend` o la capacidad del módulo, o queda fuera de alcance sobre el recurso,
+  otra cuenta con capacidad de atención y alcance vigente toma el relevo al pausar, reanudar,
+  rechazar o resolver y pasa a ser la responsable (`attending_by`). Los tiquets abiertos pueden
+  ser rechazados por cualquier cuenta con capacidad de atención. El solicitante puede cancelar
+  su propio tiquet activo.
 - El **alta y la modificación** de una persona incluyen sus datos base y, opcionalmente, sus
   **accesos autorizados** en la misma operación. Directo o por tiquet, los cambios se aplican
   en una sola transacción; quien lo atiende con `tickets.attend` + `personnel.manage` y alcance

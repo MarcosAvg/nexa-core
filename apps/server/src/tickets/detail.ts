@@ -10,6 +10,7 @@ import {
   type TicketDto,
   type TicketRow,
 } from './repository.js'
+import { attendingOwnerEligible } from './owner.js'
 import { ticketWarnings } from './warnings.js'
 
 type CommentDto = {
@@ -34,6 +35,7 @@ export type TicketDetailDto = TicketDto & {
   comments: CommentDto[]
   timeline: TicketTimelineEventDto[]
   warnings: string[]
+  attendingOwnerEligible: boolean
 }
 
 export async function loadDetail(
@@ -92,6 +94,7 @@ export async function loadDetail(
       createdAt: toIsoTimestamp(row.created_at),
     })),
     warnings,
+    attendingOwnerEligible: await attendingOwnerEligible(db, ticket),
   }
 }
 

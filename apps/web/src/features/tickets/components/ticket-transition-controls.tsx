@@ -16,6 +16,7 @@ import {
 import type { Capability } from '@/features/auth'
 import {
   canCancelTicket,
+  canManageTicket,
   ticketRequiredCapability,
 } from '../domain/ticket-rules'
 import type { TicketDetail } from '../schemas'
@@ -128,9 +129,14 @@ function ticketPermissions(
 ) {
   const canAttend =
     can('tickets.attend') && can(ticketRequiredCapability(ticket.type))
-  const isOwner = ticket.attendingById === userId
   return {
-    canManage: canAttend && (ticket.status === 'open' || isOwner),
+    canManage: canManageTicket({
+      status: ticket.status,
+      attendingById: ticket.attendingById,
+      attendingOwnerEligible: ticket.attendingOwnerEligible,
+      canAttend,
+      userId,
+    }),
     canCancel: canCancelTicket(ticket.status, ticket.requesterId, userId),
   }
 }

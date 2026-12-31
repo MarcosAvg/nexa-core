@@ -37,6 +37,7 @@ const ticket = {
   comments: [],
   timeline: [],
   warnings: [],
+  attendingOwnerEligible: true,
 } satisfies TicketDetail
 
 const labels = {

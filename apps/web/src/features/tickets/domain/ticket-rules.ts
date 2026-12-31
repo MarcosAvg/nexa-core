@@ -64,6 +64,21 @@ export const canCancelTicket = (
   actorId: string | undefined,
 ): boolean => ACTIVE_STATUSES.includes(status) && actorId === requesterId
 
+export const canManageTicket = (input: {
+  status: string
+  attendingById: string | null
+  attendingOwnerEligible: boolean
+  canAttend: boolean
+  userId: string | undefined
+}): boolean => {
+  const { status, attendingById, attendingOwnerEligible, canAttend, userId } =
+    input
+  if (!canAttend) return false
+  if (status === 'open') return true
+  if (attendingById === userId) return true
+  return !attendingOwnerEligible
+}
+
 export const canResolveWithoutChange = (ticket: {
   type: string
   warnings: string[]

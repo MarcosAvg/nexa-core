@@ -56,6 +56,7 @@ export const ticketDetailSchema = ticketSchema.extend({
   comments: z.array(ticketCommentSchema),
   timeline: z.array(ticketTimelineEventSchema),
   warnings: z.array(z.string()),
+  attendingOwnerEligible: z.boolean(),
 })
 
 export const ticketMetricsSchema = z.object({

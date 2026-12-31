@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   canCancelTicket,
+  canManageTicket,
   canResolveWithoutChange,
   commentAuthorLabel,
   targetKindForType,
@@ -75,4 +76,19 @@ it('asigna la capacidad de módulo según el tipo de tiquet', () => {
   expect(ticketRequiredCapability('failure_report')).toBe('media.manage')
   expect(ticketRequiredCapability('replacement')).toBe('media.manage')
   expect(ticketRequiredCapability('assignment')).toBe('media.manage')
+})
+
+it('decide quién puede gestionar un tiquet en atención', () => {
+  const base = {
+    status: 'in_progress',
+    attendingById: 'attendant-1',
+    attendingOwnerEligible: true,
+    canAttend: true,
+    userId: 'attendant-2',
+  }
+  expect(canManageTicket({ ...base, status: 'open' })).toBe(true)
+  expect(canManageTicket({ ...base, userId: 'attendant-1' })).toBe(true)
+  expect(canManageTicket(base)).toBe(false)
+  expect(canManageTicket({ ...base, attendingOwnerEligible: false })).toBe(true)
+  expect(canManageTicket({ ...base, canAttend: false })).toBe(false)
 })
