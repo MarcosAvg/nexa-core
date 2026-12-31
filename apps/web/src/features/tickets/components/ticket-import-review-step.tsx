@@ -93,7 +93,12 @@ function ReviewFooter({
     <ModalFooter>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={isBusy}
+            onClick={onClose}
+          >
             Cancelar
           </Button>
           <Button

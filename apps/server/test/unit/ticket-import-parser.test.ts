@@ -1,7 +1,10 @@
 import ExcelJS from 'exceljs'
 import { describe, expect, it } from 'vitest'
 
-import { IMPORT_MAX_ROWS } from '../../src/tickets/import/contract.js'
+import {
+  IMPORT_MAX_FILE_BYTES,
+  IMPORT_MAX_ROWS,
+} from '../../src/tickets/import/contract.js'
 import type { ImportCatalog } from '../../src/tickets/import/catalog.js'
 import { parseImportWorkbook } from '../../src/tickets/import/parser.js'
 
@@ -57,11 +60,14 @@ describe('ticket import parser', () => {
     data.forEach((value, index) => {
       sheet.getCell(5, index + 1).value = value
     })
+    sheet.getCell(7, 1).value = 'López'
+    sheet.getCell(7, 2).value = 'Luis'
 
     const rows = await parseWorkbook(workbook)
-    expect(rows).toHaveLength(1)
+    expect(rows).toHaveLength(2)
     expect(rows[0]?.sheet).toBe('creation')
     expect(rows[0]?.rowNumber).toBe(5)
+    expect(rows[1]?.rowNumber).toBe(7)
     expect(rows[0]?.fields).toMatchObject({
       lastName: 'Pérez',
       firstName: 'Ana',
@@ -91,4 +97,25 @@ describe('ticket import parser', () => {
       code: 'import_too_large',
     })
   })
+})
+
+it('rechaza contenido que no es un xlsx válido', async () => {
+  await expect(
+    parseImportWorkbook({
+      fileName: 'plantilla.xlsx',
+      fileBase64: Buffer.from('no-es-un-excel').toString('base64'),
+      catalog,
+    }),
+  ).rejects.toMatchObject({ code: 'invalid_import_file' })
+})
+
+it('rechaza archivos mayores al límite', async () => {
+  const base64 = 'A'.repeat(Math.ceil((IMPORT_MAX_FILE_BYTES + 1) / 3) * 4)
+  await expect(
+    parseImportWorkbook({
+      fileName: 'plantilla.xlsx',
+      fileBase64: base64,
+      catalog,
+    }),
+  ).rejects.toMatchObject({ code: 'import_too_large' })
 })

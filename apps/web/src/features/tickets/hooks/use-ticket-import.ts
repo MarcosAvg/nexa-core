@@ -20,6 +20,7 @@ import {
 export function useTicketImport() {
   const [state, setState] = useState<TicketImportState>(() => initialState())
   const requestId = useRef(0)
+  const commitLock = useRef(false)
   const queryClient = useQueryClient()
   const previewMutation = useMutation({ mutationFn: previewTicketImport })
   const commitMutation = useMutation({ mutationFn: commitTicketImport })
@@ -58,6 +59,8 @@ export function useTicketImport() {
         commitPending: commitMutation.isPending,
         commitMutation,
         queryClient,
+        commitLock,
+        requestId,
       }),
     importAnother: reset,
     reset,

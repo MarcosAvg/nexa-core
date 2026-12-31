@@ -169,6 +169,39 @@ it('oculta personas fuera de alcance', async () => {
   const manipulatedRow = rowForKey(manipulated, 'modification')
   expect(manipulatedRow.status).toBe('error')
   expect(
-    manipulatedRow.issues.some((item) => item.code === 'person_not_found'),
+    manipulatedRow.issues.some((item) => item.code === 'invalid_decision'),
   ).toBe(true)
+})
+
+it('rechaza una persona seleccionada que no coincide con la fila', async () => {
+  await createPerson(fixture.ctx, fixture.adminCookie, fixture.base, {
+    firstName: 'Real',
+    lastName: 'Coincide',
+    email: 'real@example.com',
+    employeeNumber: 'E-900',
+  })
+  const otherId = await createPerson(
+    fixture.ctx,
+    fixture.adminCookie,
+    fixture.base,
+    {
+      firstName: 'Otra',
+      lastName: 'Persona',
+      email: 'otra@example.com',
+      employeeNumber: 'E-901',
+    },
+  )
+  const rows = await previewSingleRow(
+    fixture,
+    'modification',
+    {
+      Apellidos: 'Coincide',
+      Nombres: 'Real',
+      'Nuevo puesto o función': 'Jefe',
+    },
+    { 'modification:5': { targetPersonId: otherId } },
+  )
+  const row = rowForKey(rows, 'modification')
+  expect(row.status).toBe('error')
+  expect(row.issues.some((item) => item.code === 'invalid_decision')).toBe(true)
 })

@@ -10,6 +10,7 @@ import { AppError } from '../http/errors.js'
 import { loadMediaRow } from '../media/inventory.js'
 import { replaceMediaSchema } from '../media/schemas.js'
 import { assertValidReplacement } from '../media/replacement.js'
+import { assertFloorInBuilding } from '../personnel/location.js'
 import { loadPersonnelRow, personScopeTarget } from '../personnel/repository.js'
 import { validateAssignmentRequest } from './assignment-request.js'
 import { targetMatchesScope, type TicketTarget } from './repository.js'
@@ -19,7 +20,7 @@ import {
   type TicketCreateInput,
 } from './schemas.js'
 
-export type RequestTarget = {
+type RequestTarget = {
   buildingId: string
   baseFloorId: string
   organizationalUnitId: string
@@ -157,6 +158,31 @@ async function validateTicketRequestRelations(input: {
   }
 }
 
+async function validateModificationLocation(input: {
+  tx: Executor
+  type: TicketCreateInput['type']
+  requestData: Record<string, unknown>
+  target: TicketTarget | null
+}): Promise<void> {
+  const { tx, type, requestData, target } = input
+  if (type !== 'modification' || target?.kind !== 'person') return
+  const buildingId =
+    typeof requestData.buildingId === 'string'
+      ? requestData.buildingId
+      : target.row.building_id
+  const baseFloorId =
+    typeof requestData.baseFloorId === 'string'
+      ? requestData.baseFloorId
+      : target.row.base_floor_id
+  if (
+    buildingId === target.row.building_id &&
+    baseFloorId === target.row.base_floor_id
+  ) {
+    return
+  }
+  await assertFloorInBuilding(tx, buildingId, baseFloorId)
+}
+
 export async function prepareTicketForCreate(input: {
   tx: Executor
   actor: Actor
@@ -180,6 +206,12 @@ export async function prepareTicketForCreate(input: {
   await validateTicketRequestRelations({
     tx: input.tx,
     actor: input.actor,
+    type: input.type,
+    requestData,
+    target,
+  })
+  await validateModificationLocation({
+    tx: input.tx,
     type: input.type,
     requestData,
     target,

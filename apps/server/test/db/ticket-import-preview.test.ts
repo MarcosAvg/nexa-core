@@ -8,7 +8,9 @@ import {
   getTemplateWorkbook,
   postPreview,
   previewSingleRow,
+  previewWorkbook,
   rowForKey,
+  setTemplateRow,
   setupPreviewFixture,
   type PreviewFixture,
 } from './ticket-import-helpers.js'
@@ -200,4 +202,28 @@ it('rechaza cuentas sin tickets.create en preview', async () => {
   const workbook = await getTemplateWorkbook(fixture.ctx, fixture.adminCookie)
   const response = await postPreview(fixture.ctx, viewer.cookie, workbook)
   expect(response.statusCode).toBe(403)
+})
+
+it('rechaza cambio de edificio sin piso base compatible', async () => {
+  await createPerson(fixture.ctx, fixture.adminCookie, fixture.base, {
+    firstName: 'Cambio',
+    lastName: 'Edificio',
+    email: 'cambio.edificio@example.com',
+    employeeNumber: 'E-950',
+  })
+  const workbook = await getTemplateWorkbook(fixture.ctx, fixture.adminCookie)
+  setTemplateRow(workbook, 'modification', {
+    Apellidos: 'Edificio',
+    Nombres: 'Cambio',
+    'Nuevo edificio': 'Edificio Norte',
+  })
+  const preview = await previewWorkbook(
+    fixture.ctx,
+    fixture.adminCookie,
+    workbook,
+  )
+  const rows = preview.rows
+  const row = rowForKey(rows, 'modification')
+  expect(row.status).toBe('error')
+  expect(row.issues.some((item) => item.code === 'invalid_location')).toBe(true)
 })

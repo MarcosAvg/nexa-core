@@ -83,6 +83,7 @@ export function TicketImportModal({
 }) {
   const state = useTicketImport()
   const close = () => {
+    if (state.commitPending) return
     state.reset()
     onClose()
   }

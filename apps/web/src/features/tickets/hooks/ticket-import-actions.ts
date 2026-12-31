@@ -144,6 +144,7 @@ export async function selectFileAction(input: {
   previewMutation: PreviewMutation
 }): Promise<void> {
   const { file, setState, requestId, previewMutation } = input
+  const id = ++requestId.current
   setState((prev) => ({
     ...prev,
     previewError: null,
@@ -152,7 +153,9 @@ export async function selectFileAction(input: {
     decisions: {},
   }))
   try {
-    const target = { name: file.name, base64: await fileToBase64(file) }
+    const base64 = await fileToBase64(file)
+    if (id !== requestId.current) return
+    const target = { name: file.name, base64 }
     const output = await runPreview({
       file: target,
       decisions: {},
@@ -163,6 +166,7 @@ export async function selectFileAction(input: {
     if (!output) return
     setState((prev) => ({
       ...prev,
+      previewError: null,
       file: target,
       rows: output.rows,
       selected: output.selected,
@@ -199,6 +203,7 @@ export async function setDecisionAction(input: {
   if (!output) return
   setState((prev) => ({
     ...prev,
+    previewError: null,
     rows: output.rows,
     selected: output.selected,
   }))
@@ -242,18 +247,30 @@ export async function commitAction(input: {
   commitPending: boolean
   commitMutation: CommitMutation
   queryClient: QueryClient
+  commitLock: RefObject<boolean>
+  requestId: RefObject<number>
 }): Promise<void> {
-  const { state, setState, previewPending, commitPending, commitMutation } =
-    input
-  const { queryClient } = input
+  const {
+    state,
+    setState,
+    previewPending,
+    commitPending,
+    commitMutation,
+    queryClient,
+    commitLock,
+    requestId,
+  } = input
   if (
     !state.file ||
     commitPending ||
     previewPending ||
+    commitLock.current ||
     !canCommitImport(state.rows, state.selected, state.decisions)
   ) {
     return
   }
+  commitLock.current = true
+  const id = requestId.current
   setState((prev) => ({ ...prev, commitError: null }))
   try {
     const result = await commitMutation.mutateAsync({
@@ -262,10 +279,16 @@ export async function commitAction(input: {
       selected: [...state.selected],
       decisions: state.decisions,
     })
-    setState((prev) => ({ ...prev, result, step: 'result' }))
+    if (id === requestId.current) {
+      setState((prev) => ({ ...prev, result, step: 'result' }))
+    }
     await queryClient.invalidateQueries({ queryKey: ['tickets'] })
     await queryClient.invalidateQueries({ queryKey: ['dashboard', 'tickets'] })
   } catch (error) {
-    setState((prev) => ({ ...prev, commitError: toError(error) }))
+    if (id === requestId.current) {
+      setState((prev) => ({ ...prev, commitError: toError(error) }))
+    }
+  } finally {
+    commitLock.current = false
   }
 }

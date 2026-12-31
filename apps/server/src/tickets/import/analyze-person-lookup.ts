@@ -56,9 +56,8 @@ async function lookupCandidates(
 
 async function resolveByCandidates(
   ctx: AnalyzeContext,
-  row: ParsedImportRow,
+  candidates: ImportPersonCandidate[],
 ): Promise<PersonResolution> {
-  const candidates = await lookupCandidates(ctx, row)
   if (candidates.length === 0) {
     return {
       status: 'error',
@@ -82,8 +81,21 @@ export async function resolvePersonForRow(
   ctx: AnalyzeContext,
   row: ParsedImportRow,
 ): Promise<PersonResolution> {
+  const candidates = await lookupCandidates(ctx, row)
   const decision =
     ctx.decisions[rowKey(row.sheet, row.rowNumber)]?.targetPersonId
-  if (decision) return resolvedById(ctx, decision, [])
-  return resolveByCandidates(ctx, row)
+  if (!decision) return resolveByCandidates(ctx, candidates)
+  if (!candidates.some((candidate) => candidate.id === decision)) {
+    return {
+      status: 'error',
+      issues: [
+        issue(
+          'invalid_decision',
+          'error',
+          'La persona seleccionada no corresponde a las coincidencias de la fila',
+        ),
+      ],
+    }
+  }
+  return resolvedById(ctx, decision, candidates)
 }
