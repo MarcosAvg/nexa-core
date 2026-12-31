@@ -69,42 +69,47 @@ function useMediaListData(query: MediaSearch) {
 export function MediaHeader({
   canManage,
   onNew,
+  exportAction,
 }: {
   canManage: boolean
   onNew: () => void
+  exportAction: React.ReactNode
 }) {
   return (
     <PageHeader
       title="Medios de acceso"
       description="Inventario, asignaciones, programación, entrega y responsivas."
       actions={
-        canManage ? (
-          <Button type="button" className="min-h-11" onClick={onNew}>
-            <Plus aria-hidden="true" />
-            Nuevo medio
-          </Button>
-        ) : undefined
+        <div className="flex flex-wrap gap-2">
+          {exportAction}
+          {canManage ? (
+            <Button type="button" className="min-h-11" onClick={onNew}>
+              <Plus aria-hidden="true" />
+              Nuevo medio
+            </Button>
+          ) : null}
+        </div>
       }
     />
   )
 }
 
 const emptyFilters: Partial<MediaSearch> = {
-  status: '',
-  mediaTypeId: '',
-  buildingId: '',
+  status: [],
+  mediaTypeId: [],
+  buildingId: [],
   search: '',
-  organizationalUnitId: '',
+  organizationalUnitId: [],
   page: 1,
 }
 
 function hasFilters(query: MediaSearch): boolean {
   return Boolean(
-    query.status ||
-    query.mediaTypeId ||
-    query.buildingId ||
+    query.status.length ||
+    query.mediaTypeId.length ||
+    query.buildingId.length ||
     query.search ||
-    query.organizationalUnitId,
+    query.organizationalUnitId.length,
   )
 }
 

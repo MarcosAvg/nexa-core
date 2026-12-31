@@ -3,6 +3,7 @@ import { Plus, Users } from 'lucide-react'
 import { useState } from 'react'
 
 import { EmptyState } from '@/components/shared/empty-state'
+import { ExportButton } from '@/components/shared/export-button'
 import { LoadingList } from '@/components/shared/loading-list'
 import { RetryAlert } from '@/components/shared/retry-alert'
 import { PageHeader } from '@/components/shared/page-header'
@@ -16,7 +17,11 @@ import {
   type OrganizationalUnit,
 } from '@/features/structure'
 import { personnelKeys, structureKeys } from '@/lib/query-keys'
-import { fetchPersonnel } from '../api/personnel-api'
+import {
+  downloadPersonnelExport,
+  fetchPersonAccessOptions,
+  fetchPersonnel,
+} from '../api/personnel-api'
 import { emptyPersonnelFilters, hasPersonnelFilters } from '../domain/filters'
 import type {
   Personnel,
@@ -45,8 +50,13 @@ function usePersonnelData(query: PersonnelSearch) {
     queryFn: fetchLocationNodes,
     enabled: canStructure,
   })
+  const accessOptionsQuery = useQuery({
+    queryKey: personnelKeys.accessOptions,
+    queryFn: fetchPersonAccessOptions,
+  })
   const refetch = () => {
     void peopleQuery.refetch()
+    void accessOptionsQuery.refetch()
     if (canStructure) {
       void unitsQuery.refetch()
       void nodesQuery.refetch()
@@ -56,6 +66,7 @@ function usePersonnelData(query: PersonnelSearch) {
     peopleQuery,
     units: unitsQuery.data ?? [],
     nodes: nodesQuery.data ?? [],
+    mediaTypes: accessOptionsQuery.data?.mediaTypes ?? [],
     error: peopleQuery.error,
     refetch,
   }
@@ -64,21 +75,26 @@ function usePersonnelData(query: PersonnelSearch) {
 function PersonnelHeader({
   canManage,
   onNew,
+  exportAction,
 }: {
   canManage: boolean
   onNew: () => void
+  exportAction: React.ReactNode
 }) {
   return (
     <PageHeader
       title="Personal"
       description="Inventario de personas, horarios, estados y situación de acceso."
       actions={
-        canManage ? (
-          <Button type="button" className="min-h-11" onClick={onNew}>
-            <Plus aria-hidden="true" />
-            Nueva persona
-          </Button>
-        ) : undefined
+        <div className="flex flex-wrap gap-2">
+          {exportAction}
+          {canManage ? (
+            <Button type="button" className="min-h-11" onClick={onNew}>
+              <Plus aria-hidden="true" />
+              Nueva persona
+            </Button>
+          ) : null}
+        </div>
       }
     />
   )
@@ -150,10 +166,11 @@ export function PersonnelPage({
   const auth = useAuth()
   const canManage = auth.can('personnel.manage') || auth.can('tickets.create')
   const [form, setForm] = useState<{ item: Personnel | null } | null>(null)
-  const { peopleQuery, units, nodes, error, refetch } = usePersonnelData({
-    ...query,
-    detailId: '',
-  })
+  const { peopleQuery, units, nodes, mediaTypes, error, refetch } =
+    usePersonnelData({
+      ...query,
+      detailId: '',
+    })
   const data = peopleQuery.data
 
   return (
@@ -161,11 +178,18 @@ export function PersonnelPage({
       <PersonnelHeader
         canManage={canManage}
         onNew={() => setForm({ item: null })}
+        exportAction={
+          <ExportButton
+            filenamePrefix="Personal_Nexa"
+            loadFile={() => downloadPersonnelExport(query)}
+          />
+        }
       />
       <PersonnelFilters
         query={query}
         units={units}
         nodes={nodes}
+        mediaTypes={mediaTypes}
         onUpdate={onUpdate}
       />
       <RetryAlert error={error} onRetry={refetch} />

@@ -35,7 +35,7 @@ function accessFor(mediaTypeIds: string[]) {
       mediaTypeId,
       floorIds: [fixture.base.floorId],
     })),
-    specialAccessIds: [],
+    specialAccess: [],
   }
 }
 

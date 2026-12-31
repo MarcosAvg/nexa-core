@@ -9,7 +9,11 @@ import { PageHeader } from '@/components/shared/page-header'
 import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
-import { ticketsKeys } from '@/lib/query-keys'
+import {
+  fetchLocationNodes,
+  fetchOrganizationalUnits,
+} from '@/features/structure'
+import { structureKeys, ticketsKeys } from '@/lib/query-keys'
 import { fetchTickets } from '../api/tickets-api'
 import type { TicketPage, TicketSearch } from '../schemas'
 import { emptyTicketFilters, TicketsFilters } from './tickets-filters'
@@ -17,7 +21,15 @@ import { TicketImportModal } from './ticket-import-modal'
 import { TicketsTable } from './tickets-table'
 
 function hasTicketFilters(query: TicketSearch): boolean {
-  return Boolean(query.status || query.type || query.attending)
+  return Boolean(
+    query.status.length ||
+    query.type.length ||
+    query.attending ||
+    query.search ||
+    query.organizationalUnitId.length ||
+    query.buildingId.length ||
+    query.baseFloorId.length,
+  )
 }
 
 function TicketResults({
@@ -91,6 +103,21 @@ export function TicketsHeader({
   )
 }
 
+function useTicketFilterOptions() {
+  const unitsQuery = useQuery({
+    queryKey: structureKeys.organizationalUnits,
+    queryFn: fetchOrganizationalUnits,
+  })
+  const nodesQuery = useQuery({
+    queryKey: structureKeys.locationNodes,
+    queryFn: fetchLocationNodes,
+  })
+  return {
+    units: unitsQuery.data ?? [],
+    nodes: nodesQuery.data ?? [],
+  }
+}
+
 export function TicketsPage({
   query,
   onUpdate,
@@ -105,6 +132,7 @@ export function TicketsPage({
     queryFn: () => fetchTickets(query),
     placeholderData: keepPreviousData,
   })
+  const { units, nodes } = useTicketFilterOptions()
   const data = ticketsQuery.data
   return (
     <>
@@ -112,7 +140,12 @@ export function TicketsPage({
         canImport={auth.can('tickets.create')}
         onImport={() => setImportOpen(true)}
       />
-      <TicketsFilters query={query} onUpdate={onUpdate} />
+      <TicketsFilters
+        query={query}
+        units={units}
+        nodes={nodes}
+        onUpdate={onUpdate}
+      />
       {ticketsQuery.error ? (
         <ErrorAlert
           error={ticketsQuery.error}

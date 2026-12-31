@@ -15,6 +15,8 @@ const EXPECTED_TABLES = [
   'login_attempts',
   'media_assignments',
   'media_type_buildings',
+  'media_type_floors',
+  'media_type_special_accesses',
   'media_types',
   'notifications',
   'organizational_units',

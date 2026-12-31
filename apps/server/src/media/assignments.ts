@@ -226,6 +226,43 @@ export async function assignMedia(
   )
 }
 
+function unassignedPerson(media: MediaRow): PersonRow {
+  return {
+    id: media.id,
+    organizational_unit_id: '',
+    building_id: '',
+    base_floor_id: '',
+    administrative_status: 'active',
+  }
+}
+
+export async function reactivateMedia(
+  db: Database,
+  actor: Actor,
+  mediaId: string,
+): Promise<MediaDto> {
+  return db.transaction(async (tx) => {
+    const { media } = await requireMediaForActor(tx, actor, mediaId)
+    if (media.status !== 'retired') {
+      throw new AppError(409, 'invalid_state', 'El medio no está dado de baja')
+    }
+    await tx.execute(sql`
+      update public.access_media set status = 'available' where id = ${mediaId}
+    `)
+    await recordMediaChange(tx, {
+      actor,
+      media,
+      person: unassignedPerson(media),
+      actionType: 'reactivate',
+      payload: { mediaId },
+      auditEntityType: 'access_media',
+      auditEntityId: mediaId,
+      auditAction: 'reactivated',
+    })
+    return toMediaDto(await loadMediaRow(tx, mediaId))
+  })
+}
+
 export async function retireMedia(
   db: Database,
   actor: Actor,
@@ -256,13 +293,7 @@ export async function retireMedia(
         throw new AppError(404, 'not_found', 'Medio no encontrado')
       }
     } else {
-      person = {
-        id: media.id,
-        organizational_unit_id: '',
-        building_id: '',
-        base_floor_id: '',
-        administrative_status: 'active',
-      }
+      person = unassignedPerson(media)
     }
     await tx.execute(sql`
       update public.access_media set status = 'retired' where id = ${mediaId}

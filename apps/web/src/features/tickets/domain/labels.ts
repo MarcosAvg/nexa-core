@@ -22,3 +22,13 @@ export const formatDateTime = (value: string): string =>
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(value))
+
+export const MEDIA_ACTION_LABELS: Record<string, string> = {
+  return: 'Devolver a disponibles',
+  retire: 'Dar de baja',
+}
+
+export const REPLACEMENT_REASON_LABELS: Record<string, string> = {
+  damage: 'Daño',
+  loss: 'Pérdida',
+}

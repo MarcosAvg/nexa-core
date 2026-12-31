@@ -21,6 +21,8 @@ import {
   unblockPersonnel,
   updatePersonnel,
 } from './service.js'
+import { buildPersonnelExport } from './export.js'
+import { exportFileName, XLSX_MIME } from '../exports/workbook.js'
 import {
   personAccessUpdateSchema,
   personnelCreateSchema,
@@ -64,6 +66,19 @@ async function registerPersonnelReads(app: FastifyInstance, deps: RouteDeps) {
       buildings,
       mediaTypes: mediaTypes.filter((type) => type.isActive),
     }
+  })
+
+  app.get('/api/personnel/export', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'personnel.view')
+    const query = personnelListQuerySchema.parse(request.query)
+    const buffer = await buildPersonnelExport(db, actor, query)
+    return reply
+      .header('content-type', XLSX_MIME)
+      .header(
+        'content-disposition',
+        `attachment; filename="${exportFileName('Personal_Nexa')}"`,
+      )
+      .send(buffer)
   })
 
   app.get('/api/personnel/:id', async (request) => {

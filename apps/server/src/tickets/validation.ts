@@ -8,8 +8,10 @@ import {
 import type { Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
 import { loadMediaRow } from '../media/inventory.js'
-import { replaceMediaSchema } from '../media/schemas.js'
-import { assertValidReplacement } from '../media/replacement.js'
+import {
+  assertValidReplacement,
+  assertValidReplacementRequest,
+} from '../media/replacement.js'
 import { assertFloorInBuilding } from '../personnel/location.js'
 import { loadPersonnelRow, personScopeTarget } from '../personnel/repository.js'
 import { validateAssignmentRequest } from './assignment-request.js'
@@ -123,6 +125,32 @@ async function validateTicketTarget(
   }
 }
 
+async function validateReplacementRequestData(input: {
+  tx: Executor
+  actor: Actor
+  personId: string
+  requestData: Record<string, unknown>
+}): Promise<void> {
+  const { tx, actor, personId, requestData } = input
+  const oldMediaId = String(requestData.oldMediaId ?? '')
+  const replacementMediaId = requestData.replacementMediaId
+  if (typeof replacementMediaId === 'string') {
+    const oldMediaAction =
+      requestData.oldMediaAction === 'return' ? 'return' : 'retire'
+    await assertValidReplacement({
+      tx,
+      actor,
+      personId,
+      ticketId: null,
+      oldMediaId,
+      replacementMediaId,
+      oldMediaAction,
+    })
+    return
+  }
+  await assertValidReplacementRequest({ tx, actor, personId, oldMediaId })
+}
+
 async function validateTicketRequestRelations(input: {
   tx: Executor
   actor: Actor
@@ -139,18 +167,16 @@ async function validateTicketRequestRelations(input: {
         tx,
         scope,
         access.floorAccess,
-        access.specialAccessIds,
+        access.specialAccess,
       )
     }
   }
   if (type === 'replacement' && target?.kind === 'person') {
-    const data = replaceMediaSchema.parse(requestData)
-    await assertValidReplacement({
+    await validateReplacementRequestData({
       tx,
       actor,
       personId: target.row.id,
-      ticketId: null,
-      ...data,
+      requestData,
     })
   }
   if (type === 'assignment') {

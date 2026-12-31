@@ -71,23 +71,24 @@ de un administrador desde la vista de la persona:
 - **Bloqueado**: reversible; conserva el registro y sus medios asignados, pero la persona y
   sus medios activos pasan a estado bloqueado y no otorgan acceso efectivo. Al desbloquear,
   los medios vuelven a su estado anterior (asignado o entregado).
-- **Baja**: reversible; al darla se elige si cada medio activo pasa a baja definitiva o vuelve a
+- **Baja**: reversible; al darla se elige si cada medio activo pasa a baja o vuelve a
   disponible. En ambos casos los medios se desasignan de la persona. Al reactivar a la persona
   no se reasignan medios automáticamente.
 
 ### 4.3 Situación de acceso (derivada)
 
-No es un estado almacenado. Cada persona tiene **accesos autorizados** en su perfil: pisos
-agrupados por edificio y tipo de medio, y accesos especiales por edificio.
+No es un estado almacenado. Cada persona tiene **accesos autorizados** en su perfil: pisos y
+accesos especiales agrupados por edificio y tipo de medio. Cada tipo solo puede autorizar los
+pisos y accesos especiales que tiene configurados.
 
 Los accesos autorizados se capturan junto con los datos base al dar de alta o modificar a una
 persona, en la misma operación directa o en el mismo tiquet; se guardan en la misma transacción
 y se validan contra el alcance y el tipo de medio. La asignación de medios sigue siendo un flujo
 separado.
 
-Los **tipos requeridos** de una persona son los tipos de medio que sirven a sus pisos
-autorizados. No importa cuántos pisos concretos cubra un medio: importa que exista un medio
-listo de cada tipo requerido. Un medio está listo cuando su asignación está activa, el medio
+Los **tipos requeridos** de una persona son los tipos de medio que sirven a sus pisos o
+accesos especiales autorizados. No importa cuántos destinos concretos cubra un medio: importa
+que exista un medio listo de cada tipo requerido. Un medio está listo cuando su asignación está activa, el medio
 está entregado y se cumplen la programación y la responsiva cuando el tipo las requiere.
 
 - **Sin acceso**: no tiene ubicaciones autorizadas o ningún tipo requerido tiene medio listo.
@@ -96,7 +97,8 @@ está entregado y se cumplen la programación y la responsiva cuando el tipo las
 - **En proceso**: tiene medios de tipos requeridos, pero todavía no están listos.
 
 El edificio y el piso base son la ubicación administrativa; no se agregan automáticamente al
-perfil. Los accesos especiales son opcionales y no crean por sí solos un tipo requerido.
+perfil. Los accesos especiales son opcionales, pero al estar ligados a un tipo de medio sí
+crean un tipo requerido.
 
 Una persona activa puede tener situación parcial o sin acceso; el estado administrativo y la
 situación de acceso son dimensiones independientes. Un medio bloqueado no cuenta como acceso
@@ -112,23 +114,25 @@ distinto de activo.
   especiales pertenecen obligatoriamente a un edificio. La ubicación administrativa de una
   persona es un edificio y un piso de ese mismo edificio.
 - El **tipo de medio** es un catálogo configurable y agnóstico a proveedores o tecnologías.
-  Define los edificios donde aplica, si habilita pisos, si requiere programación, si requiere
-  responsiva y si requiere identificador. No tiene permisos propios.
+  Define los edificios donde aplica, qué pisos y accesos especiales de esos edificios cubre,
+  si requiere programación, si requiere responsiva y si requiere identificador. No tiene
+  permisos propios.
 - Un medio tiene identificador/folio y estado. No tiene accesos propios.
 - **Acceso efectivo**: las ubicaciones autorizadas de la persona que quedan habilitadas por
   sus medios activos entregados del tipo correspondiente. Un medio bloqueado no otorga acceso.
-- **Ciclo de vida**: disponible → asignado → entregado → disponible por devolución o baja
-  definitiva. La programación y la entrega pertenecen a la asignación. Si el tipo requiere
-  responsiva, la entrega exige un documento firmado; si no la requiere, puede marcarse la
-  entrega directamente. Si requiere programación, debe registrarse antes de entregar. Un medio
-  bloqueado conserva la asignación pero no otorga acceso. Una baja definitiva es terminal. Un
+- **Ciclo de vida**: disponible → asignado → entregado → disponible por devolución o baja.
+  La programación y la entrega pertenecen a la asignación. Si el tipo requiere responsiva, la
+  entrega exige un documento firmado; si no la requiere, puede marcarse la entrega
+  directamente. Si requiere programación, debe registrarse antes de entregar. Un medio
+  bloqueado conserva la asignación pero no otorga acceso. Una baja es reversible: un medio
+  dado de baja puede reactivarse y volver a disponible conservando su folio e historial. Un
   medio puede devolverse y reasignarse conservando su historial. Solo existe una asignación
   activa por medio. Cada asignación conserva su origen: asignación o reposición.
 - Una persona puede tener **varios medios activos** a la vez, incluso de edificios donde no
   radica. Su acceso efectivo es la unión de lo que habilitan sus medios entregados y activos.
   Cambiar o reemplazar un medio no altera los accesos autorizados del perfil.
 - La **reposición** es una acción de un medio vinculado a una persona: sustituye ese medio por
-  otro disponible del mismo tipo y el anterior queda disponible o en baja definitiva. Se
+  otro disponible del mismo tipo y el anterior queda disponible o en baja. Se
   ejecuta directo con capacidad de gestión de medios o mediante tiquet con destino persona
   cuando solo se puede solicitar.
 
@@ -220,8 +224,11 @@ distinto de activo.
 - En un **tiquet de reposición**, el medio anterior solicitado es fijo; al resolver, quien
   atiende puede elegir otro medio disponible del mismo tipo y otro destino (`return`/`retire`)
   para el medio anterior si el original ya no sirve. Cambiar el medio anterior solicitado se
-  rechaza.
-- Asignar directamente un medio concreto, programar, entregar, devolver, retirar medios,
+  rechaza. La solicitud creada por un solicitante solo indica persona, medio anterior y motivo
+  (daño o pérdida); no elige el medio de reemplazo ni el destino del anterior.
+- En una **solicitud de baja**, el solicitante indica persona y motivo u observaciones; el
+  destino de los medios activos (`return`/`retire`) lo define quien atiende al resolver.
+- Asignar directamente un medio concreto, programar, entregar, devolver, retirar o reactivar medios,
   registrar responsivas, catálogos, estructura, cuentas y roles quedan fuera del flujo de
   tiquets y requieren su capacidad específica.
 - Estados y transiciones: **abierto** → en atención, rechazado o cancelado; **en atención** ↔
@@ -284,7 +291,8 @@ correo.
 
 - Operación offline: la aplicación requiere conexión; la PWA puede ser instalable.
 - Acceso temporal con QR y registro sin tarjeta.
-- Reportes, exportaciones (Excel/PDF) e importación de inventario de medios.
+- Reportes analíticos, exportaciones de otros módulos (Excel/PDF) e importación de inventario
+  de medios; las exportaciones XLSX de personal, medios y por entregar sí están disponibles.
 - Migración de datos desde la aplicación anterior.
 - Delegación para actuar en nombre de otra cuenta.
 

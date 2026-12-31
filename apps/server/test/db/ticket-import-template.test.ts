@@ -89,7 +89,7 @@ it('genera la plantilla con hojas y columnas del contrato', async () => {
 
   const altasHeaders = rowValues(altas, 4)
   expect(altasHeaders).toContain('Unidad organizacional *')
-  expect(altasHeaders).toContain('Pisos Tarjeta RFID')
+  expect(altasHeaders).toContain('Pisos Tarjeta RFID · Edificio Central')
   expect(altasHeaders).not.toContain('Tipo de Personal *')
   expect(rowValues(modificaciones, 4)).toContain('Acción Tarjeta RFID')
 })
@@ -180,7 +180,7 @@ it('aplica títulos, grupos, colores y orden a las hojas', async () => {
   })
 
   const headers = rowValues(altas, HEADER_ROW)
-  expect(headers.indexOf('Pisos Tarjeta RFID')).toBeLessThan(
+  expect(headers.indexOf('Pisos Tarjeta RFID · Edificio Central')).toBeLessThan(
     headers.indexOf('Horario *'),
   )
   const required = altas.getCell(HEADER_ROW, headerColumn(altas, 'Apellidos *'))
@@ -260,8 +260,12 @@ it('omite columnas sin campo de importación o sin catálogo visible', async () 
   const altas = workbook.getWorksheet('Altas') as ExcelJS.Worksheet
   const mods = workbook.getWorksheet('Modificaciones') as ExcelJS.Worksheet
   expect(rowValues(altas, HEADER_ROW)).not.toContain('Accesos especiales')
-  expect(rowValues(altas, HEADER_ROW)).not.toContain('Pisos Tarjeta RFID')
-  expect(rowValues(mods, HEADER_ROW)).not.toContain('Acción accesos especiales')
+  expect(rowValues(altas, HEADER_ROW)).not.toContain(
+    'Pisos Tarjeta RFID · Edificio Central',
+  )
+  expect(rowValues(mods, HEADER_ROW)).not.toContain(
+    'Acción accesos especiales Tarjeta RFID',
+  )
 })
 
 it('permite varios pisos por fila y ordena accesos antes de datos personales', async () => {
@@ -269,7 +273,7 @@ it('permite varios pisos por fila y ordena accesos antes de datos personales', a
   const workbook = await loadWorkbook(response.rawPayload)
   const altas = workbook.getWorksheet('Altas') as ExcelJS.Worksheet
   const mods = workbook.getWorksheet('Modificaciones') as ExcelJS.Worksheet
-  const floorCol = headerColumn(altas, 'Pisos Tarjeta RFID')
+  const floorCol = headerColumn(altas, 'Pisos Tarjeta RFID · Edificio Central')
   expect(
     altas.getCell(DATA_START_ROW, floorCol).dataValidation?.type,
   ).toBeUndefined()

@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { csvListParam } from '@/lib/search-params'
+
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Hora inválida')
 const text = z.string().trim().min(1, 'Requerido').max(160)
 const uuid = z.string().uuid('Selecciona una opción')
@@ -11,7 +13,12 @@ export const personAccessPayloadSchema = z.object({
       floorIds: z.array(z.string()),
     }),
   ),
-  specialAccessIds: z.array(z.string()),
+  specialAccess: z.array(
+    z.object({
+      mediaTypeId: z.string(),
+      specialAccessIds: z.array(z.string()),
+    }),
+  ),
 })
 
 export type PersonAccessPayload = z.infer<typeof personAccessPayloadSchema>
@@ -58,6 +65,8 @@ export const personnelSchema = z.object({
     z.object({
       specialAccessId: z.string(),
       name: z.string(),
+      mediaTypeId: z.string(),
+      mediaTypeName: z.string(),
       buildingId: z.string(),
       buildingName: z.string(),
     }),
@@ -96,17 +105,17 @@ export const personMediaResponseSchema = z.object({
 export const personnelSearchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
   search: z.string().max(120).catch('').default(''),
-  administrativeStatus: z
-    .enum(['', 'active', 'blocked', 'terminated'])
-    .catch('')
-    .default(''),
-  accessSituation: z
-    .enum(['', 'without_access', 'partial', 'complete'])
-    .catch('')
-    .default(''),
-  inProcess: z.enum(['', 'true', 'false']).catch('').default(''),
-  organizationalUnitId: z.string().catch('').default(''),
-  buildingId: z.string().catch('').default(''),
+  administrativeStatus: csvListParam(
+    z.enum(['active', 'blocked', 'terminated']),
+  ),
+  accessSituation: csvListParam(
+    z.enum(['without_access', 'partial', 'complete']),
+  ),
+  inProcess: csvListParam(z.enum(['true', 'false'])),
+  organizationalUnitId: csvListParam(z.string()),
+  buildingId: csvListParam(z.string()),
+  baseFloorId: csvListParam(z.string()),
+  mediaTypeId: csvListParam(z.string()),
   detailId: z.string().catch('').default(''),
 })
 
@@ -157,7 +166,8 @@ export const personAccessOptionsSchema = z.object({
       name: z.string(),
       color: z.string(),
       buildingIds: z.array(z.string()),
-      hasFloors: z.boolean(),
+      floorIds: z.array(z.string()),
+      specialAccessIds: z.array(z.string()),
     }),
   ),
 })

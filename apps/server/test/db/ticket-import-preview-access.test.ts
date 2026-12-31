@@ -55,7 +55,7 @@ it('rechaza asignaciones sin accesos del tipo de medio', async () => {
           floorIds: [fixture.base.floorId],
         },
       ],
-      specialAccessIds: [],
+      specialAccess: [],
     },
   })
   await createPerson(fixture.ctx, fixture.adminCookie, fixture.base, {

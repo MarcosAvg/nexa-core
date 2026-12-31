@@ -32,9 +32,7 @@ const DIRECT_RANGES: Record<string, keyof CatalogRanges> = {
   baseFloorId: 'floors',
   scheduleId: 'schedules',
   mediaTypeId: 'mediaTypes',
-  specialAction: 'actions',
-  mediaAction: 'destinations',
-  oldMediaAction: 'destinations',
+  reason: 'reasons',
 }
 
 function dropdownFormula(
@@ -47,7 +45,12 @@ function dropdownFormula(
   }
   const direct = DIRECT_RANGES[column.field]
   if (direct) return ranges[direct]
-  if (column.field.startsWith('mediaAction:')) return ranges.actions
+  if (
+    column.field.startsWith('mediaAction:') ||
+    column.field.startsWith('specialAction:')
+  ) {
+    return ranges.actions
+  }
   return null
 }
 
@@ -72,7 +75,7 @@ function addMultiValueNotes(
   columns.forEach((column, index) => {
     if (
       column.field.startsWith('floorAccess:') ||
-      column.field === 'specialAccesses'
+      column.field.startsWith('specialAccess:')
     ) {
       sheet.getCell(HEADER_ROW, index + 1).note =
         'Escribe uno o varios valores separados por coma. Ejemplo: Piso 1, Piso 2'

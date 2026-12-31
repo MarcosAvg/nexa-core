@@ -37,8 +37,10 @@ duplicados antes de confirmar.
 
 ## Consecuencias
 
-- La plantilla queda acoplada a los catálogos actuales: tipos de medio con pisos generan
-  columnas dinámicas y los nombres se validan contra el alcance del actor.
+- La plantilla queda acoplada a los catálogos actuales: cada tipo de medio genera columnas
+  de pisos y accesos especiales por cada edificio visible que cubra, con una acción por tipo
+  que solo aplica a las columnas de edificio con contenido; los nombres se validan contra el
+  alcance del actor y el alcance configurado del tipo.
 - La modificación captura acciones (`Reemplazar`, `Agregar`, `Quitar`) y el servidor calcula
   el perfil de accesos final; el alta no pide medios sin pisos (se solicitan como asignación).
 - Los errores de captura se corrigen en el Excel y se vuelve a subir; solo las ambigüedades de

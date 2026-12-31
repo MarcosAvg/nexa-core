@@ -11,28 +11,39 @@ type CreationAccess = {
 
 function floorGroups(
   catalog: ImportCatalog,
-  building: BuildingDto,
   fields: Record<string, string>,
   errors: string[],
 ): {
   floorAccess: PersonAccessPayload['floorAccess']
   entries: AccessEntry[]
 } {
-  const floorAccess: PersonAccessPayload['floorAccess'] = []
+  const byType = new Map<string, string[]>()
   const entries: AccessEntry[] = []
   for (const mediaType of catalog.mediaTypes) {
-    if (!mediaType.hasFloors) continue
-    const raw = fields[`floorAccess:${mediaType.id}`] ?? ''
-    if (!raw.trim()) continue
-    const floorIds = resolveFloors(building, raw, errors)
-    if (!floorIds || floorIds.length === 0) continue
-    floorAccess.push({ mediaTypeId: mediaType.id, floorIds })
-    entries.push({
-      label: `Pisos ${mediaType.name}`,
-      value: namesForFloors(building, floorIds),
-    })
+    for (const building of catalog.buildings) {
+      const raw = fields[`floorAccess:${mediaType.id}:${building.id}`] ?? ''
+      if (!raw.trim()) continue
+      const floorIds = resolveFloors(building, raw, errors, {
+        ids: mediaType.floorIds,
+        label: mediaType.name,
+      })
+      if (!floorIds || floorIds.length === 0) continue
+      byType.set(mediaType.id, [
+        ...new Set([...(byType.get(mediaType.id) ?? []), ...floorIds]),
+      ])
+      entries.push({
+        label: `Pisos ${mediaType.name} · ${building.name}`,
+        value: namesForFloors(building, floorIds),
+      })
+    }
   }
-  return { floorAccess, entries }
+  return {
+    floorAccess: [...byType].map(([mediaTypeId, floorIds]) => ({
+      mediaTypeId,
+      floorIds,
+    })),
+    entries,
+  }
 }
 
 function namesForFloors(building: BuildingDto, floorIds: string[]): string {
@@ -41,41 +52,63 @@ function namesForFloors(building: BuildingDto, floorIds: string[]): string {
     .join(', ')
 }
 
-function specialAccess(
-  building: BuildingDto,
-  raw: string,
+function specialGroups(
+  catalog: ImportCatalog,
+  fields: Record<string, string>,
   errors: string[],
-): { ids: string[]; entry: AccessEntry | null } {
-  if (!raw.trim()) return { ids: [], entry: null }
-  const items = resolveSpecials(building, raw, errors)
-  if (!items) return { ids: [], entry: null }
+): {
+  specialAccess: PersonAccessPayload['specialAccess']
+  entries: AccessEntry[]
+} {
+  const byType = new Map<string, string[]>()
+  const entries: AccessEntry[] = []
+  for (const mediaType of catalog.mediaTypes) {
+    for (const building of catalog.buildings) {
+      const raw = fields[`specialAccess:${mediaType.id}:${building.id}`] ?? ''
+      if (!raw.trim()) continue
+      const items = resolveSpecials(building, raw, errors, {
+        ids: mediaType.specialAccessIds,
+        label: mediaType.name,
+      })
+      if (!items || items.length === 0) continue
+      byType.set(mediaType.id, [
+        ...new Set([
+          ...(byType.get(mediaType.id) ?? []),
+          ...items.map((item) => item.id),
+        ]),
+      ])
+      entries.push({
+        label: `Accesos especiales ${mediaType.name} · ${building.name}`,
+        value: items.map((item) => item.name).join(', '),
+      })
+    }
+  }
   return {
-    ids: items.map((item) => item.id),
-    entry: {
-      label: 'Accesos especiales',
-      value: items.map((item) => item.name).join(', '),
-    },
+    specialAccess: [...byType].map(([mediaTypeId, specialAccessIds]) => ({
+      mediaTypeId,
+      specialAccessIds,
+    })),
+    entries,
   }
 }
 
 export function buildCreationAccess(input: {
   catalog: ImportCatalog
-  building: BuildingDto
   fields: Record<string, string>
 }): CreationAccess {
-  const { catalog, building, fields } = input
+  const { catalog, fields } = input
   const errors: string[] = []
-  const floors = floorGroups(catalog, building, fields, errors)
-  const specials = specialAccess(building, fields.specialAccesses ?? '', errors)
-  const entries = [...floors.entries]
-  if (specials.entry) entries.push(specials.entry)
-  const hasAccess = floors.floorAccess.length > 0 || specials.ids.length > 0
+  const floors = floorGroups(catalog, fields, errors)
+  const specials = specialGroups(catalog, fields, errors)
+  const entries = [...floors.entries, ...specials.entries]
+  const hasAccess =
+    floors.floorAccess.length > 0 || specials.specialAccess.length > 0
   return {
     ...(hasAccess
       ? {
           access: {
             floorAccess: floors.floorAccess,
-            specialAccessIds: specials.ids,
+            specialAccess: specials.specialAccess,
           },
         }
       : {}),

@@ -90,7 +90,7 @@ it('reporta folio duplicado al crear y asignar un medio', async () => {
         floorIds: [fixture.base.floorId],
       },
     ],
-    specialAccessIds: [],
+    specialAccess: [],
   }
   const payload = {
     ...personPayload(fixture.base, { email: 'folio.duplicado@example.com' }),

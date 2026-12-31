@@ -109,7 +109,7 @@ function useFailureMutation(ticketId: string, onClose: () => void) {
 function destinationLabel(action: MediaDestination) {
   return action === 'return'
     ? 'disponible nuevamente en inventario'
-    : 'dado de baja definitiva'
+    : 'dado de baja'
 }
 
 function submitFailure(input: {

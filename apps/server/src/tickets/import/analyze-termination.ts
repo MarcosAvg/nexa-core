@@ -11,20 +11,6 @@ import {
 } from './analyze-shared.js'
 import type { ImportIssue } from './dto.js'
 import type { ParsedImportRow } from './parser.js'
-import { mediaActionFrom } from './media-action.js'
-
-function parseMediaAction(
-  raw: string,
-  issues: ImportIssue[],
-): 'return' | 'retire' | null {
-  const value = raw.trim()
-  if (!value) return null
-  const parsed = mediaActionFrom(value)
-  if (parsed.error) {
-    issues.push(issue('invalid_media_action', 'error', parsed.error))
-  }
-  return parsed.action
-}
 
 function mediaSummary(person: PersonnelDto): string {
   if (person.media.length === 0) return 'Sin medios activos'
@@ -33,17 +19,13 @@ function mediaSummary(person: PersonnelDto): string {
     .join(', ')
 }
 
-function terminationEntries(
-  person: PersonnelDto,
-  action: 'return' | 'retire',
-): Array<{ label: string; value: string }> {
+function terminationEntries(person: PersonnelDto): Array<{
+  label: string
+  value: string
+}> {
   return [
     { label: 'Estado actual', value: person.administrativeStatus },
     { label: 'Medios activos', value: mediaSummary(person) },
-    {
-      label: 'Destino de medios',
-      value: action === 'return' ? 'Devolver' : 'Retirar',
-    },
   ]
 }
 
@@ -77,7 +59,6 @@ export async function analyzeTerminationRow(
   row: ParsedImportRow,
 ): Promise<AnalyzedImportRow> {
   const issues: ImportIssue[] = []
-  const action = parseMediaAction(row.fields.mediaAction ?? '', issues)
   const result = await resolvePersonRowForSheet({
     ctx,
     row,
@@ -87,17 +68,11 @@ export async function analyzeTerminationRow(
   if (result.kind !== 'person') return result.row
   const person = result.person
   const summary = `${person.lastName}, ${person.firstName}`
-  if (!action) {
-    issues.push(issue('missing_required', 'error', 'Falta Destino de medios'))
-  }
-  if (hasErrors(issues) || !action) {
-    return terminationFailure(row, summary, issues)
-  }
   addTerminationWarning(person, issues)
   const input = {
     type: 'termination' as const,
     targetPersonId: person.id,
-    requestData: { mediaAction: action },
+    requestData: {},
     description: (row.fields.description ?? '').trim() || null,
   }
   await addValidationIssues(ctx, input, issues)
@@ -108,7 +83,7 @@ export async function analyzeTerminationRow(
     rowNumber: row.rowNumber,
     summary,
     issues,
-    details: { entries: terminationEntries(person, action) },
+    details: { entries: terminationEntries(person) },
     duplicates,
     input,
   })

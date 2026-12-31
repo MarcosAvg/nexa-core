@@ -5,6 +5,7 @@ import type {
 } from '../schemas'
 
 export type FloorSelection = Record<string, string[]>
+export type SpecialSelection = Record<string, string[]>
 export type AccessBuilding = PersonAccessOptions['buildings'][number]
 export type AccessMediaType = PersonAccessOptions['mediaTypes'][number]
 
@@ -22,11 +23,20 @@ export function initialFloorSelection(
 
 export function initialSpecialSelection(
   accesses: Personnel['specialAccesses'],
-): string[] {
-  return [...new Set(accesses.map((item) => item.specialAccessId))]
+): SpecialSelection {
+  const selection: SpecialSelection = {}
+  for (const item of accesses) {
+    selection[item.mediaTypeId] = [
+      ...new Set([
+        ...(selection[item.mediaTypeId] ?? []),
+        item.specialAccessId,
+      ]),
+    ]
+  }
+  return selection
 }
 
-export function setSelectedIds(
+function setSelectedIds(
   current: string[],
   ids: string[],
   selected: boolean,
@@ -52,13 +62,44 @@ export function setTypeFloors(
   }
 }
 
+export function setTypeSpecials(
+  selection: SpecialSelection,
+  mediaTypeId: string,
+  specialIds: string[],
+  selected: boolean,
+): SpecialSelection {
+  return {
+    ...selection,
+    [mediaTypeId]: setSelectedIds(
+      selection[mediaTypeId] ?? [],
+      specialIds,
+      selected,
+    ),
+  }
+}
+
+export function floorsForType(building: AccessBuilding, type: AccessMediaType) {
+  return building.floors.filter((floor) => type.floorIds.includes(floor.id))
+}
+
+export function specialsForType(
+  building: AccessBuilding,
+  type: AccessMediaType,
+) {
+  return building.specialAccesses.filter((special) =>
+    type.specialAccessIds.includes(special.id),
+  )
+}
+
 export function mediaTypesForBuilding(
   options: PersonAccessOptions,
   building: AccessBuilding,
 ): AccessMediaType[] {
-  if (building.floors.length === 0) return []
   return options.mediaTypes.filter(
-    (type) => type.hasFloors && type.buildingIds.includes(building.id),
+    (type) =>
+      type.buildingIds.includes(building.id) &&
+      (floorsForType(building, type).length > 0 ||
+        specialsForType(building, type).length > 0),
   )
 }
 
@@ -66,9 +107,7 @@ export function accessBuildings(
   options: PersonAccessOptions,
 ): AccessBuilding[] {
   return options.buildings.filter(
-    (building) =>
-      building.specialAccesses.length > 0 ||
-      mediaTypesForBuilding(options, building).length > 0,
+    (building) => mediaTypesForBuilding(options, building).length > 0,
   )
 }
 
@@ -76,27 +115,31 @@ export function selectedCountForBuilding(
   building: AccessBuilding,
   mediaTypes: AccessMediaType[],
   floors: FloorSelection,
-  specials: string[],
+  specials: SpecialSelection,
 ): number {
-  const floorIds = new Set(building.floors.map((floor) => floor.id))
-  const typeIds = new Set(mediaTypes.map((type) => type.id))
   const selectedFloors = new Set<string>()
-  for (const [typeId, ids] of Object.entries(floors)) {
-    if (!typeIds.has(typeId)) continue
-    for (const id of ids) {
-      if (floorIds.has(id)) selectedFloors.add(id)
+  const selectedSpecials = new Set<string>()
+  for (const type of mediaTypes) {
+    const allowedFloors = new Set(
+      floorsForType(building, type).map((floor) => floor.id),
+    )
+    for (const id of floors[type.id] ?? []) {
+      if (allowedFloors.has(id)) selectedFloors.add(id)
+    }
+    const allowedSpecials = new Set(
+      specialsForType(building, type).map((special) => special.id),
+    )
+    for (const id of specials[type.id] ?? []) {
+      if (allowedSpecials.has(id)) selectedSpecials.add(id)
     }
   }
-  const specialCount = building.specialAccesses.filter((special) =>
-    specials.includes(special.id),
-  ).length
-  return selectedFloors.size + specialCount
+  return selectedFloors.size + selectedSpecials.size
 }
 
 export function initialActiveBuildingIds(
   options: PersonAccessOptions,
   floors: FloorSelection,
-  specials: string[],
+  specials: SpecialSelection,
 ): string[] {
   return accessBuildings(options)
     .filter(
@@ -115,24 +158,35 @@ export function clearBuildingAccess(
   options: PersonAccessOptions,
   building: AccessBuilding,
   floors: FloorSelection,
-  specials: string[],
+  specials: SpecialSelection,
 ) {
-  const floorIds = building.floors.map((floor) => floor.id)
   let nextFloors = floors
+  let nextSpecials = specials
   for (const type of mediaTypesForBuilding(options, building)) {
-    nextFloors = setTypeFloors(nextFloors, type.id, floorIds, false)
+    if (type.id in nextFloors) {
+      nextFloors = setTypeFloors(
+        nextFloors,
+        type.id,
+        floorsForType(building, type).map((floor) => floor.id),
+        false,
+      )
+    }
+    if (type.id in nextSpecials) {
+      nextSpecials = setTypeSpecials(
+        nextSpecials,
+        type.id,
+        specialsForType(building, type).map((special) => special.id),
+        false,
+      )
+    }
   }
-  const specialIds = building.specialAccesses.map((special) => special.id)
-  return {
-    floors: nextFloors,
-    specials: setSelectedIds(specials, specialIds, false),
-  }
+  return { floors: nextFloors, specials: nextSpecials }
 }
 
 export function accessSummary(
   options: PersonAccessOptions,
   floors: FloorSelection,
-  specials: string[],
+  specials: SpecialSelection,
 ) {
   return accessBuildings(options).reduce(
     (summary, building) => {
@@ -152,7 +206,7 @@ export function accessSummary(
 }
 
 export function emptyAccessPayload(): PersonAccessPayload {
-  return { floorAccess: [], specialAccessIds: [] }
+  return { floorAccess: [], specialAccess: [] }
 }
 
 export function accessPayloadFromPerson(
@@ -167,7 +221,7 @@ export function accessPayloadFromPerson(
 
 export function accessPayloadToSelections(payload: PersonAccessPayload): {
   floors: FloorSelection
-  specials: string[]
+  specials: SpecialSelection
 } {
   const floors: FloorSelection = {}
   for (const group of payload.floorAccess) {
@@ -175,15 +229,21 @@ export function accessPayloadToSelections(payload: PersonAccessPayload): {
       ...new Set([...(floors[group.mediaTypeId] ?? []), ...group.floorIds]),
     ]
   }
-  return {
-    floors,
-    specials: [...new Set(payload.specialAccessIds)],
+  const specials: SpecialSelection = {}
+  for (const group of payload.specialAccess) {
+    specials[group.mediaTypeId] = [
+      ...new Set([
+        ...(specials[group.mediaTypeId] ?? []),
+        ...group.specialAccessIds,
+      ]),
+    ]
   }
+  return { floors, specials }
 }
 
 export function accessSelectionsToPayload(
   floors: FloorSelection,
-  specials: string[],
+  specials: SpecialSelection,
 ): PersonAccessPayload {
   return {
     floorAccess: Object.entries(floors)
@@ -192,7 +252,12 @@ export function accessSelectionsToPayload(
         mediaTypeId,
         floorIds: [...new Set(floorIds)],
       })),
-    specialAccessIds: [...new Set(specials)],
+    specialAccess: Object.entries(specials)
+      .filter(([, specialIds]) => specialIds.length > 0)
+      .map(([mediaTypeId, specialAccessIds]) => ({
+        mediaTypeId,
+        specialAccessIds: [...new Set(specialAccessIds)],
+      })),
   }
 }
 
@@ -200,35 +265,36 @@ export function sameAccessPayload(
   a: PersonAccessPayload,
   b: PersonAccessPayload,
 ): boolean {
-  const floorKeys = (payload: PersonAccessPayload) =>
-    new Set(
-      payload.floorAccess.flatMap((group) =>
-        group.floorIds.map((floorId) => `${group.mediaTypeId}:${floorId}`),
+  const keys = (payload: PersonAccessPayload) =>
+    new Set([
+      ...payload.floorAccess.flatMap((group) =>
+        group.floorIds.map(
+          (floorId) => `floor:${group.mediaTypeId}:${floorId}`,
+        ),
       ),
-    )
-  const aFloors = floorKeys(a)
-  const bFloors = floorKeys(b)
-  const sameFloors =
-    aFloors.size === bFloors.size &&
-    [...aFloors].every((key) => bFloors.has(key))
-  const aSpecials = new Set(a.specialAccessIds)
-  const bSpecials = new Set(b.specialAccessIds)
-  return (
-    sameFloors &&
-    aSpecials.size === bSpecials.size &&
-    [...aSpecials].every((id) => bSpecials.has(id))
-  )
+      ...payload.specialAccess.flatMap((group) =>
+        group.specialAccessIds.map(
+          (specialId) => `special:${group.mediaTypeId}:${specialId}`,
+        ),
+      ),
+    ])
+  const aKeys = keys(a)
+  const bKeys = keys(b)
+  return aKeys.size === bKeys.size && [...aKeys].every((key) => bKeys.has(key))
 }
 
 export function accessRequiredMediaTypeIds(
   access: PersonAccessPayload,
 ): string[] {
   return [
-    ...new Set(
-      access.floorAccess
+    ...new Set([
+      ...access.floorAccess
         .filter((group) => group.floorIds.length > 0)
         .map((group) => group.mediaTypeId),
-    ),
+      ...access.specialAccess
+        .filter((group) => group.specialAccessIds.length > 0)
+        .map((group) => group.mediaTypeId),
+    ]),
   ]
 }
 
@@ -240,6 +306,8 @@ export function removeMediaTypeFloors(
     floorAccess: access.floorAccess.filter(
       (group) => group.mediaTypeId !== mediaTypeId,
     ),
-    specialAccessIds: access.specialAccessIds,
+    specialAccess: access.specialAccess.filter(
+      (group) => group.mediaTypeId !== mediaTypeId,
+    ),
   }
 }

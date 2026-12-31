@@ -148,7 +148,7 @@ export async function setPersonAccess(
   personId: string,
   access: {
     floorAccess: Array<{ mediaTypeId: string; floorIds: string[] }>
-    specialAccessIds?: string[]
+    specialAccess?: Array<{ mediaTypeId: string; specialAccessIds: string[] }>
   },
 ): Promise<void> {
   const response = await ctx.app.inject({
@@ -157,7 +157,7 @@ export async function setPersonAccess(
     headers: cookieHeaders(cookie),
     payload: {
       floorAccess: access.floorAccess,
-      specialAccessIds: access.specialAccessIds ?? [],
+      specialAccess: access.specialAccess ?? [],
     },
   })
   assertStatus(response, 200, 'set person access')

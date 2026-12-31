@@ -179,9 +179,7 @@ export function ReplaceMediaDialog({
     mediaLabel: `${media.mediaTypeName} · ${media.identifier ?? 'Sin folio'}`,
     personName,
     destination:
-      dialog.oldMediaAction === 'return'
-        ? 'disponible'
-        : 'dado de baja definitiva',
+      dialog.oldMediaAction === 'return' ? 'disponible' : 'dado de baja',
     canSubmit: dialog.canSubmit,
     onConfirm: dialog.submit,
   })

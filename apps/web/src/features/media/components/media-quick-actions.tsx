@@ -1,4 +1,5 @@
 import {
+  Ban,
   Check,
   FileText,
   Pencil,
@@ -7,6 +8,7 @@ import {
   RotateCcw,
   Settings,
   TriangleAlert,
+  Undo2,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -58,6 +60,12 @@ function mediaActionConfig(
       icon: icon(<RotateCcw />),
     },
     replace: { label: 'Reponer', tone: 'info', icon: icon(<RefreshCw />) },
+    retire: { label: 'Dar de baja', tone: 'destructive', icon: icon(<Ban />) },
+    reactivate: {
+      label: 'Reactivar',
+      tone: 'success',
+      icon: icon(<Undo2 />),
+    },
     report: {
       label: 'Reportar falla',
       tone: 'warning',
@@ -72,6 +80,8 @@ function mediaActionConfig(
     deliver: props.onDeliver,
     return: props.onReturn,
     replace: () => props.onReplace?.(),
+    retire: props.onRetire,
+    reactivate: props.onReactivate,
     report: () => props.onReportFailure?.(),
   }
   return { ...meta[key], run: run[key] }

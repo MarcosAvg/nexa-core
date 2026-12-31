@@ -1,6 +1,10 @@
 import { sql } from 'drizzle-orm'
 
-import { validatePersonAccess, type FloorAccessGroup } from '../access/nodes.js'
+import {
+  validatePersonAccess,
+  type FloorAccessGroup,
+  type SpecialAccessGroup,
+} from '../access/nodes.js'
 import type { Actor } from '../auth/authorization.js'
 import type { Database, Executor } from '../db/client.js'
 import { recordPersonnelAction, requireScopedPerson } from './action-support.js'
@@ -8,7 +12,7 @@ import { getPersonnel, type PersonnelDto } from './service.js'
 
 type PersonAccessInput = {
   floorAccess: FloorAccessGroup[]
-  specialAccessIds: string[]
+  specialAccess: SpecialAccessGroup[]
 }
 
 export async function replacePersonAccessInTransaction(input: {
@@ -24,7 +28,7 @@ export async function replacePersonAccessInTransaction(input: {
     tx,
     scope,
     input.input.floorAccess,
-    input.input.specialAccessIds,
+    input.input.specialAccess,
   )
   await tx.execute(
     sql`delete from public.person_floor_access where person_id = ${id}`,
@@ -40,10 +44,12 @@ export async function replacePersonAccessInTransaction(input: {
         as x("floorId" uuid, "mediaTypeId" uuid)
     `)
   }
-  if (access.specials.length > 0) {
+  if (access.specialRows.length > 0) {
     await tx.execute(sql`
-      insert into public.person_special_access (person_id, special_access_id)
-      select ${id}, jsonb_array_elements_text(${JSON.stringify(access.specials)}::jsonb)::uuid
+      insert into public.person_special_access (person_id, special_access_id, media_type_id)
+      select ${id}, x."specialAccessId", x."mediaTypeId"
+      from jsonb_to_recordset(${JSON.stringify(access.specialRows)}::jsonb)
+        as x("specialAccessId" uuid, "mediaTypeId" uuid)
     `)
   }
   await recordPersonnelAction({
@@ -53,7 +59,7 @@ export async function replacePersonAccessInTransaction(input: {
     actionType: 'access_updated',
     payload: {
       floorAccess: input.input.floorAccess,
-      specialAccessIds: access.specials,
+      specialAccess: input.input.specialAccess,
     },
     ticketId: ticketId ?? null,
   })

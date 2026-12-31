@@ -16,7 +16,7 @@ const accessFor = (mediaTypeIds: string[]) => ({
     mediaTypeId,
     floorIds: [fixture.base.floorId],
   })),
-  specialAccessIds: [],
+  specialAccess: [],
 })
 
 async function createTicket(
@@ -119,7 +119,7 @@ it('no marca faltantes cuando se quitan los pisos del tipo', async () => {
       ...personPayload(fixture.base, {
         email: 'alta.quitados@example.com',
       }),
-      access: { floorAccess: [], specialAccessIds: [] },
+      access: { floorAccess: [], specialAccess: [] },
     },
   })
   expect(resolutionData.unassignedMediaTypes).toBeUndefined()

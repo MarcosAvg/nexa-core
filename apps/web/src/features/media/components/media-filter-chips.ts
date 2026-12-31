@@ -12,60 +12,47 @@ type ChipContext = {
   onUpdate: (patch: Partial<MediaSearch>) => void
 }
 
-function statusChip({ query, onUpdate }: ChipContext): FilterChip[] {
-  if (!query.status) return []
-  return [
-    {
-      key: 'status',
-      label: mediaStatusLabels[query.status] ?? query.status,
-      onRemove: () => onUpdate({ status: '', page: 1 }),
-    },
-  ]
-}
-
-function typeChip({ query, types, onUpdate }: ChipContext): FilterChip[] {
-  if (!query.mediaTypeId) return []
-  const type = types.find((item) => item.id === query.mediaTypeId)
-  return [
-    {
-      key: 'mediaTypeId',
-      label: type?.name ?? 'Tipo',
-      onRemove: () => onUpdate({ mediaTypeId: '', page: 1 }),
-    },
-  ]
-}
-
-function buildingChip({ query, nodes, onUpdate }: ChipContext): FilterChip[] {
-  if (!query.buildingId) return []
-  const building = buildingOptions(nodes).find(
-    (item) => item.id === query.buildingId,
-  )
-  return [
-    {
-      key: 'buildingId',
-      label: building?.name ?? 'Edificio',
-      onRemove: () => onUpdate({ buildingId: '', page: 1 }),
-    },
-  ]
-}
-
-function unitChip({ query, units, onUpdate }: ChipContext): FilterChip[] {
-  if (!query.organizationalUnitId) return []
-  const unit = units.find((item) => item.id === query.organizationalUnitId)
-  return [
-    {
-      key: 'organizationalUnitId',
-      label: unit?.name ?? 'Unidad',
-      onRemove: () => onUpdate({ organizationalUnitId: '', page: 1 }),
-    },
-  ]
+function valueChips<T extends string>(
+  key: string,
+  values: T[],
+  labelFor: (value: string) => string,
+  update: (next: T[]) => void,
+): FilterChip[] {
+  return values.map((value) => ({
+    key: `${key}:${value}`,
+    label: labelFor(value),
+    onRemove: () => update(values.filter((item) => item !== value)),
+  }))
 }
 
 export function buildMediaChips(context: ChipContext): FilterChip[] {
+  const { query, types, nodes, units, onUpdate } = context
+  const buildings = buildingOptions(nodes)
   return [
-    ...statusChip(context),
-    ...typeChip(context),
-    ...buildingChip(context),
-    ...unitChip(context),
+    ...valueChips(
+      'status',
+      query.status,
+      (value) => mediaStatusLabels[value] ?? value,
+      (status) => onUpdate({ status, page: 1 }),
+    ),
+    ...valueChips(
+      'mediaTypeId',
+      query.mediaTypeId,
+      (value) => types.find((item) => item.id === value)?.name ?? 'Tipo',
+      (mediaTypeId) => onUpdate({ mediaTypeId, page: 1 }),
+    ),
+    ...valueChips(
+      'buildingId',
+      query.buildingId,
+      (value) =>
+        buildings.find((item) => item.id === value)?.name ?? 'Edificio',
+      (buildingId) => onUpdate({ buildingId, page: 1 }),
+    ),
+    ...valueChips(
+      'organizationalUnitId',
+      query.organizationalUnitId,
+      (value) => units.find((item) => item.id === value)?.name ?? 'Unidad',
+      (organizationalUnitId) => onUpdate({ organizationalUnitId, page: 1 }),
+    ),
   ]
 }

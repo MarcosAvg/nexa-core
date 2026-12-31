@@ -73,8 +73,8 @@
 - `person_floor_access`: pisos autorizados por la persona, agrupados por tipo de medio
   (`person_id`, `floor_id`, `media_type_id`). Un trigger valida que el tipo aplique al
   edificio del piso y habilite pisos.
-- `person_special_access`: accesos especiales autorizados (`person_id`,
-  `special_access_id`).
+- `person_special_access`: accesos especiales autorizados por tipo de medio (`person_id`,
+  `special_access_id`, `media_type_id`).
 - La **situación de acceso** (sin acceso, parcial, completo) y **en proceso** se calculan a
   partir de esos accesos, las banderas del tipo, los medios listos y los tiquets; no son
   columnas.
@@ -84,10 +84,13 @@
 - `buildings`: edificios. `floors` y `special_accesses` pertenecen obligatoriamente a un
   edificio. `personnel` guarda `building_id` y `base_floor_id` con FK compuesta para exigir
   que el piso base sea del mismo edificio.
-- `media_types`: catálogo configurable con `has_floors`, `requires_programming`,
+- `media_types`: catálogo configurable con `requires_programming`,
   `requires_responsiva`, `requires_identifier`, `is_active` y orden manual (`sort_order`,
   `0026`).
 - `media_type_buildings`: edificios donde aplica un tipo. No concede permisos por sí misma.
+- `media_type_floors` y `media_type_special_accesses`: destinos concretos que cubre un tipo
+  dentro de sus edificios aplicables. Una persona solo puede tener los destinos así
+  configurados.
 - `access_media`: tipo, `identifier` único normalizado cuando existe, estado
   (`available` | `assigned` | `delivered` | `blocked` | `retired`) y notas. No guarda
   permisos ni persona.
@@ -122,7 +125,8 @@
   persona o un medio. El servidor valida `request_data` con el contrato estricto de la acción
   (`creation`: `personnelCreateSchema` con `access` opcional; `modification`:
   `personnelUpdateSchema` con `access` opcional, que también acepta `{ access: ... }` legado;
-  `termination`: `mediaAction`; `replacement`: medio anterior, reemplazo y destino). La
+  `termination`: `mediaAction` opcional; `replacement`: medio anterior y motivo opcional, con
+  reemplazo y destino opcionales que se deciden al resolver). La
   resolución de un alta guarda la `access` aplicada, los `mediaAssignments` asignados y los
   `unassignedMediaTypes` faltantes en `resolution_data`. Checks exigen motivo al
   pausar/rechazar y resultado al resolver.
@@ -165,6 +169,9 @@
   `instance_settings` para los datos de autollenado.
 - `0028`: origen de la asignación (`assignment` | `replacement`), backfill de reposiciones
   históricas desde `inventory_actions` e índice para entregas pendientes.
+- `0031`: alcance de destinos por tipo de medio (`media_type_floors`,
+  `media_type_special_accesses`), retiro de `has_floors` y acceso especial por tipo en
+  `person_special_access`.
 
 ## Invariantes
 
@@ -172,8 +179,8 @@
 - Una cuenta tiene un solo rol y no se elimina un rol asignado.
 - Cada persona tiene una unidad organizacional, un edificio y un piso base válidos; el piso
   pertenece al edificio.
-- Los pisos pertenecen a un edificio y los accesos del perfil solo pueden usar tipos que
-  apliquen a ese edificio y habiliten pisos.
+- Pisos y accesos especiales pertenecen a un edificio. Los accesos del perfil solo pueden usar
+  tipos que apliquen al edificio y que tengan configurado ese destino concreto.
 - Una persona puede tener varios medios activos; un medio solo una asignación activa.
 - La programación y la entrega pertenecen a la asignación; el medio no guarda permisos.
 - Un medio tiene como máximo una asignación activa y no se marca entregado sin responsiva.

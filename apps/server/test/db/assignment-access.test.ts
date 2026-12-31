@@ -92,7 +92,7 @@ it('bloquea la asignación si los accesos desaparecen antes de resolver', async 
     method: 'PUT',
     url: `/api/personnel/${fixture.personId}/access`,
     headers: cookieHeaders(fixture.adminCookie),
-    payload: { floorAccess: [], specialAccessIds: [] },
+    payload: { floorAccess: [], specialAccess: [] },
   })
   assertStatus(updated, 200, 'remove person access')
   try {
@@ -118,7 +118,7 @@ it('bloquea la asignación si los accesos desaparecen antes de resolver', async 
             floorIds: [fixture.base.floorId],
           },
         ],
-        specialAccessIds: [],
+        specialAccess: [],
       },
     })
   }

@@ -11,31 +11,21 @@ import {
   type AnalyzedImportRow,
 } from './analyze-shared.js'
 import type { ImportIssue } from './dto.js'
-import { lookupMedia, resolveMediaType } from './media-lookup.js'
-import { mediaActionFrom } from './media-action.js'
+import { lookupMedia, mediaEntries, resolveMediaType } from './media-lookup.js'
 import type { ParsedImportRow } from './parser.js'
+import {
+  replacementReasonFrom,
+  replacementReasonLabel,
+  type ReplacementReason,
+} from './replacement-reason.js'
 
-type ReplacementMedias = { oldMedia: MediaDto; replacementMedia: MediaDto }
-
-function replacementEntries(input: {
-  medias: ReplacementMedias
-  action: 'return' | 'retire'
-}): Array<{ label: string; value: string }> {
-  return [
-    { label: 'Tipo de medio', value: input.medias.oldMedia.mediaTypeName },
-    {
-      label: 'Medio anterior',
-      value: input.medias.oldMedia.identifier ?? 'Sin folio',
-    },
-    {
-      label: 'Medio de reemplazo',
-      value: input.medias.replacementMedia.identifier ?? 'Sin folio',
-    },
-    {
-      label: 'Destino del medio anterior',
-      value: input.action === 'return' ? 'Devolver' : 'Retirar',
-    },
-  ]
+function replacementEntries(
+  media: MediaDto,
+  reason: ReplacementReason,
+): Array<{ label: string; value: string }> {
+  return mediaEntries(media, [
+    { label: 'Motivo', value: replacementReasonLabel(reason) },
+  ])
 }
 
 function replacementRow(
@@ -54,46 +44,33 @@ function replacementRow(
   })
 }
 
-async function resolveReplacementMedias(
+async function resolveOldMedia(
   ctx: AnalyzeContext,
   row: ParsedImportRow,
   issues: ImportIssue[],
-): Promise<ReplacementMedias | null> {
+): Promise<MediaDto | null> {
   const mediaType = resolveMediaType(ctx, row.fields.mediaTypeId, issues)
   if (!mediaType) return null
-  const oldMedia = await lookupMedia({
+  return lookupMedia({
     ctx,
     mediaTypeId: mediaType.id,
     identifier: (row.fields.oldMediaIdentifier ?? '').trim(),
     label: 'anterior',
     issues,
   })
-  const replacementMedia = await lookupMedia({
-    ctx,
-    mediaTypeId: mediaType.id,
-    identifier: (row.fields.replacementMediaIdentifier ?? '').trim(),
-    label: 'de reemplazo',
-    issues,
-  })
-  if (!oldMedia || !replacementMedia) return null
-  return { oldMedia, replacementMedia }
 }
 
 function replacementInput(input: {
   personId: string
-  medias: ReplacementMedias
-  action: 'return' | 'retire'
+  oldMedia: MediaDto
+  reason: ReplacementReason
   row: ParsedImportRow
 }): TicketCreateInput {
-  const { personId, medias, action, row } = input
+  const { personId, oldMedia, reason, row } = input
   return {
     type: 'replacement',
     targetPersonId: personId,
-    requestData: {
-      oldMediaId: medias.oldMedia.id,
-      replacementMediaId: medias.replacementMedia.id,
-      oldMediaAction: action,
-    },
+    requestData: { oldMediaId: oldMedia.id, reason },
     description: (row.fields.description ?? '').trim() || null,
   }
 }
@@ -112,20 +89,21 @@ export async function analyzeReplacement(
   if (resolved.kind !== 'person') return resolved.row
   const person = resolved.person
   const summary = `${person.lastName}, ${person.firstName}`
-  const actionValue = mediaActionFrom(row.fields.oldMediaAction ?? '')
-  if (actionValue.error) {
-    issues.push(issue('invalid_media_action', 'error', actionValue.error))
+  const reasonValue = replacementReasonFrom(row.fields.reason ?? '')
+  if (reasonValue.error) {
+    issues.push(issue('invalid_replacement_reason', 'error', reasonValue.error))
   }
-  if (!actionValue.action) return replacementRow(row, summary, issues)
-  const medias = await resolveReplacementMedias(ctx, row, issues)
-  if (!medias || hasErrors(issues)) return replacementRow(row, summary, issues)
+  if (!reasonValue.reason) return replacementRow(row, summary, issues)
+  const oldMedia = await resolveOldMedia(ctx, row, issues)
+  if (!oldMedia || hasErrors(issues))
+    return replacementRow(row, summary, issues)
   const input = replacementInput({
     personId: person.id,
-    medias,
-    action: actionValue.action,
+    oldMedia,
+    reason: reasonValue.reason,
     row,
   })
-  const entries = replacementEntries({ medias, action: actionValue.action })
+  const entries = replacementEntries(oldMedia, reasonValue.reason)
   await addValidationIssues(ctx, input, issues)
   if (hasErrors(issues)) {
     return replacementRow(row, summary, issues, entries)

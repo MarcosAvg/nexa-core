@@ -68,7 +68,7 @@ export function ReplacementOldMediaSection({
           <DestinationButton
             action="retire"
             current={action}
-            title="Baja definitiva"
+            title="Baja"
             hint="Bloquear (robo/extravío)"
             tone="destructive"
             onSelect={onActionChange}

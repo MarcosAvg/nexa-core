@@ -102,7 +102,12 @@ it('rechaza un alta con accesos fuera del alcance del solicitante', async () => 
   const response = await actionRequest(fixture, requester.cookie, 'creation', {
     data: {
       ...personPayload(base, { email }),
-      access: { floorAccess: [], specialAccessIds: [specialId] },
+      access: {
+        floorAccess: [],
+        specialAccess: [
+          { mediaTypeId: base.mediaTypeId, specialAccessIds: [specialId] },
+        ],
+      },
     },
   })
   assertStatus(response, 404, 'creation ticket with out-of-scope access')
@@ -119,6 +124,17 @@ it('revierte la modificación si el resolutor no tiene alcance sobre el acceso',
     base.buildingId,
     buildingId,
   )
+  const scopeType = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/media-types',
+    headers: cookieHeaders(adminCookie),
+    payload: {
+      name: 'Tipo ambos edificios',
+      buildingIds: [base.buildingId, buildingId],
+    },
+  })
+  assertStatus(scopeType, 201, 'create shared scope media type')
+  const scopeTypeId = scopeType.json<{ id: string }>().id
   const personId = await createPerson(ctx, adminCookie, base, {
     email: 'resolutor.rollback@example.com',
     position: 'Original',
@@ -131,7 +147,12 @@ it('revierte la modificación si el resolutor no tiene alcance sobre el acceso',
       personId,
       data: {
         position: 'Cambio solicitado',
-        access: { floorAccess: [], specialAccessIds: [specialId] },
+        access: {
+          floorAccess: [],
+          specialAccess: [
+            { mediaTypeId: scopeTypeId, specialAccessIds: [specialId] },
+          ],
+        },
       },
     },
   )

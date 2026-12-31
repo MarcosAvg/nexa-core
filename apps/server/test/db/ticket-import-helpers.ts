@@ -59,6 +59,16 @@ export async function setupPreviewFixture(): Promise<PreviewFixture> {
     buildingId: base.buildingId,
     name: 'Piso 2',
   })
+  const updatedBaseType = await ctx.app.inject({
+    method: 'PATCH',
+    url: `/api/media-types/${base.mediaTypeId}`,
+    headers: cookieHeaders(adminCookie),
+    payload: {
+      floorIds: [base.floorId, secondFloor.id],
+      specialAccessIds: [base.specialAccessId],
+    },
+  })
+  assertStatus(updatedBaseType, 200, 'update base media type scope')
   const secondType = await adminPost(ctx, adminCookie, '/api/media-types', {
     name: 'Tarjeta KONE',
     buildingIds: [base.buildingId],
@@ -109,8 +119,8 @@ export function creationValues(
     Horario: 'Lunes a viernes',
     'Hora de entrada': '08:00',
     'Hora de salida': '17:00',
-    'Pisos Tarjeta RFID': 'Piso 1',
-    'Accesos especiales': 'Estacionamiento',
+    'Pisos Tarjeta RFID · Edificio Central': 'Piso 1',
+    'Accesos especiales Tarjeta RFID · Edificio Central': 'Estacionamiento',
     ...overrides,
   }
 }

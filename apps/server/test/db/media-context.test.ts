@@ -58,7 +58,12 @@ async function seedHolder(
   })
   await setPersonAccess(ctx, adminCookie, holderId, {
     floorAccess: [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
-    specialAccessIds: [base.specialAccessId],
+    specialAccess: [
+      {
+        mediaTypeId: base.mediaTypeId,
+        specialAccessIds: [base.specialAccessId],
+      },
+    ],
   })
   const mediaId = await createMedia(ctx, adminCookie, base, { identifier })
   const assignmentId = await assignMedia(ctx, adminCookie, mediaId, holderId)
@@ -183,7 +188,7 @@ it('exige personnel.manage y valida los accesos del perfil', async () => {
           floorIds: ['00000000-0000-4000-8000-000000000001'],
         },
       ],
-      specialAccessIds: [],
+      specialAccess: [],
     },
   })
   expect(invalid.statusCode).toBe(422)
@@ -208,7 +213,12 @@ it('exige personnel.manage y valida los accesos del perfil', async () => {
     headers: cookieHeaders(viewerCookie),
     payload: {
       floorAccess: [],
-      specialAccessIds: [base.specialAccessId],
+      specialAccess: [
+        {
+          mediaTypeId: base.mediaTypeId,
+          specialAccessIds: [base.specialAccessId],
+        },
+      ],
     },
   })
   expect(forbidden.statusCode).toBe(403)

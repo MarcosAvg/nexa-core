@@ -63,19 +63,24 @@ const STRUCTURE_READ_CAPABILITIES = [
   'tickets.attend',
 ] as const
 
+const LOCATION_READ_CAPABILITIES = [
+  ...STRUCTURE_READ_CAPABILITIES,
+  'tickets.view',
+] as const
+
 async function registerBuildingRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { db, auth, config } = deps
 
   app.get('/api/location-nodes', async (request) => {
     const actor = await requireAnyCapability(auth, request, config, [
-      ...STRUCTURE_READ_CAPABILITIES,
+      ...LOCATION_READ_CAPABILITIES,
     ])
     return { items: await listLocationNodes(db, actor) }
   })
 
   app.get('/api/buildings', async (request) => {
     const actor = await requireAnyCapability(auth, request, config, [
-      ...STRUCTURE_READ_CAPABILITIES,
+      ...LOCATION_READ_CAPABILITIES,
     ])
     return { items: await listBuildings(db, actor) }
   })
@@ -175,7 +180,7 @@ async function registerOrgUnitRoutes(app: FastifyInstance, deps: RouteDeps) {
 
   app.get('/api/organizational-units', async (request) => {
     const actor = await requireAnyCapability(auth, request, config, [
-      ...STRUCTURE_READ_CAPABILITIES,
+      ...LOCATION_READ_CAPABILITIES,
     ])
     return { items: await listOrgUnits(db, actor) }
   })

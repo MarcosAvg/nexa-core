@@ -27,20 +27,32 @@ function accessForPerson(personKey: string, structure: SeedStructure) {
     (spec) => spec.personKey === personKey,
   )
   const floorsByType = new Map<string, string[]>()
-  let hasParking = false
+  const specialsByType = new Map<string, string[]>()
   for (const spec of specs) {
     const mediaTypeId = structure.mediaTypes[spec.type]
     const floorIds = floorIdsFor(structure, spec.permissions)
     floorsByType.set(mediaTypeId, [
       ...new Set([...(floorsByType.get(mediaTypeId) ?? []), ...floorIds]),
     ])
-    if (spec.permissions.includes('parking')) hasParking = true
+    if (spec.permissions.includes('parking')) {
+      specialsByType.set(mediaTypeId, [
+        ...new Set([
+          ...(specialsByType.get(mediaTypeId) ?? []),
+          structure.parking,
+        ]),
+      ])
+    }
   }
   return {
     floorAccess: [...floorsByType.entries()]
       .filter(([, floorIds]) => floorIds.length > 0)
       .map(([mediaTypeId, floorIds]) => ({ mediaTypeId, floorIds })),
-    specialAccessIds: hasParking ? [structure.parking] : [],
+    specialAccess: [...specialsByType.entries()]
+      .filter(([, ids]) => ids.length > 0)
+      .map(([mediaTypeId, specialAccessIds]) => ({
+        mediaTypeId,
+        specialAccessIds,
+      })),
   }
 }
 

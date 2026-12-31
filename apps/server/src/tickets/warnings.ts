@@ -71,13 +71,19 @@ async function accessAlreadyApplied(
       group.floorIds.map((floorId) => `${group.mediaTypeId}:${floorId}`),
     ),
   )
-  const requestedSpecials = new Set(access.specialAccessIds)
+  const requestedSpecials = new Set(
+    access.specialAccess.flatMap((group) =>
+      group.specialAccessIds.map(
+        (specialId) => `${group.mediaTypeId}:${specialId}`,
+      ),
+    ),
+  )
   const floors = await db.execute(sql`
     select media_type_id, floor_id from public.person_floor_access
     where person_id = ${personId}
   `)
   const specials = await db.execute(sql`
-    select special_access_id from public.person_special_access
+    select media_type_id, special_access_id from public.person_special_access
     where person_id = ${personId}
   `)
   const currentFloors = new Set(
@@ -86,15 +92,15 @@ async function accessAlreadyApplied(
     ),
   )
   const currentSpecials = new Set(
-    (specials.rows as { special_access_id: string }[]).map(
-      (row) => row.special_access_id,
-    ),
+    (
+      specials.rows as { media_type_id: string; special_access_id: string }[]
+    ).map((row) => `${row.media_type_id}:${row.special_access_id}`),
   )
   return (
     currentFloors.size === requestedFloors.size &&
     [...currentFloors].every((key) => requestedFloors.has(key)) &&
     currentSpecials.size === requestedSpecials.size &&
-    [...currentSpecials].every((id) => requestedSpecials.has(id))
+    [...currentSpecials].every((key) => requestedSpecials.has(key))
   )
 }
 

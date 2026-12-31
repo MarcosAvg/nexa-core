@@ -10,7 +10,7 @@ import {
   deliverAssignmentWithoutResponsiva,
   programAssignment,
 } from './assignment-actions.js'
-import { assignMedia, retireMedia } from './assignments.js'
+import { assignMedia, reactivateMedia, retireMedia } from './assignments.js'
 import { retireAssignment, returnAssignment } from './assignment-close.js'
 import { createAndAssignMedia } from './create-and-assign.js'
 import { listMediaAssignments } from './history.js'
@@ -20,6 +20,8 @@ import { createTicket } from '../tickets/tickets.js'
 import { actionModeFor, directResult, ticketResult } from '../tickets/shared.js'
 import { createMedia, getMedia, updateMedia } from './inventory.js'
 import { findMediaByIdentifier, listMedia } from './list.js'
+import { buildMediaExport } from './export.js'
+import { exportFileName, XLSX_MIME } from '../exports/workbook.js'
 import {
   assignSchema,
   mediaCreateAndAssignSchema,
@@ -98,6 +100,22 @@ async function registerMediaTypeRoutes(app: FastifyInstance, deps: RouteDeps) {
   })
 }
 
+async function registerMediaExportRoute(app: FastifyInstance, deps: RouteDeps) {
+  const { db, auth, config } = deps
+  app.get('/api/access-media/export', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'media.view')
+    const query = mediaListQuerySchema.parse(request.query)
+    const buffer = await buildMediaExport(db, actor, query)
+    return reply
+      .header('content-type', XLSX_MIME)
+      .header(
+        'content-disposition',
+        `attachment; filename="${exportFileName('Medios_Nexa')}"`,
+      )
+      .send(buffer)
+  })
+}
+
 async function registerMediaInventoryRoutes(
   app: FastifyInstance,
   deps: RouteDeps,
@@ -157,6 +175,12 @@ async function registerMediaInventoryRoutes(
     const actor = await requireActor(auth, request, config, 'media.manage')
     const { id } = uuidParamSchema.parse(request.params)
     return retireMedia(db, actor, id)
+  })
+
+  app.post('/api/access-media/:id/reactivate', async (request) => {
+    const actor = await requireActor(auth, request, config, 'media.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    return reactivateMedia(db, actor, id)
   })
 }
 
@@ -255,6 +279,7 @@ export async function registerMediaRoutes(
   deps: RouteDeps,
 ): Promise<void> {
   await registerMediaTypeRoutes(app, deps)
+  await registerMediaExportRoute(app, deps)
   await registerMediaInventoryRoutes(app, deps)
   await registerAssignmentRoutes(app, deps)
   await registerFailureReportRoute(app, deps)

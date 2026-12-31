@@ -82,7 +82,51 @@ it('ofrece desvinculación y reposición cuando hay una asignación activa', () 
       { ...base, status: 'delivered', isDelivered: true },
       'edit',
     ),
-  ).toEqual(['return', 'replace'])
+  ).toEqual(['return', 'retire', 'replace'])
+})
+
+it('ofrece dar de baja medios no retirados con permiso de gestión', () => {
+  expect(
+    secondaryMediaActions(
+      { ...base, status: 'available', hasActiveAssignment: false },
+      'assign',
+    ),
+  ).toContain('retire')
+  expect(
+    secondaryMediaActions(
+      { ...base, status: 'delivered', isDelivered: true },
+      'edit',
+    ),
+  ).toContain('retire')
+  expect(
+    secondaryMediaActions(
+      {
+        ...base,
+        status: 'available',
+        hasActiveAssignment: false,
+        canManage: false,
+      },
+      null,
+    ),
+  ).not.toContain('retire')
+})
+
+it('ofrece reactivar un medio dado de baja como acción principal', () => {
+  expect(
+    primaryMediaAction({
+      ...base,
+      status: 'retired',
+      hasActiveAssignment: false,
+    }),
+  ).toBe('reactivate')
+  expect(
+    primaryMediaAction({
+      ...base,
+      status: 'retired',
+      hasActiveAssignment: false,
+      canManage: false,
+    }),
+  ).toBeNull()
 })
 
 it('ofrece reportar falla con permiso de solicitud', () => {

@@ -119,7 +119,7 @@ export async function setupActionTickets(): Promise<ActionTicketsFixture> {
       floorAccess: [
         { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
       ],
-      specialAccessIds: [],
+      specialAccess: [],
     },
   })
   const { requester, viewer } = await seedRequesters(ctx, adminCookie, base)

@@ -6,6 +6,8 @@ export type MediaActionKey =
   | 'deliver'
   | 'return'
   | 'replace'
+  | 'retire'
+  | 'reactivate'
   | 'report'
 
 export type MediaActionState = {
@@ -24,6 +26,7 @@ export function primaryMediaAction(
   state: MediaActionState,
 ): MediaActionKey | null {
   if (!state.canManage) return null
+  if (state.status === 'retired') return 'reactivate'
   if (state.status === 'available') return 'assign'
   if (state.hasActiveAssignment && !state.isDelivered) {
     if (state.requiresProgramming && !state.isProgrammed) return 'program'
@@ -37,9 +40,10 @@ export function secondaryMediaActions(
   primary: MediaActionKey | null,
 ): MediaActionKey[] {
   const actions: MediaActionKey[] = []
-  if (state.canManage) {
+  if (state.canManage && state.status !== 'retired') {
     if (primary !== 'edit') actions.push('edit')
     if (state.hasActiveAssignment) actions.push('return')
+    actions.push('retire')
   }
   if (state.hasActiveAssignment && state.canReplace) actions.push('replace')
   if (state.canReport && state.status !== 'retired') actions.push('report')

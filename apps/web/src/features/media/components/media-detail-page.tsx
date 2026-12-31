@@ -15,6 +15,8 @@ import {
   fetchMediaAssignments,
   fetchMediaTypes,
   programAssignment,
+  reactivateMedia,
+  retireMedia,
   returnAssignment,
 } from '../api/media-api'
 import type { AssignmentHistory, Media, MediaType } from '../schemas'
@@ -88,10 +90,26 @@ function useMediaActions() {
       toast.success('Medio entregado')
     },
   })
+  const retireMutation = useMutation({
+    mutationFn: (mediaId: string) => retireMedia(mediaId),
+    onSuccess: async () => {
+      await invalidate()
+      toast.success('Medio dado de baja')
+    },
+  })
+  const reactivateMutation = useMutation({
+    mutationFn: (mediaId: string) => reactivateMedia(mediaId),
+    onSuccess: async () => {
+      await invalidate()
+      toast.success('Medio reactivado')
+    },
+  })
   return {
     returnMutation,
     programMutation,
     deliverMutation,
+    retireMutation,
+    reactivateMutation,
   }
 }
 
@@ -164,7 +182,9 @@ function isMediaPending(actions: ReturnType<typeof useMediaActions>) {
   return (
     actions.returnMutation.isPending ||
     actions.programMutation.isPending ||
-    actions.deliverMutation.isPending
+    actions.deliverMutation.isPending ||
+    actions.retireMutation.isPending ||
+    actions.reactivateMutation.isPending
   )
 }
 

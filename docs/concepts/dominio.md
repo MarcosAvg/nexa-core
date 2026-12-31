@@ -33,7 +33,7 @@ interfaz y documentación, en español es-MX.
 | **Asignación**              | Vínculo activo o histórico entre un medio y una persona.                                                                       |
 | **Entrega**                 | Paso de un medio asignado a entregado, respaldado por una responsiva firmada.                                                  |
 | **Devolución**              | Retiro de un medio asignado que lo regresa a disponible y lo desasigna de la persona.                                          |
-| **Baja definitiva**         | Retiro terminal de un medio por daño, pérdida u otra causa.                                                                    |
+| **Baja**                    | Retiro de un medio por daño, pérdida u otra causa; reversible mediante reactivación.                                           |
 | **Responsiva**              | Documento firmado que acredita la entrega de un medio a una persona; generado o adjuntado como PDF.                            |
 | **Documento firmado**       | Registro inmutable de una responsiva con su PDF en volumen privado y metadatos de integridad.                                  |
 | **Tiquet / solicitud**      | Caso individual para pedir o atender un cambio sobre una persona o un medio.                                                   |

@@ -30,7 +30,12 @@ export async function createResolvedCreation(
               floorIds: floorIdsFor(structure, ['central1', 'central2']),
             },
           ],
-          specialAccessIds: [structure.parking],
+          specialAccess: [
+            {
+              mediaTypeId: structure.mediaTypes.credential,
+              specialAccessIds: [structure.parking],
+            },
+          ],
         },
       }),
     ),

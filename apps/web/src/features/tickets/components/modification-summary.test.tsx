@@ -23,7 +23,9 @@ const ticket = {
     position: 'Jefa',
     access: {
       floorAccess: [{ mediaTypeId: 'type-1', floorIds: ['floor-1'] }],
-      specialAccessIds: ['special-1'],
+      specialAccess: [
+        { mediaTypeId: 'type-1', specialAccessIds: ['special-1'] },
+      ],
     },
   },
   resolutionData: {},
@@ -62,7 +64,8 @@ const labels = {
         name: 'RFID',
         color: 'blue',
         buildingIds: ['building-1'],
-        hasFloors: true,
+        floorIds: ['floor-1'],
+        specialAccessIds: ['special-1'],
       },
     ],
   },

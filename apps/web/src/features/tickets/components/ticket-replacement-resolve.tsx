@@ -120,7 +120,7 @@ function DestinationField() {
       <Select id="ticket-replace-destination" {...register('oldMediaAction')}>
         <option value="">Selecciona una opción</option>
         <option value="return">Devolver a disponibles</option>
-        <option value="retire">Dar de baja definitiva</option>
+        <option value="retire">Dar de baja</option>
       </Select>
       {errors.oldMediaAction?.message ? (
         <p className="text-xs text-destructive">

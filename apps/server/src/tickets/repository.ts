@@ -10,6 +10,7 @@ import {
   type Scope,
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
+import { valueIn } from '../db/filters.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
@@ -24,6 +25,7 @@ import {
   type PersonnelRow,
 } from '../personnel/repository.js'
 import { personnelCreateSchema } from '../personnel/schemas.js'
+import { pushTicketTargetFilters, ticketSearchCondition } from './filters.js'
 import type { TicketListQuery } from './schemas.js'
 
 export type TicketRow = {
@@ -256,11 +258,15 @@ export async function listTickets(
 ): Promise<PageResult<TicketDto>> {
   const scope = await loadScope(db, actor)
   const conditions: SQL[] = [ticketScopeCondition(actor, scope)]
-  if (query.status) conditions.push(sql`t.status = ${query.status}`)
-  if (query.type) conditions.push(sql`t.type = ${query.type}`)
+  if (query.status?.length)
+    conditions.push(valueIn(sql`t.status`, query.status))
+  if (query.type?.length) conditions.push(valueIn(sql`t.type`, query.type))
   if (query.attending === 'me') {
     conditions.push(sql`t.attending_by = ${actor.id}`)
   }
+  const search = ticketSearchCondition(query.search)
+  if (search) conditions.push(search)
+  pushTicketTargetFilters(conditions, query)
   const where = sql.join(conditions, sql` and `)
   const rows = await db.execute(sql`
     ${TICKET_SELECT}
@@ -269,7 +275,12 @@ export async function listTickets(
     limit ${query.pageSize} offset ${offsetOf(query.page, query.pageSize)}
   `)
   const count = await db.execute(sql`
-    select count(*)::int as total from public.tickets t where ${where}
+    select count(*)::int as total
+    from public.tickets t
+    join public.users u on u.id = t.requester_id
+    left join public.personnel p on p.id = t.target_person_id
+    left join public.access_media m on m.id = t.target_media_id
+    where ${where}
   `)
   const total = (count.rows[0] as { total: number } | undefined)?.total ?? 0
   return pageResult((rows.rows as TicketRow[]).map(toTicketDto), total, query)

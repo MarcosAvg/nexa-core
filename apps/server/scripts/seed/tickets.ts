@@ -39,7 +39,12 @@ async function createOpenRequests(input: SeedTicketInput): Promise<void> {
               floorIds: [structure.floors.central1],
             },
           ],
-          specialAccessIds: [structure.parking],
+          specialAccess: [
+            {
+              mediaTypeId: structure.mediaTypes.credential,
+              specialAccessIds: [structure.parking],
+            },
+          ],
         },
       }),
     ),

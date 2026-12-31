@@ -50,7 +50,7 @@ const SUMMARY_COPY: Record<string, { title: string; description: string }> = {
   },
   replacement: {
     title: 'Reposición solicitada',
-    description: 'Medio a reponer y destino solicitado.',
+    description: 'Medio a reponer y motivo de la reposición.',
   },
   assignment: {
     title: 'Asignación de medio solicitada',

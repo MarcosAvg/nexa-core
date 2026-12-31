@@ -1,4 +1,6 @@
+import { ExportButton } from '@/components/shared/export-button'
 import { useAuth } from '@/features/auth'
+import { downloadMediaExport } from '../api/media-api'
 import type { MediaSearch } from '../schemas'
 import {
   InventoryMediaView,
@@ -22,6 +24,12 @@ export function MediaPage({
       <MediaHeader
         canManage={canManage}
         onNew={() => actions.setForm({ item: null })}
+        exportAction={
+          <ExportButton
+            filenamePrefix="Medios_Nexa"
+            loadFile={() => downloadMediaExport(query)}
+          />
+        }
       />
       <InventoryMediaView
         query={query}

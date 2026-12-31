@@ -35,14 +35,16 @@ const options: PersonAccessOptions = {
       name: 'RFID',
       color: 'blue',
       buildingIds: ['central', 'norte'],
-      hasFloors: true,
+      floorIds: ['c1', 'c2', 'n1'],
+      specialAccessIds: ['sp1'],
     },
     {
       id: 'kone',
       name: 'KONE',
       color: 'emerald',
       buildingIds: ['central'],
-      hasFloors: true,
+      floorIds: ['c1', 'c2'],
+      specialAccessIds: [],
     },
   ],
 }
@@ -52,7 +54,7 @@ const access: PersonAccessPayload = {
     { mediaTypeId: 'rfid', floorIds: ['c1', 'n1'] },
     { mediaTypeId: 'kone', floorIds: ['c2'] },
   ],
-  specialAccessIds: ['sp1'],
+  specialAccess: [{ mediaTypeId: 'rfid', specialAccessIds: ['sp1'] }],
 }
 
 describe('accesos solicitados del tiquet', () => {
@@ -75,15 +77,16 @@ describe('agrupado de accesos solicitados', () => {
             mediaTypeName: 'RFID',
             color: 'blue',
             floors: [{ id: 'c1', name: 'Piso 1' }],
+            specials: [{ id: 'sp1', name: 'Estacionamiento' }],
           },
           {
             mediaTypeId: 'kone',
             mediaTypeName: 'KONE',
             color: 'emerald',
             floors: [{ id: 'c2', name: 'Piso 2' }],
+            specials: [],
           },
         ],
-        specials: [{ id: 'sp1', name: 'Estacionamiento' }],
       },
       {
         buildingId: 'norte',
@@ -94,9 +97,9 @@ describe('agrupado de accesos solicitados', () => {
             mediaTypeName: 'RFID',
             color: 'blue',
             floors: [{ id: 'n1', name: 'Piso único' }],
+            specials: [],
           },
         ],
-        specials: [],
       },
     ])
   })

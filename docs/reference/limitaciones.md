@@ -8,7 +8,8 @@ implementarse.
 
 - Operación offline: la aplicación requiere conexión; solo la PWA base es instalable.
 - Acceso temporal con QR y registro sin tarjeta.
-- Reportes, exportaciones (Excel/PDF) e importación de inventario de medios.
+- Reportes analíticos, exportaciones de otros módulos (Excel/PDF) e importación de inventario
+  de medios; las exportaciones XLSX de personal, medios y por entregar sí están disponibles.
 - Migración de datos desde la aplicación anterior: no es prioritaria ahora; si se retoma, será
   un proyecto aparte con ETL y validación.
 - Delegación para actuar en nombre de otra cuenta.
@@ -40,12 +41,14 @@ implementarse.
 - El esquema de dominio, la API de servidor y las pantallas de dominio del frontend existen.
 - Sin SSE ni notificaciones en tiempo real; las notificaciones se consultan por API y el
   contador de no leídas se refresca cada 60 segundos.
-- Sin reportes, exportaciones ni QR; la importación de tiquets XLSX está disponible.
+- Sin reportes ni QR; la importación de tiquets XLSX y las exportaciones XLSX de personal,
+  medios y por entregar están disponibles. Las exportaciones generan el archivo en el servidor
+  y respetan los filtros y el alcance del actor.
 - Sin sincronización offline; solo shell PWA.
 - Sin recuperación de contraseña por correo ni envío de correos.
 - Sin verificación de correo electrónico.
 - La importación de tiquets XLSX admite como máximo 2 MiB y 500 filas por archivo; no importa
-  inventario de medios ni exporta reportes.
+  inventario de medios.
 - La búsqueda global (`Ctrl/Cmd+K`) solo navega entre módulos; no busca tiquets ni otros
   registros.
 - La purga de auditoría usa una función `security definer`; el rol de aplicación no tiene

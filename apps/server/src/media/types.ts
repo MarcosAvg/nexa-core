@@ -13,6 +13,17 @@ import { isForeignKeyViolation, isUniqueViolation } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
 import { reorderGroup, type ReorderInput } from '../ordering.js'
 import type { MediaTypeCreateInput, MediaTypeUpdateInput } from './schemas.js'
+import {
+  buildingsInScope,
+  validateBuildings,
+  writeBuildings,
+} from './type-buildings.js'
+import {
+  destinationIdsForBuildings,
+  resolveUpdateDestinations,
+  validateDestinations,
+  writeDestinations,
+} from './type-destinations.js'
 
 export type MediaTypeDto = {
   id: string
@@ -22,7 +33,8 @@ export type MediaTypeDto = {
   sortOrder: number | null
   isActive: boolean
   buildingIds: string[]
-  hasFloors: boolean
+  floorIds: string[]
+  specialAccessIds: string[]
   requiresProgramming: boolean
   requiresResponsiva: boolean
   requiresIdentifier: boolean
@@ -36,7 +48,8 @@ type TypeRow = {
   sort_order: number | null
   is_active: boolean
   buildings: string[] | null
-  has_floors: boolean
+  floors: string[] | null
+  special_accesses: string[] | null
   requires_programming: boolean
   requires_responsiva: boolean
   requires_identifier: boolean
@@ -48,7 +61,15 @@ const SELECT = sql`
       select array_agg(building_id order by building_id)
       from public.media_type_buildings where media_type_id = mt.id
     ), '{}') as buildings,
-    mt.has_floors, mt.requires_programming, mt.requires_responsiva,
+    coalesce((
+      select array_agg(floor_id order by floor_id)
+      from public.media_type_floors where media_type_id = mt.id
+    ), '{}') as floors,
+    coalesce((
+      select array_agg(special_access_id order by special_access_id)
+      from public.media_type_special_accesses where media_type_id = mt.id
+    ), '{}') as special_accesses,
+    mt.requires_programming, mt.requires_responsiva,
     mt.requires_identifier
   from public.media_types mt
 `
@@ -62,7 +83,8 @@ function toDto(row: TypeRow): MediaTypeDto {
     sortOrder: row.sort_order,
     isActive: row.is_active,
     buildingIds: row.buildings ?? [],
-    hasFloors: row.has_floors,
+    floorIds: row.floors ?? [],
+    specialAccessIds: row.special_accesses ?? [],
     requiresProgramming: row.requires_programming,
     requiresResponsiva: row.requires_responsiva,
     requiresIdentifier: row.requires_identifier,
@@ -89,15 +111,6 @@ export async function listMediaTypes(
   return (result.rows as TypeRow[]).map(toDto)
 }
 
-function buildingsInScope(scope: Scope, ids: string[]): boolean {
-  if (scope.hasGlobalScope) return true
-  const hasLocation = scope.locationNodeIds.size > 0
-  const hasOrg = scope.organizationalUnitIds.size > 0
-  if (!hasLocation && !hasOrg) return false
-  if (!hasLocation) return true
-  return ids.every((id) => scope.locationNodeIds.has(id))
-}
-
 function assertTypeInScope(scope: Scope, current: MediaTypeDto): void {
   if (
     !mediaTypeInScope(scope, current.buildingIds) ||
@@ -105,47 +118,6 @@ function assertTypeInScope(scope: Scope, current: MediaTypeDto): void {
   ) {
     throw new AppError(404, 'not_found', 'Tipo de medio fuera de alcance')
   }
-}
-
-async function validateBuildings(
-  db: Executor,
-  actor: Actor,
-  buildingIds: string[],
-): Promise<string[]> {
-  const unique = [...new Set(buildingIds)].sort()
-  if (unique.length === 0) return []
-  const rows = await db.execute(sql`
-    select id from public.buildings where id in (
-      select jsonb_array_elements_text(${JSON.stringify(unique)}::jsonb)::uuid
-    )
-  `)
-  if (rows.rowCount !== unique.length) {
-    throw new AppError(
-      422,
-      'invalid_building',
-      'El edificio indicado no existe',
-    )
-  }
-  const scope = await loadScope(db, actor)
-  if (!buildingsInScope(scope, unique)) {
-    throw new AppError(404, 'not_found', 'Edificio fuera de alcance')
-  }
-  return unique
-}
-
-async function writeBuildings(
-  tx: Executor,
-  typeId: string,
-  buildingIds: string[],
-): Promise<void> {
-  await tx.execute(
-    sql`delete from public.media_type_buildings where media_type_id = ${typeId}`,
-  )
-  if (buildingIds.length === 0) return
-  await tx.execute(sql`
-    insert into public.media_type_buildings (media_type_id, building_id)
-    select ${typeId}, jsonb_array_elements_text(${JSON.stringify(buildingIds)}::jsonb)::uuid
-  `)
 }
 
 export async function createMediaType(
@@ -156,24 +128,47 @@ export async function createMediaType(
   try {
     return await db.transaction(async (tx) => {
       const buildings = await validateBuildings(tx, actor, input.buildingIds)
+      const defaults =
+        input.floorIds === undefined || input.specialAccessIds === undefined
+          ? await destinationIdsForBuildings(tx, buildings)
+          : { floorIds: [], specialAccessIds: [] }
+      const floorIds = await validateDestinations({
+        db: tx,
+        table: 'floors',
+        buildingIds: buildings,
+        ids: input.floorIds ?? defaults.floorIds,
+        missingMessage: 'El piso indicado no existe',
+      })
+      const specialAccessIds = await validateDestinations({
+        db: tx,
+        table: 'special_accesses',
+        buildingIds: buildings,
+        ids: input.specialAccessIds ?? defaults.specialAccessIds,
+        missingMessage: 'El acceso especial no existe',
+      })
       const result = await tx.execute(sql`
         insert into public.media_types (
-          name, description, color, has_floors, requires_programming,
+          name, description, color, requires_programming,
           requires_responsiva, requires_identifier
         ) values (
           ${input.name}, ${input.description ?? null}, ${input.color},
-          ${input.hasFloors}, ${input.requiresProgramming},
-          ${input.requiresResponsiva}, ${input.requiresIdentifier}
+          ${input.requiresProgramming}, ${input.requiresResponsiva},
+          ${input.requiresIdentifier}
         ) returning id
       `)
       const id = (result.rows[0] as { id: string }).id
       await writeBuildings(tx, id, buildings)
+      await writeDestinations(tx, {
+        typeId: id,
+        floorIds,
+        specialAccessIds,
+      })
       await recordAudit(tx, {
         actorId: actor.id,
         entityType: 'media_type',
         entityId: id,
         action: 'created',
-        data: { ...input, buildingIds: buildings },
+        data: { ...input, buildingIds: buildings, floorIds, specialAccessIds },
       })
       return getMediaType(tx, id)
     })
@@ -192,7 +187,6 @@ function mergedType(current: MediaTypeDto, input: MediaTypeUpdateInput) {
       input.description === undefined ? current.description : input.description,
     color: input.color ?? current.color,
     isActive: input.isActive ?? current.isActive,
-    hasFloors: input.hasFloors ?? current.hasFloors,
     requiresProgramming:
       input.requiresProgramming ?? current.requiresProgramming,
     requiresResponsiva: input.requiresResponsiva ?? current.requiresResponsiva,
@@ -211,9 +205,13 @@ export async function updateMediaType(
       const scope = await loadScope(tx, actor)
       const current = await getMediaType(tx, id)
       assertTypeInScope(scope, current)
-      const buildings = input.buildingIds
-        ? await validateBuildings(tx, actor, input.buildingIds)
-        : null
+      const { buildings, buildingsChanged, floorIds, specialAccessIds } =
+        await resolveUpdateDestinations({
+          tx,
+          actor,
+          current,
+          input,
+        })
       const values = mergedType(current, input)
       await tx.execute(sql`
         update public.media_types set
@@ -221,19 +219,28 @@ export async function updateMediaType(
           description = ${values.description},
           color = ${values.color},
           is_active = ${values.isActive},
-          has_floors = ${values.hasFloors},
           requires_programming = ${values.requiresProgramming},
           requires_responsiva = ${values.requiresResponsiva},
           requires_identifier = ${values.requiresIdentifier}
         where id = ${id}
       `)
-      if (buildings) await writeBuildings(tx, id, buildings)
+      if (buildingsChanged) await writeBuildings(tx, id, buildings)
+      await writeDestinations(tx, {
+        typeId: id,
+        floorIds,
+        specialAccessIds,
+      })
       await recordAudit(tx, {
         actorId: actor.id,
         entityType: 'media_type',
         entityId: id,
         action: 'updated',
-        data: { ...input, ...(buildings ? { buildingIds: buildings } : {}) },
+        data: {
+          ...input,
+          ...(buildingsChanged ? { buildingIds: buildings } : {}),
+          floorIds,
+          specialAccessIds,
+        },
       })
       return getMediaType(tx, id)
     })

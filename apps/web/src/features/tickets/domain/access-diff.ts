@@ -46,12 +46,19 @@ function requestedFloors(
   )
 }
 
-function specialName(options: PersonAccessOptions, id: string) {
+function specialName(
+  options: PersonAccessOptions,
+  mediaTypeId: string,
+  id: string,
+) {
+  const typeName =
+    options.mediaTypes.find((type) => type.id === mediaTypeId)?.name ??
+    mediaTypeId
   for (const building of options.buildings) {
     const special = building.specialAccesses.find((item) => item.id === id)
-    if (special) return `${building.name} · ${special.name}`
+    if (special) return `${building.name} · ${special.name} (${typeName})`
   }
-  return id
+  return `${typeName}: ${id}`
 }
 
 export function accessDiff(
@@ -62,17 +69,31 @@ export function accessDiff(
   const currentFloors = currentFloorLabels(person, options)
   const nextFloors = requestedFloors(requested, options)
   const currentSpecials = new Set(
-    person.specialAccesses.map((item) => item.specialAccessId),
+    person.specialAccesses.map(
+      (item) => `${item.mediaTypeId}:${item.specialAccessId}`,
+    ),
   )
-  const nextSpecials = new Set(requested.specialAccessIds)
+  const nextSpecials = new Set(
+    requested.specialAccess.flatMap((group) =>
+      group.specialAccessIds.map(
+        (specialId) => `${group.mediaTypeId}:${specialId}`,
+      ),
+    ),
+  )
   return {
     addedFloors: [...nextFloors].filter((label) => !currentFloors.has(label)),
     removedFloors: [...currentFloors].filter((label) => !nextFloors.has(label)),
     addedSpecials: [...nextSpecials]
-      .filter((id) => !currentSpecials.has(id))
-      .map((id) => specialName(options, id)),
+      .filter((key) => !currentSpecials.has(key))
+      .map((key) => {
+        const [mediaTypeId, id] = key.split(':')
+        return specialName(options, mediaTypeId ?? '', id ?? '')
+      }),
     removedSpecials: [...currentSpecials]
-      .filter((id) => !nextSpecials.has(id))
-      .map((id) => specialName(options, id)),
+      .filter((key) => !nextSpecials.has(key))
+      .map((key) => {
+        const [mediaTypeId, id] = key.split(':')
+        return specialName(options, mediaTypeId ?? '', id ?? '')
+      }),
   }
 }

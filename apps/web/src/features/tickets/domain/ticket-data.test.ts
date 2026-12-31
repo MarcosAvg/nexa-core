@@ -81,7 +81,9 @@ describe('accesos solicitados', () => {
       {
         access: {
           floorAccess: [{ mediaTypeId: 'type-1', floorIds: ['floor-1'] }],
-          specialAccessIds: ['special-1'],
+          specialAccess: [
+            { mediaTypeId: 'type-1', specialAccessIds: ['special-1'] },
+          ],
         },
       },
       {
@@ -108,7 +110,8 @@ describe('accesos solicitados', () => {
               name: 'RFID',
               color: 'blue',
               buildingIds: ['building-1'],
-              hasFloors: true,
+              floorIds: ['floor-1'],
+              specialAccessIds: ['special-1'],
             },
           ],
         },
@@ -120,8 +123,8 @@ describe('accesos solicitados', () => {
         value: 'RFID: Central · Piso 1',
       },
       {
-        label: 'Accesos especiales',
-        value: 'Central · Estacionamiento',
+        label: 'Accesos especiales por tipo de medio',
+        value: 'RFID: Central · Estacionamiento',
       },
     ])
   })
@@ -136,7 +139,9 @@ describe('accesos en alta', () => {
         lastName: 'Pérez',
         access: {
           floorAccess: [{ mediaTypeId: 'type-1', floorIds: ['floor-1'] }],
-          specialAccessIds: ['special-1'],
+          specialAccess: [
+            { mediaTypeId: 'type-1', specialAccessIds: ['special-1'] },
+          ],
         },
       },
       {
@@ -163,7 +168,8 @@ describe('accesos en alta', () => {
               name: 'RFID',
               color: 'blue',
               buildingIds: ['building-1'],
-              hasFloors: true,
+              floorIds: ['floor-1'],
+              specialAccessIds: ['special-1'],
             },
           ],
         },
@@ -173,7 +179,10 @@ describe('accesos en alta', () => {
       { label: 'Nombres', value: 'Ana' },
       { label: 'Apellidos', value: 'Pérez' },
       { label: 'Pisos por tipo de medio', value: 'RFID: Central · Piso 1' },
-      { label: 'Accesos especiales', value: 'Central · Estacionamiento' },
+      {
+        label: 'Accesos especiales por tipo de medio',
+        value: 'RFID: Central · Estacionamiento',
+      },
     ])
   })
 })
@@ -250,5 +259,23 @@ describe('medios asignados en resolución', () => {
       value: 'TAR-001 · RFID',
       link: { kind: 'media', id: 'media-1' },
     })
+  })
+})
+
+describe('solicitud de reposición de solicitante', () => {
+  it('muestra el medio anterior y el motivo', () => {
+    const entries = requestDataEntries(
+      'replacement',
+      { oldMediaId: 'media-1', reason: 'loss' },
+      {
+        media: [
+          { id: 'media-1', identifier: 'OLD-1', mediaTypeName: 'Tarjeta RFID' },
+        ],
+      },
+    )
+    expect(entries).toEqual([
+      { label: 'Medio anterior', value: 'OLD-1 · Tarjeta RFID' },
+      { label: 'Motivo de reposición', value: 'Pérdida' },
+    ])
   })
 })

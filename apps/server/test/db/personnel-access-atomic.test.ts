@@ -27,7 +27,9 @@ let scopedManagerCookie: string
 
 const accessPayload = () => ({
   floorAccess: [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
-  specialAccessIds: [base.specialAccessId],
+  specialAccess: [
+    { mediaTypeId: base.mediaTypeId, specialAccessIds: [base.specialAccessId] },
+  ],
 })
 
 type PersonAccessBody = {
@@ -121,7 +123,7 @@ it('revierte el alta cuando los accesos son inválidos', async () => {
             floorIds: ['00000000-0000-4000-8000-000000000000'],
           },
         ],
-        specialAccessIds: [],
+        specialAccess: [],
       },
     },
   })
@@ -162,7 +164,12 @@ it('actualiza datos y accesos atómicamente en edición directa', async () => {
       position: 'Otro',
       access: {
         floorAccess: [],
-        specialAccessIds: ['00000000-0000-4000-8000-000000000000'],
+        specialAccess: [
+          {
+            mediaTypeId: base.mediaTypeId,
+            specialAccessIds: ['00000000-0000-4000-8000-000000000000'],
+          },
+        ],
       },
     },
   })
@@ -182,7 +189,12 @@ it('revierte el alta si los accesos quedan fuera del alcance', async () => {
     headers: cookieHeaders(scopedManagerCookie),
     payload: {
       ...personPayload(base, { email: 'fuera.alcance.alta@example.com' }),
-      access: { floorAccess: [], specialAccessIds: [otherSpecialId] },
+      access: {
+        floorAccess: [],
+        specialAccess: [
+          { mediaTypeId: base.mediaTypeId, specialAccessIds: [otherSpecialId] },
+        ],
+      },
     },
   })
   assertStatus(response, 404, 'create person with out-of-scope access')
@@ -210,7 +222,12 @@ it('revierte la edición si los accesos quedan fuera del alcance', async () => {
     headers: cookieHeaders(scopedManagerCookie),
     payload: {
       position: 'Ajena',
-      access: { floorAccess: [], specialAccessIds: [otherSpecialId] },
+      access: {
+        floorAccess: [],
+        specialAccess: [
+          { mediaTypeId: base.mediaTypeId, specialAccessIds: [otherSpecialId] },
+        ],
+      },
     },
   })
   assertStatus(response, 404, 'update person with out-of-scope access')

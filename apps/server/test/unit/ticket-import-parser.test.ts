@@ -16,7 +16,15 @@ const catalog: ImportCatalog = {
       name: 'Edificio Central',
       sortOrder: null,
       isActive: true,
-      floors: [],
+      floors: [
+        {
+          id: 'floor-1',
+          buildingId: 'building-1',
+          name: 'Piso 1',
+          sortOrder: null,
+          isActive: true,
+        },
+      ],
       specialAccesses: [],
     },
   ],
@@ -30,7 +38,8 @@ const catalog: ImportCatalog = {
       sortOrder: null,
       isActive: true,
       buildingIds: ['building-1'],
-      hasFloors: true,
+      floorIds: ['floor-1'],
+      specialAccessIds: [],
       requiresProgramming: false,
       requiresResponsiva: true,
       requiresIdentifier: true,
@@ -59,7 +68,7 @@ describe('ticket import parser', () => {
       'APELLIDOS',
       'NOMBRES',
       'área o equipo',
-      'Pisos Tarjeta RFID',
+      'Pisos Tarjeta RFID · Edificio Central',
       'Unidad organizacional',
     ]
     headers.forEach((header, index) => {
@@ -81,7 +90,7 @@ describe('ticket import parser', () => {
       lastName: 'Pérez',
       firstName: 'Ana',
       areaTeam: 'Seguridad',
-      'floorAccess:media-1': 'Piso 1, Piso 2',
+      'floorAccess:media-1:building-1': 'Piso 1, Piso 2',
       organizationalUnitId: 'Dirección',
     })
   })

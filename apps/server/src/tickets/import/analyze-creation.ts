@@ -179,7 +179,6 @@ export async function analyzeCreationRow(
   if (!catalog) return creationFailure(row, summary, issues)
   const access = buildCreationAccess({
     catalog: ctx.catalog,
-    building: catalog.building,
     fields: row.fields,
   })
   for (const error of access.errors) {

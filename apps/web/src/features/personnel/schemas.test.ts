@@ -46,7 +46,18 @@ describe('esquemas de personal', () => {
       search: '  Ana  ',
     })
     expect(parsed.page).toBe(1)
-    expect(parsed.administrativeStatus).toBe('')
+    expect(parsed.administrativeStatus).toEqual([])
     expect(parsed.search).toBe('  Ana  ')
+  })
+
+  it('lee filtros múltiples separados por coma', () => {
+    const parsed = personnelSearchSchema.parse({
+      administrativeStatus: 'active,blocked',
+      buildingId: 'building-1, building-2',
+      mediaTypeId: 'type-1',
+    })
+    expect(parsed.administrativeStatus).toEqual(['active', 'blocked'])
+    expect(parsed.buildingId).toEqual(['building-1', 'building-2'])
+    expect(parsed.mediaTypeId).toEqual(['type-1'])
   })
 })

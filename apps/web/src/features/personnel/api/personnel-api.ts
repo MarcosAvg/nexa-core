@@ -1,6 +1,7 @@
 import type { ActionOutcome } from '@/lib/action-result'
 import { parseActionOutcome } from '@/lib/action-result'
-import { apiFetch } from '@/lib/api-client'
+import { apiFetch, apiFetchBlob } from '@/lib/api-client'
+import { appendList } from '@/lib/search-params'
 import {
   personAccessOptionsSchema,
   personMediaResponseSchema,
@@ -14,27 +15,31 @@ import {
   type PersonnelSearch,
 } from '../schemas'
 
+function filterParams(query: PersonnelSearch): URLSearchParams {
+  const params = new URLSearchParams()
+  if (query.search) params.set('search', query.search)
+  appendList(params, 'administrativeStatus', query.administrativeStatus)
+  appendList(params, 'accessSituation', query.accessSituation)
+  appendList(params, 'inProcess', query.inProcess)
+  appendList(params, 'organizationalUnitId', query.organizationalUnitId)
+  appendList(params, 'buildingId', query.buildingId)
+  appendList(params, 'baseFloorId', query.baseFloorId)
+  appendList(params, 'mediaTypeId', query.mediaTypeId)
+  return params
+}
+
 export async function fetchPersonnel(
   query: PersonnelSearch,
 ): Promise<PersonnelPage> {
-  const params = new URLSearchParams({
-    page: String(query.page),
-    pageSize: '20',
-  })
-  if (query.search) params.set('search', query.search)
-  if (query.administrativeStatus) {
-    params.set('administrativeStatus', query.administrativeStatus)
-  }
-  if (query.accessSituation) {
-    params.set('accessSituation', query.accessSituation)
-  }
-  if (query.inProcess) params.set('inProcess', query.inProcess)
-  if (query.organizationalUnitId) {
-    params.set('organizationalUnitId', query.organizationalUnitId)
-  }
-  if (query.buildingId) params.set('buildingId', query.buildingId)
+  const params = filterParams(query)
+  params.set('page', String(query.page))
+  params.set('pageSize', '20')
   const data = await apiFetch<unknown>(`/api/personnel?${params.toString()}`)
   return personnelPageSchema.parse(data)
+}
+
+export function downloadPersonnelExport(query: PersonnelSearch): Promise<Blob> {
+  return apiFetchBlob(`/api/personnel/export?${filterParams(query).toString()}`)
 }
 
 export async function fetchDuplicateCandidates(

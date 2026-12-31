@@ -87,11 +87,7 @@ export async function analyzeFailureReport(
   const { media, issues } = resolved
   if (media.status === 'retired') {
     issues.push(
-      issue(
-        'inactive_media',
-        'warning',
-        'El medio está dado de baja definitiva',
-      ),
+      issue('inactive_media', 'warning', 'El medio está dado de baja'),
     )
   }
   const summary = `${media.identifier ?? 'Sin folio'} · ${media.mediaTypeName}`

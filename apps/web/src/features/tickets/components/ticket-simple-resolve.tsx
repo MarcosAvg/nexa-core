@@ -39,7 +39,7 @@ function TerminationField({
       <Select id="ticket-resolve-media-action" {...register('mediaAction')}>
         <option value="">Selecciona una opción</option>
         <option value="return">Devolver a disponibles</option>
-        <option value="retire">Dar de baja definitiva</option>
+        <option value="retire">Dar de baja</option>
       </Select>
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
     </div>

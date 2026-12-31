@@ -1,13 +1,8 @@
-import { sql, type SQL } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 
 import type { Actor } from '../auth/authorization.js'
-import {
-  loadScope,
-  personnelInScope,
-  personnelScopeCondition,
-} from '../authorization/scope.js'
+import { loadScope, personnelInScope } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
-import { fuzzySearchCondition } from '../db/search.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
@@ -27,6 +22,7 @@ import {
   terminatePersonnelRecord,
   unblockPersonnelRecord,
 } from './status-actions.js'
+import { personnelFilterConditions } from './filters.js'
 import {
   loadPersonnelRow,
   PERSONNEL_SELECT,
@@ -118,53 +114,15 @@ async function dtoForRow(
   return toDto(row, summaries.get(row.id))
 }
 
-function listConditions(
-  scope: Awaited<ReturnType<typeof loadScope>>,
-  query: PersonnelListQuery,
-): SQL {
-  const conditions: SQL[] = [
-    personnelScopeCondition(
-      scope,
-      sql`p.building_id`,
-      sql`p.organizational_unit_id`,
-    ),
-  ]
-  if (query.search) {
-    const search = fuzzySearchCondition(
-      [
-        sql`p.first_name || ' ' || p.last_name`,
-        sql`p.employee_number`,
-        sql`p.email`,
-      ],
-      query.search,
-    )
-    if (search) conditions.push(search)
-  }
-  if (query.administrativeStatus) {
-    conditions.push(
-      sql`p.administrative_status = ${query.administrativeStatus}`,
-    )
-  }
-  if (query.organizationalUnitId) {
-    conditions.push(
-      sql`p.organizational_unit_id = ${query.organizationalUnitId}`,
-    )
-  }
-  if (query.buildingId) {
-    conditions.push(sql`p.building_id = ${query.buildingId}`)
-  }
-  return sql.join(conditions, sql` and `)
-}
-
-export async function listPersonnel(
+export async function loadFilteredPersonnel(
   db: Database,
   actor: Actor,
   query: PersonnelListQuery,
-): Promise<PageResult<PersonnelDto>> {
+): Promise<PersonnelDto[]> {
   const scope = await loadScope(db, actor)
   const rows = await db.execute(sql`
     ${PERSONNEL_SELECT}
-    where ${listConditions(scope, query)}
+    where ${sql.join(personnelFilterConditions(scope, query), sql` and `)}
     order by p.last_name, p.first_name, p.id
   `)
   const list = rows.rows as PersonnelRow[]
@@ -173,14 +131,23 @@ export async function listPersonnel(
     list.map((row) => row.id),
   )
   let items = list.map((row) => toDto(row, summaries.get(row.id)))
-  if (query.accessSituation) {
-    items = items.filter(
-      (item) => item.accessSituation === query.accessSituation,
-    )
+  if (query.accessSituation?.length) {
+    const wanted = new Set<string>(query.accessSituation)
+    items = items.filter((item) => wanted.has(item.accessSituation))
   }
-  if (query.inProcess !== undefined) {
-    items = items.filter((item) => item.inProcess === query.inProcess)
+  if (query.inProcess?.length) {
+    const wanted = new Set<string>(query.inProcess)
+    items = items.filter((item) => wanted.has(String(item.inProcess)))
   }
+  return items
+}
+
+export async function listPersonnel(
+  db: Database,
+  actor: Actor,
+  query: PersonnelListQuery,
+): Promise<PageResult<PersonnelDto>> {
+  const items = await loadFilteredPersonnel(db, actor, query)
   const total = items.length
   const start = offsetOf(query.page, query.pageSize)
   return pageResult(items.slice(start, start + query.pageSize), total, query)

@@ -12,25 +12,24 @@ export function requestedTicketAccess(
 }
 
 type RequestedAccessFloor = { id: string; name: string }
+type RequestedAccessSpecial = { id: string; name: string }
 type RequestedAccessMedia = {
   mediaTypeId: string
   mediaTypeName: string
   color: string | null
   floors: RequestedAccessFloor[]
+  specials: RequestedAccessSpecial[]
 }
-type RequestedAccessSpecial = { id: string; name: string }
 export type RequestedAccessGroup = {
   buildingId: string | null
   buildingName: string
   media: RequestedAccessMedia[]
-  specials: RequestedAccessSpecial[]
 }
 
 type DraftGroup = {
   buildingId: string | null
   buildingName: string
   media: Map<string, RequestedAccessMedia>
-  specials: Map<string, RequestedAccessSpecial>
 }
 
 type Drafts = Map<string, DraftGroup>
@@ -71,7 +70,6 @@ function draftFor(drafts: Drafts, id: string | null, name: string) {
     buildingId: id,
     buildingName: name,
     media: new Map(),
-    specials: new Map(),
   }
   drafts.set(key, draft)
   return draft
@@ -89,6 +87,7 @@ function ensureMediaDraft(
     mediaTypeName: type?.name ?? 'Tipo no disponible',
     color: type?.color ?? null,
     floors: [],
+    specials: [],
   }
   draft.media.set(mediaTypeId, created)
   return created
@@ -136,17 +135,21 @@ function addFloors(
 
 function addSpecials(
   drafts: Drafts,
+  options: PersonAccessOptions,
   specialsIndex: ReturnType<typeof indexAccess>['specials'],
-  specialAccessIds: string[],
+  group: { mediaTypeId: string; specialAccessIds: string[] },
 ) {
-  for (const specialId of specialAccessIds) {
+  const type = options.mediaTypes.find((item) => item.id === group.mediaTypeId)
+  for (const specialId of group.specialAccessIds) {
     const hit = specialsIndex.get(specialId)
     const draft = draftFor(
       drafts,
       hit?.buildingId ?? null,
       hit?.buildingName ?? 'Edificio no disponible',
     )
-    draft.specials.set(specialId, {
+    const media = ensureMediaDraft(draft, type, group.mediaTypeId)
+    if (media.specials.some((special) => special.id === specialId)) continue
+    media.specials.push({
       id: specialId,
       name: hit?.specialName ?? 'Acceso no disponible',
     })
@@ -174,7 +177,6 @@ function orderedGroups(
             (mediaOrder.get(a.mediaTypeId) ?? Number.MAX_SAFE_INTEGER) -
             (mediaOrder.get(b.mediaTypeId) ?? Number.MAX_SAFE_INTEGER),
         ),
-        specials: [...draft.specials.values()],
       },
     ]
   })
@@ -189,6 +191,8 @@ export function buildRequestedAccessGroups(
   for (const group of access.floorAccess) {
     addFloors(drafts, options, index.floors, group)
   }
-  addSpecials(drafts, index.specials, access.specialAccessIds)
+  for (const group of access.specialAccess) {
+    addSpecials(drafts, options, index.specials, group)
+  }
   return orderedGroups(drafts, options)
 }

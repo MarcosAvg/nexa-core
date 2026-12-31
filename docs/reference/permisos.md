@@ -32,10 +32,12 @@
   selectores de tipos de medio se filtran por los edificios del alcance.
 - **Accesos autorizados de la persona:** viven en el perfil y los administra
   `personnel.manage`, directo o dentro de un alta/modificación por tiquet; validan que el tipo
-  de medio aplique al edificio del piso y que el actor tenga alcance sobre ese edificio, tanto
-  al solicitar como al resolver. El alcance de gestión no otorga accesos por sí mismo.
-- **Configuración del tipo de medio:** edificios aplicables, pisos y banderas funcionales se
-  administran con `catalogs.manage`; no otorga permisos a personas.
+  de medio aplique al edificio y cubra ese piso o acceso especial, y que el actor tenga alcance
+  sobre ese edificio, tanto al solicitar como al resolver. El alcance de gestión no otorga
+  accesos por sí mismo.
+- **Configuración del tipo de medio:** edificios aplicables, pisos y accesos especiales que
+  cubre, y banderas funcionales se administran con `catalogs.manage`; no otorga permisos a
+  personas.
 - Los roles administrativos reciben las capacidades de administración de cuentas y roles, la
   consulta de auditoría y el control del inventario. Una cuenta debe conservar al menos una
   capacidad administrativa efectiva (protección del último administrador).
@@ -70,7 +72,7 @@
   atención queda como responsable y solo esa cuenta puede pausar, reanudar, rechazar o
   resolver el tiquet ya tomado; un tiquet abierto aún puede rechazarse por una cuenta con
   capacidad de atención. El solicitante puede cancelar su propio tiquet activo.
-- **Acciones restringidas:** editar o retirar medios, asignar directamente, programar,
+- **Acciones restringidas:** editar, retirar o reactivar medios, asignar directamente, programar,
   entregar, devolver, responsivas, catálogos, estructura, cuentas, roles y auditoría no tienen
   flujo de tiquet y exigen su capacidad específica; las asignaciones directas exigen alcance
   sobre el medio y la persona. Los accesos autorizados se solicitan junto con los datos en el

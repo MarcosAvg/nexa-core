@@ -88,7 +88,7 @@ export function TerminateDialog({
             }
           >
             <option value="return">Devolver a disponibles</option>
-            <option value="retire">Dar de baja definitiva</option>
+            <option value="retire">Dar de baja</option>
           </Select>
         </div>
       </div>

@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { csvListParam } from '@/lib/search-params'
+
 const assignmentOriginSchema = z.enum(['assignment', 'replacement'])
 
 const pendingDeliveryEntrySchema = z.object({
@@ -42,8 +44,11 @@ export const pendingDeliveriesPageSchema = z.object({
 export const deliverySearchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
   search: z.string().max(120).catch('').default(''),
-  mediaTypeId: z.string().catch('').default(''),
-  origin: z.enum(['', 'assignment', 'replacement']).catch('').default(''),
+  mediaTypeId: csvListParam(z.string()),
+  origin: csvListParam(z.enum(['assignment', 'replacement'])),
+  organizationalUnitId: csvListParam(z.string()),
+  buildingId: csvListParam(z.string()),
+  baseFloorId: csvListParam(z.string()),
 })
 
 export type PendingDeliveryEntry = z.infer<typeof pendingDeliveryEntrySchema>

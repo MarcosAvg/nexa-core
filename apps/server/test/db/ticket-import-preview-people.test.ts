@@ -87,7 +87,7 @@ it('avisa baja y bloqueo ya aplicados', async () => {
   const terminationRows = await previewSingleRow(fixture, 'termination', {
     Apellidos: 'Baja',
     Nombres: 'Teresa',
-    'Destino de medios': 'Retirar',
+    Observaciones: 'Fin de contrato',
   })
   const termination = rowForKey(terminationRows, 'termination')
   expect(termination.status).toBe('warning')

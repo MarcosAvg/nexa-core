@@ -27,7 +27,9 @@ describe('payload de personal', () => {
   it('incluye access cuando se envía', () => {
     const access = {
       floorAccess: [{ mediaTypeId: 'type-1', floorIds: ['floor-1'] }],
-      specialAccessIds: ['special-1'],
+      specialAccess: [
+        { mediaTypeId: 'type-1', specialAccessIds: ['special-1'] },
+      ],
     }
     expect(formValuesToPayload(values, access)).toMatchObject({ access })
   })

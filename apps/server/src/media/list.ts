@@ -3,6 +3,7 @@ import { sql, type SQL } from 'drizzle-orm'
 import type { Actor } from '../auth/authorization.js'
 import { loadScope, mediaScopeCondition } from '../authorization/scope.js'
 import type { Database } from '../db/client.js'
+import { valueIn } from '../db/filters.js'
 import { fuzzySearchCondition } from '../db/search.js'
 import { offsetOf, pageResult, type PageResult } from '../http/pagination.js'
 import {
@@ -19,7 +20,10 @@ export async function listAvailableMediaByType(
   mediaTypeId: string,
 ): Promise<MediaDto[]> {
   const scope = await loadScope(db, actor)
-  const where = listConditions(scope, { status: 'available', mediaTypeId })
+  const where = listConditions(scope, {
+    status: ['available'],
+    mediaTypeId: [mediaTypeId],
+  })
   const rows = await db.execute(sql`
     ${MEDIA_SELECT}
     where ${where}
@@ -33,21 +37,14 @@ type MediaFilters = Pick<
   'status' | 'mediaTypeId' | 'buildingId' | 'search' | 'organizationalUnitId'
 >
 
-function listConditions(
-  actorScope: Awaited<ReturnType<typeof loadScope>>,
-  query: MediaFilters,
-): SQL {
-  const conditions: SQL[] = [mediaScopeCondition(actorScope, sql`m.id`)]
-  if (query.status) conditions.push(sql`m.status = ${query.status}`)
-  if (query.mediaTypeId) {
-    conditions.push(sql`m.media_type_id = ${query.mediaTypeId}`)
-  }
-  if (query.buildingId) {
+function mediaFilterConditions(query: MediaFilters): SQL[] {
+  const conditions: SQL[] = []
+  if (query.buildingId?.length) {
     conditions.push(sql`
       exists (
         select 1 from public.media_type_buildings bp
         where bp.media_type_id = m.media_type_id
-          and bp.building_id = ${query.buildingId}
+          and ${valueIn(sql`bp.building_id`, query.buildingId)}
       )
     `)
   }
@@ -67,16 +64,31 @@ function listConditions(
     )
     if (search) conditions.push(search)
   }
-  if (query.organizationalUnitId) {
+  if (query.organizationalUnitId?.length) {
     conditions.push(sql`
       exists (
         select 1 from public.media_assignments uma
         join public.personnel up on up.id = uma.person_id
         where uma.media_id = m.id and uma.ended_at is null
-          and up.organizational_unit_id = ${query.organizationalUnitId}
+          and ${valueIn(sql`up.organizational_unit_id`, query.organizationalUnitId)}
       )
     `)
   }
+  return conditions
+}
+
+function listConditions(
+  actorScope: Awaited<ReturnType<typeof loadScope>>,
+  query: MediaFilters,
+): SQL {
+  const conditions: SQL[] = [mediaScopeCondition(actorScope, sql`m.id`)]
+  if (query.status?.length) {
+    conditions.push(valueIn(sql`m.status`, query.status))
+  }
+  if (query.mediaTypeId?.length) {
+    conditions.push(valueIn(sql`m.media_type_id`, query.mediaTypeId))
+  }
+  conditions.push(...mediaFilterConditions(query))
   return sql.join(conditions, sql` and `)
 }
 
@@ -98,6 +110,20 @@ export async function findMediaByIdentifier(
   `)
   const row = rows.rows[0] as MediaRow | undefined
   return row ? toMediaDto(row) : null
+}
+
+export async function loadFilteredMedia(
+  db: Database,
+  actor: Actor,
+  query: MediaFilters,
+): Promise<MediaDto[]> {
+  const scope = await loadScope(db, actor)
+  const rows = await db.execute(sql`
+    ${MEDIA_SELECT}
+    where ${listConditions(scope, query)}
+    order by m.identifier nulls last, m.created_at desc, m.id
+  `)
+  return (rows.rows as MediaRow[]).map(toMediaDto)
 }
 
 export async function listMedia(

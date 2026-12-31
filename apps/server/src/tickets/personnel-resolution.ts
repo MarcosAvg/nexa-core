@@ -17,6 +17,7 @@ import {
   personnelCreateSchema,
   personnelUpdateSchema,
 } from '../personnel/schemas.js'
+import { loadPersonAccess } from './person-access-profile.js'
 import type { TicketRow } from './repository.js'
 import { parseAccessPayload, type ResolveTicketInput } from './schemas.js'
 
@@ -26,39 +27,14 @@ type MediaAssignmentInput = NonNullable<
 >[number]
 
 function requiredMediaTypes(access: AccessPayload | null): Set<string> {
-  return new Set(
-    (access?.floorAccess ?? [])
+  return new Set([
+    ...(access?.floorAccess ?? [])
       .filter((group) => group.floorIds.length > 0)
       .map((group) => group.mediaTypeId),
-  )
-}
-
-async function personFloorAccess(
-  tx: Executor,
-  personId: string,
-): Promise<AccessPayload> {
-  const result = await tx.execute(sql`
-    select media_type_id, floor_id
-    from public.person_floor_access
-    where person_id = ${personId}
-    order by media_type_id, floor_id
-  `)
-  const grouped = new Map<string, string[]>()
-  for (const row of result.rows as Array<{
-    media_type_id: string
-    floor_id: string
-  }>) {
-    const floors = grouped.get(row.media_type_id) ?? []
-    floors.push(row.floor_id)
-    grouped.set(row.media_type_id, floors)
-  }
-  return {
-    floorAccess: [...grouped].map(([mediaTypeId, floorIds]) => ({
-      mediaTypeId,
-      floorIds,
-    })),
-    specialAccessIds: [],
-  }
+    ...(access?.specialAccess ?? [])
+      .filter((group) => group.specialAccessIds.length > 0)
+      .map((group) => group.mediaTypeId),
+  ])
 }
 
 async function activeMediaTypes(
@@ -265,7 +241,7 @@ export async function resolveModificationTicket(
   )
   const access = modificationAccess(input, parsed)
   const assignments = input.input.mediaAssignments ?? []
-  const mediaAccess = access ?? (await personFloorAccess(tx, personId))
+  const mediaAccess = access ?? (await loadPersonAccess(tx, personId))
   validateMediaAssignments({ actor, assignments, access: mediaAccess })
   const data = { ...parsed }
   delete data.access

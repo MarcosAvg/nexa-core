@@ -7,6 +7,7 @@ export type SeedStructure = {
   buildings: { central: string; north: string }
   floors: { central1: string; central2: string; north1: string; north2: string }
   parking: string
+  northDoor: string
   orgUnits: {
     general: string
     operations: string
@@ -46,10 +47,15 @@ async function createLocationTree(client: SeedClient) {
     buildingId: north,
     name: 'Piso 2',
   })
+  const northDoor = await postId(client, '/api/special-accesses', {
+    buildingId: north,
+    name: 'Puerta Norte',
+  })
   return {
     buildings: { central, north },
     floors: { central1, central2, north1, north2 },
     parking,
+    northDoor,
   }
 }
 
@@ -78,28 +84,48 @@ async function createOrganization(client: SeedClient) {
 
 type LocationTree = Awaited<ReturnType<typeof createLocationTree>>
 
-async function createCatalogs(client: SeedClient, location: LocationTree) {
+async function createMediaTypes(client: SeedClient, location: LocationTree) {
   const buildingIds = [location.buildings.central, location.buildings.north]
-  const mediaTypes = {
+  const allFloors = [
+    location.floors.central1,
+    location.floors.central2,
+    location.floors.north1,
+    location.floors.north2,
+  ]
+  return {
     rfid: await postId(client, '/api/media-types', {
       name: 'Tarjeta RFID',
       description: 'Tarjeta de proximidad para controles de acceso.',
       color: 'blue',
       buildingIds,
+      floorIds: [
+        location.floors.central1,
+        location.floors.central2,
+        location.floors.north1,
+      ],
+      specialAccessIds: [location.parking],
     }),
     credential: await postId(client, '/api/media-types', {
       name: 'Credencial',
       description: 'Credencial física con foto y folio.',
       color: 'emerald',
       buildingIds,
+      floorIds: allFloors,
+      specialAccessIds: [location.parking],
     }),
     qr: await postId(client, '/api/media-types', {
       name: 'Código QR',
       description: 'Código temporal impreso para visitas.',
       color: 'amber',
       buildingIds,
+      floorIds: allFloors,
+      specialAccessIds: [location.parking, location.northDoor],
     }),
   }
+}
+
+async function createCatalogs(client: SeedClient, location: LocationTree) {
+  const mediaTypes = await createMediaTypes(client, location)
   const templates = {
     delivery: await postId(client, '/api/document-templates', {
       name: 'Responsiva de entrega de medio',

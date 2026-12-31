@@ -86,7 +86,7 @@ it('no marca filas de distinto tipo con el mismo destino', () => {
     row('termination', 5, {
       type: 'termination',
       targetPersonId: 'person-1',
-      requestData: { mediaAction: 'return' },
+      requestData: {},
     }),
     row('block', 6, {
       type: 'block',

@@ -5,7 +5,7 @@ import type { TicketDetail } from '../schemas'
 
 const MEDIA_ACTION_LABELS: Record<string, string> = {
   return: 'Devolver a disponibles',
-  retire: 'Dar de baja definitiva',
+  retire: 'Dar de baja',
 }
 
 function ImpactBox({ children }: { children: ReactNode }) {

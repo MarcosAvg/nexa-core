@@ -85,26 +85,65 @@ function lookupColumns(): ImportColumn[] {
   ]
 }
 
-function visibleBuildingIds(catalog: ImportCatalog): Set<string> {
-  return new Set(catalog.buildings.map((building) => building.id))
+type AccessColumnKind = 'floor' | 'special'
+
+function buildingAccessColumns(input: {
+  mediaType: {
+    id: string
+    name: string
+    floorIds: string[]
+    specialAccessIds: string[]
+  }
+  building: {
+    id: string
+    name: string
+    floors: Array<{ id: string }>
+    specialAccesses: Array<{ id: string }>
+  }
+  kind: AccessColumnKind
+}): ImportColumn[] {
+  const { mediaType, building, kind } = input
+  const label = kind === 'floor' ? 'Pisos' : 'Accesos especiales'
+  const field = kind === 'floor' ? 'floorAccess' : 'specialAccess'
+  return [
+    optionalCol(
+      `${field}:${mediaType.id}:${building.id}`,
+      `${label} ${mediaType.name} · ${building.name}`,
+      `Accesos ${mediaType.name}`,
+      kind === 'floor' ? 30 : 34,
+    ),
+  ]
 }
 
-function hasSpecialAccesses(catalog: ImportCatalog): boolean {
-  return catalog.buildings.some(
-    (building) => building.specialAccesses.length > 0,
-  )
-}
-
-function mediaFloorColumns(
+function typeAccessColumns(
+  mediaType: ImportCatalog['mediaTypes'][number],
   catalog: ImportCatalog,
   withAction: boolean,
 ): ImportColumn[] {
+  const group = `Accesos ${mediaType.name}`
+  const floorColumns: ImportColumn[] = []
+  const specialColumns: ImportColumn[] = []
+  for (const building of catalog.buildings) {
+    if (
+      building.floors.some((floor) => mediaType.floorIds.includes(floor.id))
+    ) {
+      floorColumns.push(
+        ...buildingAccessColumns({ mediaType, building, kind: 'floor' }),
+      )
+    }
+    if (
+      building.specialAccesses.some((special) =>
+        mediaType.specialAccessIds.includes(special.id),
+      )
+    ) {
+      specialColumns.push(
+        ...buildingAccessColumns({ mediaType, building, kind: 'special' }),
+      )
+    }
+  }
+  if (floorColumns.length === 0 && specialColumns.length === 0) return []
   const columns: ImportColumn[] = []
-  const visibleBuildings = visibleBuildingIds(catalog)
-  for (const mediaType of catalog.mediaTypes) {
-    if (!mediaType.hasFloors) continue
-    if (!mediaType.buildingIds.some((id) => visibleBuildings.has(id))) continue
-    const group = `Accesos ${mediaType.name}`
+  if (floorColumns.length > 0) {
     if (withAction) {
       columns.push(
         optionalCol(
@@ -115,16 +154,31 @@ function mediaFloorColumns(
         ),
       )
     }
-    columns.push(
-      optionalCol(
-        `floorAccess:${mediaType.id}`,
-        `Pisos ${mediaType.name}`,
-        group,
-        28,
-      ),
-    )
+    columns.push(...floorColumns)
+  }
+  if (specialColumns.length > 0) {
+    if (withAction) {
+      columns.push(
+        optionalCol(
+          `specialAction:${mediaType.id}`,
+          `Acción accesos especiales ${mediaType.name}`,
+          group,
+          16,
+        ),
+      )
+    }
+    columns.push(...specialColumns)
   }
   return columns
+}
+
+function mediaAccessColumns(
+  catalog: ImportCatalog,
+  withAction: boolean,
+): ImportColumn[] {
+  return catalog.mediaTypes.flatMap((mediaType) =>
+    typeAccessColumns(mediaType, catalog, withAction),
+  )
 }
 
 function creationColumns(catalog: ImportCatalog): ImportColumn[] {
@@ -143,17 +197,7 @@ function creationColumns(catalog: ImportCatalog): ImportColumn[] {
     requiredCol('baseFloorId', 'Piso base', 'Ubicación', 14),
     requiredCol('areaTeam', 'Área o equipo', 'Puesto', 24),
     requiredCol('position', 'Puesto o función', 'Puesto', 24),
-    ...mediaFloorColumns(catalog, false),
-    ...(hasSpecialAccesses(catalog)
-      ? [
-          recommendedCol(
-            'specialAccesses',
-            'Accesos especiales',
-            'Accesos especiales',
-            28,
-          ),
-        ]
-      : []),
+    ...mediaAccessColumns(catalog, false),
     requiredCol('scheduleId', 'Horario', 'Jornada', 22),
     requiredCol('scheduleStartTime', 'Hora de entrada', 'Jornada', 13),
     requiredCol('scheduleEndTime', 'Hora de salida', 'Jornada', 13),
@@ -164,23 +208,7 @@ function creationColumns(catalog: ImportCatalog): ImportColumn[] {
 function modificationColumns(catalog: ImportCatalog): ImportColumn[] {
   return [
     ...lookupColumns(),
-    ...mediaFloorColumns(catalog, true),
-    ...(hasSpecialAccesses(catalog)
-      ? [
-          optionalCol(
-            'specialAction',
-            'Acción accesos especiales',
-            'Accesos especiales',
-            16,
-          ),
-          optionalCol(
-            'specialAccesses',
-            'Accesos especiales',
-            'Accesos especiales',
-            28,
-          ),
-        ]
-      : []),
+    ...mediaAccessColumns(catalog, true),
     optionalCol('firstName', 'Nuevo nombre', 'Datos personales', 20),
     optionalCol('lastName', 'Nuevo apellido', 'Datos personales', 20),
     optionalCol('email', 'Nuevo correo', 'Datos personales', 30),
@@ -206,7 +234,6 @@ function simpleColumns(sheet: ImportSheet): ImportColumn[] {
   if (sheet === 'termination') {
     return [
       ...lookupColumns(),
-      requiredCol('mediaAction', 'Destino de medios', 'Acción', 20),
       optionalCol('description', 'Observaciones', 'Notas', 40),
     ]
   }
@@ -236,13 +263,7 @@ function replacementColumns(): ImportColumn[] {
     ...lookupColumns(),
     requiredCol('mediaTypeId', 'Tipo de medio', 'Medio', 24),
     requiredCol('oldMediaIdentifier', 'Folio medio anterior', 'Medio', 18),
-    requiredCol(
-      'replacementMediaIdentifier',
-      'Folio medio de reemplazo',
-      'Medio',
-      20,
-    ),
-    requiredCol('oldMediaAction', 'Destino del medio anterior', 'Medio', 20),
+    requiredCol('reason', 'Motivo', 'Motivo', 16),
     optionalCol('description', 'Observaciones', 'Notas', 40),
   ]
 }

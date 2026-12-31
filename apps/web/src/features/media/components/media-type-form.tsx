@@ -3,7 +3,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import { Controller, useForm, type Control } from 'react-hook-form'
 import { toast } from 'sonner'
-import { z } from 'zod'
 
 import { FormActions } from '@/components/shared/form-actions'
 import { FormField } from '@/components/shared/form-field'
@@ -16,21 +15,9 @@ import type { Building } from '@/features/structure'
 import { MEDIA_COLORS } from '@/lib/media-colors'
 import { cn } from '@/lib/utils'
 import { createMediaType, updateMediaType } from '../api/media-api'
+import { schema, type FormValues } from './media-type-schema'
+import { ScopeField } from './media-type-scope-field'
 import type { MediaType } from '../schemas'
-
-const schema = z.object({
-  name: z.string().trim().min(1, 'Ingresa el nombre').max(160),
-  description: z.string().trim().max(500),
-  color: z.string().min(1, 'Selecciona un color'),
-  isActive: z.boolean(),
-  buildingIds: z.array(z.string().uuid()),
-  hasFloors: z.boolean(),
-  requiresProgramming: z.boolean(),
-  requiresResponsiva: z.boolean(),
-  requiresIdentifier: z.boolean(),
-})
-
-type FormValues = z.infer<typeof schema>
 
 const DEFAULT_VALUES: FormValues = {
   name: '',
@@ -38,7 +25,8 @@ const DEFAULT_VALUES: FormValues = {
   color: MEDIA_COLORS[0].id,
   isActive: true,
   buildingIds: [],
-  hasFloors: true,
+  floorIds: [],
+  specialAccessIds: [],
   requiresProgramming: false,
   requiresResponsiva: true,
   requiresIdentifier: false,
@@ -63,7 +51,8 @@ function defaultValues(
     color: item.color,
     isActive: item.isActive,
     buildingIds: item.buildingIds,
-    hasFloors: item.hasFloors,
+    floorIds: item.floorIds,
+    specialAccessIds: item.specialAccessIds,
     requiresProgramming: item.requiresProgramming,
     requiresResponsiva: item.requiresResponsiva,
     requiresIdentifier: item.requiresIdentifier,
@@ -143,57 +132,12 @@ function CatalogFields({
   )
 }
 
-function BuildingsField({
-  buildings,
-  control,
-}: {
-  buildings: Building[]
-  control: Control<FormValues>
-}) {
-  return (
-    <Controller
-      control={control}
-      name="buildingIds"
-      render={({ field }) => (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium">Edificios donde aplica</p>
-          {buildings.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              Sin edificios configurados.
-            </p>
-          ) : (
-            buildings.map((building) => (
-              <label
-                key={building.id}
-                className="flex min-h-11 items-center gap-2 text-sm"
-              >
-                <Checkbox
-                  checked={field.value.includes(building.id)}
-                  onChange={(event) =>
-                    field.onChange(
-                      event.target.checked
-                        ? [...field.value, building.id]
-                        : field.value.filter((id) => id !== building.id),
-                    )
-                  }
-                />
-                {building.name}
-              </label>
-            ))
-          )}
-        </div>
-      )}
-    />
-  )
-}
-
 function FlagsField({
   register,
 }: {
   register: ReturnType<typeof useForm<FormValues>>['register']
 }) {
   const flags = [
-    ['hasFloors', 'Habilita pisos'],
     ['requiresProgramming', 'Requiere programación'],
     ['requiresResponsiva', 'Requiere responsiva'],
     ['requiresIdentifier', 'Requiere identificador o folio'],
@@ -239,6 +183,7 @@ export function MediaTypeForm({
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -259,7 +204,11 @@ export function MediaTypeForm({
           editing={Boolean(item)}
         />
         <FormSection title="Edificios">
-          <BuildingsField buildings={buildings} control={control} />
+          <ScopeField
+            buildings={buildings}
+            control={control}
+            setValue={setValue}
+          />
         </FormSection>
         <FlagsField register={register} />
         <FormActions

@@ -4,7 +4,7 @@ import type { ImportCatalog } from './catalog.js'
 
 export type PersonAccessPayload = {
   floorAccess: Array<{ mediaTypeId: string; floorIds: string[] }>
-  specialAccessIds: string[]
+  specialAccess: Array<{ mediaTypeId: string; specialAccessIds: string[] }>
 }
 
 export type AccessChange = {
@@ -23,7 +23,10 @@ export type ModificationAccessResult = {
   hasChange: boolean
 }
 
-export type SpecialMap = Map<string, { name: string; buildingId: string }>
+export type SpecialMap = Map<
+  string,
+  { name: string; buildingId: string; mediaTypeId: string }
+>
 
 export type AccessContext = {
   person: PersonnelDto

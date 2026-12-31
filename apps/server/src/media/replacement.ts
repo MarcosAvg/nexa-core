@@ -73,17 +73,13 @@ function validateMediaPair(oldMedia: MediaRow, newMedia: MediaRow): void {
   }
 }
 
-async function validateReplacement(
-  input: ReplacementTransactionInput,
-): Promise<ValidatedReplacement> {
-  const { tx, actor, personId, oldMediaId, replacementMediaId } = input
-  if (oldMediaId === replacementMediaId) {
-    throw new AppError(
-      422,
-      'invalid_replacement',
-      'El medio de reemplazo debe ser distinto',
-    )
-  }
+async function loadReplacementTarget(input: {
+  tx: Executor
+  actor: Actor
+  personId: string
+  oldMediaId: string
+}) {
+  const { tx, actor, personId, oldMediaId } = input
   const scope = await loadScope(tx, actor)
   const person = await loadPersonnelRow(tx, personId)
   if (!personnelInScope(scope, personScopeTarget(person))) {
@@ -93,20 +89,15 @@ async function validateReplacement(
     throw new AppError(409, 'invalid_state', 'La persona no está activa')
   }
   const oldMedia = await loadMediaRow(tx, oldMediaId)
-  const newMedia = await loadMediaRow(tx, replacementMediaId)
-  const canAccess =
-    mediaInScope(
-      scope,
-      oldMedia.type_buildings ?? [],
-      mediaAssigneeScope(oldMedia),
-    ) &&
-    mediaInScope(
-      scope,
-      newMedia.type_buildings ?? [],
-      mediaAssigneeScope(newMedia),
-    )
+  const canAccess = mediaInScope(
+    scope,
+    oldMedia.type_buildings ?? [],
+    mediaAssigneeScope(oldMedia),
+  )
   if (!canAccess) throw new AppError(404, 'not_found', 'Medio no encontrado')
-  validateMediaPair(oldMedia, newMedia)
+  if (oldMedia.status === 'retired') {
+    throw new AppError(409, 'invalid_state', 'El medio ya está dado de baja')
+  }
   const assignment = await activeAssignmentForMedia(tx, oldMediaId)
   if (!assignment || assignment.person_id !== personId) {
     throw new AppError(
@@ -115,7 +106,44 @@ async function validateReplacement(
       'El medio no está asignado a la persona',
     )
   }
-  return { oldMedia, newMedia, person, assignment }
+  return { scope, person, oldMedia, assignment }
+}
+
+async function validateReplacement(
+  input: ReplacementTransactionInput,
+): Promise<ValidatedReplacement> {
+  const { tx, oldMediaId, replacementMediaId } = input
+  if (oldMediaId === replacementMediaId) {
+    throw new AppError(
+      422,
+      'invalid_replacement',
+      'El medio de reemplazo debe ser distinto',
+    )
+  }
+  const target = await loadReplacementTarget(input)
+  const newMedia = await loadMediaRow(tx, replacementMediaId)
+  const canAccess = mediaInScope(
+    target.scope,
+    newMedia.type_buildings ?? [],
+    mediaAssigneeScope(newMedia),
+  )
+  if (!canAccess) throw new AppError(404, 'not_found', 'Medio no encontrado')
+  validateMediaPair(target.oldMedia, newMedia)
+  return {
+    oldMedia: target.oldMedia,
+    newMedia,
+    person: target.person,
+    assignment: target.assignment,
+  }
+}
+
+export async function assertValidReplacementRequest(input: {
+  tx: Executor
+  actor: Actor
+  personId: string
+  oldMediaId: string
+}): Promise<void> {
+  await loadReplacementTarget(input)
 }
 
 type RecordReplacementInput = {

@@ -4,9 +4,11 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { assertStatus, cookieHeaders, createScopedUser } from './api-helpers.js'
 import { createPerson, personPayload } from './api-domain-helpers.js'
 import {
+  adminPost,
   creationValues,
   getTemplateWorkbook,
   postPreview,
+  previewRowForCookie,
   previewSingleRow,
   previewWorkbook,
   rowForKey,
@@ -140,7 +142,12 @@ it('calcula accesos de modificación conservando tipos no tocados', async () => 
           floorIds: [fixture.secondFloorId],
         },
       ],
-      specialAccessIds: [fixture.base.specialAccessId],
+      specialAccess: [
+        {
+          mediaTypeId: fixture.base.mediaTypeId,
+          specialAccessIds: [fixture.base.specialAccessId],
+        },
+      ],
     },
   })
   const rows = await previewSingleRow(fixture, 'modification', {
@@ -148,7 +155,7 @@ it('calcula accesos de modificación conservando tipos no tocados', async () => 
     Nombres: 'Elena',
     'Nuevo puesto o función': 'Supervisor',
     'Acción Tarjeta RFID': 'Quitar',
-    'Pisos Tarjeta RFID': 'Piso 1',
+    'Pisos Tarjeta RFID · Edificio Central': 'Piso 1',
   })
   const row = rowForKey(rows, 'modification')
   expect(row.status).toBe('ready')
@@ -157,7 +164,11 @@ it('calcula accesos de modificación conservando tipos no tocados', async () => 
     next: 'Supervisor',
   })
   expect(row.details.accessChanges).toEqual([
-    { label: 'Tarjeta RFID', added: [], removed: ['Piso 1'] },
+    {
+      label: 'Tarjeta RFID · Edificio Central',
+      added: [],
+      removed: ['Piso 1'],
+    },
   ])
   const values = row.details.entries.map((entry) => entry.value).join(' | ')
   expect(values).toContain('Tarjeta KONE')
@@ -167,7 +178,7 @@ it('calcula accesos de modificación conservando tipos no tocados', async () => 
     Apellidos: 'Modificación',
     Nombres: 'Elena',
     'Acción Tarjeta RFID': 'Quitar',
-    'Pisos Tarjeta RFID': 'Piso Inexistente',
+    'Pisos Tarjeta RFID · Edificio Central': 'Piso Inexistente',
   })
   const invalidRow = rowForKey(invalid, 'modification')
   expect(invalidRow.status).toBe('error')
@@ -226,4 +237,29 @@ it('rechaza cambio de edificio sin piso base compatible', async () => {
   const row = rowForKey(rows, 'modification')
   expect(row.status).toBe('error')
   expect(row.issues.some((item) => item.code === 'invalid_location')).toBe(true)
+})
+
+it('captura pisos del mismo tipo en dos edificios desde columnas por edificio', async () => {
+  await adminPost(fixture.ctx, fixture.adminCookie, '/api/media-types', {
+    name: 'Multiedificio',
+    buildingIds: [fixture.base.buildingId, fixture.secondBuildingId],
+    floorIds: [fixture.base.floorId, fixture.secondBuildingFloorId],
+  })
+  const rows = await previewRowForCookie({
+    fixture,
+    cookie: fixture.adminCookie,
+    sheet: 'creation',
+    values: creationValues({
+      Correo: 'multiedificio@example.com',
+      'Pisos Multiedificio · Edificio Central': 'Piso 1',
+      'Pisos Multiedificio · Edificio Norte': 'Piso A',
+    }),
+  })
+  const row = rowForKey(rows, 'creation')
+  expect(row.status).toBe('ready')
+  const values = row.details.entries
+    .map((entry) => `${entry.label}: ${entry.value}`)
+    .join(' | ')
+  expect(values).toContain('Pisos Multiedificio · Edificio Central: Piso 1')
+  expect(values).toContain('Pisos Multiedificio · Edificio Norte: Piso A')
 })

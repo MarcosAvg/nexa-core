@@ -52,11 +52,15 @@ const RULES: Array<{ label: string; text: string }> = [
   },
   {
     label: 'Pisos y accesos',
-    text: 'Captura varios pisos o accesos especiales separados por coma, por ejemplo: Piso 1, Piso 2. Deben pertenecer al edificio indicado.',
+    text: 'Captura varios pisos o accesos especiales separados por coma, por ejemplo: Piso 1, Piso 2. Cada columna corresponde a un tipo de medio y un edificio; captura solo destinos de ese edificio cubiertos por ese tipo.',
   },
   {
     label: 'Asignaciones',
     text: 'Usa Asignaciones solo si la persona ya tiene accesos autorizados de ese tipo de medio. Si necesita agregar accesos, usa Modificaciones: al resolverla se podrán asignar los medios.',
+  },
+  {
+    label: 'Reposiciones y bajas',
+    text: 'En Reposiciones indica solo el medio anterior y el motivo (Daño o Pérdida); el reemplazo y el destino del anterior los define quien atiende. En Bajas captura el motivo u observaciones; el destino de los medios lo define quien atiende.',
   },
   {
     label: 'Horas',
@@ -79,11 +83,11 @@ const RULES: Array<{ label: string; text: string }> = [
 const EXAMPLES: Array<{ label: string; text: string }> = [
   {
     label: 'Alta',
-    text: 'Apellidos: Pérez · Nombres: Ana · No. empleado: E-100 · Correo: ana@example.com · Unidad organizacional: Dirección General · Edificio: Edificio Central · Piso base: Piso 1 · Área o equipo: Seguridad · Puesto o función: Guardia · Pisos Tarjeta RFID: Piso 1, Piso 2 · Accesos especiales: Estacionamiento · Horario: Lunes a viernes · Hora de entrada: 08:00 · Hora de salida: 17:00',
+    text: 'Apellidos: Pérez · Nombres: Ana · No. empleado: E-100 · Correo: ana@example.com · Unidad organizacional: Dirección General · Edificio: Edificio Central · Piso base: Piso 1 · Área o equipo: Seguridad · Puesto o función: Guardia · Pisos Tarjeta RFID · Edificio Central: Piso 1, Piso 2 · Accesos especiales Tarjeta RFID · Edificio Central: Estacionamiento · Horario: Lunes a viernes · Hora de entrada: 08:00 · Hora de salida: 17:00',
   },
   {
     label: 'Modificación',
-    text: 'Apellidos: Pérez · Nombres: Ana · Nuevo puesto o función: Supervisor · Acción Tarjeta RFID: Reemplazar · Pisos Tarjeta RFID: Piso 2',
+    text: 'Apellidos: Pérez · Nombres: Ana · Nuevo puesto o función: Supervisor · Acción Tarjeta RFID: Reemplazar · Pisos Tarjeta RFID · Edificio Central: Piso 2',
   },
 ]
 

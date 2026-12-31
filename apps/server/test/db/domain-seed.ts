@@ -49,6 +49,11 @@ export async function seedDomainBase(owner: Client): Promise<BaseFixture> {
      values ($1, $2)`,
     [mediaTypeId, buildingId],
   )
+  await owner.query(
+    `insert into public.media_type_floors (media_type_id, floor_id)
+     values ($1, $2)`,
+    [mediaTypeId, floorId],
+  )
   const mediaId = await insertMedia(owner, mediaTypeId, 'MED-001')
   return {
     buildingId,

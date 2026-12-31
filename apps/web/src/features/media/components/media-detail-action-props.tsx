@@ -17,6 +17,8 @@ type MediaActionMutations = {
   programMutation: { mutate: (id: string) => void }
   deliverMutation: { mutate: (id: string) => void }
   returnMutation: { mutate: (id: string) => void }
+  retireMutation: { mutate: (id: string) => void }
+  reactivateMutation: { mutate: (id: string) => void }
 }
 
 function programRequest(
@@ -63,6 +65,66 @@ function returnRequest(
   }
 }
 
+function retireRequest(
+  mediaLabel: string,
+  hasActiveAssignment: boolean,
+  onConfirm: () => void,
+): ConfirmRequest {
+  return {
+    title: 'Dar de baja el medio',
+    message: hasActiveAssignment
+      ? `El medio ${mediaLabel} se dará de baja y su asignación activa se cerrará.`
+      : `El medio ${mediaLabel} se dará de baja.`,
+    confirmLabel: 'Dar de baja',
+    tone: 'destructive',
+    onConfirm,
+  }
+}
+
+function reactivateRequest(
+  mediaLabel: string,
+  onConfirm: () => void,
+): ConfirmRequest {
+  return {
+    title: 'Reactivar medio',
+    message: `El medio ${mediaLabel} volverá a estar disponible para asignarse.`,
+    confirmLabel: 'Reactivar',
+    tone: 'success',
+    onConfirm,
+  }
+}
+
+function assignmentActions(
+  assignmentId: string | undefined,
+  mediaLabel: string,
+  confirm: Confirmer,
+  actions: MediaActionMutations,
+): Pick<MediaDetailActionsProps, 'onProgram' | 'onDeliver' | 'onReturn'> {
+  if (!assignmentId) {
+    return { onProgram: () => {}, onDeliver: () => {}, onReturn: () => {} }
+  }
+  return {
+    onProgram: () =>
+      confirm.ask(
+        programRequest(mediaLabel, () =>
+          actions.programMutation.mutate(assignmentId),
+        ),
+      ),
+    onDeliver: () =>
+      confirm.ask(
+        deliverRequest(mediaLabel, () =>
+          actions.deliverMutation.mutate(assignmentId),
+        ),
+      ),
+    onReturn: () =>
+      confirm.ask(
+        returnRequest(mediaLabel, () =>
+          actions.returnMutation.mutate(assignmentId),
+        ),
+      ),
+  }
+}
+
 export function mediaDetailActionProps(input: {
   media: Media
   activeAssignment: AssignmentHistory | null
@@ -84,7 +146,6 @@ export function mediaDetailActionProps(input: {
     actions,
     confirm,
   } = input
-  const assignmentId = activeAssignment?.id
   const mediaLabel = media.identifier ?? media.mediaTypeName
   return {
     media,
@@ -95,27 +156,18 @@ export function mediaDetailActionProps(input: {
     onEdit: () => dialogs.setShowForm(true),
     onAssign: () => dialogs.setShowAssign(true),
     onResponsiva: () => dialogs.setShowResponsiva(true),
-    onProgram: () => {
-      if (!assignmentId) return
+    ...assignmentActions(activeAssignment?.id, mediaLabel, confirm, actions),
+    onRetire: () => {
       confirm.ask(
-        programRequest(mediaLabel, () =>
-          actions.programMutation.mutate(assignmentId),
+        retireRequest(mediaLabel, activeAssignment !== null, () =>
+          actions.retireMutation.mutate(media.id),
         ),
       )
     },
-    onDeliver: () => {
-      if (!assignmentId) return
+    onReactivate: () => {
       confirm.ask(
-        deliverRequest(mediaLabel, () =>
-          actions.deliverMutation.mutate(assignmentId),
-        ),
-      )
-    },
-    onReturn: () => {
-      if (!assignmentId) return
-      confirm.ask(
-        returnRequest(mediaLabel, () =>
-          actions.returnMutation.mutate(assignmentId),
+        reactivateRequest(mediaLabel, () =>
+          actions.reactivateMutation.mutate(media.id),
         ),
       )
     },

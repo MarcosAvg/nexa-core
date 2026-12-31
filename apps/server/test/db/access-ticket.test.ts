@@ -27,7 +27,9 @@ let managerCookie: string
 
 const accessPayload = () => ({
   floorAccess: [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
-  specialAccessIds: [base.specialAccessId],
+  specialAccess: [
+    { mediaTypeId: base.mediaTypeId, specialAccessIds: [base.specialAccessId] },
+  ],
 })
 
 beforeAll(async () => {
@@ -137,7 +139,7 @@ it('mantiene el cambio directo para quien tiene personnel.manage', async () => {
     method: 'PUT',
     url: `/api/personnel/${personId}/access`,
     headers: cookieHeaders(adminCookie),
-    payload: { floorAccess: [], specialAccessIds: [] },
+    payload: { floorAccess: [], specialAccess: [] },
   })
   assertStatus(response, 200, 'direct access update')
   expect(response.json<{ result: string }>().result).toBe('direct')

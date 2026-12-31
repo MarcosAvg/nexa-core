@@ -17,7 +17,7 @@ let fixture: ActionTicketsFixture
 
 const accessPayload = (mediaTypeId = fixture.base.mediaTypeId) => ({
   floorAccess: [{ mediaTypeId, floorIds: [fixture.base.floorId] }],
-  specialAccessIds: [],
+  specialAccess: [],
 })
 
 async function createCreationTicket(
@@ -150,7 +150,7 @@ it('crea y asigna un medio nuevo al resolver un alta con varios tipos', async ()
       },
       { mediaTypeId: otherTypeId, floorIds: [fixture.base.floorId] },
     ],
-    specialAccessIds: [],
+    specialAccess: [],
   })
   const resolved = await startAndResolve(ticket.id, fixture.adminCookie, {
     outcome: 'created',
@@ -258,7 +258,7 @@ it('permite quitar pisos y anotar cuando no se asignan medios', async () => {
       ...personPayload(fixture.base, {
         email: 'alta.sinmedios@example.com',
       }),
-      access: { floorAccess: [], specialAccessIds: [] },
+      access: { floorAccess: [], specialAccess: [] },
     },
     note: 'No se asignaron medios de acceso',
   })

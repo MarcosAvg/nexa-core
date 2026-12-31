@@ -4,7 +4,8 @@ import {
   parseCreatedTicket,
   type TicketCreated,
 } from '@/lib/action-result'
-import { apiFetch } from '@/lib/api-client'
+import { apiFetch, apiFetchBlob } from '@/lib/api-client'
+import { appendList } from '@/lib/search-params'
 import {
   assignmentHistoryResponseSchema,
   mediaCreateAndAssignResponseSchema,
@@ -63,7 +64,8 @@ export type MediaTypeInput = {
   description?: string
   color: string
   buildingIds: string[]
-  hasFloors: boolean
+  floorIds: string[]
+  specialAccessIds: string[]
   requiresProgramming: boolean
   requiresResponsiva: boolean
   requiresIdentifier: boolean
@@ -107,20 +109,28 @@ export async function reorderMediaTypes(ids: string[]): Promise<void> {
   })
 }
 
-export async function fetchMediaList(query: MediaSearch): Promise<MediaPage> {
-  const params = new URLSearchParams({
-    page: String(query.page),
-    pageSize: '20',
-  })
-  if (query.status) params.set('status', query.status)
-  if (query.mediaTypeId) params.set('mediaTypeId', query.mediaTypeId)
-  if (query.buildingId) params.set('buildingId', query.buildingId)
+function filterParams(query: MediaSearch): URLSearchParams {
+  const params = new URLSearchParams()
+  appendList(params, 'status', query.status)
+  appendList(params, 'mediaTypeId', query.mediaTypeId)
+  appendList(params, 'buildingId', query.buildingId)
   if (query.search) params.set('search', query.search)
-  if (query.organizationalUnitId) {
-    params.set('organizationalUnitId', query.organizationalUnitId)
-  }
+  appendList(params, 'organizationalUnitId', query.organizationalUnitId)
+  return params
+}
+
+export async function fetchMediaList(query: MediaSearch): Promise<MediaPage> {
+  const params = filterParams(query)
+  params.set('page', String(query.page))
+  params.set('pageSize', '20')
   const data = await apiFetch<unknown>(`/api/access-media?${params.toString()}`)
   return mediaPageSchema.parse(data)
+}
+
+export function downloadMediaExport(query: MediaSearch): Promise<Blob> {
+  return apiFetchBlob(
+    `/api/access-media/export?${filterParams(query).toString()}`,
+  )
 }
 
 export type AvailableMediaOption = {
@@ -274,6 +284,20 @@ export async function reportMediaFailure(
     },
   )
   return parseCreatedTicket(data)
+}
+
+export async function retireMedia(id: string): Promise<Media> {
+  const data = await apiFetch<unknown>(`/api/access-media/${id}/retire`, {
+    method: 'POST',
+  })
+  return mediaSchema.parse(data)
+}
+
+export async function reactivateMedia(id: string): Promise<Media> {
+  const data = await apiFetch<unknown>(`/api/access-media/${id}/reactivate`, {
+    method: 'POST',
+  })
+  return mediaSchema.parse(data)
 }
 
 export async function returnAssignment(assignmentId: string): Promise<void> {

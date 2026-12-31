@@ -7,6 +7,7 @@ import {
   type Personnel,
 } from '@/features/personnel'
 import { apiFetch } from '@/lib/api-client'
+import { appendList } from '@/lib/search-params'
 import {
   ticketCommentSchema,
   ticketDetailSchema,
@@ -26,9 +27,13 @@ export async function fetchTickets(query: TicketSearch): Promise<TicketPage> {
     page: String(query.page),
     pageSize: '20',
   })
-  if (query.status) params.set('status', query.status)
-  if (query.type) params.set('type', query.type)
+  appendList(params, 'status', query.status)
+  appendList(params, 'type', query.type)
   if (query.attending) params.set('attending', query.attending)
+  if (query.search) params.set('search', query.search)
+  appendList(params, 'organizationalUnitId', query.organizationalUnitId)
+  appendList(params, 'buildingId', query.buildingId)
+  appendList(params, 'baseFloorId', query.baseFloorId)
   const data = await apiFetch<unknown>(`/api/tickets?${params.toString()}`)
   return ticketPageSchema.parse(data)
 }

@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { csvListParam } from '@/lib/search-params'
+
 export const mediaTypeSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -8,7 +10,8 @@ export const mediaTypeSchema = z.object({
   sortOrder: z.number().nullable().optional(),
   isActive: z.boolean(),
   buildingIds: z.array(z.string()),
-  hasFloors: z.boolean(),
+  floorIds: z.array(z.string()),
+  specialAccessIds: z.array(z.string()),
   requiresProgramming: z.boolean(),
   requiresResponsiva: z.boolean(),
   requiresIdentifier: z.boolean(),
@@ -26,7 +29,6 @@ export const mediaSchema = z.object({
   identifier: z.string().nullable(),
   status: z.string(),
   typeBuildingIds: z.array(z.string()),
-  hasFloors: z.boolean(),
   requiresProgramming: z.boolean(),
   requiresResponsiva: z.boolean(),
   requiresIdentifier: z.boolean(),
@@ -77,14 +79,13 @@ export const replaceMediaResultSchema = z.object({
 
 export const mediaSearchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
-  status: z
-    .enum(['', 'available', 'assigned', 'delivered', 'blocked', 'retired'])
-    .catch('')
-    .default(''),
-  mediaTypeId: z.string().catch('').default(''),
-  buildingId: z.string().catch('').default(''),
+  status: csvListParam(
+    z.enum(['available', 'assigned', 'delivered', 'blocked', 'retired']),
+  ),
+  mediaTypeId: csvListParam(z.string()),
+  buildingId: csvListParam(z.string()),
   search: z.string().max(120).catch('').default(''),
-  organizationalUnitId: z.string().catch('').default(''),
+  organizationalUnitId: csvListParam(z.string()),
   detailId: z.string().catch('').default(''),
 })
 

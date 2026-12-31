@@ -4,12 +4,11 @@ import type {
   OrganizationalUnit,
   Schedule,
 } from '@/features/structure'
+import { MEDIA_ACTION_LABELS, REPLACEMENT_REASON_LABELS } from './labels'
+import { accessEntries } from './ticket-access-data'
 
-export type TicketDataEntry = {
-  label: string
-  value: string
-  link?: { kind: 'person' | 'media'; id: string }
-}
+export type { TicketDataEntry } from './ticket-data-types'
+import type { TicketDataEntry } from './ticket-data-types'
 
 type AccountOption = { id: string; fullName: string; email: string }
 type MediaOption = {
@@ -48,11 +47,7 @@ const REQUEST_LABELS: Record<string, string> = {
   oldMediaAction: 'Destino del medio anterior',
   mediaAction: 'Destino de los medios',
   mediaTypeId: 'Tipo de medio',
-}
-
-const MEDIA_ACTION_LABELS: Record<string, string> = {
-  return: 'Devolver a disponibles',
-  retire: 'Dar de baja definitiva',
+  reason: 'Motivo de reposición',
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -61,7 +56,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function displayValue(value: unknown): string {
   if (typeof value === 'string') {
-    return MEDIA_ACTION_LABELS[value] ?? value
+    return (
+      MEDIA_ACTION_LABELS[value] ?? REPLACEMENT_REASON_LABELS[value] ?? value
+    )
   }
   if (typeof value === 'number' || typeof value === 'boolean') {
     return String(value)
@@ -158,74 +155,6 @@ function personnelEntries(
   }
   return entries
 }
-
-function floorNameMap(options: PersonAccessOptions | undefined) {
-  const names = new Map<string, string>()
-  for (const building of options?.buildings ?? []) {
-    for (const floor of building.floors) {
-      names.set(floor.id, `${building.name} · ${floor.name}`)
-    }
-  }
-  return names
-}
-
-function specialNameMap(options: PersonAccessOptions | undefined) {
-  const names = new Map<string, string>()
-  for (const building of options?.buildings ?? []) {
-    for (const special of building.specialAccesses) {
-      names.set(special.id, `${building.name} · ${special.name}`)
-    }
-  }
-  return names
-}
-
-function accessEntries(
-  access: unknown,
-  options?: PersonAccessOptions,
-): TicketDataEntry[] {
-  if (!isRecord(access)) return []
-  const entries: TicketDataEntry[] = []
-  const typeNames = new Map(
-    (options?.mediaTypes ?? []).map((type) => [type.id, type.name]),
-  )
-  const floors = floorNameMap(options)
-  const specials = specialNameMap(options)
-  const floorAccess = Array.isArray(access.floorAccess)
-    ? access.floorAccess
-    : []
-  if (floorAccess.length > 0) {
-    const descriptions = floorAccess.filter(isRecord).map((group) => {
-      const mediaTypeId = idString(group.mediaTypeId) ?? ''
-      const typeName = typeNames.get(mediaTypeId) ?? 'Tipo no disponible'
-      const floorIds = Array.isArray(group.floorIds)
-        ? group.floorIds.filter(isRecordOrString)
-        : []
-      const labels = floorIds
-        .map((id) => floors.get(id) ?? 'Piso no disponible')
-        .join(', ')
-      return `${typeName}: ${labels || 'Sin pisos'}`
-    })
-    entries.push({
-      label: 'Pisos por tipo de medio',
-      value: descriptions.join(' · '),
-    })
-  }
-  const specialIds = Array.isArray(access.specialAccessIds)
-    ? access.specialAccessIds.filter(isRecordOrString)
-    : []
-  if (specialIds.length > 0) {
-    entries.push({
-      label: 'Accesos especiales',
-      value: specialIds
-        .map((id) => specials.get(id) ?? 'Acceso no disponible')
-        .join(', '),
-    })
-  }
-  return entries
-}
-
-const isRecordOrString = (value: unknown): value is string =>
-  typeof value === 'string'
 
 export function requestDataEntries(
   type: string,

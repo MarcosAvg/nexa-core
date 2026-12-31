@@ -18,7 +18,12 @@ const accessPayload = (fixture: ActionTicketsFixture) => ({
       floorIds: [fixture.base.floorId],
     },
   ],
-  specialAccessIds: [fixture.base.specialAccessId],
+  specialAccess: [
+    {
+      mediaTypeId: fixture.base.mediaTypeId,
+      specialAccessIds: [fixture.base.specialAccessId],
+    },
+  ],
 })
 
 type AccessBody = {
@@ -116,7 +121,7 @@ it('permite ajustar datos y accesos al resolver un alta', async () => {
   })
   assertStatus(response, 202, 'create creation ticket to adjust')
   const ticketId = response.json<{ ticket: { id: string } }>().ticket.id
-  const adjustedAccess = { floorAccess: [], specialAccessIds: [] }
+  const adjustedAccess = { floorAccess: [], specialAccess: [] }
   const resolved = await startAndResolve(ticketId, {
     outcome: 'created',
     changes: {

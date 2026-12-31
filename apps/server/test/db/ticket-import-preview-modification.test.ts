@@ -32,31 +32,44 @@ it('aplica Agregar y Reemplazar pisos conservando el resto del perfil', async ()
           floorIds: [fixture.base.floorId],
         },
       ],
-      specialAccessIds: [fixture.base.specialAccessId],
+      specialAccess: [
+        {
+          mediaTypeId: fixture.base.mediaTypeId,
+          specialAccessIds: [fixture.base.specialAccessId],
+        },
+      ],
     },
   })
   const added = await previewSingleRow(fixture, 'modification', {
     Apellidos: 'Accesos',
     Nombres: 'Acciones',
     'Acción Tarjeta RFID': 'Agregar',
-    'Pisos Tarjeta RFID': 'Piso 2',
+    'Pisos Tarjeta RFID · Edificio Central': 'Piso 2',
   })
   const addedRow = rowForKey(added, 'modification')
   expect(addedRow.status).toBe('ready')
   expect(addedRow.details.accessChanges).toEqual([
-    { label: 'Tarjeta RFID', added: ['Piso 2'], removed: [] },
+    {
+      label: 'Tarjeta RFID · Edificio Central',
+      added: ['Piso 2'],
+      removed: [],
+    },
   ])
 
   const replaced = await previewSingleRow(fixture, 'modification', {
     Apellidos: 'Accesos',
     Nombres: 'Acciones',
     'Acción Tarjeta RFID': 'Reemplazar',
-    'Pisos Tarjeta RFID': 'Piso 2',
+    'Pisos Tarjeta RFID · Edificio Central': 'Piso 2',
   })
   const replacedRow = rowForKey(replaced, 'modification')
   expect(replacedRow.status).toBe('ready')
   expect(replacedRow.details.accessChanges).toEqual([
-    { label: 'Tarjeta RFID', added: ['Piso 2'], removed: ['Piso 1'] },
+    {
+      label: 'Tarjeta RFID · Edificio Central',
+      added: ['Piso 2'],
+      removed: ['Piso 1'],
+    },
   ])
 })
 
@@ -70,8 +83,8 @@ it('rechaza accesos especiales desconocidos o de otro edificio', async () => {
   const unknown = await previewSingleRow(fixture, 'modification', {
     Apellidos: 'Ajenos',
     Nombres: 'Especiales',
-    'Acción accesos especiales': 'Agregar',
-    'Accesos especiales': 'No Existe',
+    'Acción accesos especiales Tarjeta RFID': 'Agregar',
+    'Accesos especiales Tarjeta RFID · Edificio Central': 'No Existe',
   })
   const unknownRow = rowForKey(unknown, 'modification')
   expect(unknownRow.status).toBe('error')
@@ -86,8 +99,8 @@ it('rechaza accesos especiales desconocidos o de otro edificio', async () => {
   const foreignSpecial = await previewSingleRow(fixture, 'modification', {
     Apellidos: 'Ajenos',
     Nombres: 'Especiales',
-    'Acción accesos especiales': 'Agregar',
-    'Accesos especiales': 'Especial Ajeno',
+    'Acción accesos especiales Tarjeta RFID': 'Agregar',
+    'Accesos especiales Tarjeta RFID · Edificio Central': 'Especial Ajeno',
   })
   const foreignRow = rowForKey(foreignSpecial, 'modification')
   expect(foreignRow.status).toBe('error')
@@ -99,7 +112,7 @@ it('rechaza accesos especiales desconocidos o de otro edificio', async () => {
     Apellidos: 'Ajenos',
     Nombres: 'Especiales',
     'Acción Tarjeta RFID': 'Agregar',
-    'Pisos Tarjeta RFID': 'Piso A',
+    'Pisos Tarjeta RFID · Edificio Central': 'Piso A',
   })
   expect(rowForKey(foreignFloor, 'modification').status).toBe('error')
 })

@@ -8,7 +8,7 @@ export const mediaStatusLabels: Record<string, string> = {
 
 export const endReasonLabels: Record<string, string> = {
   returned: 'Desvinculado',
-  retired: 'Baja definitiva',
+  retired: 'Baja',
 }
 
 export const assignmentOriginLabels: Record<string, string> = {

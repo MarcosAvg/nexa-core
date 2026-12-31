@@ -17,7 +17,7 @@ export const SHEET_INFO: Record<
   termination: {
     title: 'Baja de persona',
     description:
-      'Da de baja a una persona existente. Indica el destino de sus medios activos y el motivo.',
+      'Solicita dar de baja a una persona existente. Captura el motivo u observaciones; el destino de los medios lo define quien atiende el tiquet.',
   },
   block: {
     title: 'Bloqueo de persona',
@@ -37,6 +37,6 @@ export const SHEET_INFO: Record<
   replacement: {
     title: 'Reposición de medio',
     description:
-      'Solicita reponer un medio asignado por otro disponible del mismo tipo y captura el destino del anterior.',
+      'Solicita reponer un medio asignado por daño o pérdida. Indica el medio anterior y el motivo; el medio de reemplazo y el destino del anterior los define quien atiende el tiquet.',
   },
 }

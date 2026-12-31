@@ -28,17 +28,17 @@ describe('chips de filtros de personal', () => {
     const chips = personnelFilterChips(query, [], [])
     expect(chips.map((chip) => chip.key)).toEqual([
       'search',
-      'administrativeStatus',
-      'inProcess',
+      'administrativeStatus:blocked',
+      'inProcess:true',
     ])
     expect(chips[0]).toMatchObject({ label: '“ana”', patch: { search: '' } })
     expect(chips[1]).toMatchObject({
       label: 'Bloqueado',
-      patch: { administrativeStatus: '' },
+      patch: { administrativeStatus: [] },
     })
     expect(chips[2]).toMatchObject({
       label: 'En proceso',
-      patch: { inProcess: '' },
+      patch: { inProcess: [] },
     })
   })
 })

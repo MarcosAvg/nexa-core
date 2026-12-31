@@ -19,14 +19,16 @@ const options: PersonAccessOptions = {
       name: 'RFID',
       color: 'blue',
       buildingIds: ['building-1'],
-      hasFloors: true,
+      floorIds: ['floor-1'],
+      specialAccessIds: [],
     },
     {
       id: 'kone',
       name: 'KONE',
       color: 'emerald',
       buildingIds: ['building-1'],
-      hasFloors: true,
+      floorIds: ['floor-1'],
+      specialAccessIds: [],
     },
   ],
 }
@@ -38,7 +40,7 @@ describe('AccessBuildingSection', () => {
         options={options}
         building={options.buildings[0]!}
         floors={{ rfid: ['floor-1'] }}
-        specials={[]}
+        specials={{}}
         isBase={false}
         onFloorsChange={() => {}}
         onSpecialsChange={() => {}}

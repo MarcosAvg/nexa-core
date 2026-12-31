@@ -1,12 +1,11 @@
 import { z } from 'zod'
 
 import { paginationSchema } from '../http/pagination.js'
-import { replaceMediaSchema } from '../media/schemas.js'
+import { csvList } from '../http/query.js'
 import {
   personAccessUpdateSchema,
   personnelCreateSchema,
   personnelUpdateSchema,
-  terminateSchema,
 } from '../personnel/schemas.js'
 
 const ticketTypeSchema = z.enum([
@@ -20,18 +19,22 @@ const ticketTypeSchema = z.enum([
 ])
 
 export const ticketListQuerySchema = paginationSchema.extend({
-  status: z
-    .enum([
+  status: csvList(
+    z.enum([
       'open',
       'in_progress',
       'paused',
       'resolved',
       'rejected',
       'cancelled',
-    ])
-    .optional(),
-  type: ticketTypeSchema.optional(),
+    ]),
+  ),
+  type: csvList(ticketTypeSchema),
   attending: z.enum(['me']).optional(),
+  search: z.string().trim().max(120).optional(),
+  organizationalUnitId: csvList(z.string().uuid()),
+  buildingId: csvList(z.string().uuid()),
+  baseFloorId: csvList(z.string().uuid()),
 })
 
 export const ticketMediaOptionsQuerySchema = z.object({
@@ -93,12 +96,23 @@ export function parseAccessPayload(data: unknown) {
   return parsed.success ? parsed.data : null
 }
 
+const replacementReasonSchema = z.enum(['damage', 'loss'])
+
 const ticketRequestSchemas = {
   creation: personnelCreateSchema.strict(),
   modification: personnelUpdateSchema.strict(),
   block: z.object({}).strict(),
-  termination: terminateSchema.strict(),
-  replacement: replaceMediaSchema.strict(),
+  termination: z
+    .object({ mediaAction: z.enum(['return', 'retire']).optional() })
+    .strict(),
+  replacement: z
+    .object({
+      oldMediaId: z.string().uuid(),
+      replacementMediaId: z.string().uuid().optional(),
+      oldMediaAction: z.enum(['return', 'retire']).optional(),
+      reason: replacementReasonSchema.optional(),
+    })
+    .strict(),
   failure_report: z.object({}).strict(),
   assignment: z.object({ mediaTypeId: z.string().uuid() }).strict(),
 } satisfies Record<z.infer<typeof ticketTypeSchema>, z.ZodType>

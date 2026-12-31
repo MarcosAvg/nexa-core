@@ -42,7 +42,7 @@ it('marca filas duplicadas dentro del archivo', async () => {
           floorIds: [fixture.base.floorId],
         },
       ],
-      specialAccessIds: [],
+      specialAccess: [],
     },
   })
   const workbook = await getTemplateWorkbook(fixture.ctx, mediaCookie)

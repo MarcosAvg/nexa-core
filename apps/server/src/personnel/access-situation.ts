@@ -23,6 +23,8 @@ export type FloorAccessItem = {
 export type SpecialAccessItem = {
   specialAccessId: string
   name: string
+  mediaTypeId: string
+  mediaTypeName: string
   buildingId: string
   buildingName: string
 }
@@ -95,20 +97,24 @@ async function specialAccessByPerson(
 ): Promise<Map<string, SpecialAccessItem[]>> {
   const result = await db.execute(sql`
     select psa.person_id, sa.id as special_access_id, sa.name,
+      psa.media_type_id, mt.name as media_type_name,
       b.id as building_id, b.name as building_name
     from public.person_special_access psa
     join public.special_accesses sa on sa.id = psa.special_access_id
+    join public.media_types mt on mt.id = psa.media_type_id
     join public.buildings b on b.id = sa.building_id
     where psa.person_id in (
       select jsonb_array_elements_text(${idList(personIds)}::jsonb)::uuid
     )
-    order by b.name, sa.name
+    order by b.name, mt.name, sa.name
   `)
   const grouped = new Map<string, SpecialAccessItem[]>()
   for (const row of result.rows as Array<{
     person_id: string
     special_access_id: string
     name: string
+    media_type_id: string
+    media_type_name: string
     building_id: string
     building_name: string
   }>) {
@@ -116,6 +122,8 @@ async function specialAccessByPerson(
     list.push({
       specialAccessId: row.special_access_id,
       name: row.name,
+      mediaTypeId: row.media_type_id,
+      mediaTypeName: row.media_type_name,
       buildingId: row.building_id,
       buildingName: row.building_name,
     })
@@ -168,11 +176,21 @@ async function inProcessByPerson(
           select 1
           from public.media_assignments ma
           join public.access_media m on m.id = ma.media_id
-          join public.person_floor_access pfa
-            on pfa.person_id = p.id and pfa.media_type_id = m.media_type_id
           where ma.person_id = p.id
             and ma.ended_at is null
             and ma.delivered_at is null
+            and (
+              exists (
+                select 1 from public.person_floor_access pfa
+                where pfa.person_id = p.id
+                  and pfa.media_type_id = m.media_type_id
+              )
+              or exists (
+                select 1 from public.person_special_access psa
+                where psa.person_id = p.id
+                  and psa.media_type_id = m.media_type_id
+              )
+            )
         )
       ) as in_process
     from public.personnel p
@@ -240,8 +258,12 @@ export async function loadAccessSummaries(
   const summaries = new Map<string, AccessSummary>()
   for (const id of personIds) {
     const floors = floorAccess.get(id) ?? []
+    const specials = specialAccesses.get(id) ?? []
     const requiredTypes = [
-      ...new Set(floors.map((item) => item.mediaTypeId)),
+      ...new Set([
+        ...floors.map((item) => item.mediaTypeId),
+        ...specials.map((item) => item.mediaTypeId),
+      ]),
     ].sort()
     summaries.set(id, {
       accessSituation: calculateAccessSituation(
@@ -251,7 +273,7 @@ export async function loadAccessSummaries(
       inProcess: inProcess.get(id) ?? false,
       media: media.get(id) ?? [],
       floorAccess: floors,
-      specialAccesses: specialAccesses.get(id) ?? [],
+      specialAccesses: specials,
     })
   }
   return summaries

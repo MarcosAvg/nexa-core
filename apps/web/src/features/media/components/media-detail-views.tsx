@@ -60,7 +60,6 @@ function MediaGeneralRows({
         copyValue={media.identifier ?? undefined}
       />
       <DetailRow label="Edificios del tipo" value={buildingsText} />
-      <DetailRow label="Habilita pisos" value={media.hasFloors ? 'Sí' : 'No'} />
       <DetailRow
         label="Requiere programación"
         value={media.requiresProgramming ? 'Sí' : 'No'}

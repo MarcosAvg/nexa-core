@@ -38,8 +38,13 @@ export function accessPayload(
         floorIds: floorIdsFor(structure, permissions),
       },
     ],
-    specialAccessIds: permissions.includes('parking')
-      ? [structure.parking]
+    specialAccess: permissions.includes('parking')
+      ? [
+          {
+            mediaTypeId: structure.mediaTypes[mediaType],
+            specialAccessIds: [structure.parking],
+          },
+        ]
       : [],
   }
 }

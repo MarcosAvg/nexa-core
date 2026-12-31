@@ -1,11 +1,14 @@
 import { z } from 'zod'
 
 import { paginationSchema } from '../http/pagination.js'
+import { csvList } from '../http/query.js'
 
 const description = z.string().trim().max(500).nullable().optional()
 const identifier = z.string().trim().min(1).max(200).nullable().optional()
 
 const buildingIds = z.array(z.string().uuid()).max(200)
+const floorIds = z.array(z.string().uuid()).max(2000)
+const specialAccessIds = z.array(z.string().uuid()).max(2000)
 const mediaColorSchema = z.enum([
   'slate',
   'blue',
@@ -20,7 +23,8 @@ export const mediaTypeCreateSchema = z.object({
   description,
   color: mediaColorSchema.default('slate'),
   buildingIds: buildingIds.default([]),
-  hasFloors: z.boolean().default(true),
+  floorIds: floorIds.optional(),
+  specialAccessIds: specialAccessIds.optional(),
   requiresProgramming: z.boolean().default(false),
   requiresResponsiva: z.boolean().default(true),
   requiresIdentifier: z.boolean().default(false),
@@ -32,7 +36,8 @@ export const mediaTypeUpdateSchema = z.object({
   color: mediaColorSchema.optional(),
   isActive: z.boolean().optional(),
   buildingIds: buildingIds.optional(),
-  hasFloors: z.boolean().optional(),
+  floorIds: floorIds.optional(),
+  specialAccessIds: specialAccessIds.optional(),
   requiresProgramming: z.boolean().optional(),
   requiresResponsiva: z.boolean().optional(),
   requiresIdentifier: z.boolean().optional(),
@@ -49,13 +54,13 @@ export const mediaUpdateSchema = z.object({
 })
 
 export const mediaListQuerySchema = paginationSchema.extend({
-  status: z
-    .enum(['available', 'assigned', 'delivered', 'blocked', 'retired'])
-    .optional(),
-  mediaTypeId: z.string().uuid().optional(),
-  buildingId: z.string().uuid().optional(),
+  status: csvList(
+    z.enum(['available', 'assigned', 'delivered', 'blocked', 'retired']),
+  ),
+  mediaTypeId: csvList(z.string().uuid()),
+  buildingId: csvList(z.string().uuid()),
   search: z.string().trim().max(120).optional(),
-  organizationalUnitId: z.string().uuid().optional(),
+  organizationalUnitId: csvList(z.string().uuid()),
 })
 
 export const mediaLookupQuerySchema = z.object({

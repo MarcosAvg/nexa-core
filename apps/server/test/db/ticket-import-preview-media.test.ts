@@ -67,7 +67,7 @@ it('valida asignaciones y personas activas', async () => {
           floorIds: [fixture.base.floorId],
         },
       ],
-      specialAccessIds: [],
+      specialAccess: [],
     },
   })
   const values = {
@@ -177,9 +177,6 @@ async function createReplacementValues(prefix: string) {
     { identifier: `${prefix}-OLD` },
   )
   await assignMedia(fixture.ctx, fixture.adminCookie, oldMedia, ownerId)
-  await createMedia(fixture.ctx, fixture.adminCookie, fixture.base, {
-    identifier: `${prefix}-NEW`,
-  })
   return {
     ownerId,
     oldMedia,
@@ -188,20 +185,31 @@ async function createReplacementValues(prefix: string) {
       Nombres: 'Dueño',
       'Tipo de medio': 'Tarjeta RFID',
       'Folio medio anterior': `${prefix}-OLD`,
-      'Folio medio de reemplazo': `${prefix}-NEW`,
-      'Destino del medio anterior': 'Devolver',
+      Motivo: 'Daño',
     },
   }
 }
 
-it('valida reposición y reemplazo no disponible', async () => {
+it('valida reposición por daño o pérdida sin elegir reemplazo ni destino', async () => {
   const scenario = await createReplacementValues('REP1')
   const rows = await mediaPreview('replacement', scenario.values)
   const row = rowForKey(rows, 'replacement')
   expect(row.status).toBe('ready')
-  expect(row.details.entries.map((entry) => entry.value).join(' | ')).toContain(
-    'REP1-NEW',
-  )
+  const entries = row.details.entries.map((entry) => entry.value).join(' | ')
+  expect(entries).toContain('REP1-OLD')
+  expect(entries).toContain('Daño')
+  expect(entries).not.toContain('Devolver')
+  expect(entries).not.toContain('Retirar')
+
+  const invalidReason = await mediaPreview('replacement', {
+    ...scenario.values,
+    Motivo: 'Otro',
+  })
+  const invalidRow = rowForKey(invalidReason, 'replacement')
+  expect(invalidRow.status).toBe('error')
+  expect(
+    invalidRow.issues.some((item) => item.message.includes('Motivo')),
+  ).toBe(true)
 
   const otherId = await createPerson(
     fixture.ctx,
@@ -214,18 +222,17 @@ it('valida reposición y reemplazo no disponible', async () => {
       employeeNumber: 'R-101',
     },
   )
-  const usedMedia = await createMedia(
-    fixture.ctx,
-    fixture.adminCookie,
-    fixture.base,
-    { identifier: 'REP-NEW-USED' },
-  )
-  await assignMedia(fixture.ctx, fixture.adminCookie, usedMedia, otherId)
-  const unavailable = await mediaPreview('replacement', {
+  const wrongOwner = await mediaPreview('replacement', {
     ...scenario.values,
-    'Folio medio de reemplazo': 'REP-NEW-USED',
+    Apellidos: 'Similar',
+    Nombres: 'Otro',
   })
-  expect(rowForKey(unavailable, 'replacement').status).toBe('error')
+  const wrongRow = rowForKey(wrongOwner, 'replacement')
+  expect(wrongRow.status).toBe('error')
+  expect(
+    wrongRow.issues.some((item) => item.message.includes('asignado')),
+  ).toBe(true)
+  expect(otherId).toBeTruthy()
 })
 
 it('resuelve persona ambigua en reposición', async () => {
@@ -253,16 +260,12 @@ it('resuelve persona ambigua en reposición', async () => {
     { identifier: 'REP-OLD-2' },
   )
   await assignMedia(fixture.ctx, fixture.adminCookie, oldMedia, ownerId)
-  await createMedia(fixture.ctx, fixture.adminCookie, fixture.base, {
-    identifier: 'REP-NEW-2',
-  })
   const values = {
     Apellidos: 'Persona',
     Nombres: 'Repetido',
     'Tipo de medio': 'Tarjeta RFID',
     'Folio medio anterior': 'REP-OLD-2',
-    'Folio medio de reemplazo': 'REP-NEW-2',
-    'Destino del medio anterior': 'Retirar',
+    Motivo: 'Pérdida',
   }
   const ambiguous = await mediaPreview('replacement', values)
   const ambiguousRow = rowForKey(ambiguous, 'replacement')

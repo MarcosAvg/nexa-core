@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { csvListParam } from '@/lib/search-params'
 import { TICKET_STATUSES, TICKET_TYPES } from './domain/ticket-rules'
 
 const ticketTypeSchema = z.enum(TICKET_TYPES)
@@ -61,15 +62,13 @@ export const ticketDetailSchema = ticketSchema.extend({
 
 export const ticketSearchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
-  status: z
-    .enum(['', ...TICKET_STATUSES])
-    .catch('')
-    .default(''),
-  type: z
-    .enum(['', ...TICKET_TYPES])
-    .catch('')
-    .default(''),
+  status: csvListParam(z.enum(TICKET_STATUSES)),
+  type: csvListParam(z.enum(TICKET_TYPES)),
   attending: z.enum(['', 'me']).catch('').default(''),
+  search: z.string().max(120).catch('').default(''),
+  organizationalUnitId: csvListParam(z.string()),
+  buildingId: csvListParam(z.string()),
+  baseFloorId: csvListParam(z.string()),
 })
 
 const resolveFormObject = z.object({

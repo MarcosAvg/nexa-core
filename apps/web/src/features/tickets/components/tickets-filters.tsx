@@ -1,131 +1,255 @@
-import { FilterChips, type FilterChip } from '@/components/shared/filter-chips'
+import type { FilterChip } from '@/components/shared/filter-chips'
+import { FilterToolbar } from '@/components/shared/filter-toolbar'
+import {
+  MultiSelectFilter,
+  type MultiSelectOption,
+} from '@/components/shared/multi-select-filter'
+import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { buildingOptions, floorsForBuilding } from '@/features/personnel'
+import type { LocationNode, OrganizationalUnit } from '@/features/structure'
 import { ticketStatusLabels, ticketTypeLabels } from '../domain/labels'
 import { TICKET_STATUSES, TICKET_TYPES } from '../domain/ticket-rules'
 import type { TicketSearch } from '../schemas'
 
-type Option<T extends string> = { value: T; label: string }
-
-function FilterSelect<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string
-  value: T
-  options: Array<Option<T>>
-  onChange: (value: T) => void
-}) {
-  return (
-    <Select
-      aria-label={label}
-      value={value}
-      onChange={(event) => {
-        const next = options.find(
-          (option) => option.value === event.target.value,
-        )
-        if (next) onChange(next.value)
-      }}
-    >
-      {options.map((option) => (
-        <option key={option.value || 'all'} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </Select>
-  )
-}
-
 export const emptyTicketFilters: Partial<TicketSearch> = {
-  status: '',
-  type: '',
+  status: [],
+  type: [],
   attending: '',
+  search: '',
+  organizationalUnitId: [],
+  buildingId: [],
+  baseFloorId: [],
   page: 1,
 }
 
-function ticketChips(
-  query: TicketSearch,
-  onUpdate: (patch: Partial<TicketSearch>) => void,
+function valueChips<T extends string>(
+  key: string,
+  values: T[],
+  labelFor: (value: string) => string,
+  update: (next: T[]) => void,
 ): FilterChip[] {
-  const chips: FilterChip[] = []
-  if (query.status) {
-    chips.push({
-      key: 'status',
-      label: ticketStatusLabels[query.status] ?? query.status,
-      onRemove: () => onUpdate({ status: '', page: 1 }),
-    })
-  }
-  if (query.type) {
-    chips.push({
-      key: 'type',
-      label: ticketTypeLabels[query.type] ?? query.type,
-      onRemove: () => onUpdate({ type: '', page: 1 }),
-    })
-  }
-  if (query.attending) {
-    chips.push({
-      key: 'attending',
-      label: 'En atención por mí',
-      onRemove: () => onUpdate({ attending: '', page: 1 }),
-    })
-  }
-  return chips
+  return values.map((value) => ({
+    key: `${key}:${value}`,
+    label: labelFor(value),
+    onRemove: () => update(values.filter((item) => item !== value)),
+  }))
 }
 
-export function TicketsFilters({
+function floorOptions(
+  nodes: LocationNode[],
+  buildingIds: string[],
+): MultiSelectOption[] {
+  const floors = new Map<string, string>()
+  for (const buildingId of buildingIds) {
+    for (const floor of floorsForBuilding(nodes, buildingId)) {
+      floors.set(floor.id, floor.name)
+    }
+  }
+  return [...floors].map(([value, label]) => ({ value, label }))
+}
+
+function ticketChips(
+  search: TicketSearch,
+  units: OrganizationalUnit[],
+  nodes: LocationNode[],
+  onUpdate: (patch: Partial<TicketSearch>) => void,
+): FilterChip[] {
+  return [
+    ...(search.search
+      ? [
+          {
+            key: 'search',
+            label: `“${search.search}”`,
+            onRemove: () => onUpdate({ search: '', page: 1 }),
+          },
+        ]
+      : []),
+    ...valueChips(
+      'status',
+      search.status,
+      (value) => ticketStatusLabels[value] ?? value,
+      (status) => onUpdate({ status, page: 1 }),
+    ),
+    ...valueChips(
+      'type',
+      search.type,
+      (value) => ticketTypeLabels[value] ?? value,
+      (type) => onUpdate({ type, page: 1 }),
+    ),
+    ...(search.attending
+      ? [
+          {
+            key: 'attending',
+            label: 'En atención por mí',
+            onRemove: () => onUpdate({ attending: '', page: 1 }),
+          },
+        ]
+      : []),
+    ...valueChips(
+      'organizationalUnitId',
+      search.organizationalUnitId,
+      (value) => units.find((unit) => unit.id === value)?.name ?? 'Unidad',
+      (organizationalUnitId) => onUpdate({ organizationalUnitId, page: 1 }),
+    ),
+    ...valueChips(
+      'buildingId',
+      search.buildingId,
+      (value) =>
+        buildingOptions(nodes).find((node) => node.id === value)?.name ??
+        'Edificio',
+      (buildingId) => onUpdate({ buildingId, page: 1 }),
+    ),
+    ...valueChips(
+      'baseFloorId',
+      search.baseFloorId,
+      (value) => nodes.find((node) => node.id === value)?.name ?? 'Piso',
+      (baseFloorId) => onUpdate({ baseFloorId, page: 1 }),
+    ),
+  ]
+}
+
+function TicketCoreFields({
   query,
   onUpdate,
 }: {
   query: TicketSearch
   onUpdate: (patch: Partial<TicketSearch>) => void
 }) {
-  const statusOptions: Array<Option<TicketSearch['status']>> = [
-    { value: '', label: 'Todos los estados' },
-    ...TICKET_STATUSES.map((status) => ({
-      value: status,
-      label: ticketStatusLabels[status] ?? status,
-    })),
-  ]
-  const typeOptions: Array<Option<TicketSearch['type']>> = [
-    { value: '', label: 'Todos los tipos' },
-    ...TICKET_TYPES.map((type) => ({
-      value: type,
-      label: ticketTypeLabels[type] ?? type,
-    })),
-  ]
-  const attentionOptions: Array<Option<TicketSearch['attending']>> = [
-    { value: '', label: 'Cualquier responsable' },
-    { value: 'me', label: 'En atención por mí' },
-  ]
   return (
-    <div className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <FilterSelect
-          label="Estado del tiquet"
-          value={query.status}
-          options={statusOptions}
-          onChange={(value) => onUpdate({ status: value, page: 1 })}
-        />
-        <FilterSelect
-          label="Tipo de tiquet"
-          value={query.type}
-          options={typeOptions}
-          onChange={(value) => onUpdate({ type: value, page: 1 })}
-        />
-        <FilterSelect
-          label="Responsable"
-          value={query.attending}
-          options={attentionOptions}
-          onChange={(value) => onUpdate({ attending: value, page: 1 })}
-        />
-      </div>
-      <FilterChips
-        items={ticketChips(query, onUpdate)}
-        removeLabel="Quitar filtro"
-        clearLabel="Limpiar filtros"
-        onClear={() => onUpdate(emptyTicketFilters)}
+    <>
+      <MultiSelectFilter
+        label="Estado del tiquet"
+        placeholder="Estado"
+        values={query.status}
+        options={TICKET_STATUSES.map((status) => ({
+          value: status,
+          label: ticketStatusLabels[status] ?? status,
+        }))}
+        onChange={(status) => onUpdate({ status, page: 1 })}
       />
-    </div>
+      <MultiSelectFilter
+        label="Tipo de tiquet"
+        placeholder="Tipo"
+        values={query.type}
+        options={TICKET_TYPES.map((type) => ({
+          value: type,
+          label: ticketTypeLabels[type] ?? type,
+        }))}
+        onChange={(type) => onUpdate({ type, page: 1 })}
+      />
+      <Select
+        aria-label="Responsable"
+        value={query.attending}
+        onChange={(event) =>
+          onUpdate({
+            attending: event.target.value as TicketSearch['attending'],
+            page: 1,
+          })
+        }
+      >
+        <option value="">Cualquiera</option>
+        <option value="me">En atención por mí</option>
+      </Select>
+    </>
+  )
+}
+
+function TicketTargetFields({
+  query,
+  units,
+  nodes,
+  onUpdate,
+}: {
+  query: TicketSearch
+  units: OrganizationalUnit[]
+  nodes: LocationNode[]
+  onUpdate: (patch: Partial<TicketSearch>) => void
+}) {
+  const floors = floorOptions(nodes, query.buildingId)
+  return (
+    <>
+      <MultiSelectFilter
+        label="Unidad de la persona objetivo"
+        placeholder="Unidad"
+        values={query.organizationalUnitId}
+        options={units.map((unit) => ({ value: unit.id, label: unit.name }))}
+        onChange={(organizationalUnitId) =>
+          onUpdate({ organizationalUnitId, page: 1 })
+        }
+      />
+      <MultiSelectFilter
+        label="Edificio de la persona objetivo"
+        placeholder="Edificio"
+        values={query.buildingId}
+        options={buildingOptions(nodes).map((node) => ({
+          value: node.id,
+          label: node.name,
+        }))}
+        onChange={(buildingId) => {
+          const allowed = new Set(
+            floorOptions(nodes, buildingId).map((floor) => floor.value),
+          )
+          onUpdate({
+            buildingId,
+            baseFloorId: query.baseFloorId.filter((id) => allowed.has(id)),
+            page: 1,
+          })
+        }}
+      />
+      <MultiSelectFilter
+        label="Piso base de la persona objetivo"
+        placeholder="Piso"
+        values={query.baseFloorId}
+        options={floors}
+        disabled={query.buildingId.length === 0}
+        onChange={(baseFloorId) => onUpdate({ baseFloorId, page: 1 })}
+      />
+    </>
+  )
+}
+
+export function TicketsFilters({
+  query,
+  units,
+  nodes,
+  onUpdate,
+}: {
+  query: TicketSearch
+  units: OrganizationalUnit[]
+  nodes: LocationNode[]
+  onUpdate: (patch: Partial<TicketSearch>) => void
+}) {
+  const chips = ticketChips(query, units, nodes, onUpdate)
+  return (
+    <FilterToolbar
+      title="Filtros de tiquets"
+      search={
+        <Input
+          type="search"
+          aria-label="Buscar tiquets"
+          placeholder="Buscar persona o folio…"
+          value={query.search}
+          className="w-full"
+          onChange={(event) =>
+            onUpdate({ search: event.target.value, page: 1 })
+          }
+        />
+      }
+      fields={
+        <>
+          <TicketCoreFields query={query} onUpdate={onUpdate} />
+          <TicketTargetFields
+            query={query}
+            units={units}
+            nodes={nodes}
+            onUpdate={onUpdate}
+          />
+        </>
+      }
+      fieldsClassName="grid-cols-3 xl:grid-cols-6"
+      chips={chips}
+      onClear={() => onUpdate(emptyTicketFilters)}
+    />
   )
 }

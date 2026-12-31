@@ -12,6 +12,8 @@ export type MediaDetailActionsProps = {
   onProgram: () => void
   onDeliver: () => void
   onReturn: () => void
+  onRetire: () => void
+  onReactivate: () => void
   onReplace?: () => void
   onReportFailure?: () => void
 }

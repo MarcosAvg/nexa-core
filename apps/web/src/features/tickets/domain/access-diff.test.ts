@@ -19,6 +19,8 @@ const person = {
     {
       specialAccessId: 'special-1',
       name: 'Estacionamiento',
+      mediaTypeId: 'type-1',
+      mediaTypeName: 'RFID',
       buildingId: 'building-1',
       buildingName: 'Central',
     },
@@ -50,7 +52,8 @@ const options = {
       name: 'RFID',
       color: 'blue',
       buildingIds: ['building-1'],
-      hasFloors: true,
+      floorIds: ['floor-1', 'floor-2'],
+      specialAccessIds: ['special-1', 'special-2'],
     },
   ],
 }
@@ -61,13 +64,15 @@ describe('diferencias de accesos del tiquet', () => {
       person,
       {
         floorAccess: [{ mediaTypeId: 'type-1', floorIds: ['floor-2'] }],
-        specialAccessIds: ['special-2'],
+        specialAccess: [
+          { mediaTypeId: 'type-1', specialAccessIds: ['special-2'] },
+        ],
       },
       options,
     )
     expect(diff.addedFloors).toEqual(['Central · Piso 2 (RFID)'])
     expect(diff.removedFloors).toEqual(['Central · Piso 1 (RFID)'])
-    expect(diff.addedSpecials).toEqual(['Central · Patio'])
-    expect(diff.removedSpecials).toEqual(['Central · Estacionamiento'])
+    expect(diff.addedSpecials).toEqual(['Central · Patio (RFID)'])
+    expect(diff.removedSpecials).toEqual(['Central · Estacionamiento (RFID)'])
   })
 })

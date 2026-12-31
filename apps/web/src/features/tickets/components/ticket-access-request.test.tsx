@@ -24,14 +24,15 @@ const options: PersonAccessOptions = {
       name: 'RFID',
       color: 'blue',
       buildingIds: ['central'],
-      hasFloors: true,
+      floorIds: ['c1'],
+      specialAccessIds: ['sp1'],
     },
   ],
 }
 
 const access = {
   floorAccess: [{ mediaTypeId: 'rfid', floorIds: ['c1'] }],
-  specialAccessIds: ['sp1'],
+  specialAccess: [{ mediaTypeId: 'rfid', specialAccessIds: ['sp1'] }],
 }
 
 const auth = {
@@ -65,7 +66,7 @@ describe('TicketAccessRequestSummary', () => {
     expect(markup).toContain('RFID')
     expect(markup).toContain('--media-color:var(--media-blue)')
     expect(markup).toContain('Piso 1')
-    expect(markup).toContain('Accesos especiales')
+    expect(markup).toContain('Estacionamiento')
     expect(markup).toContain('Estacionamiento')
     expect(markup).not.toContain('Pisos por tipo de medio')
   })
@@ -75,6 +76,6 @@ describe('TicketAccessRequestSummary', () => {
       <TicketAccessRequestSummary access={access} options={undefined} />,
     )
     expect(markup).toContain('Pisos por tipo de medio')
-    expect(markup).toContain('Accesos especiales')
+    expect(markup).toContain('Accesos especiales por tipo de medio')
   })
 })

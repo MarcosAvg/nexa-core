@@ -8,6 +8,7 @@ import {
   initialActiveBuildingIds,
   type AccessBuilding,
   type FloorSelection,
+  type SpecialSelection,
 } from '../domain/person-access'
 import type { PersonAccessOptions, PersonAccessPayload } from '../schemas'
 import {
@@ -34,8 +35,8 @@ function ActiveBuildings({
   baseBuildingId: string
   buildings: AccessBuilding[]
   floors: FloorSelection
-  specials: string[]
-  onChange: (floors: FloorSelection, specials: string[]) => void
+  specials: SpecialSelection
+  onChange: (floors: FloorSelection, specials: SpecialSelection) => void
 }) {
   if (buildings.length === 0) {
     return (
@@ -74,7 +75,10 @@ export function PersonAccessSelector({
   const selected = initialActiveBuildingIds(options, floors, specials)
   const active = [...new Set([...expanded, ...selected])]
 
-  const update = (nextFloors: FloorSelection, nextSpecials: string[]) => {
+  const update = (
+    nextFloors: FloorSelection,
+    nextSpecials: SpecialSelection,
+  ) => {
     onChange(accessSelectionsToPayload(nextFloors, nextSpecials))
   }
 

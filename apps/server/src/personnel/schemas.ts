@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { paginationSchema } from '../http/pagination.js'
+import { csvList } from '../http/query.js'
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Hora inválida')
 const text = z.string().trim().min(1).max(160)
@@ -30,6 +31,15 @@ const personnelFields = {
   userId: z.string().uuid().nullable().optional(),
 }
 
+const specialAccessGroups = z
+  .array(
+    z.object({
+      mediaTypeId: z.string().uuid(),
+      specialAccessIds: z.array(z.string().uuid()).max(200),
+    }),
+  )
+  .max(100)
+
 export const personAccessUpdateSchema = z.object({
   floorAccess: z
     .array(
@@ -39,7 +49,7 @@ export const personAccessUpdateSchema = z.object({
       }),
     )
     .max(100),
-  specialAccessIds: z.array(z.string().uuid()).max(200),
+  specialAccess: specialAccessGroups.optional().default([]),
 })
 
 export const personnelCreateSchema = z.object({
@@ -66,14 +76,13 @@ export const personnelUpdateSchema = z.object({
 
 export const personnelListQuerySchema = paginationSchema.extend({
   search: z.string().trim().max(120).optional(),
-  administrativeStatus: z.enum(['active', 'blocked', 'terminated']).optional(),
-  accessSituation: z.enum(['without_access', 'partial', 'complete']).optional(),
-  inProcess: z
-    .enum(['true', 'false'])
-    .transform((value) => value === 'true')
-    .optional(),
-  organizationalUnitId: z.string().uuid().optional(),
-  buildingId: z.string().uuid().optional(),
+  administrativeStatus: csvList(z.enum(['active', 'blocked', 'terminated'])),
+  accessSituation: csvList(z.enum(['without_access', 'partial', 'complete'])),
+  inProcess: csvList(z.enum(['true', 'false'])),
+  organizationalUnitId: csvList(z.string().uuid()),
+  buildingId: csvList(z.string().uuid()),
+  baseFloorId: csvList(z.string().uuid()),
+  mediaTypeId: csvList(z.string().uuid()),
 })
 
 export const terminateSchema = z.object({

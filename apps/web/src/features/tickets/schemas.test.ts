@@ -34,13 +34,23 @@ describe('búsqueda de tiquets', () => {
   it('normaliza filtros inválidos de búsqueda', () => {
     expect(ticketSearchSchema.parse({})).toMatchObject({
       page: 1,
-      status: '',
-      type: '',
+      status: [],
+      type: [],
     })
     expect(
-      ticketSearchSchema.parse({ page: '2', status: 'open', type: 'block' }),
-    ).toMatchObject({ page: 2, status: 'open', type: 'block' })
-    expect(ticketSearchSchema.parse({ status: 'inventado' }).status).toBe('')
+      ticketSearchSchema.parse({
+        page: '2',
+        status: 'open,paused',
+        type: 'block,assignment',
+        search: 'TAR-1',
+      }),
+    ).toMatchObject({
+      page: 2,
+      status: ['open', 'paused'],
+      type: ['block', 'assignment'],
+      search: 'TAR-1',
+    })
+    expect(ticketSearchSchema.parse({ status: 'inventado' }).status).toEqual([])
   })
 })
 
