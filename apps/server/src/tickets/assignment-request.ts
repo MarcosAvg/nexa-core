@@ -35,4 +35,31 @@ export async function validateAssignmentRequest(input: {
     )
   }
   await requireMediaType(tx, scope, mediaTypeId)
+  await assertPersonHasMediaTypeAccess(tx, target.row.id, mediaTypeId)
+}
+
+async function personHasMediaTypeAccess(
+  tx: Executor,
+  personId: string,
+  mediaTypeId: string,
+): Promise<boolean> {
+  const result = await tx.execute(sql`
+    select 1 from public.person_floor_access
+    where person_id = ${personId} and media_type_id = ${mediaTypeId}
+    limit 1
+  `)
+  return result.rows.length > 0
+}
+
+export async function assertPersonHasMediaTypeAccess(
+  tx: Executor,
+  personId: string,
+  mediaTypeId: string,
+): Promise<void> {
+  if (await personHasMediaTypeAccess(tx, personId, mediaTypeId)) return
+  throw new AppError(
+    422,
+    'access_required',
+    'La persona no tiene accesos autorizados de este tipo de medio',
+  )
 }

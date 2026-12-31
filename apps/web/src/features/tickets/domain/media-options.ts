@@ -1,6 +1,6 @@
 import type { AvailableMediaOption } from '@/features/media'
 import type { PersonAccessPayload } from '@/features/personnel'
-import type { TicketAssignableMedia, TicketOptions } from '../schemas'
+import type { TicketAssignableMedia } from '../schemas'
 
 export function toAvailableOption(
   media: TicketAssignableMedia,
@@ -32,14 +32,25 @@ export function filterTicketMedia(
     .map(toAvailableOption)
 }
 
-export function requiredMediaTypesForAccess(
+export function requiredMediaTypesForAccess<T extends { id: string }>(
   access: PersonAccessPayload,
-  mediaTypes: TicketOptions['mediaTypes'],
-): TicketOptions['mediaTypes'] {
+  mediaTypes: T[],
+): T[] {
   const required = new Set(
     access.floorAccess
       .filter((group) => group.floorIds.length > 0)
       .map((group) => group.mediaTypeId),
   )
   return mediaTypes.filter((type) => required.has(type.id))
+}
+
+export function missingRequiredMediaTypesForAccess<T extends { id: string }>(
+  access: PersonAccessPayload,
+  mediaTypes: T[],
+  activeTypeIds: Iterable<string>,
+): T[] {
+  const active = new Set(activeTypeIds)
+  return requiredMediaTypesForAccess(access, mediaTypes).filter(
+    (type) => !active.has(type.id),
+  )
 }

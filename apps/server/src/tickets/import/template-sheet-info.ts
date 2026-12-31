@@ -27,7 +27,7 @@ export const SHEET_INFO: Record<
   assignment: {
     title: 'Asignación de medio',
     description:
-      'Solicita un medio de un tipo para una persona activa, sin importar si ya tiene otros medios.',
+      'Solicita un medio cuando la persona ya tiene accesos autorizados de ese tipo y le falta el medio o requiere uno adicional. Para agregar accesos usa Modificaciones.',
   },
   failure_report: {
     title: 'Reporte de falla',

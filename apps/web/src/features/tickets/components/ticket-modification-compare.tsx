@@ -10,7 +10,7 @@ import {
 } from '../domain/modification-comparison'
 import { useModificationResolve } from '../hooks/use-modification-resolve'
 import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
-import type { TicketDetail } from '../schemas'
+import type { TicketDetail, TicketOptions } from '../schemas'
 import { ModificationAccessSummary } from './ticket-modification-access'
 import { ModificationResolveForm } from './ticket-modification-form'
 
@@ -180,6 +180,7 @@ function ModificationCompareBody({
   ticket,
   person,
   options,
+  mediaTypes,
   rows,
   unitName,
   onClose,
@@ -187,17 +188,25 @@ function ModificationCompareBody({
   ticket: TicketDetail
   person: Personnel
   options: ModificationComparisonOptions
+  mediaTypes: TicketOptions['mediaTypes']
   rows: ReturnType<typeof modificationComparison>
   unitName: string
   onClose: () => void
 }) {
-  const form = useModificationResolve({ ticket, person, options, onClose })
+  const form = useModificationResolve({
+    ticket,
+    person,
+    options,
+    mediaTypes,
+    onClose,
+  })
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={form.submit}>
       <PersonHeader person={person} unitName={unitName} />
       <ComparisonList rows={rows} />
       <ModificationAccessSummary ticket={ticket} person={person} />
       <ModificationResolveForm
+        ticketId={ticket.id}
         form={form}
         units={options.units}
         accounts={options.accounts}
@@ -237,6 +246,7 @@ export function TicketModificationCompare({
       ticket={ticket}
       person={person}
       options={comparisonOptions}
+      mediaTypes={options.mediaTypes}
       rows={rows}
       unitName={unitName}
       onClose={onClose}

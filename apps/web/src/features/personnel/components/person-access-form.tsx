@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { ModalFooter } from '@/components/shared/modal-footer'
@@ -71,12 +71,15 @@ type PersonAccessFormProps = {
   options: PersonAccessOptions
   person: Personnel
   initial?: PersonAccessPayload
+  value?: PersonAccessPayload
+  onChange?: (value: PersonAccessPayload) => void
   pending: boolean
   error: unknown
   submitLabel?: string
   pendingLabel?: string
   note?: string
   onNoteChange?: (value: string) => void
+  children?: ReactNode
   onCancel: () => void
   onSubmit: (input: PersonAccessPayload) => void
 }
@@ -85,18 +88,26 @@ export function PersonAccessForm({
   options,
   person,
   initial,
+  value: controlledValue,
+  onChange,
   pending,
   error,
   submitLabel = 'Guardar accesos',
   pendingLabel = 'Guardando…',
   note,
   onNoteChange,
+  children,
   onCancel,
   onSubmit,
 }: PersonAccessFormProps) {
-  const [value, setValue] = useState<PersonAccessPayload>(
+  const [internalValue, setInternalValue] = useState<PersonAccessPayload>(
     () => initial ?? accessPayloadFromPerson(person),
   )
+  const value = controlledValue ?? internalValue
+  const updateValue = (next: PersonAccessPayload) => {
+    setInternalValue(next)
+    onChange?.(next)
+  }
   const { floors, specials } = accessPayloadToSelections(value)
   const summary = accessSummary(options, floors, specials)
 
@@ -106,8 +117,9 @@ export function PersonAccessForm({
         options={options}
         baseBuildingId={person.buildingId}
         value={value}
-        onChange={setValue}
+        onChange={updateValue}
       />
+      {children}
       {onNoteChange ? (
         <ResolutionNoteField value={note ?? ''} onChange={onNoteChange} />
       ) : null}

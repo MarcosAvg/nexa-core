@@ -38,6 +38,7 @@ export const personnelSchema = z.object({
   inProcess: z.boolean(),
   media: z.array(
     z.object({
+      mediaTypeId: z.string(),
       mediaTypeName: z.string(),
       mediaTypeColor: z.string(),
       status: z.string(),

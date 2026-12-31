@@ -164,23 +164,6 @@ function creationColumns(catalog: ImportCatalog): ImportColumn[] {
 function modificationColumns(catalog: ImportCatalog): ImportColumn[] {
   return [
     ...lookupColumns(),
-    optionalCol('firstName', 'Nuevo nombre', 'Datos personales', 20),
-    optionalCol('lastName', 'Nuevo apellido', 'Datos personales', 20),
-    optionalCol('email', 'Nuevo correo', 'Datos personales', 30),
-    optionalCol('employeeNumber', 'Nuevo no. empleado', 'Datos personales', 16),
-    optionalCol(
-      'organizationalUnitId',
-      'Nueva unidad organizacional',
-      'Ubicación',
-      28,
-    ),
-    optionalCol('buildingId', 'Nuevo edificio', 'Ubicación', 22),
-    optionalCol('baseFloorId', 'Nuevo piso base', 'Ubicación', 14),
-    optionalCol('areaTeam', 'Nueva área o equipo', 'Puesto', 24),
-    optionalCol('position', 'Nuevo puesto o función', 'Puesto', 24),
-    optionalCol('scheduleId', 'Nuevo horario', 'Jornada', 22),
-    optionalCol('scheduleStartTime', 'Nueva hora de entrada', 'Jornada', 13),
-    optionalCol('scheduleEndTime', 'Nueva hora de salida', 'Jornada', 13),
     ...mediaFloorColumns(catalog, true),
     ...(hasSpecialAccesses(catalog)
       ? [
@@ -198,6 +181,23 @@ function modificationColumns(catalog: ImportCatalog): ImportColumn[] {
           ),
         ]
       : []),
+    optionalCol('firstName', 'Nuevo nombre', 'Datos personales', 20),
+    optionalCol('lastName', 'Nuevo apellido', 'Datos personales', 20),
+    optionalCol('email', 'Nuevo correo', 'Datos personales', 30),
+    optionalCol('employeeNumber', 'Nuevo no. empleado', 'Datos personales', 16),
+    optionalCol(
+      'organizationalUnitId',
+      'Nueva unidad organizacional',
+      'Ubicación',
+      28,
+    ),
+    optionalCol('buildingId', 'Nuevo edificio', 'Ubicación', 22),
+    optionalCol('baseFloorId', 'Nuevo piso base', 'Ubicación', 14),
+    optionalCol('areaTeam', 'Nueva área o equipo', 'Puesto', 24),
+    optionalCol('position', 'Nuevo puesto o función', 'Puesto', 24),
+    optionalCol('scheduleId', 'Nuevo horario', 'Jornada', 22),
+    optionalCol('scheduleStartTime', 'Nueva hora de entrada', 'Jornada', 13),
+    optionalCol('scheduleEndTime', 'Nueva hora de salida', 'Jornada', 13),
     optionalCol('description', 'Observaciones', 'Notas', 40),
   ]
 }

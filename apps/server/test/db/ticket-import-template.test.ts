@@ -263,3 +263,33 @@ it('omite columnas sin campo de importación o sin catálogo visible', async () 
   expect(rowValues(altas, HEADER_ROW)).not.toContain('Pisos Tarjeta RFID')
   expect(rowValues(mods, HEADER_ROW)).not.toContain('Acción accesos especiales')
 })
+
+it('permite varios pisos por fila y ordena accesos antes de datos personales', async () => {
+  const response = await templateFor(adminCookie)
+  const workbook = await loadWorkbook(response.rawPayload)
+  const altas = workbook.getWorksheet('Altas') as ExcelJS.Worksheet
+  const mods = workbook.getWorksheet('Modificaciones') as ExcelJS.Worksheet
+  const floorCol = headerColumn(altas, 'Pisos Tarjeta RFID')
+  expect(
+    altas.getCell(DATA_START_ROW, floorCol).dataValidation?.type,
+  ).toBeUndefined()
+  expect(altas.getCell(HEADER_ROW, floorCol).note).toContain('coma')
+  const modHeaders = rowValues(mods, HEADER_ROW)
+  expect(modHeaders.indexOf('Acción Tarjeta RFID')).toBeLessThan(
+    modHeaders.indexOf('Nuevo nombre'),
+  )
+  expect(rowValues(mods, 3).indexOf('ACCESOS TARJETA RFID')).toBeLessThan(
+    rowValues(mods, 3).indexOf('DATOS PERSONALES'),
+  )
+  const assign = workbook.getWorksheet('Asignaciones') as ExcelJS.Worksheet
+  const typeCol = headerColumn(assign, 'Tipo de medio *')
+  expect(
+    assign.getCell(DATA_START_ROW, typeCol).dataValidation.formulae?.[0],
+  ).toContain('Catálogos!')
+  const catalogs = workbook.getWorksheet('Catálogos') as ExcelJS.Worksheet
+  const values: string[] = []
+  catalogs.eachRow((row) =>
+    row.eachCell((cell) => values.push(String(cell.value ?? ''))),
+  )
+  expect(values).toContain('Tipos de medio asignables')
+})

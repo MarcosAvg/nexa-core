@@ -22,6 +22,16 @@ import { PersonMediaCardShell } from './person-media-card-shell'
 import { RequestMediaDialog } from './request-media-dialog'
 import { usePersonMediaReplace } from './use-person-media-replace'
 
+function emptyMediaDescription(person: Personnel) {
+  if (person.administrativeStatus !== 'active') {
+    return 'La persona debe estar activa para recibir medios.'
+  }
+  if (person.floorAccess.length === 0) {
+    return 'Primero solicita una modificación para agregar accesos autorizados; al resolverla se podrá asignar el medio.'
+  }
+  return 'Asigna o solicita un medio para comenzar.'
+}
+
 function MediaList({
   person,
   media,
@@ -52,11 +62,7 @@ function MediaList({
       <EmptyState
         icon={CreditCard}
         title="Sin medios asignados"
-        description={
-          person.administrativeStatus !== 'active'
-            ? 'La persona debe estar activa para recibir medios.'
-            : 'Asigna o solicita un medio para comenzar.'
-        }
+        description={emptyMediaDescription(person)}
       />
     )
   }
@@ -251,7 +257,7 @@ export function PersonMediaPanel({
         documents={documents}
         nodes={nodes}
         canManage={canManage}
-        canRequest={canRequest}
+        canRequest={canRequest && person.floorAccess.length > 0}
         embedded={embedded}
         onAssign={() => actions.setShowAssign(true)}
         onRequest={() => actions.setShowRequest(true)}

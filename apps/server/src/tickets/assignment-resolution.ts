@@ -6,6 +6,7 @@ import {
   requireMediaForActor,
 } from '../media/assignments.js'
 import { createAndAssignMediaInTransaction } from '../media/create-and-assign.js'
+import { assertPersonHasMediaTypeAccess } from './assignment-request.js'
 import type { TicketRow, TicketTarget } from './repository.js'
 import type { ResolveTicketInput } from './schemas.js'
 
@@ -28,6 +29,7 @@ export async function resolveAssignmentTicket(input: {
       'El tiquet no indica un tipo de medio',
     )
   }
+  await assertPersonHasMediaTypeAccess(tx, target.row.id, mediaTypeId)
   const hasMedia = Boolean(resolution.mediaId)
   const hasNewMedia = resolution.newMediaIdentifier !== undefined
   if (hasMedia && hasNewMedia) {

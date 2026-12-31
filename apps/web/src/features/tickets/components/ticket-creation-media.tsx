@@ -26,9 +26,9 @@ export function CreationMediaSection({
     <FormSection title="Medios de acceso" className="gap-3 p-3">
       {!canManageMedia ? (
         <p className="text-sm text-muted-foreground">
-          No tienes permiso para asignar medios de acceso. Puedes resolver el
-          alta sin medios, quitar los pisos que no puedas cubrir o anotarlo en
-          la resolución.
+          No tienes permiso para asignar medios de acceso. Puedes resolver sin
+          medios, quitar los pisos que no puedas cubrir o anotarlo en la
+          resolución.
         </p>
       ) : (
         <>

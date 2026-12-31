@@ -52,7 +52,11 @@ const RULES: Array<{ label: string; text: string }> = [
   },
   {
     label: 'Pisos y accesos',
-    text: 'Captura varios pisos o accesos especiales separados por coma. Deben pertenecer al edificio indicado.',
+    text: 'Captura varios pisos o accesos especiales separados por coma, por ejemplo: Piso 1, Piso 2. Deben pertenecer al edificio indicado.',
+  },
+  {
+    label: 'Asignaciones',
+    text: 'Usa Asignaciones solo si la persona ya tiene accesos autorizados de ese tipo de medio. Si necesita agregar accesos, usa Modificaciones: al resolverla se podrán asignar los medios.',
   },
   {
     label: 'Horas',

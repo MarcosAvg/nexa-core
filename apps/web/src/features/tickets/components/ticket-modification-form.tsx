@@ -10,6 +10,7 @@ import {
 import type { OrganizationalUnit, Schedule } from '@/features/structure'
 import type { AccountOption } from '../domain/modification-comparison'
 import { useModificationResolve } from '../hooks/use-modification-resolve'
+import { CreationMediaSection } from './ticket-creation-media'
 
 function ModificationAccessSection({
   form,
@@ -26,7 +27,7 @@ function ModificationAccessSection({
           options={form.accessOptions.data}
           baseBuildingId={form.buildingId}
           value={form.access}
-          onChange={(next) => form.setAccess(next)}
+          onChange={form.media.updateAccess}
         />
       ) : (
         <p className="text-sm text-muted-foreground">Cargando accesos…</p>
@@ -36,12 +37,14 @@ function ModificationAccessSection({
 }
 
 export function ModificationResolveForm({
+  ticketId,
   form,
   units,
   accounts,
   schedules,
   onClose,
 }: {
+  ticketId: string
   form: ReturnType<typeof useModificationResolve>
   units: OrganizationalUnit[]
   accounts: AccountOption[]
@@ -62,6 +65,14 @@ export function ModificationResolveForm({
         schedules={schedules}
       />
       <ModificationAccessSection form={form} />
+      <CreationMediaSection
+        ticketId={ticketId}
+        requirements={form.requirements}
+        personName={form.personName}
+        canManageMedia={form.canManageMedia}
+        onAssignmentChange={form.media.setAssignment}
+        onRemoveFloors={form.media.clearType}
+      />
       <PersonnelAccountSection register={form.register} accounts={accounts} />
       <FormSection title="Resolución" className="gap-3 p-3">
         <ResolutionNoteField value={form.note} onChange={form.setNote} />

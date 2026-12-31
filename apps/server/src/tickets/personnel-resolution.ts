@@ -1,3 +1,5 @@
+import { sql } from 'drizzle-orm'
+
 import type { Actor } from '../auth/authorization.js'
 import type { Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
@@ -28,6 +30,23 @@ function requiredMediaTypes(access: AccessPayload | null): Set<string> {
     (access?.floorAccess ?? [])
       .filter((group) => group.floorIds.length > 0)
       .map((group) => group.mediaTypeId),
+  )
+}
+
+async function activeMediaTypes(
+  tx: Executor,
+  personId: string,
+): Promise<Set<string>> {
+  const result = await tx.execute(sql`
+    select distinct m.media_type_id
+    from public.media_assignments ma
+    join public.access_media m on m.id = ma.media_id
+    where ma.person_id = ${personId} and ma.ended_at is null
+  `)
+  return new Set(
+    (result.rows as Array<{ media_type_id: string }>).map(
+      (row) => row.media_type_id,
+    ),
   )
 }
 
@@ -125,6 +144,32 @@ async function assignCreationMedia(input: {
   return results
 }
 
+async function resolveResolutionMedia(input: {
+  tx: Executor
+  actor: Actor
+  ticket: TicketRow
+  personId: string
+  assignments: MediaAssignmentInput[]
+  access: AccessPayload | null
+  existingTypes?: Set<string>
+}) {
+  const mediaAssignments = await assignCreationMedia({
+    tx: input.tx,
+    actor: input.actor,
+    ticket: input.ticket,
+    personId: input.personId,
+    assignments: input.assignments,
+  })
+  const covered = new Set(
+    mediaAssignments.map((assignment) => assignment.mediaTypeId),
+  )
+  for (const id of input.existingTypes ?? []) covered.add(id)
+  const unassignedMediaTypes = input.access
+    ? [...requiredMediaTypes(input.access)].filter((id) => !covered.has(id))
+    : []
+  return { mediaAssignments, unassignedMediaTypes }
+}
+
 type PersonResolutionInput = {
   tx: Executor
   actor: Actor
@@ -155,25 +200,32 @@ export async function resolveCreation(input: PersonResolutionInput) {
       ticketId: ticket.id,
     })
   }
-  const mediaAssignments = await assignCreationMedia({
-    tx,
-    actor,
-    ticket,
-    personId: created.id,
-    assignments,
-  })
-  const assignedTypes = new Set(
-    mediaAssignments.map((assignment) => assignment.mediaTypeId),
-  )
-  const unassignedMediaTypes = access
-    ? [...requiredMediaTypes(access)].filter((id) => !assignedTypes.has(id))
-    : []
+  const { mediaAssignments, unassignedMediaTypes } =
+    await resolveResolutionMedia({
+      tx,
+      actor,
+      ticket,
+      personId: created.id,
+      assignments,
+      access,
+    })
   return {
     personId: created.id,
     ...(access ? { access } : {}),
     ...(mediaAssignments.length > 0 ? { mediaAssignments } : {}),
     ...(unassignedMediaTypes.length > 0 ? { unassignedMediaTypes } : {}),
   }
+}
+
+function modificationAccess(
+  input: PersonResolutionInput,
+  parsed: ReturnType<typeof personnelUpdateSchema.parse>,
+): AccessPayload | null {
+  return (
+    input.input.access ??
+    parsed.access ??
+    parseAccessPayload(input.ticket.request_data)
+  )
 }
 
 export async function resolveModificationTicket(
@@ -183,10 +235,9 @@ export async function resolveModificationTicket(
   const parsed = personnelUpdateSchema.parse(
     input.input.changes ?? ticket.request_data,
   )
-  const access =
-    input.input.access ??
-    parsed.access ??
-    parseAccessPayload(ticket.request_data)
+  const access = modificationAccess(input, parsed)
+  const assignments = input.input.mediaAssignments ?? []
+  validateMediaAssignments({ actor, assignments, access })
   const data = { ...parsed }
   delete data.access
   const hasData = Object.keys(data).length > 0
@@ -208,8 +259,20 @@ export async function resolveModificationTicket(
       ticketId: ticket.id,
     })
   }
+  const { mediaAssignments, unassignedMediaTypes } =
+    await resolveResolutionMedia({
+      tx,
+      actor,
+      ticket,
+      personId,
+      assignments,
+      access,
+      existingTypes: await activeMediaTypes(tx, personId),
+    })
   return {
     ...(hasData ? { changes: data } : {}),
     ...(access ? { access } : {}),
+    ...(mediaAssignments.length > 0 ? { mediaAssignments } : {}),
+    ...(unassignedMediaTypes.length > 0 ? { unassignedMediaTypes } : {}),
   }
 }

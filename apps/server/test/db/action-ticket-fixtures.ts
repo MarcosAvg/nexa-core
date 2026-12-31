@@ -114,7 +114,14 @@ export async function setupActionTickets(): Promise<ActionTicketsFixture> {
   const ctx = await prepareTestDatabase()
   const adminCookie = await setupAdmin(ctx)
   const base = await createBaseStructure(ctx, adminCookie)
-  const personId = await createPerson(ctx, adminCookie, base)
+  const personId = await createPerson(ctx, adminCookie, base, {
+    access: {
+      floorAccess: [
+        { mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] },
+      ],
+      specialAccessIds: [],
+    },
+  })
   const { requester, viewer } = await seedRequesters(ctx, adminCookie, base)
   const attendees = await seedAttendees(ctx, adminCookie, base)
   return {

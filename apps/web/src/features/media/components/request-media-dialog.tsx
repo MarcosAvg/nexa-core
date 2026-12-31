@@ -19,6 +19,7 @@ import {
   fetchAssignableMediaTypes,
   requestMediaAssignment,
 } from '../api/media-api'
+import { mediaTypesWithAccess } from '../domain/request-media'
 import type { MediaType } from '../schemas'
 import { MediaTypeCards } from './media-dialog-parts'
 
@@ -52,7 +53,8 @@ function RequestMediaFields({
     <>
       {types.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No hay tipos de medio activos disponibles.
+          No hay tipos de medio disponibles con accesos autorizados para la
+          persona.
         </p>
       ) : (
         <MediaTypeCards
@@ -126,7 +128,7 @@ function RequestMediaForm({
       onClose()
     },
   })
-  const types = typesQuery.data ?? []
+  const types = mediaTypesWithAccess(person, typesQuery.data ?? [])
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!mediaTypeId) return

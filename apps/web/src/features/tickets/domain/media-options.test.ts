@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   filterTicketMedia,
+  missingRequiredMediaTypesForAccess,
   requiredMediaTypesForAccess,
   toAvailableOption,
 } from './media-options'
@@ -49,28 +50,29 @@ describe('opciones de medios para resolución', () => {
   })
 })
 
+const mediaTypes = [
+  {
+    id: 'type-1',
+    name: 'Tarjeta RFID',
+    color: 'blue',
+    isActive: true,
+    requiresProgramming: false,
+    requiresResponsiva: true,
+    requiresIdentifier: true,
+  },
+  {
+    id: 'type-2',
+    name: 'Llave',
+    color: 'emerald',
+    isActive: true,
+    requiresProgramming: false,
+    requiresResponsiva: false,
+    requiresIdentifier: false,
+  },
+]
+
 describe('tipos de medio requeridos por accesos', () => {
   it('devuelve los tipos con pisos seleccionados respetando el catálogo', () => {
-    const types = [
-      {
-        id: 'type-1',
-        name: 'Tarjeta RFID',
-        color: 'blue',
-        isActive: true,
-        requiresProgramming: false,
-        requiresResponsiva: true,
-        requiresIdentifier: true,
-      },
-      {
-        id: 'type-2',
-        name: 'Llave',
-        color: 'emerald',
-        isActive: true,
-        requiresProgramming: false,
-        requiresResponsiva: false,
-        requiresIdentifier: false,
-      },
-    ]
     expect(
       requiredMediaTypesForAccess(
         {
@@ -80,7 +82,23 @@ describe('tipos de medio requeridos por accesos', () => {
           ],
           specialAccessIds: [],
         },
-        types,
+        mediaTypes,
+      ).map((type) => type.id),
+    ).toEqual(['type-2'])
+  })
+
+  it('omite los tipos que la persona ya tiene asignados', () => {
+    expect(
+      missingRequiredMediaTypesForAccess(
+        {
+          floorAccess: [
+            { mediaTypeId: 'type-1', floorIds: ['f1'] },
+            { mediaTypeId: 'type-2', floorIds: ['f2'] },
+          ],
+          specialAccessIds: [],
+        },
+        mediaTypes,
+        ['type-1'],
       ).map((type) => type.id),
     ).toEqual(['type-2'])
   })

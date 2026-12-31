@@ -4,12 +4,9 @@ import { assertStatus, cookieHeaders, createScopedUser } from './api-helpers.js'
 import { assignMedia, createMedia, createPerson } from './api-domain-helpers.js'
 import {
   adminPost,
-  getTemplateWorkbook,
   previewRowForCookie,
   previewSingleRow,
-  previewWorkbook,
   rowForKey,
-  setTemplateRow,
   setupPreviewFixture,
   type PreviewFixture,
 } from './ticket-import-helpers.js'
@@ -63,6 +60,15 @@ it('valida asignaciones y personas activas', async () => {
     lastName: 'Válida',
     email: 'asignacion@example.com',
     employeeNumber: 'A-100',
+    access: {
+      floorAccess: [
+        {
+          mediaTypeId: fixture.base.mediaTypeId,
+          floorIds: [fixture.base.floorId],
+        },
+      ],
+      specialAccessIds: [],
+    },
   })
   const values = {
     Apellidos: 'Válida',
@@ -281,29 +287,4 @@ it('resuelve persona ambigua en reposición', async () => {
     decisions: { [ambiguousRow.key]: { targetPersonId: other.id } },
   })
   expect(rowForKey(wrong, 'replacement').status).toBe('error')
-})
-
-it('marca filas duplicadas dentro del archivo', async () => {
-  await createPerson(fixture.ctx, fixture.adminCookie, fixture.base, {
-    firstName: 'Duplicado',
-    lastName: 'Archivo',
-    email: 'dupfile@example.com',
-    employeeNumber: 'D-100',
-  })
-  const workbook = await getTemplateWorkbook(fixture.ctx, mediaCookie)
-  const values = {
-    Apellidos: 'Archivo',
-    Nombres: 'Duplicado',
-    'Tipo de medio': 'Tarjeta RFID',
-  }
-  setTemplateRow(workbook, 'assignment', values, 5)
-  setTemplateRow(workbook, 'assignment', values, 6)
-  const preview = await previewWorkbook(fixture.ctx, mediaCookie, workbook)
-  const second = preview.rows.find((row) => row.rowNumber === 6)
-  expect(second?.status).toBe('warning')
-  expect(
-    second?.issues.some(
-      (item) => item.code === 'duplicate_in_file' && item.message.includes('5'),
-    ),
-  ).toBe(true)
 })

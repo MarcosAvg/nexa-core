@@ -32,7 +32,6 @@ const DIRECT_RANGES: Record<string, keyof CatalogRanges> = {
   baseFloorId: 'floors',
   scheduleId: 'schedules',
   mediaTypeId: 'mediaTypes',
-  specialAccesses: 'specialAccesses',
   specialAction: 'actions',
   mediaAction: 'destinations',
   oldMediaAction: 'destinations',
@@ -41,11 +40,14 @@ const DIRECT_RANGES: Record<string, keyof CatalogRanges> = {
 function dropdownFormula(
   column: ImportColumn,
   ranges: CatalogRanges,
+  sheetKey: ImportSheet,
 ): string | null {
+  if (column.field === 'mediaTypeId' && sheetKey === 'assignment') {
+    return ranges.assignableMediaTypes
+  }
   const direct = DIRECT_RANGES[column.field]
   if (direct) return ranges[direct]
   if (column.field.startsWith('mediaAction:')) return ranges.actions
-  if (column.field.startsWith('floorAccess:')) return ranges.floors
   return null
 }
 
@@ -53,11 +55,27 @@ function addValidations(
   sheet: ExcelJS.Worksheet,
   columns: ImportColumn[],
   ranges: CatalogRanges,
+  sheetKey: ImportSheet,
 ): void {
   columns.forEach((column, index) => {
-    const formula = dropdownFormula(column, ranges)
+    const formula = dropdownFormula(column, ranges, sheetKey)
     if (formula) {
       addListValidation(sheet, index + 1, IMPORT_LAST_ROW, formula)
+    }
+  })
+}
+
+function addMultiValueNotes(
+  sheet: ExcelJS.Worksheet,
+  columns: ImportColumn[],
+): void {
+  columns.forEach((column, index) => {
+    if (
+      column.field.startsWith('floorAccess:') ||
+      column.field === 'specialAccesses'
+    ) {
+      sheet.getCell(HEADER_ROW, index + 1).note =
+        'Escribe uno o varios valores separados por coma. Ejemplo: Piso 1, Piso 2'
     }
   })
 }
@@ -87,7 +105,8 @@ export function addDataSheet(
   addSheetBanner(sheet, info.description, columns.length, theme)
   addGroupHeaders(sheet, columns)
   addColumnHeaders(sheet, columns)
+  addMultiValueNotes(sheet, columns)
   paintDataRows(sheet, columns, IMPORT_LAST_ROW)
-  addValidations(sheet, columns, ranges)
+  addValidations(sheet, columns, ranges, sheetKey)
   sheet.autoFilter = `A${HEADER_ROW}:${colLetter(columns.length)}${HEADER_ROW}`
 }

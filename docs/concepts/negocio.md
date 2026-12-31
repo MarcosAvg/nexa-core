@@ -202,17 +202,20 @@ distinto de activo.
   en una sola transacción; quien lo atiende con `tickets.attend` + `personnel.manage` y alcance
   puede corregir datos y accesos antes de resolver. Un tiquet de modificación de solo accesos
   sigue siendo válido y se resuelve igual.
-- Al resolver un **alta**, quien tenga además `media.manage` puede asignar un medio de cada
-  tipo requerido por los pisos seleccionados (disponible o creándolo con folio) en la misma
-  transacción. Si no hay medio disponible o no se asigna, puede quitar los pisos de ese tipo y
-  dejar la nota de resolución correspondiente; si quedan pisos sin medio, la resolución registra
-  los tipos de medio faltantes. La asignación deja el medio `assigned`; la entrega,
-  programación y responsiva siguen su flujo por separado.
+- Al resolver un **alta** o una **modificación**, quien tenga además `media.manage` puede
+  asignar un medio de cada tipo requerido por los pisos seleccionados (disponible o creándolo
+  con folio) en la misma transacción; en modificación solo se ofrecen los tipos requeridos que
+  la persona aún no tiene asignados. Si no hay medio disponible o no se asigna, puede quitar
+  los pisos de ese tipo y dejar la nota de resolución correspondiente; si quedan pisos sin
+  medio, la resolución registra los tipos de medio faltantes. La asignación deja el medio
+  `assigned`; la entrega, programación y responsiva siguen su flujo por separado.
 - La **asignación de medio** a una persona activa puede solicitarse con `tickets.create`: se
-  registra como tiquet de asignación con el tipo de medio solicitado y sirve tanto para una
-  persona sin medios como para un medio adicional. Quien lo atiende con `tickets.attend` +
-  `media.manage` y alcance sobre la persona y el medio elige un medio disponible del tipo
-  solicitado o crea uno nuevo con folio y ejecuta la asignación.
+  registra como tiquet de asignación con el tipo de medio solicitado y solo se permite si la
+  persona ya tiene accesos autorizados de ese tipo; sirve para un medio faltante o adicional de
+  un tipo con acceso. Si necesita agregar accesos, usa una modificación y asigna el medio al
+  resolverla. Quien lo atiende con `tickets.attend` + `media.manage` y alcance sobre la persona
+  y el medio elige un medio disponible del tipo solicitado o crea uno nuevo con folio y ejecuta
+  la asignación.
 - En un **tiquet de reposición**, el medio anterior solicitado es fijo; al resolver, quien
   atiende puede elegir otro medio disponible del mismo tipo y otro destino (`return`/`retire`)
   para el medio anterior si el original ya no sirve. Cambiar el medio anterior solicitado se

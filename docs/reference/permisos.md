@@ -53,7 +53,8 @@
   modo tiquet. El reporte
   de falla y la solicitud de asignación siempre crean tiquet: el reporte puede solicitarlo
   quien tenga `tickets.create` o `media.manage`; la solicitud de asignación requiere
-  `tickets.create` y la asignación directa requiere `media.manage`.
+  `tickets.create` y solo permite tipos para los que la persona ya tiene accesos autorizados
+  (se valida al solicitar y al resolver); la asignación directa requiere `media.manage`.
 - **Importación de tiquets:** descargar la plantilla, previsualizar y confirmar exige
   `tickets.create`; siempre crea tiquets, incluso para cuentas con capacidad de gestión
   directa. El servidor valida cada fila con el alcance del actor, resuelve candidatos dentro
@@ -62,8 +63,8 @@
 - **Atención de tiquets:** todas las transiciones y la resolución exigen `tickets.attend`
   más la capacidad del módulo (`personnel.manage` para personas, `media.manage` para medios)
   y alcance sobre el recurso. Las altas se evalúan contra los datos y accesos solicitados. En
-  un alta, asignar medios durante la resolución exige además `media.manage`; quien no la tiene
-  puede resolver el alta sin medios, ajustando accesos y anotando la resolución.
+  un alta o modificación, asignar medios durante la resolución exige además `media.manage`;
+  quien no la tiene puede resolver sin medios, ajustando accesos y anotando la resolución.
   Quien inicia
   atención queda como responsable y solo esa cuenta puede pausar, reanudar, rechazar o
   resolver el tiquet ya tomado; un tiquet abierto aún puede rechazarse por una cuenta con
@@ -74,9 +75,10 @@
   sobre el medio y la persona. Los accesos autorizados se solicitan junto con los datos en el
   alta o la modificación: sin `personnel.manage`, con `tickets.create` se crea un tiquet que
   requiere `tickets.attend` + `personnel.manage` y alcance para resolverse; un tiquet legado de
-  solo accesos sigue resolviéndose. La solicitud de asignación
-  de medio requiere `tickets.create` y se resuelve con `tickets.attend` + `media.manage` y
-  alcance sobre la persona y el medio elegido.
+  solo accesos sigue resolviéndose y puede asignar medios de los tipos requeridos si quien
+  atiende tiene `media.manage`. La solicitud de asignación de medio requiere `tickets.create`,
+  exige accesos autorizados vigentes del tipo solicitado y se resuelve con `tickets.attend` +
+  `media.manage` y alcance sobre la persona y el medio elegido.
 - **Comentarios:** solo pueden agregarlos el solicitante y cuentas que puedan atender el
   tiquet con su alcance.
 - **Auditoría:** solo visible con la capacidad de consulta de auditoría; la purga por periodo

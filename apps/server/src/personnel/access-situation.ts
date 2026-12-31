@@ -5,6 +5,7 @@ import type { Executor } from '../db/client.js'
 export type AccessSituation = 'without_access' | 'partial' | 'complete'
 
 export type PersonMediaSummary = {
+  mediaTypeId: string
   mediaTypeName: string
   mediaTypeColor: string
   status: string
@@ -192,8 +193,8 @@ async function activeMediaByPerson(
   personIds: string[],
 ): Promise<Map<string, PersonMediaSummary[]>> {
   const result = await db.execute(sql`
-    select ma.person_id, t.name as media_type_name, t.color as media_type_color,
-      m.status
+    select ma.person_id, m.media_type_id, t.name as media_type_name,
+      t.color as media_type_color, m.status
     from public.media_assignments ma
     join public.access_media m on m.id = ma.media_id
     join public.media_types t on t.id = m.media_type_id
@@ -206,12 +207,14 @@ async function activeMediaByPerson(
   const grouped = new Map<string, PersonMediaSummary[]>()
   for (const row of result.rows as Array<{
     person_id: string
+    media_type_id: string
     media_type_name: string
     media_type_color: string
     status: string
   }>) {
     const list = grouped.get(row.person_id) ?? []
     list.push({
+      mediaTypeId: row.media_type_id,
       mediaTypeName: row.media_type_name,
       mediaTypeColor: row.media_type_color,
       status: row.status,

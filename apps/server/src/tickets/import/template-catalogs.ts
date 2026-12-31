@@ -11,6 +11,7 @@ export type CatalogLists = {
   specialAccesses: string[]
   schedules: string[]
   mediaTypes: string[]
+  assignableMediaTypes: string[]
   actions: string[]
   destinations: string[]
 }
@@ -28,6 +29,11 @@ const CATALOG_COLUMNS: Array<{
   { key: 'specialAccesses', label: 'Accesos especiales', width: 24 },
   { key: 'schedules', label: 'Horarios', width: 22 },
   { key: 'mediaTypes', label: 'Tipos de medio', width: 24 },
+  {
+    key: 'assignableMediaTypes',
+    label: 'Tipos de medio asignables',
+    width: 24,
+  },
   { key: 'actions', label: 'Acciones', width: 18 },
   { key: 'destinations', label: 'Destinos', width: 18 },
 ]
@@ -54,6 +60,9 @@ export function buildCatalogLists(catalog: ImportCatalog): CatalogLists {
     ),
     schedules: catalog.schedules.map((schedule) => schedule.name),
     mediaTypes: catalog.mediaTypes.map((type) => type.name),
+    assignableMediaTypes: catalog.mediaTypes
+      .filter((type) => type.hasFloors)
+      .map((type) => type.name),
     actions: ['Reemplazar', 'Agregar', 'Quitar'],
     destinations: ['Devolver', 'Retirar'],
   }
