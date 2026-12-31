@@ -126,6 +126,8 @@
   resolución de un alta guarda la `access` aplicada, los `mediaAssignments` asignados y los
   `unassignedMediaTypes` faltantes en `resolution_data`. Checks exigen motivo al
   pausar/rechazar y resultado al resolver.
+- La importación XLSX no agrega tablas: reutiliza `tickets.request_data`, `ticket_comments`
+  y `inventory_actions` a través de `createTicket`; cada fila se crea en su propia transacción.
 - `ticket_comments` (solo agregar para `nexa_app`).
 - `inventory_actions`: acciones concretas (`action_type`, `ticket_id` opcional, actor, un solo
   destino, `payload`, fecha); solo agregar. El cambio de inventario, la acción, el evento de

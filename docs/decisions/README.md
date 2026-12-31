@@ -21,6 +21,7 @@ Las referencias actuales explican cómo funciona Nexa Core:
 | [0015](0015-resultados-estructurados-de-tiquets.md)             | Resultados estructurados de tiquets                  |
 | [0016](0016-tiquet-asignacion-de-medio.md)                      | Tiquet de asignación de medio                        |
 | [0017](0017-eliminar-tipos-de-unidad-organizacional.md)         | Eliminar los tipos de unidad organizacional          |
+| [0018](0018-importacion-de-tiquets-por-xlsx.md)                 | Importación de tiquets por XLSX                      |
 
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
 crea para cada cambio de pantalla.
