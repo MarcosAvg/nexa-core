@@ -13,6 +13,9 @@ export type ImportColumn = {
   field: string
   label: string
   required?: boolean
+  recommended?: boolean
+  group?: string
+  width?: number
 }
 
 export const HEADER_ROW = 4
@@ -41,12 +44,44 @@ export const IMPORT_SHEETS: Array<{ key: ImportSheet; label: string }> = [
   { key: 'replacement', label: IMPORT_SHEET_LABELS.replacement },
 ]
 
+function requiredCol(
+  field: string,
+  label: string,
+  group: string,
+  width: number,
+): ImportColumn {
+  return { field, label, group, width, required: true }
+}
+
+function recommendedCol(
+  field: string,
+  label: string,
+  group: string,
+  width: number,
+): ImportColumn {
+  return { field, label, group, width, recommended: true }
+}
+
+function optionalCol(
+  field: string,
+  label: string,
+  group: string,
+  width: number,
+): ImportColumn {
+  return { field, label, group, width }
+}
+
 function lookupColumns(): ImportColumn[] {
   return [
-    { field: 'lookupLastName', label: 'Apellidos', required: true },
-    { field: 'lookupFirstName', label: 'Nombres', required: true },
-    { field: 'lookupEmployeeNumber', label: 'No. empleado' },
-    { field: 'lookupEmail', label: 'Correo' },
+    requiredCol('lookupLastName', 'Apellidos', 'Identificación', 22),
+    requiredCol('lookupFirstName', 'Nombres', 'Identificación', 22),
+    recommendedCol(
+      'lookupEmployeeNumber',
+      'No. empleado',
+      'Identificación',
+      16,
+    ),
+    recommendedCol('lookupEmail', 'Correo', 'Identificación', 30),
   ]
 }
 
@@ -57,63 +92,88 @@ function mediaFloorColumns(
   const columns: ImportColumn[] = []
   for (const mediaType of catalog.mediaTypes) {
     if (!mediaType.hasFloors) continue
+    const group = `Accesos ${mediaType.name}`
     if (withAction) {
-      columns.push({
-        field: `mediaAction:${mediaType.id}`,
-        label: `Acción ${mediaType.name}`,
-      })
+      columns.push(
+        optionalCol(
+          `mediaAction:${mediaType.id}`,
+          `Acción ${mediaType.name}`,
+          group,
+          16,
+        ),
+      )
     }
-    columns.push({
-      field: `floorAccess:${mediaType.id}`,
-      label: `Pisos ${mediaType.name}`,
-    })
+    columns.push(
+      optionalCol(
+        `floorAccess:${mediaType.id}`,
+        `Pisos ${mediaType.name}`,
+        group,
+        28,
+      ),
+    )
   }
   return columns
 }
 
 function creationColumns(catalog: ImportCatalog): ImportColumn[] {
   return [
-    { field: 'lastName', label: 'Apellidos', required: true },
-    { field: 'firstName', label: 'Nombres', required: true },
-    { field: 'employeeNumber', label: 'No. empleado' },
-    { field: 'email', label: 'Correo' },
-    {
-      field: 'organizationalUnitId',
-      label: 'Unidad organizacional',
-      required: true,
-    },
-    { field: 'buildingId', label: 'Edificio', required: true },
-    { field: 'baseFloorId', label: 'Piso base', required: true },
-    { field: 'areaTeam', label: 'Área o equipo', required: true },
-    { field: 'position', label: 'Puesto o función', required: true },
-    { field: 'scheduleId', label: 'Horario', required: true },
-    { field: 'scheduleStartTime', label: 'Hora de entrada', required: true },
-    { field: 'scheduleEndTime', label: 'Hora de salida', required: true },
+    requiredCol('lastName', 'Apellidos', 'Identificación', 22),
+    requiredCol('firstName', 'Nombres', 'Identificación', 22),
+    recommendedCol('employeeNumber', 'No. empleado', 'Identificación', 16),
+    recommendedCol('email', 'Correo', 'Identificación', 30),
+    requiredCol(
+      'organizationalUnitId',
+      'Unidad organizacional',
+      'Ubicación',
+      28,
+    ),
+    requiredCol('buildingId', 'Edificio', 'Ubicación', 22),
+    requiredCol('baseFloorId', 'Piso base', 'Ubicación', 14),
+    requiredCol('areaTeam', 'Área o equipo', 'Puesto', 24),
+    requiredCol('position', 'Puesto o función', 'Puesto', 24),
     ...mediaFloorColumns(catalog, false),
-    { field: 'specialAccesses', label: 'Accesos especiales' },
-    { field: 'description', label: 'Observaciones' },
+    recommendedCol('specialAccesses', 'Accesos especiales', 'Accesos', 28),
+    requiredCol('scheduleId', 'Horario', 'Jornada', 22),
+    requiredCol('scheduleStartTime', 'Hora de entrada', 'Jornada', 13),
+    requiredCol('scheduleEndTime', 'Hora de salida', 'Jornada', 13),
+    optionalCol('description', 'Observaciones', 'Notas', 40),
   ]
 }
 
 function modificationColumns(catalog: ImportCatalog): ImportColumn[] {
   return [
     ...lookupColumns(),
-    { field: 'firstName', label: 'Nuevo nombre' },
-    { field: 'lastName', label: 'Nuevo apellido' },
-    { field: 'organizationalUnitId', label: 'Nueva unidad organizacional' },
-    { field: 'buildingId', label: 'Nuevo edificio' },
-    { field: 'baseFloorId', label: 'Nuevo piso base' },
-    { field: 'areaTeam', label: 'Nueva área o equipo' },
-    { field: 'position', label: 'Nuevo puesto o función' },
-    { field: 'scheduleId', label: 'Nuevo horario' },
-    { field: 'scheduleStartTime', label: 'Nueva hora de entrada' },
-    { field: 'scheduleEndTime', label: 'Nueva hora de salida' },
-    { field: 'email', label: 'Nuevo correo' },
-    { field: 'employeeNumber', label: 'Nuevo no. empleado' },
+    optionalCol('firstName', 'Nuevo nombre', 'Datos personales', 20),
+    optionalCol('lastName', 'Nuevo apellido', 'Datos personales', 20),
+    optionalCol('email', 'Nuevo correo', 'Datos personales', 30),
+    optionalCol('employeeNumber', 'Nuevo no. empleado', 'Datos personales', 16),
+    optionalCol(
+      'organizationalUnitId',
+      'Nueva unidad organizacional',
+      'Ubicación',
+      28,
+    ),
+    optionalCol('buildingId', 'Nuevo edificio', 'Ubicación', 22),
+    optionalCol('baseFloorId', 'Nuevo piso base', 'Ubicación', 14),
+    optionalCol('areaTeam', 'Nueva área o equipo', 'Puesto', 24),
+    optionalCol('position', 'Nuevo puesto o función', 'Puesto', 24),
+    optionalCol('scheduleId', 'Nuevo horario', 'Jornada', 22),
+    optionalCol('scheduleStartTime', 'Nueva hora de entrada', 'Jornada', 13),
+    optionalCol('scheduleEndTime', 'Nueva hora de salida', 'Jornada', 13),
     ...mediaFloorColumns(catalog, true),
-    { field: 'specialAction', label: 'Acción accesos especiales' },
-    { field: 'specialAccesses', label: 'Accesos especiales' },
-    { field: 'description', label: 'Observaciones' },
+    optionalCol(
+      'specialAction',
+      'Acción accesos especiales',
+      'Accesos especiales',
+      16,
+    ),
+    optionalCol(
+      'specialAccesses',
+      'Accesos especiales',
+      'Accesos especiales',
+      28,
+    ),
+    optionalCol('description', 'Observaciones', 'Notas', 40),
   ]
 }
 
@@ -121,58 +181,47 @@ function simpleColumns(sheet: ImportSheet): ImportColumn[] {
   if (sheet === 'termination') {
     return [
       ...lookupColumns(),
-      { field: 'mediaAction', label: 'Destino de medios', required: true },
-      { field: 'description', label: 'Motivo' },
+      requiredCol('mediaAction', 'Destino de medios', 'Acción', 20),
+      optionalCol('description', 'Motivo', 'Acción', 40),
     ]
   }
   if (sheet === 'block') {
-    return [...lookupColumns(), { field: 'description', label: 'Motivo' }]
-  }
-  if (sheet === 'assignment') {
     return [
       ...lookupColumns(),
-      { field: 'mediaTypeId', label: 'Tipo de medio', required: true },
-      { field: 'description', label: 'Motivo' },
+      optionalCol('description', 'Motivo', 'Motivo', 40),
     ]
   }
-  return []
+  return [
+    ...lookupColumns(),
+    requiredCol('mediaTypeId', 'Tipo de medio', 'Medio solicitado', 24),
+    optionalCol('description', 'Motivo', 'Medio solicitado', 40),
+  ]
 }
 
 function failureColumns(): ImportColumn[] {
   return [
-    { field: 'mediaTypeId', label: 'Tipo de medio', required: true },
-    { field: 'mediaIdentifier', label: 'Folio', required: true },
-    {
-      field: 'failureDescription',
-      label: 'Descripción del problema',
-      required: true,
-    },
-    { field: 'failureLocation', label: 'Ubicación' },
-    { field: 'failureSince', label: 'Desde cuándo' },
-    { field: 'failureUrgency', label: 'Urgencia' },
+    requiredCol('mediaTypeId', 'Tipo de medio', 'Medio', 24),
+    requiredCol('mediaIdentifier', 'Folio', 'Medio', 18),
+    requiredCol('failureDescription', 'Descripción del problema', 'Falla', 40),
+    optionalCol('failureLocation', 'Ubicación', 'Falla', 24),
+    optionalCol('failureSince', 'Desde cuándo', 'Falla', 20),
+    recommendedCol('failureUrgency', 'Urgencia', 'Falla', 14),
   ]
 }
 
 function replacementColumns(): ImportColumn[] {
   return [
     ...lookupColumns(),
-    { field: 'mediaTypeId', label: 'Tipo de medio', required: true },
-    {
-      field: 'oldMediaIdentifier',
-      label: 'Folio medio anterior',
-      required: true,
-    },
-    {
-      field: 'replacementMediaIdentifier',
-      label: 'Folio medio de reemplazo',
-      required: true,
-    },
-    {
-      field: 'oldMediaAction',
-      label: 'Destino del medio anterior',
-      required: true,
-    },
-    { field: 'description', label: 'Motivo' },
+    requiredCol('mediaTypeId', 'Tipo de medio', 'Medio', 24),
+    requiredCol('oldMediaIdentifier', 'Folio medio anterior', 'Medio', 18),
+    requiredCol(
+      'replacementMediaIdentifier',
+      'Folio medio de reemplazo',
+      'Medio',
+      20,
+    ),
+    requiredCol('oldMediaAction', 'Destino del medio anterior', 'Medio', 20),
+    optionalCol('description', 'Motivo', 'Motivo', 40),
   ]
 }
 

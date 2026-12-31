@@ -72,7 +72,7 @@ function triggerDownload(blob: Blob): void {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = 'Plantilla_Tiquets_Nexa.xlsx'
+  anchor.download = 'Plantilla_Solicitudes_Nexa.xlsx'
   document.body.append(anchor)
   anchor.click()
   anchor.remove()

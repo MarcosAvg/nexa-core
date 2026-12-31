@@ -12,6 +12,15 @@ import {
   type BaseStructure,
 } from './api-domain-helpers.js'
 import { prepareTestDatabase, type TestContext } from './helpers.js'
+import {
+  DATA_START_ROW,
+  HEADER_ROW,
+  IMPORT_MAX_FILE_BYTES,
+} from '../../src/tickets/import/contract.js'
+import {
+  SHEET_ACCENTS,
+  TEMPLATE_COLORS,
+} from '../../src/tickets/import/template-style.js'
 
 let ctx: TestContext
 let adminCookie: string
@@ -56,7 +65,7 @@ it('genera la plantilla con hojas y columnas del contrato', async () => {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   )
   expect(response.headers['content-disposition']).toContain(
-    'Plantilla_Tiquets_Nexa.xlsx',
+    'Plantilla_Solicitudes_Nexa.xlsx',
   )
 
   const workbook = await loadWorkbook(response.rawPayload)
@@ -129,4 +138,91 @@ it('rechaza cuentas sin tickets.create', async () => {
   })
   const response = await templateFor(viewer.cookie)
   assertStatus(response, 403, 'forbidden template')
+})
+
+function headerColumn(sheet: ExcelJS.Worksheet, label: string): number {
+  const headers = rowValues(sheet, HEADER_ROW)
+  return headers.indexOf(label) + 1
+}
+
+it('genera instrucciones y portada con el nuevo título', async () => {
+  const response = await templateFor(adminCookie)
+  const workbook = await loadWorkbook(response.rawPayload)
+  const instructions = workbook.getWorksheet('Instrucciones')
+  expect(instructions?.getCell('A1').value).toBe('Plantilla de solicitudes')
+  const text = rowValues(instructions as ExcelJS.Worksheet, 1).join(' ')
+  expect(String(instructions?.getCell('A2').value)).toContain(
+    'Importación de tiquets',
+  )
+  expect(response.rawPayload.byteLength).toBeLessThan(IMPORT_MAX_FILE_BYTES)
+  expect(text).toContain('Plantilla de solicitudes')
+})
+
+it('aplica títulos, grupos, colores y orden a las hojas', async () => {
+  const response = await templateFor(adminCookie)
+  const workbook = await loadWorkbook(response.rawPayload)
+  const altas = workbook.getWorksheet('Altas') as ExcelJS.Worksheet
+  expect(altas.getCell('A1').value).toBe('Alta de persona')
+  expect(String(altas.getCell('A2').value)).toContain('Registra una persona')
+  expect(rowValues(altas, 3)).toContain('IDENTIFICACIÓN')
+  expect(rowValues(altas, 3)).toContain('UBICACIÓN')
+  expect(rowValues(altas, 3)).toContain('JORNADA')
+  expect(altas.views?.[0]).toMatchObject({
+    state: 'frozen',
+    ySplit: 4,
+    xSplit: 2,
+  })
+  expect(altas.autoFilter).toBe(
+    `A4:${altas.getColumn(altas.columnCount).letter}4`,
+  )
+  expect(altas.properties.tabColor).toMatchObject({
+    argb: SHEET_ACCENTS.creation,
+  })
+
+  const headers = rowValues(altas, HEADER_ROW)
+  expect(headers.indexOf('Pisos Tarjeta RFID')).toBeLessThan(
+    headers.indexOf('Horario *'),
+  )
+  const required = altas.getCell(HEADER_ROW, headerColumn(altas, 'Apellidos *'))
+  expect(required.fill).toMatchObject({
+    type: 'pattern',
+    fgColor: { argb: TEMPLATE_COLORS.requiredFill },
+  })
+  expect(required.font?.color).toMatchObject({
+    argb: TEMPLATE_COLORS.destructive,
+  })
+
+  const failure = workbook.getWorksheet(
+    'Reportes de falla',
+  ) as ExcelJS.Worksheet
+  expect(failure.views?.[0]).toMatchObject({
+    state: 'frozen',
+    ySplit: 4,
+    xSplit: 0,
+  })
+})
+
+it('agrega desplegables planos desde la hoja de catálogos', async () => {
+  const response = await templateFor(adminCookie)
+  const workbook = await loadWorkbook(response.rawPayload)
+  const altas = workbook.getWorksheet('Altas') as ExcelJS.Worksheet
+  const unitCol = headerColumn(altas, 'Unidad organizacional *')
+  const validation = altas.getCell(DATA_START_ROW, unitCol).dataValidation
+  expect(validation.type).toBe('list')
+  expect(validation.formulae?.[0]).toContain('Catálogos!')
+  expect(validation.errorTitle).toBe('Valor inválido')
+
+  const mods = workbook.getWorksheet('Modificaciones') as ExcelJS.Worksheet
+  const actionCol = headerColumn(mods, 'Acción Tarjeta RFID')
+  expect(mods.getCell(DATA_START_ROW, actionCol).dataValidation.type).toBe(
+    'list',
+  )
+  const catalogs = workbook.getWorksheet('Catálogos') as ExcelJS.Worksheet
+  const values: string[] = []
+  catalogs.eachRow((row) =>
+    row.eachCell((cell) => values.push(String(cell.value ?? ''))),
+  )
+  expect(values).toContain('Urgencias')
+  expect(values).toContain('Reemplazar')
+  expect(values).toContain('Piso 1')
 })

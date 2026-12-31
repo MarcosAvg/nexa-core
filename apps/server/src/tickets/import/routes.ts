@@ -32,7 +32,7 @@ function registerTemplateRoute(app: FastifyInstance, deps: RouteDeps): void {
       .header('content-type', XLSX_MIME)
       .header(
         'content-disposition',
-        'attachment; filename="Plantilla_Tiquets_Nexa.xlsx"',
+        'attachment; filename="Plantilla_Solicitudes_Nexa.xlsx"',
       )
       .send(buffer)
   })
