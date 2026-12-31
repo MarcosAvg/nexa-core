@@ -4,10 +4,7 @@ import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
 import { type Personnel } from '@/features/personnel'
 import { cn } from '@/lib/utils'
-import {
-  modificationComparison,
-  type ModificationComparisonOptions,
-} from '../domain/modification-comparison'
+import { modificationComparison } from '../domain/modification-comparison'
 import { useModificationResolve } from '../hooks/use-modification-resolve'
 import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
 import type { TicketDetail, TicketOptions } from '../schemas'
@@ -179,38 +176,36 @@ function unitNameFor(
 function ModificationCompareBody({
   ticket,
   person,
-  options,
   mediaTypes,
   rows,
+  showDataComparison,
   unitName,
   onClose,
 }: {
   ticket: TicketDetail
   person: Personnel
-  options: ModificationComparisonOptions
   mediaTypes: TicketOptions['mediaTypes']
   rows: ReturnType<typeof modificationComparison>
+  showDataComparison: boolean
   unitName: string
   onClose: () => void
 }) {
-  const form = useModificationResolve({
-    ticket,
-    person,
-    options,
-    mediaTypes,
-    onClose,
-  })
+  const form = useModificationResolve({ ticket, person, mediaTypes, onClose })
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={form.submit}>
       <PersonHeader person={person} unitName={unitName} />
-      <ComparisonList rows={rows} />
+      {showDataComparison ? <ComparisonList rows={rows} /> : null}
       <ModificationAccessSummary ticket={ticket} person={person} />
       <ModificationResolveForm
         ticketId={ticket.id}
-        form={form}
-        units={options.units}
-        accounts={options.accounts}
-        schedules={options.schedules}
+        requirements={form.requirements}
+        personName={form.personName}
+        canManageMedia={form.canManageMedia}
+        onAssignmentChange={form.media.setAssignment}
+        note={form.note}
+        onNoteChange={form.setNote}
+        error={form.mutation.error}
+        pending={form.mutation.isPending}
         onClose={onClose}
       />
     </form>
@@ -241,13 +236,16 @@ export function TicketModificationCompare({
     comparisonOptions,
   )
   const unitName = unitNameFor(person, options.units)
+  const showDataComparison = Object.keys(ticket.requestData).some(
+    (key) => key !== 'access',
+  )
   return (
     <ModificationCompareBody
       ticket={ticket}
       person={person}
-      options={comparisonOptions}
       mediaTypes={options.mediaTypes}
       rows={rows}
+      showDataComparison={showDataComparison}
       unitName={unitName}
       onClose={onClose}
     />

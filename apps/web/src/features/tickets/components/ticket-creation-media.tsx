@@ -19,7 +19,7 @@ export function CreationMediaSection({
     mediaTypeId: string,
     value: TicketMediaAssignment | null,
   ) => void
-  onRemoveFloors: (mediaTypeId: string) => void
+  onRemoveFloors?: (mediaTypeId: string) => void
 }) {
   if (requirements.length === 0) return null
   return (
@@ -27,8 +27,10 @@ export function CreationMediaSection({
       {!canManageMedia ? (
         <p className="text-sm text-muted-foreground">
           No tienes permiso para asignar medios de acceso. Puedes resolver sin
-          medios, quitar los pisos que no puedas cubrir o anotarlo en la
-          resolución.
+          medios
+          {onRemoveFloors
+            ? ', quitar los pisos que no puedas cubrir o anotarlo en la resolución.'
+            : ' o anotarlo en la resolución.'}
         </p>
       ) : (
         <>

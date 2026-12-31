@@ -160,3 +160,43 @@ it('rechaza asignar un tipo que no corresponde a los accesos de la modificación
     error: { code: 'invalid_assignment' },
   })
 })
+
+it('permite asignar un medio faltante en una modificación sin cambio de accesos', async () => {
+  const personId = await createPerson(
+    fixture.ctx,
+    fixture.adminCookie,
+    fixture.base,
+    {
+      email: 'mod.datos.media@example.com',
+      access: accessFor([fixture.base.mediaTypeId]),
+    },
+  )
+  const mediaId = await createMedia(
+    fixture.ctx,
+    fixture.adminCookie,
+    fixture.base,
+    { identifier: 'MOD-DATA-BASE' },
+  )
+  const request = await fixture.ctx.app.inject({
+    method: 'PATCH',
+    url: `/api/personnel/${personId}`,
+    headers: cookieHeaders(fixture.requester.cookie),
+    payload: { position: 'Supervisora' },
+  })
+  assertStatus(request, 202, 'request data modification')
+  const ticketId = request.json<{ ticket: { id: string } }>().ticket.id
+  const resolved = await startAndResolve(ticketId, {
+    mediaAssignments: [{ mediaTypeId: fixture.base.mediaTypeId, mediaId }],
+  })
+  assertStatus(resolved, 200, 'resolve data modification with media')
+  const person = await fixture.ctx.app.inject({
+    method: 'GET',
+    url: `/api/personnel/${personId}`,
+    headers: cookieHeaders(fixture.adminCookie),
+  })
+  expect(
+    person
+      .json<{ media: Array<{ mediaTypeId: string }> }>()
+      .media.some((item) => item.mediaTypeId === fixture.base.mediaTypeId),
+  ).toBe(true)
+})

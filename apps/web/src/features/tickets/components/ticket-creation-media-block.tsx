@@ -213,25 +213,29 @@ function CreationMediaFooter({
   onRemove,
 }: {
   noAvailable: boolean
-  onRemove: () => void
+  onRemove?: () => void
 }) {
   return (
     <>
       {noAvailable ? (
         <p className="text-xs text-warning-foreground">
-          No hay medios disponibles de este tipo. Puedes quitar los pisos de
-          este tipo o resolver sin medio y anotarlo en la resolución.
+          No hay medios disponibles de este tipo.{' '}
+          {onRemove
+            ? 'Puedes quitar los pisos de este tipo o resolver sin medio y anotarlo en la resolución.'
+            : 'Puedes resolver sin medio y anotarlo en la resolución.'}
         </p>
       ) : null}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="min-h-11 self-start"
-        onClick={onRemove}
-      >
-        Quitar pisos de este tipo
-      </Button>
+      {onRemove ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="min-h-11 self-start"
+          onClick={onRemove}
+        >
+          Quitar pisos de este tipo
+        </Button>
+      ) : null}
     </>
   )
 }
@@ -247,7 +251,7 @@ export function CreationMediaBlock({
   mediaType: MediaTypeOption
   personName: string
   onChange: (mediaTypeId: string, value: TicketMediaAssignment | null) => void
-  onRemoveFloors: (mediaTypeId: string) => void
+  onRemoveFloors?: (mediaTypeId: string) => void
 }) {
   const query = useQuery({
     queryKey: ticketsKeys.mediaOptions(ticketId, mediaType.id),
@@ -286,7 +290,9 @@ export function CreationMediaBlock({
       )}
       <CreationMediaFooter
         noAvailable={noAvailable}
-        onRemove={() => onRemoveFloors(mediaType.id)}
+        onRemove={
+          onRemoveFloors ? () => onRemoveFloors(mediaType.id) : undefined
+        }
       />
     </div>
   )

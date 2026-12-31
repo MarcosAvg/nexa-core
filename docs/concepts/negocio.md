@@ -199,16 +199,17 @@ distinto de activo.
   su propio tiquet activo.
 - El **alta y la modificación** de una persona incluyen sus datos base y, opcionalmente, sus
   **accesos autorizados** en la misma operación. Directo o por tiquet, los cambios se aplican
-  en una sola transacción; quien lo atiende con `tickets.attend` + `personnel.manage` y alcance
-  puede corregir datos y accesos antes de resolver. Un tiquet de modificación de solo accesos
-  sigue siendo válido y se resuelve igual.
+  en una sola transacción. Al resolver una modificación, quien atiende con `tickets.attend` +
+  `personnel.manage` y alcance ve el resumen de solo lectura de los datos y accesos solicitados;
+  el servidor aplica la solicitud tal cual. Un tiquet de modificación de solo accesos sigue
+  siendo válido y se resuelve igual.
 - Al resolver un **alta** o una **modificación**, quien tenga además `media.manage` puede
   asignar un medio de cada tipo requerido por los pisos seleccionados (disponible o creándolo
   con folio) en la misma transacción; en modificación solo se ofrecen los tipos requeridos que
-  la persona aún no tiene asignados. Si no hay medio disponible o no se asigna, puede quitar
-  los pisos de ese tipo y dejar la nota de resolución correspondiente; si quedan pisos sin
-  medio, la resolución registra los tipos de medio faltantes. La asignación deja el medio
-  `assigned`; la entrega, programación y responsiva siguen su flujo por separado.
+  la persona aún no tiene asignados. Si no hay medio disponible o no se asigna, en un alta puede
+  quitar los pisos de ese tipo y en ambos casos dejar la nota de resolución correspondiente; si
+  quedan pisos sin medio, la resolución registra los tipos de medio faltantes. La asignación
+  deja el medio `assigned`; la entrega, programación y responsiva siguen su flujo por separado.
 - La **asignación de medio** a una persona activa puede solicitarse con `tickets.create`: se
   registra como tiquet de asignación con el tipo de medio solicitado y solo se permite si la
   persona ya tiene accesos autorizados de ese tipo; sirve para un medio faltante o adicional de
@@ -228,7 +229,9 @@ distinto de activo.
   cancelado son terminales; si hace falta más trabajo se crea un tiquet nuevo (no hay
   reapertura). Resolver ejecuta la acción de inventario y guarda el resultado estructurado y la
   nota de resolución; en un alta, quien resuelve puede corregir los datos y accesos solicitados
-  antes de crear la persona. El resultado es un valor cerrado según el tipo: alta `created`
+  antes de crear la persona, mientras que una modificación muestra la solicitud en solo lectura
+  y solo permite asignar medios y capturar la nota. El resultado es un valor cerrado según el
+  tipo: alta `created`
   (“Persona creada”), modificación `updated` (“Información actualizada”), bloqueo `blocked`
   (“Persona bloqueada”), baja `terminated` (“Persona dada de baja”), asignación `assigned`
   (“Medio asignado”), reposición `replaced` (“Medio repuesto”) y reporte de falla `repaired`

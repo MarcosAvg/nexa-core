@@ -4,12 +4,7 @@ import { ErrorAlert } from '@/components/shared/error-alert'
 import { LoadingList } from '@/components/shared/loading-list'
 import { ticketsKeys } from '@/lib/query-keys'
 import { fetchTicketResolveContext } from '../api/tickets-api'
-import { isAccessOnlyModification } from '../domain/modification-access'
 import type { TicketDetail } from '../schemas'
-import {
-  TicketAccessResolve,
-  ticketAccessRequest,
-} from './ticket-access-resolve'
 import { TicketModificationCompare } from './ticket-modification-compare'
 
 export function TicketModificationResolve({
@@ -30,18 +25,6 @@ export function TicketModificationResolve({
       <ErrorAlert
         error={new Error('missing target')}
         fallback="La persona objetivo no está disponible."
-      />
-    )
-  }
-  if (
-    ticketAccessRequest(ticket) &&
-    isAccessOnlyModification(ticket.requestData)
-  ) {
-    return (
-      <TicketAccessResolve
-        ticket={ticket}
-        person={person.data}
-        onClose={onClose}
       />
     )
   }

@@ -1,7 +1,15 @@
-import type {
-  PersonAccessOptions,
-  PersonAccessPayload,
+import {
+  personAccessPayloadSchema,
+  type PersonAccessOptions,
+  type PersonAccessPayload,
 } from '@/features/personnel'
+
+export function requestedTicketAccess(
+  requestData: Record<string, unknown>,
+): PersonAccessPayload | null {
+  const parsed = personAccessPayloadSchema.safeParse(requestData.access)
+  return parsed.success ? parsed.data : null
+}
 
 type RequestedAccessFloor = { id: string; name: string }
 type RequestedAccessMedia = {

@@ -4,7 +4,10 @@ import type {
   PersonAccessOptions,
   PersonAccessPayload,
 } from '@/features/personnel'
-import { buildRequestedAccessGroups } from './ticket-access-request'
+import {
+  buildRequestedAccessGroups,
+  requestedTicketAccess,
+} from './ticket-access-request'
 
 const options: PersonAccessOptions = {
   buildings: [
@@ -51,6 +54,14 @@ const access: PersonAccessPayload = {
   ],
   specialAccessIds: ['sp1'],
 }
+
+describe('accesos solicitados del tiquet', () => {
+  it('lee solo un payload de accesos válido', () => {
+    expect(requestedTicketAccess({ access })).toEqual(access)
+    expect(requestedTicketAccess({ access: { floorAccess: [] } })).toBeNull()
+    expect(requestedTicketAccess({})).toBeNull()
+  })
+})
 
 describe('agrupado de accesos solicitados', () => {
   it('agrupa por edificio separando pisos del mismo tipo entre edificios', () => {

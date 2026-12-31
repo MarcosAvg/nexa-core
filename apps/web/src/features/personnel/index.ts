@@ -4,7 +4,6 @@ export {
   formValuesToPayload,
 } from './api/personnel-api'
 export { PersonnelDetailPage } from './components/personnel-detail-page'
-export { PersonAccessForm } from './components/person-access-form'
 export { PersonAccessSelector } from './components/person-access-selector'
 export {
   accessPayloadFromPerson,

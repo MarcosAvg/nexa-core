@@ -64,7 +64,8 @@
   más la capacidad del módulo (`personnel.manage` para personas, `media.manage` para medios)
   y alcance sobre el recurso. Las altas se evalúan contra los datos y accesos solicitados. En
   un alta o modificación, asignar medios durante la resolución exige además `media.manage`;
-  quien no la tiene puede resolver sin medios, ajustando accesos y anotando la resolución.
+  quien no la tiene puede resolver sin medios y anotar la resolución. La resolución de una
+  modificación muestra los datos y accesos solicitados en solo lectura.
   Quien inicia
   atención queda como responsable y solo esa cuenta puede pausar, reanudar, rechazar o
   resolver el tiquet ya tomado; un tiquet abierto aún puede rechazarse por una cuenta con
