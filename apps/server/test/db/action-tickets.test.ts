@@ -223,7 +223,7 @@ it('valida la reposición solicitada al crear el tiquet', async () => {
   expect(invalidCreate.statusCode).toBe(409)
 })
 
-it('rechaza resolver una reposición con un medio distinto al solicitado', async () => {
+it('resuelve una reposición con un medio alterno al solicitado', async () => {
   const { ctx, adminCookie, base, requester, mediaManager } = fixture
   const person = await createPerson(ctx, adminCookie, base, {
     firstName: 'Reposición',
@@ -259,7 +259,7 @@ it('rechaza resolver una reposición con un medio distinto al solicitado', async
     headers: cookieHeaders(mediaManager.cookie),
   })
   assertStatus(start, 200, 'start replacement')
-  const mismatch = await ctx.app.inject({
+  const resolved = await ctx.app.inject({
     method: 'POST',
     url: `/api/tickets/${ticket.id}/resolve`,
     headers: cookieHeaders(mediaManager.cookie),
@@ -270,11 +270,15 @@ it('rechaza resolver una reposición con un medio distinto al solicitado', async
       replacementMediaId: otherReplacement,
     },
   })
-  expect(mismatch.statusCode).toBe(422)
-  const media = await ctx.app.inject({
+  assertStatus(resolved, 200, 'resolve with alternate replacement')
+  expect(
+    resolved.json<{ resolutionData: { replacementMediaId?: string } }>()
+      .resolutionData.replacementMediaId,
+  ).toBe(otherReplacement)
+  const requested = await ctx.app.inject({
     method: 'GET',
     url: `/api/access-media/${newMediaId}`,
     headers: cookieHeaders(adminCookie),
   })
-  expect(media.json<{ status: string }>().status).toBe('available')
+  expect(requested.json<{ status: string }>().status).toBe('available')
 })

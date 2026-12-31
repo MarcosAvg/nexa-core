@@ -31,43 +31,26 @@ import {
 function OldMediaField({
   ticket,
   options,
-  onChangeOld,
 }: {
   ticket: TicketDetail
   options: OldMediaOption[]
-  onChangeOld: () => void
 }) {
-  const {
-    register,
-    formState: { errors },
-  } = useFormContext<ResolveFormValues>()
-  if (!ticket.targetPersonId) {
-    const fixed = options[0]
-    return fixed ? (
-      <p className="text-sm">
-        <span className="text-muted-foreground">Medio a reponer:</span>{' '}
-        {fixed.identifier ?? 'Sin folio'} · {fixed.mediaTypeName}
+  const requestedId = initialOldMediaId(ticket)
+  const fixed = ticket.targetPersonId
+    ? options.find((item) => item.id === requestedId)
+    : options[0]
+  if (!fixed) {
+    return ticket.targetPersonId ? (
+      <p className="text-sm text-muted-foreground">
+        El medio solicitado ya no está disponible.
       </p>
     ) : null
   }
-  const field = register('oldMediaId', { onChange: onChangeOld })
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor="ticket-replace-old-media" className="text-sm font-medium">
-        Medio a reponer
-      </label>
-      <Select id="ticket-replace-old-media" {...field}>
-        <option value="">Selecciona un medio</option>
-        {options.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.identifier ?? 'Sin folio'} · {item.mediaTypeName}
-          </option>
-        ))}
-      </Select>
-      {errors.oldMediaId?.message ? (
-        <p className="text-xs text-destructive">{errors.oldMediaId.message}</p>
-      ) : null}
-    </div>
+    <p className="text-sm">
+      <span className="text-muted-foreground">Medio a reponer:</span>{' '}
+      {fixed.identifier ?? 'Sin folio'} · {fixed.mediaTypeName}
+    </p>
   )
 }
 
@@ -155,7 +138,6 @@ function ReplacementFormFields({
   available,
   search,
   onSearch,
-  onChangeOld,
 }: {
   ticket: TicketDetail
   oldOptions: OldMediaOption[]
@@ -163,7 +145,6 @@ function ReplacementFormFields({
   available: ReturnType<typeof useAvailableReplacement>
   search: string
   onSearch: (value: string) => void
-  onChangeOld: () => void
 }) {
   const { register } = useFormContext<ResolveFormValues>()
   return (
@@ -172,11 +153,7 @@ function ReplacementFormFields({
         <ErrorAlert error={available.query.error} />
       ) : null}
       <FormSection title="Resolución">
-        <OldMediaField
-          ticket={ticket}
-          options={oldOptions}
-          onChangeOld={onChangeOld}
-        />
+        <OldMediaField ticket={ticket} options={oldOptions} />
         <ReplacementMediaField
           oldMedia={oldMedia}
           available={available}
@@ -248,10 +225,6 @@ function ReplacementForm({
           onSearch={(value) => {
             setSearch(value)
             form.setValue('replacementMediaId', '')
-          }}
-          onChangeOld={() => {
-            form.setValue('replacementMediaId', '')
-            setSearch('')
           }}
         />
         <FormActions

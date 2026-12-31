@@ -173,46 +173,12 @@ function assertRequestedOldMedia(
   }
 }
 
-function assertRequestedNewMedia(
-  requested: Record<string, unknown>,
-  replacementMediaId: string | undefined,
-): void {
-  if (
-    typeof requested.replacementMediaId === 'string' &&
-    requested.replacementMediaId !== replacementMediaId
-  ) {
-    throw new AppError(
-      422,
-      'invalid_replacement',
-      'El medio de reemplazo no coincide con la solicitud',
-    )
-  }
-}
-
-function assertRequestedAction(
-  requested: Record<string, unknown>,
-  oldMediaAction: 'return' | 'retire' | undefined,
-): void {
-  const action = requested.oldMediaAction
-  if (action !== 'return' && action !== 'retire') return
-  if (action !== (oldMediaAction ?? 'retire')) {
-    throw new AppError(
-      422,
-      'invalid_replacement',
-      'El destino del medio anterior no coincide con la solicitud',
-    )
-  }
-}
-
 function assertRequestedReplacement(
   ticket: TicketRow,
-  input: ResolveTicketInput,
   oldMediaId: string,
 ): void {
   if (ticket.type !== 'replacement') return
   assertRequestedOldMedia(ticket.request_data, oldMediaId)
-  assertRequestedNewMedia(ticket.request_data, input.replacementMediaId)
-  assertRequestedAction(ticket.request_data, input.oldMediaAction)
 }
 
 async function resolveMediaTicket(
@@ -228,7 +194,7 @@ async function resolveMediaTicket(
       )
     }
     const replacement = await replacementTarget(context)
-    assertRequestedReplacement(ticket, input, replacement.oldMediaId)
+    assertRequestedReplacement(ticket, replacement.oldMediaId)
     const oldMediaAction = input.oldMediaAction ?? 'retire'
     await replaceMediaInTransaction({
       tx,

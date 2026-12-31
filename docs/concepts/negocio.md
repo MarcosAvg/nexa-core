@@ -205,6 +205,10 @@ distinto de activo.
   persona sin medios como para un medio adicional. Quien lo atiende con `tickets.attend` +
   `media.manage` y alcance sobre la persona y el medio elige un medio disponible del tipo
   solicitado o crea uno nuevo con folio y ejecuta la asignación.
+- En un **tiquet de reposición**, el medio anterior solicitado es fijo; al resolver, quien
+  atiende puede elegir otro medio disponible del mismo tipo y otro destino (`return`/`retire`)
+  para el medio anterior si el original ya no sirve. Cambiar el medio anterior solicitado se
+  rechaza.
 - Asignar directamente un medio concreto, programar, entregar, devolver, retirar medios,
   registrar responsivas, catálogos, estructura, cuentas y roles quedan fuera del flujo de
   tiquets y requieren su capacidad específica.
