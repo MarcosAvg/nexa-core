@@ -51,17 +51,57 @@ function CoverageLegend({
     <ul className="flex w-full flex-col gap-1 text-left text-[11px]">
       {rows.map((row) => (
         <li key={row.key} className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-muted-foreground">
+          <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
             <span
               className="size-2 shrink-0 rounded-[2px]"
               style={{ backgroundColor: SEGMENT_COLORS[row.key] }}
             />
-            {row.label}
+            <span className="truncate">{row.label}</span>
           </span>
-          <span className="font-medium tabular-nums">{row.value}</span>
+          <span className="shrink-0 font-medium tabular-nums">{row.value}</span>
         </li>
       ))}
     </ul>
+  )
+}
+
+function CoverageDonut({
+  items,
+  percent,
+}: {
+  items: Array<{ key: 'ready' | 'pending' | 'missing'; value: number }>
+  percent: number
+}) {
+  const rows = items.map((item) => ({
+    ...item,
+    fill: `var(--color-${item.key})`,
+  }))
+  return (
+    <div className="relative shrink-0">
+      <ChartContainer config={coverageConfig} className="h-24 w-24">
+        <PieChart accessibilityLayer>
+          <ChartTooltip
+            content={<ChartTooltipContent nameKey="key" hideLabel />}
+          />
+          <Pie
+            data={rows}
+            dataKey="value"
+            nameKey="key"
+            innerRadius="56%"
+            outerRadius="88%"
+            strokeWidth={2}
+          >
+            {rows.map((row) => (
+              <Cell key={row.key} fill={row.fill} />
+            ))}
+          </Pie>
+        </PieChart>
+      </ChartContainer>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-sm font-semibold tabular-nums">{percent}%</span>
+        <span className="text-[9px] text-muted-foreground">cobertura</span>
+      </div>
+    </div>
   )
 }
 
@@ -73,51 +113,29 @@ function CoverageGauge({ item }: { item: MediaDashboard['byType'][number] }) {
   const percent = coveragePercent(ready, required)
   if (required === 0) {
     return (
-      <li className="flex flex-col items-center gap-2 rounded-lg border p-3 text-center text-xs">
-        <p className="font-medium">{item.name}</p>
-        <p className="text-muted-foreground">Sin demanda</p>
+      <li className="flex items-center rounded-lg border p-3 text-xs">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p className="font-medium">{item.name}</p>
+          <p className="text-muted-foreground">Sin demanda</p>
+        </div>
       </li>
     )
   }
-  const rows = (['ready', 'pending', 'missing'] as const).map((key) => ({
-    key,
-    value: key === 'ready' ? ready : key === 'pending' ? pending : missing,
-    fill: `var(--color-${key})`,
-  }))
+  const items = [
+    { key: 'ready' as const, value: ready },
+    { key: 'pending' as const, value: pending },
+    { key: 'missing' as const, value: missing },
+  ]
   return (
-    <li className="flex flex-col items-center gap-2 rounded-lg border p-3 text-center text-xs">
-      <p className="font-medium">{item.name}</p>
-      <div className="relative">
-        <ChartContainer config={coverageConfig} className="mx-auto h-32 w-32">
-          <PieChart accessibilityLayer>
-            <ChartTooltip
-              content={<ChartTooltipContent nameKey="key" hideLabel />}
-            />
-            <Pie
-              data={rows}
-              dataKey="value"
-              nameKey="key"
-              innerRadius={38}
-              outerRadius={52}
-              strokeWidth={2}
-            >
-              {rows.map((row) => (
-                <Cell key={row.key} fill={row.fill} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ChartContainer>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-base font-semibold tabular-nums">
-            {percent ?? 0}%
-          </span>
-          <span className="text-[10px] text-muted-foreground">cobertura</span>
-        </div>
+    <li className="flex items-center gap-3 rounded-lg border p-3 text-xs">
+      <CoverageDonut items={items} percent={percent ?? 0} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <p className="font-medium">{item.name}</p>
+        <CoverageLegend ready={ready} pending={pending} missing={missing} />
+        <p className="text-[11px] text-muted-foreground">
+          {required} personas requieren este tipo
+        </p>
       </div>
-      <CoverageLegend ready={ready} pending={pending} missing={missing} />
-      <p className="text-muted-foreground">
-        {required} personas requieren este tipo
-      </p>
     </li>
   )
 }
@@ -127,7 +145,7 @@ function CoverageList({ items }: { items: MediaDashboard['byType'] }) {
     return <p className="text-xs text-muted-foreground">Sin tipos de medio.</p>
   }
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid gap-3 2xl:grid-cols-2">
       {items.map((item) => (
         <CoverageGauge key={item.mediaTypeId} item={item} />
       ))}
