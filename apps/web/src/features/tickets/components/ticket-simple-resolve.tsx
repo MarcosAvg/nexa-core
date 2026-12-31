@@ -108,7 +108,7 @@ function PersonImpactSummary({
   person: NonNullable<ReturnType<typeof useSimpleResolve>['person']>
 }) {
   return (
-    <div className="rounded-lg border bg-muted/40 p-3 text-xs">
+    <div className="rounded-lg border border-border bg-card p-3 text-xs shadow-xs">
       <p className="font-medium">
         {person.firstName} {person.lastName}
       </p>

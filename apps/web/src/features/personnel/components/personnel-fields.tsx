@@ -43,10 +43,10 @@ export function PersonnelFields({
 }) {
   return (
     <>
-      <FormSection title="Datos personales" className="gap-3 p-3">
+      <FormSection title="Datos personales">
         <PersonBasicFields register={register} errors={errors} />
       </FormSection>
-      <FormSection title="Adscripción y ubicación" className="gap-3 p-3">
+      <FormSection title="Adscripción y ubicación">
         <PersonLocationFields
           register={register}
           errors={errors}
@@ -57,7 +57,7 @@ export function PersonnelFields({
           floors={floors}
         />
       </FormSection>
-      <FormSection title="Jornada" className="gap-3 p-3">
+      <FormSection title="Jornada">
         <PersonScheduleFields
           register={register}
           errors={errors}
@@ -77,7 +77,7 @@ export function PersonnelAccountSection({
   accounts: Array<{ id: string; fullName: string; email: string }>
 }) {
   return (
-    <details className="group rounded-xl border bg-card p-4 lg:p-5">
+    <details className="group rounded-xl border border-border bg-card p-4 shadow-xs lg:p-5">
       <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden="true"

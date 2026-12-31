@@ -36,7 +36,7 @@ function UploadDropzone({
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   return (
-    <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-border bg-muted/30 px-4 py-10 text-center">
+    <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-border bg-card px-4 py-10 text-center shadow-xs">
       <UploadIntro />
       <div className="flex flex-wrap justify-center gap-2">
         <Button

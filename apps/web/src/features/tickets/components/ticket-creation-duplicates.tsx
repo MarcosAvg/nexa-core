@@ -86,7 +86,7 @@ function SearchingState({ fullName }: { fullName: string }) {
   return (
     <div
       role="status"
-      className="flex items-center gap-2 rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground"
+      className="flex items-center gap-2 rounded-lg border border-border bg-card p-3 text-xs text-muted-foreground shadow-xs"
     >
       <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" />
       Validando si <strong className="font-semibold">{fullName}</strong> ya

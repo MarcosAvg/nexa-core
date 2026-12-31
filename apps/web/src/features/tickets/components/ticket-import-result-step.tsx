@@ -30,7 +30,7 @@ function ResultRows({ rows }: { rows: ImportCommitResult['rows'] }) {
       {rows.map((row) => (
         <div
           key={row.key}
-          className="flex items-start justify-between gap-3 rounded-lg border p-2.5 text-xs"
+          className="flex items-start justify-between gap-3 rounded-lg border border-border bg-card p-2.5 text-xs shadow-xs"
         >
           <span className="flex min-w-0 items-start gap-2">
             {row.status === 'created' ? (

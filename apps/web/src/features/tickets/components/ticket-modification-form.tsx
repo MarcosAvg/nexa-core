@@ -40,7 +40,7 @@ export function ModificationResolveForm({
         canManageMedia={canManageMedia}
         onAssignmentChange={onAssignmentChange}
       />
-      <FormSection title="Resolución" className="gap-3 p-3">
+      <FormSection title="Resolución">
         <ResolutionNoteField value={note} onChange={onNoteChange} />
       </FormSection>
       <FormActions

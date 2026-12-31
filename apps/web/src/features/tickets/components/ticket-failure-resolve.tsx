@@ -129,7 +129,7 @@ function FailureFormBody({
 }) {
   return (
     <>
-      <FormSection title="Resolución" className="gap-3 p-3">
+      <FormSection title="Resolución">
         <OutcomeField
           value={form.outcome}
           onChange={form.changeOutcome}

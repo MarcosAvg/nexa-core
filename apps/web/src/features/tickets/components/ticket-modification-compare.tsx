@@ -1,6 +1,7 @@
 import { ArrowRight, User } from 'lucide-react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
+import { FormSection } from '@/components/shared/form-section'
 import { LoadingList } from '@/components/shared/loading-list'
 import { type Personnel } from '@/features/personnel'
 import { cn } from '@/lib/utils'
@@ -25,9 +26,9 @@ function PersonHeader({
     ? `No. empleado: ${person.employeeNumber} · `
     : ''
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <User aria-hidden="true" className="size-5" />
         </div>
         <div>
@@ -45,7 +46,7 @@ function PersonHeader({
           {mediaTypes.map((name) => (
             <span
               key={name}
-              className="rounded-md border bg-card px-2 py-0.5 text-xs font-medium"
+              className="rounded-md border bg-muted/50 px-2 py-0.5 text-xs font-medium"
             >
               {name}
             </span>
@@ -74,8 +75,8 @@ function ValueBox({
         highlight
           ? 'border-warning/40 bg-warning/15 ring-1 ring-warning/25'
           : muted
-            ? 'border-border bg-muted/40'
-            : 'border-border bg-card',
+            ? 'border-border/70 bg-muted/40'
+            : 'border-border bg-background/60',
       )}
     >
       <p
@@ -139,12 +140,14 @@ function ComparisonList({
 }) {
   const changedCount = rows.filter((row) => row.changed).length
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-xs text-muted-foreground">
-        {changedCount === 0
+    <FormSection
+      title="Cambios solicitados"
+      description={
+        changedCount === 0
           ? 'La solicitud coincide con los datos actuales.'
-          : `${changedCount} campo(s) con cambios`}
-      </p>
+          : `${changedCount} campo(s) con cambios`
+      }
+    >
       <div className="hidden gap-4 sm:grid sm:grid-cols-[1fr_auto_1fr]">
         <p className="text-center text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
           Datos actuales
@@ -159,7 +162,7 @@ function ComparisonList({
           <ComparisonRow key={row.key} row={row} />
         ))}
       </div>
-    </div>
+    </FormSection>
   )
 }
 

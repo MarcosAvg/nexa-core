@@ -27,7 +27,7 @@ const statusTone: Record<ImportRowStatus, StatusTone> = {
 
 function SummaryCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-lg border bg-card p-3 text-center">
+    <div className="rounded-lg border border-border bg-card p-3 text-center shadow-xs">
       <p className="text-xl font-bold">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
@@ -94,7 +94,7 @@ function SheetRows({
       {rows.map((row) => (
         <div
           key={row.key}
-          className="flex items-start gap-3 rounded-lg border p-2.5"
+          className="flex items-start gap-3 rounded-lg border border-border bg-card p-2.5 shadow-xs"
         >
           <Checkbox
             className="mt-0.5"

@@ -30,7 +30,7 @@ function AssignmentFolioFields({
 }) {
   const personName = `${person.firstName} ${person.lastName}`
   return (
-    <FormSection title="Folio" className="gap-3 p-3">
+    <FormSection title="Folio">
       <FolioSearchInput
         value={form.identifier}
         placeholder="Ingresa folio para buscar o crear…"
@@ -97,7 +97,7 @@ function AssignmentFormBody({
           onPageChange={form.setPage}
         />
       ) : null}
-      <FormSection title="Resolución" className="gap-3 p-3">
+      <FormSection title="Resolución">
         <AssignmentNoteField value={form.note} onChange={form.setNote} />
       </FormSection>
       <FormActions

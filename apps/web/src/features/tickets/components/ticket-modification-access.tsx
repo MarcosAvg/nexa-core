@@ -23,7 +23,7 @@ export function ModificationAccessSummary({
   })
   if (!requested) return null
   return (
-    <FormSection title="Accesos solicitados" className="gap-3 p-3">
+    <FormSection title="Accesos solicitados">
       {query.error ? (
         <ErrorAlert error={query.error} />
       ) : (

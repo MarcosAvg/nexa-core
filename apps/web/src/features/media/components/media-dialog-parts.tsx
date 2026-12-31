@@ -47,7 +47,7 @@ export function MediaTypeCards({
               variant="outline"
               aria-pressed={selected}
               className={cn(
-                'relative h-auto min-h-20 flex-col items-center justify-center gap-1 rounded-xl border bg-transparent p-3 text-center whitespace-normal hover:bg-muted/40',
+                'relative h-auto min-h-20 flex-col items-center justify-center gap-1 rounded-xl border bg-card p-3 text-center whitespace-normal hover:bg-muted/40',
                 selected && color.selected,
               )}
               onClick={() => {
@@ -183,7 +183,7 @@ export function AvailableMediaResults({
         </p>
       ) : null}
       {items.length > 0 ? (
-        <ul className="flex max-h-52 flex-col divide-y overflow-y-auto rounded-lg border bg-popover/50">
+        <ul className="flex max-h-52 flex-col divide-y overflow-y-auto rounded-lg border bg-card">
           {items.map((item) => (
             <li key={item.id}>
               <AvailableMediaRow

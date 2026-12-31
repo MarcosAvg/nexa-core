@@ -183,7 +183,7 @@ export function TicketImportReviewRow({
   onDecision: (key: string, personId: string) => void
 }) {
   return (
-    <details className="rounded-lg border bg-card p-3">
+    <details className="rounded-lg border border-border bg-card p-3 shadow-xs">
       <summary className="flex cursor-pointer flex-wrap items-center gap-2">
         <span className="text-sm font-semibold">{row.summary}</span>
         <StatusBadge tone={statusTone[row.status]}>

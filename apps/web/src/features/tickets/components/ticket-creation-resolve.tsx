@@ -23,7 +23,7 @@ function CreationAccessSection({
   form: ReturnType<typeof useCreationResolve>
 }) {
   return (
-    <FormSection title="Accesos autorizados" className="gap-3 p-3">
+    <FormSection title="Accesos autorizados">
       {form.accessOptions.error ? (
         <ErrorAlert error={form.accessOptions.error} />
       ) : form.accessOptions.data ? (
@@ -120,7 +120,7 @@ function CreationResolveBody({
         onRemoveFloors={form.media.clearType}
       />
       <CreationAccountSection form={form} />
-      <FormSection title="Resolución" className="gap-3 p-3">
+      <FormSection title="Resolución">
         <ResolutionNoteField value={form.note} onChange={form.setNote} />
       </FormSection>
       <FormActions

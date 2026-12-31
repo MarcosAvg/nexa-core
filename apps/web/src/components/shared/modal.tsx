@@ -40,11 +40,13 @@ function ModalHeader({
   description?: string
 }) {
   return (
-    <div className="flex shrink-0 items-start justify-between gap-4 px-4 pt-4 pb-1">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
+    <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border bg-card px-5 py-4 sm:px-6 sm:py-5">
+      <div className="flex min-w-0 flex-col gap-1">
+        <DialogTitle className="text-lg font-semibold tracking-tight sm:text-xl">
+          {title}
+        </DialogTitle>
         {description ? (
-          <DialogDescription className="text-xs leading-snug sm:text-sm">
+          <DialogDescription className="text-sm leading-relaxed">
             {description}
           </DialogDescription>
         ) : null}
@@ -55,7 +57,7 @@ function ModalHeader({
           variant="ghost"
           size="icon"
           aria-label="Cerrar"
-          className="size-11"
+          className="-mt-1 -mr-1 size-11 shrink-0"
         >
           <XIcon aria-hidden="true" />
         </Button>
@@ -89,7 +91,10 @@ function ModalSurface({
         <ModalHeader title={title} description={description} />
       )}
       <div
-        className={cn('min-h-0 flex-1 overflow-y-auto p-4 pt-2', bodyClassName)}
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto bg-background p-4 sm:p-6',
+          bodyClassName,
+        )}
       >
         {children}
       </div>

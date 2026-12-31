@@ -59,7 +59,7 @@ function SpecialChips({ group }: { group: RequestedAccessGroup }) {
 
 function AccessGroupCard({ group }: { group: RequestedAccessGroup }) {
   return (
-    <section className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3">
+    <section className="flex flex-col gap-2 rounded-lg border border-border/70 bg-muted/40 p-3">
       <h3 className="text-sm font-semibold">{group.buildingName}</h3>
       <FloorChips group={group} />
       <SpecialChips group={group} />

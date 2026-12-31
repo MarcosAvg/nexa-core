@@ -31,7 +31,7 @@ function FolioSection({ dialog }: { dialog: Dialog }) {
   const typeName = type?.name ?? 'el tipo seleccionado'
   const personName = person ? `${person.firstName} ${person.lastName}` : ''
   return (
-    <FormSection title="Folio" className="gap-3 p-3">
+    <FormSection title="Folio">
       <Controller
         control={form.control}
         name="identifier"

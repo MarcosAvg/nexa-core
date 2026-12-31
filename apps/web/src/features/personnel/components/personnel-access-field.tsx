@@ -19,7 +19,7 @@ export function PersonnelAccessField({
   onChange: (next: PersonAccessPayload) => void
 }) {
   return (
-    <FormSection title="Accesos autorizados" className="gap-3 p-3">
+    <FormSection title="Accesos autorizados">
       {error ? (
         <ErrorAlert error={error} />
       ) : loading || !options ? (

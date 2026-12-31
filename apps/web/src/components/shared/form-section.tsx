@@ -20,7 +20,7 @@ export function FormSection({
   return (
     <section
       className={cn(
-        'flex flex-col gap-4 rounded-xl border bg-card p-4 lg:p-5',
+        'flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-xs lg:p-5',
         className,
       )}
     >

@@ -23,7 +23,7 @@ export function CreationMediaSection({
 }) {
   if (requirements.length === 0) return null
   return (
-    <FormSection title="Medios de acceso" className="gap-3 p-3">
+    <FormSection title="Medios de acceso">
       {!canManageMedia ? (
         <p className="text-sm text-muted-foreground">
           No tienes permiso para asignar medios de acceso. Puedes resolver sin

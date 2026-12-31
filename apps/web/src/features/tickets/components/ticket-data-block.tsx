@@ -47,7 +47,7 @@ export function TicketDataBlock({
       <p className="mb-2 text-xs font-semibold text-muted-foreground">
         {title}
       </p>
-      <dl className="grid gap-x-6 gap-y-3 rounded-lg border bg-muted/30 p-4 text-sm sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-3 rounded-lg border border-border/70 bg-muted/40 p-4 text-sm sm:grid-cols-2">
         {entries.map((entry) => (
           <div
             key={`${entry.label}-${entry.value}`}

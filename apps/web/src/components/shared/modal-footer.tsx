@@ -17,7 +17,7 @@ export function ModalFooter({
     return createPortal(
       <div
         className={cn(
-          'flex flex-col gap-2 border-t border-border/60 bg-popover p-4',
+          'flex flex-col gap-2 border-t border-border bg-card px-5 py-4 pb-[max(1rem,var(--app-safe-bottom))] sm:px-6',
           className,
         )}
       >
@@ -29,7 +29,7 @@ export function ModalFooter({
   return (
     <div
       className={cn(
-        'sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 flex flex-col gap-2 rounded-b-xl border-t border-border/60 bg-popover/95 p-4 backdrop-blur',
+        'sticky bottom-0 z-10 -mx-4 -mb-4 mt-2 flex flex-col gap-2 rounded-b-xl border-t border-border bg-card/95 p-4 backdrop-blur',
         className,
       )}
     >

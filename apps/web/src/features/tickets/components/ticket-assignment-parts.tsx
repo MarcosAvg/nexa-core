@@ -17,7 +17,7 @@ export function AssignmentHeader({
   mediaType: AssignmentMediaType
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/40 p-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-xs">
       <div className="flex flex-col gap-0.5">
         <span className="text-xs text-muted-foreground">Persona objetivo</span>
         <span className="font-semibold">{ticket.targetName ?? 'Persona'}</span>

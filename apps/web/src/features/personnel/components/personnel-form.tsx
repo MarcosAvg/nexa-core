@@ -125,7 +125,7 @@ function PersonnelFormFields({
   onCancel: () => void
 }) {
   return (
-    <form noValidate className="flex flex-col gap-3" onSubmit={submit}>
+    <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
       {form.error ? <ErrorAlert error={form.error} /> : null}
       <DuplicateWarning
         duplicates={form.duplicates}

@@ -99,7 +99,7 @@ export function TicketResolveDialog({
       className={SIZE_BY_TYPE[ticket.type]}
       fullScreenOnMobile
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 sm:gap-5">
         <TicketWarnings warnings={ticket.warnings} />
         <TicketNoChangeAction ticket={ticket} onClose={onClose} />
         <ResolveBody ticket={ticket} onClose={onClose} />
