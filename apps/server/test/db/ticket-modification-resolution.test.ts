@@ -62,3 +62,50 @@ it('resuelve una modificación con los datos solicitados si no se envían change
     'Supervisor',
   )
 })
+
+it('aplica el payload changes completo corregido al resolver una modificación', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
+  const person = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Modificación',
+    lastName: 'Editable',
+    email: 'modificacion.editable@example.com',
+  })
+  const ticket = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'modification',
+    {
+      personId: person,
+      data: { position: 'Supervisora', userId: requester.id },
+    },
+  )
+  const started = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticket.id}/start`,
+    headers: cookieHeaders(adminCookie),
+  })
+  assertStatus(started, 200, 'start modification')
+
+  const resolved = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticket.id}/resolve`,
+    headers: cookieHeaders(adminCookie),
+    payload: {
+      outcome: 'updated',
+      changes: { position: 'Otra', userId: null },
+    },
+  })
+  assertStatus(resolved, 200, 'resolve modification with corrected changes')
+
+  const personResponse = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/personnel/${person}`,
+    headers: cookieHeaders(adminCookie),
+  })
+  const detail = personResponse.json<{
+    position: string
+    userId: string | null
+  }>()
+  expect(detail.position).toBe('Otra')
+  expect(detail.userId).toBeNull()
+})

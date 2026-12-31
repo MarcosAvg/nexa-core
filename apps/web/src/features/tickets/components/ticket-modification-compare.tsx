@@ -1,54 +1,18 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, User } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
-import { FormActions } from '@/components/shared/form-actions'
-import { FormSection } from '@/components/shared/form-section'
 import { LoadingList } from '@/components/shared/loading-list'
-import { ResolutionNoteField } from '@/components/shared/resolution-note-field'
-import {
-  formValuesToPayload,
-  type PersonAccessPayload,
-  type Personnel,
-  type PersonnelFormValues,
-} from '@/features/personnel'
+import { type Personnel } from '@/features/personnel'
 import { cn } from '@/lib/utils'
-import { resolveTicket } from '../api/tickets-api'
 import {
   modificationComparison,
-  proposedPersonnelValues,
+  type ModificationComparisonOptions,
 } from '../domain/modification-comparison'
+import { useModificationResolve } from '../hooks/use-modification-resolve'
 import { useTicketPersonnelOptions } from '../hooks/use-ticket-personnel-options'
 import type { TicketDetail } from '../schemas'
 import { ModificationAccessSummary } from './ticket-modification-access'
-import { ticketAccessRequest } from './ticket-access-resolve'
-
-function useCompareMutation(ticket: TicketDetail, onClose: () => void) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: {
-      values: PersonnelFormValues
-      access?: PersonAccessPayload
-      note: string
-    }) =>
-      resolveTicket(ticket.id, {
-        changes: formValuesToPayload(input.values, input.access),
-        note: input.note.trim() || undefined,
-      }),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['tickets'] }),
-        queryClient.invalidateQueries({ queryKey: ['personnel'] }),
-        queryClient.invalidateQueries({ queryKey: ['media'] }),
-        queryClient.invalidateQueries({ queryKey: ['documents'] }),
-      ])
-      toast.success('Tiquet resuelto')
-      onClose()
-    },
-  })
-}
+import { ModificationResolveForm } from './ticket-modification-form'
 
 function PersonHeader({
   person,
@@ -212,6 +176,38 @@ function unitNameFor(
   )
 }
 
+function ModificationCompareBody({
+  ticket,
+  person,
+  options,
+  rows,
+  unitName,
+  onClose,
+}: {
+  ticket: TicketDetail
+  person: Personnel
+  options: ModificationComparisonOptions
+  rows: ReturnType<typeof modificationComparison>
+  unitName: string
+  onClose: () => void
+}) {
+  const form = useModificationResolve({ ticket, person, options, onClose })
+  return (
+    <form noValidate className="flex flex-col gap-4" onSubmit={form.submit}>
+      <PersonHeader person={person} unitName={unitName} />
+      <ComparisonList rows={rows} />
+      <ModificationAccessSummary ticket={ticket} person={person} />
+      <ModificationResolveForm
+        form={form}
+        units={options.units}
+        accounts={options.accounts}
+        schedules={options.schedules}
+        onClose={onClose}
+      />
+    </form>
+  )
+}
+
 export function TicketModificationCompare({
   ticket,
   person,
@@ -222,9 +218,6 @@ export function TicketModificationCompare({
   onClose: () => void
 }) {
   const options = useTicketPersonnelOptions()
-  const requestedAccess = ticketAccessRequest(ticket)
-  const mutation = useCompareMutation(ticket, onClose)
-  const [note, setNote] = useState('')
   if (options.error) return <ErrorAlert error={options.error} />
   if (options.isLoading) return <LoadingList rows={4} />
   const comparisonOptions = {
@@ -239,35 +232,14 @@ export function TicketModificationCompare({
     comparisonOptions,
   )
   const unitName = unitNameFor(person, options.units)
-  const submit = () => {
-    const values = proposedPersonnelValues(
-      person,
-      ticket.requestData,
-      comparisonOptions,
-    )
-    mutation.mutate({ values, access: requestedAccess ?? undefined, note })
-  }
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault()
-        submit()
-      }}
-    >
-      <PersonHeader person={person} unitName={unitName} />
-      <ComparisonList rows={rows} />
-      <ModificationAccessSummary ticket={ticket} person={person} />
-      <FormSection title="Resolución" className="gap-3 p-3">
-        <ResolutionNoteField value={note} onChange={setNote} />
-      </FormSection>
-      <FormActions
-        error={mutation.error}
-        isPending={mutation.isPending}
-        submitLabel="Resolver"
-        onCancel={onClose}
-      />
-    </form>
+    <ModificationCompareBody
+      ticket={ticket}
+      person={person}
+      options={comparisonOptions}
+      rows={rows}
+      unitName={unitName}
+      onClose={onClose}
+    />
   )
 }
