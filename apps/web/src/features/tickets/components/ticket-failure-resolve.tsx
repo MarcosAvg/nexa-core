@@ -20,9 +20,11 @@ type FailureForm = ReturnType<typeof useTicketFailureResolution>
 function OutcomeField({
   value,
   onChange,
+  canReplace,
 }: {
   value: FailureOutcome
   onChange: (value: FailureOutcome) => void
+  canReplace: boolean
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -36,11 +38,20 @@ function OutcomeField({
       >
         <option value="">Selecciona una opción</option>
         {FAILURE_OUTCOMES.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option
+            key={option.value}
+            value={option.value}
+            disabled={option.value === 'replaced' && !canReplace}
+          >
             {option.label}
           </option>
         ))}
       </Select>
+      {!canReplace ? (
+        <p className="text-sm text-muted-foreground">
+          Solo se puede reponer un medio asignado o entregado.
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -117,7 +128,11 @@ function FailureFormBody({
   return (
     <>
       <FormSection title="Resolución" className="gap-3 p-3">
-        <OutcomeField value={form.outcome} onChange={form.changeOutcome} />
+        <OutcomeField
+          value={form.outcome}
+          onChange={form.changeOutcome}
+          canReplace={form.canReplace}
+        />
         <FailureReplacementFields form={form} />
         <ResolutionNoteField value={form.note} onChange={form.setNote} />
       </FormSection>

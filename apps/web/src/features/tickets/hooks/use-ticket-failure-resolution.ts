@@ -147,10 +147,11 @@ function canSubmit(
   outcome: FailureOutcome,
   replacementId: string,
   hasTarget: boolean,
+  canReplace: boolean,
 ) {
   if (!outcome) return false
   if (outcome !== 'replaced') return true
-  return Boolean(replacementId && hasTarget)
+  return Boolean(canReplace && replacementId && hasTarget)
 }
 
 export function useTicketFailureResolution(input: {
@@ -167,6 +168,9 @@ export function useTicketFailureResolution(input: {
   )
   const mutation = useFailureMutation(ticket.id, onClose)
   const confirm = useConfirmAction()
+  const canReplace =
+    queries.targetMedia?.status === 'assigned' ||
+    queries.targetMedia?.status === 'delivered'
   const submit = () =>
     submitFailure({
       outcome: state.outcome,
@@ -183,11 +187,13 @@ export function useTicketFailureResolution(input: {
     ...paged,
     mutation,
     submit,
+    canReplace,
     confirmDialog: confirm.dialog,
     disabled: !canSubmit(
       state.outcome,
       state.replacementId,
       Boolean(queries.targetMedia),
+      canReplace,
     ),
     submitLabel:
       state.outcome === 'replaced' ? 'Reponer y resolver' : 'Resolver',

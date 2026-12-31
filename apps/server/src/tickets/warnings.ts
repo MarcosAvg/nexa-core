@@ -193,7 +193,7 @@ async function personWarnings(
     warnings.push(...(await modificationWarnings(db, ticket, person)))
   }
   if (
-    ticket.type === 'assignment' &&
+    (ticket.type === 'assignment' || ticket.type === 'replacement') &&
     person.administrative_status !== 'active'
   ) {
     warnings.push('La persona no está activa.')
@@ -211,7 +211,12 @@ async function mediaWarnings(
   }
   if (ticket.type === 'failure_report' && ticket.target_media_id) {
     const media = await loadMediaRow(db, ticket.target_media_id)
-    return media.status === 'retired' ? ['El medio ya está dado de baja.'] : []
+    if (media.status === 'retired') return ['El medio ya está dado de baja.']
+    if (media.status !== 'assigned' && media.status !== 'delivered') {
+      return [
+        'El medio no está asignado a una persona activa; no se puede reponer.',
+      ]
+    }
   }
   return []
 }

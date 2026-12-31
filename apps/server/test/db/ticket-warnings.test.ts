@@ -3,9 +3,11 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { assertStatus, cookieHeaders } from './api-helpers.js'
 import {
   closeActionTickets,
+  createTicketFromAction,
   setupActionTickets,
   type ActionTicketsFixture,
 } from './action-ticket-fixtures.js'
+import { assignMedia, createMedia, createPerson } from './api-domain-helpers.js'
 
 let fixture: ActionTicketsFixture
 
@@ -89,4 +91,109 @@ it('avisa si el cambio ya está aplicado y permite resolver sin cambio', async (
       .resolutionData.alreadyApplied,
   ).toBe(true)
   expect(resolved.json<{ warnings: string[] }>().warnings).toHaveLength(0)
+})
+
+it('avisa persona no activa en tiquet de reposición', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
+  const person = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Reposición',
+    lastName: 'Inactiva',
+    email: 'reposicion.inactiva@example.com',
+  })
+  const oldMedia = await createMedia(ctx, adminCookie, base, {
+    identifier: 'WARN-OLD',
+  })
+  const replacementMedia = await createMedia(ctx, adminCookie, base, {
+    identifier: 'WARN-NEW',
+  })
+  await createMedia(ctx, adminCookie, base, { identifier: 'WARN-ALT' })
+  await assignMedia(ctx, adminCookie, oldMedia, person)
+  const ticket = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'replacement',
+    {
+      personId: person,
+      data: {
+        oldMediaId: oldMedia,
+        replacementMediaId: replacementMedia,
+        oldMediaAction: 'return',
+      },
+    },
+  )
+  const block = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/personnel/${person}/block`,
+    headers: cookieHeaders(adminCookie),
+  })
+  assertStatus(block, 200, 'block person directly')
+  const detail = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/tickets/${ticket.id}`,
+    headers: cookieHeaders(requester.cookie),
+  })
+  assertStatus(detail, 200, 'ticket detail')
+  expect(
+    detail
+      .json<{ warnings: string[] }>()
+      .warnings.includes('La persona no está activa.'),
+  ).toBe(true)
+})
+
+it('avisa medio sin asignar en reporte de falla', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
+  const mediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'WARN-UNASSIGNED',
+  })
+  const ticket = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'failure_report',
+    { mediaId, data: { description: 'No abre' } },
+  )
+  const detail = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/tickets/${ticket.id}`,
+    headers: cookieHeaders(requester.cookie),
+  })
+  assertStatus(detail, 200, 'ticket detail')
+  expect(
+    detail
+      .json<{ warnings: string[] }>()
+      .warnings.some((warning) =>
+        warning.includes(
+          'no está asignado a una persona activa; no se puede reponer.',
+        ),
+      ),
+  ).toBe(true)
+})
+
+it('avisa medio dado de baja en reporte de falla', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
+  const mediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'WARN-RETIRED',
+  })
+  const retire = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/access-media/${mediaId}/retire`,
+    headers: cookieHeaders(adminCookie),
+  })
+  assertStatus(retire, 200, 'retire media')
+  const ticket = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'failure_report',
+    { mediaId, data: { description: 'No abre' } },
+  )
+  const detail = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/tickets/${ticket.id}`,
+    headers: cookieHeaders(requester.cookie),
+  })
+  assertStatus(detail, 200, 'ticket detail')
+  expect(
+    detail
+      .json<{ warnings: string[] }>()
+      .warnings.includes('El medio ya está dado de baja.'),
+  ).toBe(true)
 })
