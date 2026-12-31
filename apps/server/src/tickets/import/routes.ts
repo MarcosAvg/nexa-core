@@ -4,6 +4,9 @@ import type { AuthService } from '../../auth/service.js'
 import { requireActor } from '../../authorization/guards.js'
 import type { AppConfig } from '../../config.js'
 import type { Database } from '../../db/client.js'
+import { IMPORT_ROUTE_BODY_LIMIT } from './contract.js'
+import { previewTicketImport } from './preview.js'
+import { importPreviewSchema } from './schemas.js'
 import { buildTicketImportTemplate } from './template.js'
 
 type RouteDeps = {
@@ -35,4 +38,25 @@ export async function registerTicketImportRoutes(
       )
       .send(buffer)
   })
+
+  app.post(
+    '/api/tickets/import/preview',
+    { bodyLimit: IMPORT_ROUTE_BODY_LIMIT },
+    async (request) => {
+      const actor = await requireActor(
+        deps.auth,
+        request,
+        deps.config,
+        'tickets.create',
+      )
+      const body = importPreviewSchema.parse(request.body)
+      return previewTicketImport({
+        db: deps.db,
+        actor,
+        fileName: body.fileName,
+        fileBase64: body.fileBase64,
+        decisions: body.decisions,
+      })
+    },
+  )
 }
