@@ -10,21 +10,21 @@ export const IMPORT_SHEETS = [
   'replacement',
 ] as const
 
-export const importSheetSchema = z.enum(IMPORT_SHEETS)
-export const importRowStatusSchema = z.enum([
+const importSheetSchema = z.enum(IMPORT_SHEETS)
+const importRowStatusSchema = z.enum([
   'ready',
   'warning',
   'needs_resolution',
   'error',
 ])
 
-export const importIssueSchema = z.object({
+const importIssueSchema = z.object({
   code: z.string(),
   severity: z.enum(['warning', 'error']),
   message: z.string(),
 })
 
-export const importPersonCandidateSchema = z.object({
+const importPersonCandidateSchema = z.object({
   id: z.string(),
   fullName: z.string(),
   employeeNumber: z.string().nullable(),
@@ -57,7 +57,7 @@ const importDuplicateTicketSchema = z.object({
   createdAt: z.string(),
 })
 
-export const importRowSchema = z.object({
+const importRowSchema = z.object({
   key: z.string(),
   sheet: importSheetSchema,
   rowNumber: z.number(),
@@ -77,13 +77,9 @@ export const importPreviewSchema = z.object({
   rows: z.array(importRowSchema),
 })
 
-export const importDecisionSchema = z.object({
-  targetPersonId: z.string().optional(),
-})
+type ImportDecision = { targetPersonId?: string }
 
-export const importDecisionsSchema = z.record(z.string(), importDecisionSchema)
-
-export const importCommitRowResultSchema = z.object({
+const importCommitRowResultSchema = z.object({
   key: z.string(),
   sheet: importSheetSchema,
   rowNumber: z.number(),
@@ -101,11 +97,8 @@ export const importCommitResultSchema = z.object({
 
 export type ImportSheet = z.infer<typeof importSheetSchema>
 export type ImportRowStatus = z.infer<typeof importRowStatusSchema>
-export type ImportIssue = z.infer<typeof importIssueSchema>
-export type ImportPersonCandidate = z.infer<typeof importPersonCandidateSchema>
 export type ImportRowDto = z.infer<typeof importRowSchema>
 export type ImportPreviewDto = z.infer<typeof importPreviewSchema>
-export type ImportDecision = z.infer<typeof importDecisionSchema>
-export type ImportDecisions = z.infer<typeof importDecisionsSchema>
-export type ImportCommitRowResult = z.infer<typeof importCommitRowResultSchema>
+export type { ImportDecision }
+export type ImportDecisions = Record<string, ImportDecision>
 export type ImportCommitResult = z.infer<typeof importCommitResultSchema>

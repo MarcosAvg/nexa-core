@@ -4,7 +4,7 @@ import type { AccessChange } from './access-types.js'
 
 export type AccessAction = 'reemplazar' | 'agregar' | 'quitar'
 
-export function unknownMessage(
+function unknownMessage(
   kind: string,
   building: BuildingDto,
   unknown: string[],

@@ -11,8 +11,6 @@ import type { ParsedImportRow } from './parser.js'
 export type { AnalyzedImportRow } from './analyze-shared.js'
 export type { ImportDecisions } from './dto.js'
 
-export type { ImportRowDto, ImportIssue } from './dto.js'
-
 export async function analyzeImportRows(input: {
   db: AnalyzeContext['db']
   actor: AnalyzeContext['actor']

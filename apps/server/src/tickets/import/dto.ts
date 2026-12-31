@@ -1,6 +1,6 @@
 import type { ImportSheet } from './contract.js'
 
-export type ImportRowStatus = 'ready' | 'warning' | 'needs_resolution' | 'error'
+type ImportRowStatus = 'ready' | 'warning' | 'needs_resolution' | 'error'
 
 export type ImportIssue = {
   code: string
@@ -36,7 +36,7 @@ export type ImportRowDto = {
 
 export type ImportPreviewDto = { rows: ImportRowDto[] }
 
-export type ImportDecision = { targetPersonId?: string }
+type ImportDecision = { targetPersonId?: string }
 export type ImportDecisions = Record<string, ImportDecision>
 
 export type ImportCommitRowResult = {

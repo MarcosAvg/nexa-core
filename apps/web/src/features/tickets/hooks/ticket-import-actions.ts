@@ -15,7 +15,7 @@ import type {
   ImportSheet,
 } from '../import-schemas'
 
-export type ImportStep = 'upload' | 'select' | 'review' | 'result'
+type ImportStep = 'upload' | 'select' | 'review' | 'result'
 
 export type TicketImportState = {
   step: ImportStep

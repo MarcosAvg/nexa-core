@@ -5,7 +5,7 @@ import type { ImportIssue } from './dto.js'
 import { resolveByName } from './resolve.js'
 import type { ParsedImportRow } from './parser.js'
 
-export type RowChange = { label: string; current: string; next: string }
+type RowChange = { label: string; current: string; next: string }
 
 export type UpdateResult = {
   updateFields: Record<string, unknown>

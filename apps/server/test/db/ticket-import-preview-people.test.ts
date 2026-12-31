@@ -139,6 +139,7 @@ it('oculta personas fuera de alcance', async () => {
     payload,
   })
   assertStatus(created, 201, 'create out of scope person')
+  const outOfScopeId = created.json<{ id: string }>().id
   const rows = await previewSingleRow(fixture, 'modification', {
     Apellidos: 'Exterior',
     Nombres: 'Ajeno',
@@ -148,4 +149,26 @@ it('oculta personas fuera de alcance', async () => {
   expect(row.status).toBe('error')
   expect(row.issues.some((item) => item.code === 'person_not_found')).toBe(true)
   expect(row.candidates).toHaveLength(0)
+
+  await createPerson(fixture.ctx, fixture.adminCookie, fixture.base, {
+    firstName: 'Propio',
+    lastName: 'Alcance',
+    email: 'propio@example.com',
+    employeeNumber: 'E-801',
+  })
+  const manipulated = await previewSingleRow(
+    fixture,
+    'modification',
+    {
+      Apellidos: 'Alcance',
+      Nombres: 'Propio',
+      'Nuevo puesto o función': 'Jefe',
+    },
+    { 'modification:5': { targetPersonId: outOfScopeId } },
+  )
+  const manipulatedRow = rowForKey(manipulated, 'modification')
+  expect(manipulatedRow.status).toBe('error')
+  expect(
+    manipulatedRow.issues.some((item) => item.code === 'person_not_found'),
+  ).toBe(true)
 })

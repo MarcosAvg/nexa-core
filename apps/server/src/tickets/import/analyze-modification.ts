@@ -1,9 +1,7 @@
 import type { PersonnelDto } from '../../personnel/service.js'
 import type { TicketCreateInput } from '../schemas.js'
-import {
-  buildModificationAccess,
-  type ModificationAccessResult,
-} from './access.js'
+import { buildModificationAccess } from './access.js'
+import type { ModificationAccessResult } from './access-types.js'
 import {
   buildUpdate,
   type UpdateResult,

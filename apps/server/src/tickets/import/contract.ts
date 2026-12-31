@@ -41,9 +41,6 @@ export const IMPORT_SHEETS: Array<{ key: ImportSheet; label: string }> = [
   { key: 'replacement', label: IMPORT_SHEET_LABELS.replacement },
 ]
 
-export const IMPORT_ACTION_VALUES = ['Reemplazar', 'Agregar', 'Quitar']
-export const IMPORT_MEDIA_ACTION_VALUES = ['Devolver', 'Retirar']
-
 function lookupColumns(): ImportColumn[] {
   return [
     { field: 'lookupLastName', label: 'Apellidos', required: true },
