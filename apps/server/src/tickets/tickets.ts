@@ -8,7 +8,7 @@ import {
   type Scope,
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
-import { isUniqueViolation } from '../db/errors.js'
+import { isUniqueViolation, violatedConstraint } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
 import { loadMediaRow } from '../media/inventory.js'
 import { replaceMediaSchema } from '../media/schemas.js'
@@ -288,6 +288,13 @@ export async function resolveTicket(
     )
   } catch (error) {
     if (isUniqueViolation(error)) {
+      if (violatedConstraint(error) === 'personnel_user_id_key') {
+        throw new AppError(
+          409,
+          'account_already_linked',
+          'La cuenta ya está vinculada a otra persona',
+        )
+      }
       throw new AppError(
         409,
         'identifier_taken',
