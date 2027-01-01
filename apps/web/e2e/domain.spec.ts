@@ -57,14 +57,14 @@ async function ensureAdmin(request: APIRequestContext): Promise<void> {
 async function seedDomain(request: APIRequestContext): Promise<SeedIds> {
   const suffix = Date.now().toString()
   const buildingId = await apiPostId(request, '/api/buildings', {
-    name: 'Edificio E2E',
+    name: `Edificio E2E ${suffix}`,
   })
   const floorId = await apiPostId(request, '/api/floors', {
     buildingId,
-    name: 'Piso E2E',
+    name: `Piso E2E ${suffix}`,
   })
   const orgUnitId = await apiPostId(request, '/api/organizational-units', {
-    name: 'Dirección E2E',
+    name: `Dirección E2E ${suffix}`,
   })
   const scheduleId = await apiPostId(request, '/api/schedules', {
     name: `Horario E2E ${suffix}`,
@@ -115,6 +115,10 @@ test('@smoke tiquets, notificaciones y auditoría', async ({ page }) => {
     .getByLabel('¿Qué falla presenta el medio?')
     .fill('Falla E2E')
   await failureDialog.getByRole('button', { name: 'Enviar reporte' }).click()
+  await page.getByRole('button', { name: 'Crear tiquet' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Reportar falla' }),
+  ).toBeHidden()
   await page.goto('/tiquets')
   await expect(page.getByText(ids.mediaIdentifier).first()).toBeVisible()
   await page.getByRole('link', { name: 'Ver' }).first().click()
