@@ -67,6 +67,19 @@ describe('navegación por capacidades', () => {
   })
 })
 
+describe('navegación del directorio', () => {
+  it('muestra el directorio solo con personnel.view', () => {
+    expect(
+      visibleNavItems((capability) => capability === 'personnel.view').map(
+        (item) => item.label,
+      ),
+    ).toContain('Directorio de contactos')
+    expect(
+      visibleNavItems(() => false).map((item) => item.label),
+    ).not.toContain('Directorio de contactos')
+  })
+})
+
 describe('navegación móvil', () => {
   it('elige tres destinos primarios en orden de preferencia', () => {
     const tabs = mobileTabs(() => true)
@@ -134,12 +147,16 @@ describe('búsqueda de navegación', () => {
     expect(searchNavItems(can, '').map((item) => item.label)).toEqual([
       'Inicio',
       'Personal',
+      'Directorio de contactos',
       'Tiquets',
       'Por entregar',
       'Notificaciones',
     ])
     expect(searchNavItems(can, 'pers').map((item) => item.label)).toEqual([
       'Personal',
+    ])
+    expect(searchNavItems(can, 'direct').map((item) => item.label)).toEqual([
+      'Directorio de contactos',
     ])
     expect(searchNavItems(can, 'TIQUET').map((item) => item.label)).toEqual([
       'Tiquets',

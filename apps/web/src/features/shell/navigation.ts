@@ -2,6 +2,7 @@ import {
   Bell,
   Building2,
   ClipboardList,
+  Contact,
   CreditCard,
   Database,
   DoorOpen,
@@ -19,6 +20,7 @@ import type { Capability } from '@/features/auth'
 type NavPath =
   | '/'
   | '/personal'
+  | '/directorio'
   | '/medios'
   | '/tiquets'
   | '/por-entregar'
@@ -59,6 +61,12 @@ const NAV_SECTIONS: NavSection[] = [
         to: '/personal',
         label: 'Personal',
         icon: Users,
+        capability: 'personnel.view',
+      },
+      {
+        to: '/directorio',
+        label: 'Directorio de contactos',
+        icon: Contact,
         capability: 'personnel.view',
       },
       {
