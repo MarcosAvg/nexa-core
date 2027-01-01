@@ -43,7 +43,8 @@ implementarse.
 - Las responsivas generadas usan el formato carta con encabezado de lugar y fecha, título,
   párrafos, firma y un fondo PNG/JPG opcional por plantilla (puede incluir logos); no hay
   editor visual por coordenadas ni múltiples capas de imagen. Los ajustes de instancia se
-  limitan a organización, ciudad, monto de reposición y zona horaria.
+  limitan a organización, ciudad, monto de reposición, zona horaria y plantillas de correo de
+  pase y responsiva (asunto y cuerpo en texto plano con marcadores).
 - La migración temporal desde la instancia anterior vive en el módulo `legacy_import`, se
   opera según la [guía de migración](../start/migracion-legado.md) y se retirará después del
   corte; el origen se configura con `LEGACY_DATABASE_URL` de solo lectura. El snapshot temporal
@@ -74,11 +75,12 @@ implementarse.
   actor.
 - Sin sincronización offline; solo shell PWA.
 - Sin recuperación de contraseña por correo ni envío automático desde el servidor: los correos
-  de responsivas y pases se preparan con `mailto:` en el cliente del usuario y los adjuntos se
-  agregan a mano.
+  de responsivas y pases se preparan con `mailto:` en el cliente del usuario usando las
+  plantillas configurables, y los adjuntos se agregan a mano.
 - Sin verificación de correo electrónico.
 - La importación de tiquets XLSX admite como máximo 2 MiB y 500 filas por archivo; no importa
-  inventario de medios.
+  inventario de medios. Su reporte XLSX de conflictos (hojas Resumen y Detalle) está disponible
+  sin crear tiquets.
 - La búsqueda global (`Ctrl/Cmd+K`) busca módulos, personal por nombre/correo/teléfono y
   medios por folio/persona dentro del alcance; sigue sin buscar tiquets ni otros registros.
 - La purga de auditoría usa una función `security definer`; el rol de aplicación no tiene

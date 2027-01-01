@@ -35,6 +35,7 @@ Las referencias actuales explican cómo funciona Nexa Core:
 | [0027](0027-borrado-de-cuentas-con-historial.md)                | Borrado de cuentas con historial mediante marca de eliminación |
 | [0028](0028-roles-por-defecto-en-instalacion-limpia.md)         | Roles por defecto en instalaciones limpias                     |
 | [0029](0029-directorio-de-contactos.md)                         | Directorio de contactos separado del inventario de personal    |
+| [0030](0030-plantillas-correo-configurables.md)                 | Plantillas de correo configurables para pase y responsiva      |
 
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
 crea para cada cambio de pantalla. Al reemplazar un ADR se agrega una nota en el documento

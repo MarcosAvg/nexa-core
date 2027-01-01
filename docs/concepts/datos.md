@@ -1,6 +1,6 @@
 # Datos
 
-> **Estado:** esquema de dominio (`0003`–`0040`), capa de servidor (servicios y rutas de
+> **Estado:** esquema de dominio (`0003`–`0041`), capa de servidor (servicios y rutas de
 > dominio) y pantallas de dominio implementados. La migración desde la aplicación anterior
 > existe solo como módulo temporal `legacy_import` (`0037`).
 
@@ -129,9 +129,10 @@
   legal; los `legacy` no tienen archivo (`0036`).
 - Un trigger impide marcar un medio como `delivered` sin una responsiva de su asignación
   activa. Los PDF viven en el volumen privado; el servidor calcula el SHA-256 al guardarlos.
-- `instance_settings` (`0027`): fila única con organización, ciudad o lugar, monto de
-  reposición y zona horaria; el rol de aplicación solo puede leerla y actualizarla. Se usa para
-  autollenar responsivas y fechas.
+- `instance_settings` (`0027`, `0041`): fila única con organización, ciudad o lugar, monto de
+  reposición, zona horaria y plantillas de correo de pase y responsiva (asunto y cuerpo con
+  texto no vacío); el rol de aplicación solo puede leerla y actualizarla. Se usa para
+  autollenar responsivas, fechas y mensajes de correo.
 
 ### Acceso provisional (`0032_provisional_access.sql`)
 
@@ -228,6 +229,7 @@
 - `0039`: `users.deleted_at` para conservar cuentas con historial eliminadas y liberar su
   correo.
 - `0040`: tabla `directory_contacts` para la pertenencia al directorio de contactos.
+- `0041`: columnas de plantillas de correo de pase y responsiva en `instance_settings`.
 
 ---
 

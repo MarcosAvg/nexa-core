@@ -91,6 +91,8 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   técnicos quedan en un desplegable. Incluye buscador por usuario, persona, medio, folio o
   tiquet, y filtros por módulo, acción, usuario, referencia con o sin tiquet y fechas. La purga
   por periodo es una acción administrativa explícita con `audit.purge` y queda registrada.
+- **Búsqueda global:** `Ctrl/Cmd+K` busca módulos, personal por nombre/correo/teléfono y
+  medios por folio/persona dentro del alcance; seleccionar un resultado abre su detalle.
 - **Tablero de inicio:** conteos de personal, medios y tiquets de los módulos permitidos y
   dentro del alcance.
 

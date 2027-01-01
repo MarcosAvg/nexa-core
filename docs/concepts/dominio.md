@@ -53,6 +53,7 @@ interfaz y documentación, en español es-MX.
 | **Registro de acceso provisional** | Constancia de un ingreso sin medio, con edificio, motivo y snapshot del estado del medio de referencia al momento.             |
 | **Motivo de acceso provisional**   | Catálogo configurable que explica por qué una persona ingresó sin su medio.                                                    |
 | **Pase temporal**                  | Autorización de un solo QR, única por persona y tipo de medio, que al escanearse genera un registro de acceso provisional.     |
+| **Plantilla de correo**            | Texto configurable de asunto y cuerpo con marcadores para preparar el correo (`mailto:`) de responsivas y pases temporales.     |
 
 ---
 
