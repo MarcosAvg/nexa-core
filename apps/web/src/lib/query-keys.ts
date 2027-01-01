@@ -59,6 +59,11 @@ export const directoryKeys = {
   list: (key: string) => ['directory', 'list', key] as const,
 }
 
+export const globalSearchKeys = {
+  personnel: (term: string) => ['search', 'personnel', term] as const,
+  media: (term: string) => ['search', 'media', term] as const,
+}
+
 export const ticketsKeys = {
   options: ['tickets', 'options'] as const,
   list: (key: string) => ['tickets', 'list', key] as const,

@@ -1,46 +1,38 @@
-import { Link } from '@tanstack/react-router'
 import { SearchIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/features/auth'
-import { searchNavItems } from '../navigation'
+import { useDetailPanel } from '@/lib/detail-panel'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 
-function SearchResults({
-  items,
-  onSelect,
+import { useGlobalSearch } from '../hooks/use-global-search'
+import { searchNavItems } from '../navigation'
+import { GlobalSearchSections } from './global-search-sections'
+
+function SearchField({
+  value,
+  onChange,
 }: {
-  items: ReturnType<typeof searchNavItems>
-  onSelect: () => void
+  value: string
+  onChange: (value: string) => void
 }) {
-  if (items.length === 0) {
-    return (
-      <p
-        role="status"
-        className="px-2 py-6 text-center text-sm text-muted-foreground"
-      >
-        Sin módulos que coincidan.
-      </p>
-    )
-  }
   return (
-    <>
-      {items.map((item) => {
-        const Icon = item.icon
-        return (
-          <Link
-            key={item.to}
-            to={item.to}
-            onClick={onSelect}
-            className="flex min-h-11 items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
-            <span>{item.label}</span>
-          </Link>
-        )
-      })}
-    </>
+    <div className="flex h-14 shrink-0 items-center gap-2 border-b pr-12 pl-4">
+      <SearchIcon
+        aria-hidden="true"
+        className="size-4 shrink-0 text-muted-foreground"
+      />
+      <Input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="Buscar módulos, personal o medios…"
+        aria-label="Buscar módulos, personal o medios"
+        autoComplete="off"
+        className="h-11 border-0 shadow-none focus-visible:ring-0 dark:bg-transparent"
+      />
+    </div>
   )
 }
 
@@ -53,38 +45,44 @@ export function GlobalSearch({
 }) {
   const [term, setTerm] = useState('')
   const { can } = useAuth()
-  const items = searchNavItems(can, term)
+  const { openPerson, openMedia } = useDetailPanel()
+  const debouncedTerm = useDebouncedValue(term.trim(), 300)
+  const search = useGlobalSearch(debouncedTerm, open)
+  const modules = searchNavItems(can, term)
 
-  function handleOpenChange(next: boolean) {
-    if (!next) setTerm('')
-    onOpenChange(next)
+  function close() {
+    setTerm('')
+    onOpenChange(false)
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
+    >
       <DialogContent
         aria-describedby={undefined}
         className="flex max-h-[85svh] flex-col gap-0 overflow-hidden p-0 max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-svh max-sm:max-h-svh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none"
       >
-        <DialogTitle className="sr-only">Buscar módulos</DialogTitle>
-        <div className="flex h-14 shrink-0 items-center gap-2 border-b pr-12 pl-4">
-          <SearchIcon
-            aria-hidden="true"
-            className="size-4 shrink-0 text-muted-foreground"
-          />
-          <Input
-            value={term}
-            onChange={(event) => setTerm(event.target.value)}
-            placeholder="Buscar módulos…"
-            aria-label="Buscar módulos"
-            autoComplete="off"
-            className="h-11 border-0 shadow-none focus-visible:ring-0 dark:bg-transparent"
-          />
-        </div>
+        <DialogTitle className="sr-only">Buscar en Nexa</DialogTitle>
+        <SearchField value={term} onChange={setTerm} />
         <div className="max-h-80 min-h-0 flex-1 overflow-y-auto p-2 max-sm:max-h-none">
-          <SearchResults
-            items={items}
-            onSelect={() => handleOpenChange(false)}
+          <GlobalSearchSections
+            modules={modules}
+            personnel={search.personnel}
+            media={search.media}
+            loading={search.isLoading}
+            error={search.error}
+            term={term}
+            onSelectModule={close}
+            onPerson={(id) => {
+              openPerson(id)
+              close()
+            }}
+            onMedia={(id) => {
+              openMedia(id)
+              close()
+            }}
           />
         </div>
       </DialogContent>
