@@ -88,7 +88,7 @@ export function PersonnelOverviewCard() {
         ) : null}
         {data ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2">
               <DonutChart
                 title="Estado administrativo"
                 data={statusData(data.byAdministrativeStatus)}

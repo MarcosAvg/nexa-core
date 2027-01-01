@@ -63,7 +63,9 @@ function StockChart({ items }: { items: MediaDashboard['byType'] }) {
           axisLine={false}
         />
         <ChartTooltip content={<ChartTooltipContent />} />
-        <ChartLegend content={<ChartLegendContent />} />
+        <ChartLegend
+          content={<ChartLegendContent className="flex-wrap gap-x-3 gap-y-1" />}
+        />
         {STATUS_KEYS.map((status) => (
           <Bar
             key={status}

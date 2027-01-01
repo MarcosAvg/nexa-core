@@ -163,7 +163,7 @@ export function TicketBreakdownCard() {
           </p>
         ) : null}
         {data ? (
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-4 [&>*]:min-w-0 lg:grid-cols-3">
             <StatusChart counts={data.byStatus} />
             <TypeChart counts={data.byType} />
             {Object.keys(data.byOutcome).length > 0 ? (

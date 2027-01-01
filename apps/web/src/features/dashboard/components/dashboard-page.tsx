@@ -18,7 +18,7 @@ export function DashboardPage() {
         description="Resumen de personal, medios y tiquets de tu instancia."
       />
       <DashboardKpis />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid gap-4 [&>*]:min-w-0 md:grid-cols-2 xl:grid-cols-12">
         <div className="[&>*]:h-full xl:col-span-7">
           <PersonnelOverviewCard />
         </div>
