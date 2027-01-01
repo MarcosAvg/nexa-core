@@ -39,6 +39,10 @@ const SETTINGS = {
   city: 'Monterrey',
   replacementCost: '$300.00',
   timezone: 'America/Monterrey',
+  qrEmailSubject: 'Pase temporal de {nombre}',
+  qrEmailBody: 'Hola {nombre},\n\nAdjunto tu pase temporal.',
+  responsivaEmailSubject: 'Responsiva de {nombre}',
+  responsivaEmailBody: 'Hola {nombre},\n\nAdjunto tu responsiva.',
 }
 
 beforeAll(async () => {

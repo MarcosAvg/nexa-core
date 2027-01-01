@@ -16,7 +16,7 @@ function candidateLabel(candidate: ImportPersonCandidate): string {
     .join(' · ')
 }
 
-export function toConflictReportRow(
+function toConflictReportRow(
   row: ImportRowDto,
   selected: Set<string>,
 ): ConflictReportRow {
