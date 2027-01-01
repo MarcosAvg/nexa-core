@@ -67,7 +67,7 @@ function QrActions({
 }) {
   const { copied, copyLink } = useCopyLink(url)
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap justify-center gap-2">
       <Button
         type="button"
         variant="outline"
@@ -203,7 +203,7 @@ export function QrImage({
     return <p className="text-xs text-muted-foreground">Generando código QR…</p>
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col items-center gap-2">
       <img
         src={dataUrl}
         alt={`Código QR del pase temporal ${fileName}`}
