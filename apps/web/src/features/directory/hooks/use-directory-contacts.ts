@@ -22,7 +22,7 @@ import {
 } from '../api/directory-api'
 import type { DirectoryContact, DirectorySearch } from '../schemas'
 
-export function useDirectoryData(query: DirectorySearch) {
+function useDirectoryData(query: DirectorySearch) {
   const auth = useAuth()
   const canStructure = auth.can('structure.view') || auth.can('personnel.view')
   const contactsQuery = useQuery({
@@ -56,7 +56,7 @@ export function useDirectoryData(query: DirectorySearch) {
   }
 }
 
-export function useRemoveDirectoryContact(onDone: () => void) {
+function useRemoveDirectoryContact(onDone: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (personId: string) => removeDirectoryContact(personId),
@@ -68,7 +68,7 @@ export function useRemoveDirectoryContact(onDone: () => void) {
   })
 }
 
-export function useEmailAllDirectoryContacts(query: DirectorySearch) {
+function useEmailAllDirectoryContacts(query: DirectorySearch) {
   return useMutation({
     mutationFn: () => fetchDirectoryEmails(query),
     onSuccess: (emails) => {

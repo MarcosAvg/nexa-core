@@ -30,7 +30,7 @@ export function directoryGet(ctx: TestContext, cookie: string, url: string) {
   })
 }
 
-export function directoryPost(
+function directoryPost(
   ctx: TestContext,
   cookie: string,
   payload: Record<string, unknown>,
