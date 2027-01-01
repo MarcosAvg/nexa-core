@@ -74,9 +74,13 @@ async function administrativeStatusCounts(db: Database, where: SQL) {
 
 const ACCESS_SITUATION_SQL = sql`
     required as (
-      select distinct pfa.person_id, pfa.media_type_id
+      select pfa.person_id, pfa.media_type_id
       from public.person_floor_access pfa
       join scoped s on s.id = pfa.person_id
+      union
+      select psa.person_id, psa.media_type_id
+      from public.person_special_access psa
+      join scoped s on s.id = psa.person_id
     ),
     ready as (
       select distinct ma.person_id, m.media_type_id
@@ -88,53 +92,48 @@ const ACCESS_SITUATION_SQL = sql`
         and m.status = 'delivered'
         and (not mt.requires_programming or ma.programmed_at is not null)
     ),
-    flags as (
+    coverage as (
       select
         s.id,
+        count(r.media_type_id)::int as required_count,
+        count(rd.media_type_id)::int as covered_count
+      from scoped s
+      left join required r on r.person_id = s.id
+      left join ready rd
+        on rd.person_id = s.id
+        and rd.media_type_id = r.media_type_id
+      group by s.id
+    ),
+    pending as (
+      select distinct ma.person_id
+      from public.media_assignments ma
+      join public.access_media m on m.id = ma.media_id
+      join required r
+        on r.person_id = ma.person_id
+        and r.media_type_id = m.media_type_id
+      where ma.ended_at is null
+        and ma.delivered_at is null
+    ),
+    active_tickets as (
+      select distinct t.target_person_id
+      from public.tickets t
+      join scoped s on s.id = t.target_person_id
+      where t.status in ('open', 'in_progress', 'paused')
+    ),
+    flags as (
+      select
+        c.id,
         case
-          when not exists (
-            select 1 from required r where r.person_id = s.id
-          ) then 'without_access'
-          when not exists (
-            select 1
-            from required r
-            join ready rd
-              on rd.person_id = r.person_id
-              and rd.media_type_id = r.media_type_id
-            where r.person_id = s.id
-          ) then 'without_access'
-          when not exists (
-            select 1
-            from required r
-            where r.person_id = s.id
-              and not exists (
-                select 1
-                from ready rd
-                where rd.person_id = r.person_id
-                  and rd.media_type_id = r.media_type_id
-              )
-          ) then 'complete'
+          when c.required_count = 0 or c.covered_count = 0
+            then 'without_access'
+          when c.covered_count = c.required_count
+            then 'complete'
           else 'partial'
         end as situation,
-        (
-          exists (
-            select 1 from public.tickets t
-            where t.target_person_id = s.id
-              and t.status in ('open', 'in_progress', 'paused')
-          )
-          or exists (
-            select 1
-            from public.media_assignments ma
-            join public.access_media m on m.id = ma.media_id
-            join public.person_floor_access pfa
-              on pfa.person_id = s.id
-              and pfa.media_type_id = m.media_type_id
-            where ma.person_id = s.id
-              and ma.ended_at is null
-              and ma.delivered_at is null
-          )
-        ) as in_process
-      from scoped s
+        (p.person_id is not null or t.target_person_id is not null) as in_process
+      from coverage c
+      left join pending p on p.person_id = c.id
+      left join active_tickets t on t.target_person_id = c.id
     )
     select
       count(*) filter (where situation = 'without_access')::int as without_access,

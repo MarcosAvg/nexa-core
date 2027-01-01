@@ -2,6 +2,13 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 
 import { assertStatus, cookieHeaders, createScopedUser } from './api-helpers.js'
 import {
+  assignMedia,
+  createMedia,
+  createPerson,
+  setPersonAccess,
+  uploadResponsiva,
+} from './api-domain-helpers.js'
+import {
   closeDashboardFixture,
   setupDashboardFixture,
   type DashboardFixture,
@@ -223,6 +230,54 @@ it('aplica alcance a personal, medios y tiquets', async () => {
   }>('/api/dashboard/tickets', scopedTickets.cookie)
   expect(tickets.total).toBe(0)
   expect(tickets.byStatus.resolved ?? 0).toBe(0)
+})
+
+it('cuenta accesos especiales como tipos requeridos', async () => {
+  const { ctx, adminCookie, base } = fixture
+  type Summary = {
+    total: number
+    byAdministrativeStatus: {
+      active: number
+      blocked: number
+      terminated: number
+    }
+    byAccessSituation: {
+      withoutAccess: number
+      partial: number
+      complete: number
+      inProcess: number
+    }
+  }
+  const before = await dashboard<Summary>('/api/dashboard/personnel')
+  const personId = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Siete',
+    email: 'siete@example.com',
+  })
+  await setPersonAccess(ctx, adminCookie, personId, {
+    floorAccess: [],
+    specialAccess: [
+      {
+        mediaTypeId: base.mediaTypeId,
+        specialAccessIds: [base.specialAccessId],
+      },
+    ],
+  })
+  const mediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'DASH-ESP-1',
+  })
+  const assignmentId = await assignMedia(ctx, adminCookie, mediaId, personId)
+  await uploadResponsiva(ctx, adminCookie, assignmentId)
+  const after = await dashboard<Summary>('/api/dashboard/personnel')
+  expect(after.total).toBe(before.total + 1)
+  expect(after.byAdministrativeStatus.active).toBe(
+    before.byAdministrativeStatus.active + 1,
+  )
+  expect(after.byAccessSituation.complete).toBe(
+    before.byAccessSituation.complete + 1,
+  )
+  expect(after.byAccessSituation.withoutAccess).toBe(
+    before.byAccessSituation.withoutAccess,
+  )
 })
 
 it('rechaza cada bloque sin su capacidad', async () => {
