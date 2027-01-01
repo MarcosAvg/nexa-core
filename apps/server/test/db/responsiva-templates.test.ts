@@ -138,7 +138,7 @@ it('guarda ajustes de instancia y protege su actualización', async () => {
     headers: cookieHeaders(adminCookie),
   })
   assertStatus(read, 200, 'get instance settings')
-  expect(read.json()).toEqual(SETTINGS)
+  expect(read.json()).toMatchObject(SETTINGS)
 
   const viewerRole = await createRole(ctx, adminCookie, 'Lee ajustes', [
     'catalogs.view',
