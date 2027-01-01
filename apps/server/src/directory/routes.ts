@@ -4,6 +4,7 @@ import { requireActor } from '../authorization/guards.js'
 import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
+import { buildDirectoryContactsExport } from './export.js'
 import {
   directoryContactCreateSchema,
   directoryContactExportQuerySchema,
@@ -16,6 +17,7 @@ import {
   listDirectoryContacts,
   removeDirectoryContact,
 } from './service.js'
+import { exportFileName, XLSX_MIME } from '../exports/workbook.js'
 
 type RouteDeps = {
   db: Database
@@ -37,6 +39,19 @@ export async function registerDirectoryRoutes(
     const actor = await requireActor(auth, request, config, 'personnel.view')
     const query = directoryContactExportQuerySchema.parse(request.query)
     return { emails: await listDirectoryContactEmails(db, actor, query) }
+  })
+
+  app.get('/api/directory-contacts/export', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'personnel.view')
+    const query = directoryContactExportQuerySchema.parse(request.query)
+    const buffer = await buildDirectoryContactsExport(db, actor, query)
+    return reply
+      .header('content-type', XLSX_MIME)
+      .header(
+        'content-disposition',
+        `attachment; filename="${exportFileName('Directorio_Contactos')}"`,
+      )
+      .send(buffer)
   })
 
   app.post('/api/directory-contacts', async (request, reply) => {
