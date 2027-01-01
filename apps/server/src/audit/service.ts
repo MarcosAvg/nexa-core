@@ -1,6 +1,7 @@
 import { sql, type SQL } from 'drizzle-orm'
 
 import type { Database } from '../db/client.js'
+import { resolveEntityLabels } from './entity-labels.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import {
@@ -13,8 +14,11 @@ import {
 export type AuditEventDto = {
   id: number
   actorId: string
+  actorName: string | null
+  actorEmail: string | null
   entityType: string
   entityId: string
+  entityLabel: string | null
   action: string
   data: Record<string, unknown>
   ticketId: string | null
@@ -30,9 +34,16 @@ export type AuditFilters = Pagination & {
   to?: string
 }
 
+export type AuditFilterOptionsDto = {
+  actors: Array<{ id: string; fullName: string; email: string }>
+  entityTypes: string[]
+}
+
 type AuditRow = {
   id: string
   actor_id: string
+  actor_name: string | null
+  actor_email: string | null
   entity_type: string
   entity_id: string
   action: string
@@ -45,21 +56,30 @@ type AuditRow = {
 function auditFilters(where: AuditFilters): SQL {
   const conditions: SQL[] = [sql`true`]
   if (where.entityType) {
-    conditions.push(sql`entity_type = ${where.entityType}`)
+    conditions.push(sql`a.entity_type = ${where.entityType}`)
   }
-  if (where.entityId) conditions.push(sql`entity_id = ${where.entityId}`)
-  if (where.actorId) conditions.push(sql`actor_id = ${where.actorId}`)
-  if (where.from) conditions.push(sql`created_at >= ${where.from}::timestamptz`)
-  if (where.to) conditions.push(sql`created_at <= ${where.to}::timestamptz`)
+  if (where.entityId) conditions.push(sql`a.entity_id = ${where.entityId}`)
+  if (where.actorId) conditions.push(sql`a.actor_id = ${where.actorId}`)
+  if (where.from) {
+    conditions.push(sql`a.created_at >= ${where.from}::timestamptz`)
+  }
+  if (where.to) conditions.push(sql`a.created_at <= ${where.to}::timestamptz`)
   return sql.join(conditions, sql` and `)
 }
 
-function toAuditDto(row: AuditRow): AuditEventDto {
+function toAuditDto(
+  row: AuditRow,
+  entityLabels: Map<string, string>,
+): AuditEventDto {
   return {
     id: Number(row.id),
     actorId: row.actor_id,
+    actorName: row.actor_name,
+    actorEmail: row.actor_email,
     entityType: row.entity_type,
     entityId: row.entity_id,
+    entityLabel:
+      entityLabels.get(`${row.entity_type}:${row.entity_id}`) ?? null,
     action: row.action,
     data: row.data,
     ticketId: row.ticket_id,
@@ -74,18 +94,67 @@ export async function listAuditEvents(
 ): Promise<PageResult<AuditEventDto>> {
   const where = auditFilters(filters)
   const rows = await db.execute(sql`
-    select id, actor_id, entity_type, entity_id, action, data, ticket_id,
-      inventory_action_id, created_at
-    from public.audit_events
+    select a.id, a.actor_id, u.full_name as actor_name, u.email as actor_email,
+      a.entity_type, a.entity_id, a.action, a.data, a.ticket_id,
+      a.inventory_action_id, a.created_at
+    from public.audit_events a
+    left join public.users u on u.id = a.actor_id
     where ${where}
-    order by created_at desc, id desc
+    order by a.created_at desc, a.id desc
     limit ${filters.pageSize} offset ${offsetOf(filters.page, filters.pageSize)}
   `)
   const count = await db.execute(sql`
-    select count(*)::int as total from public.audit_events where ${where}
+    select count(*)::int as total
+    from public.audit_events a
+    where ${where}
   `)
-  const total = (count.rows[0] as { total: number } | undefined)?.total ?? 0
-  return pageResult((rows.rows as AuditRow[]).map(toAuditDto), total, filters)
+  const auditRows = rows.rows as AuditRow[]
+  const [entityLabels, totalRow] = await Promise.all([
+    resolveEntityLabels(db, auditRows),
+    Promise.resolve(count.rows[0] as { total: number } | undefined),
+  ])
+  const total = totalRow?.total ?? 0
+  return pageResult(
+    auditRows.map((row) => toAuditDto(row, entityLabels)),
+    total,
+    filters,
+  )
+}
+
+export async function listAuditFilterOptions(
+  db: Database,
+): Promise<AuditFilterOptionsDto> {
+  const [actorsResult, typesResult] = await Promise.all([
+    db.execute(sql`
+      select u.id::text as id, u.full_name, u.email
+      from public.users u
+      where exists (
+        select 1 from public.audit_events a where a.actor_id = u.id
+      )
+      order by u.full_name, u.email
+    `),
+    db.execute(sql`
+      select distinct entity_type
+      from public.audit_events
+      order by entity_type
+    `),
+  ])
+  return {
+    actors: (
+      actorsResult.rows as Array<{
+        id: string
+        full_name: string | null
+        email: string
+      }>
+    ).map((row) => ({
+      id: row.id,
+      fullName: row.full_name?.trim() || row.email,
+      email: row.email,
+    })),
+    entityTypes: (typesResult.rows as Array<{ entity_type: string }>).map(
+      (row) => row.entity_type,
+    ),
+  }
 }
 
 export async function purgeAuditEvents(

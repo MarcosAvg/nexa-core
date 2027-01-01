@@ -6,7 +6,11 @@ import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { paginationSchema } from '../http/pagination.js'
-import { listAuditEvents, purgeAuditEvents } from './service.js'
+import {
+  listAuditEvents,
+  listAuditFilterOptions,
+  purgeAuditEvents,
+} from './service.js'
 
 type RouteDeps = {
   db: Database
@@ -35,6 +39,11 @@ export async function registerAuditRoutes(
   app.get('/api/audit-events', async (request) => {
     await requireActor(auth, request, config, 'audit.view')
     return listAuditEvents(db, auditQuerySchema.parse(request.query))
+  })
+
+  app.get('/api/audit-events/options', async (request) => {
+    await requireActor(auth, request, config, 'audit.view')
+    return listAuditFilterOptions(db)
   })
 
   app.post('/api/audit-events/purge', async (request) => {

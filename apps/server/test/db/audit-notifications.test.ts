@@ -100,6 +100,39 @@ it('consulta y purga auditoría solo con capacidades administrativas', async () 
   expect(events.some((event) => event.action === 'purged')).toBe(true)
 })
 
+it('expone opciones de filtro y nombres legibles', async () => {
+  const options = await ctx.app.inject({
+    method: 'GET',
+    url: '/api/audit-events/options',
+    headers: cookieHeaders(adminCookie),
+  })
+  assertStatus(options, 200, 'audit options')
+  const optionsBody = options.json<{
+    actors: Array<{ id: string; fullName: string; email: string }>
+    entityTypes: string[]
+  }>()
+  expect(optionsBody.actors.length).toBeGreaterThan(0)
+  expect(optionsBody.entityTypes).toContain('user')
+
+  const enriched = await ctx.app.inject({
+    method: 'GET',
+    url: '/api/audit-events?entityType=user',
+    headers: cookieHeaders(adminCookie),
+  })
+  const enrichedItems = enriched.json<{
+    items: Array<{
+      actorName: string | null
+      actorEmail: string | null
+      entityLabel: string | null
+    }>
+  }>().items
+  expect(
+    enrichedItems.some(
+      (item) => item.actorName && item.actorEmail && item.entityLabel,
+    ),
+  ).toBe(true)
+})
+
 type BasicUser = { id: string; cookie: string }
 
 function requestAs(

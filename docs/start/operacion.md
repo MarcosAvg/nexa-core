@@ -79,8 +79,10 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   las hojas Evidencia, Reincidencia y Detalle.
 - **Notificaciones:** internas, con leído/no leído; cada cuenta ve y elimina solo las suyas. El
   contador de no leídas se actualiza periódicamente (sin SSE).
-- **Auditoría:** bitácora de solo agregar visible con `audit.view`. La purga por periodo es una
-  acción administrativa explícita con `audit.purge` y queda registrada.
+- **Auditoría:** bitácora de solo agregar visible con `audit.view`. Muestra cada evento con
+  usuario, actividad en lenguaje natural, módulo, referencias y detalles legibles; los datos
+  técnicos quedan en un desplegable. Los filtros son por módulo, usuario y fechas. La purga por
+  periodo es una acción administrativa explícita con `audit.purge` y queda registrada.
 - **Tablero de inicio:** conteos de personal, medios y tiquets de los módulos permitidos y
   dentro del alcance.
 

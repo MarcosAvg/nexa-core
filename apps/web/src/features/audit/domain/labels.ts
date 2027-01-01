@@ -8,7 +8,7 @@ const auditActionLabels: Record<string, string> = {
   cancelled: 'Canceló',
   paused: 'Pausó',
   resumed: 'Reanudó',
-  started: 'Inició atención',
+  started: 'Inició atención de',
   blocked: 'Bloqueó',
   unblocked: 'Desbloqueó',
   terminated: 'Dio de baja',
@@ -18,10 +18,21 @@ const auditActionLabels: Record<string, string> = {
   registered: 'Registró',
   assigned: 'Asignó',
   returned: 'Devolvió',
+  scope_updated: 'Actualizó el alcance de',
+  background_updated: 'Actualizó el fondo de',
+  background_removed: 'Quitó el fondo de',
+  reordered: 'Reordenó',
+  replacement: 'Repuso',
+  programmed: 'Programó',
+  delivered: 'Entregó',
+  retired: 'Retiró',
+  revoked: 'Revocó',
+  revoked_automatically: 'Revocó automáticamente',
+  executed: 'Ejecutó',
 }
 
 export const auditActionLabel = (action: string): string =>
-  auditActionLabels[action] ?? action
+  auditActionLabels[action] ?? 'Modificó'
 
 export const formatAuditDate = (value: string): string =>
   new Intl.DateTimeFormat('es-MX', {

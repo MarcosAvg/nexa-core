@@ -10,7 +10,7 @@ import { PaginationControls } from '@/components/shared/pagination-controls'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
 import { auditKeys } from '@/lib/query-keys'
-import { fetchAuditEvents } from '../api/audit-api'
+import { fetchAuditEvents, fetchAuditOptions } from '../api/audit-api'
 import type { AuditPage as AuditPageData, AuditSearch } from '../schemas'
 import {
   AuditFilters,
@@ -30,7 +30,7 @@ function AuditHeader({
   return (
     <PageHeader
       title="Auditoría"
-      description="Historial inmutable de cambios y movimientos de la instancia."
+      description="Historial de cambios y movimientos de la instancia."
       actions={
         canPurge ? (
           <Button
@@ -104,11 +104,19 @@ export function AuditPage({
     queryFn: () => fetchAuditEvents(query),
     placeholderData: keepPreviousData,
   })
+  const optionsQuery = useQuery({
+    queryKey: auditKeys.options,
+    queryFn: fetchAuditOptions,
+  })
   const data = eventsQuery.data
   return (
     <>
       <AuditHeader canPurge={canPurge} onPurge={() => setShowPurge(true)} />
-      <AuditFilters query={query} onUpdate={onUpdate} />
+      <AuditFilters
+        query={query}
+        options={optionsQuery.data}
+        onUpdate={onUpdate}
+      />
       {eventsQuery.error ? (
         <ErrorAlert
           error={eventsQuery.error}

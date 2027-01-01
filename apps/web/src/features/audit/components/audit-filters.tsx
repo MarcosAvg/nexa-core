@@ -8,6 +8,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { Select } from '@/components/ui/select'
 import {
   Sheet,
   SheetContent,
@@ -15,20 +16,14 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { useMediaQuery } from '@/lib/use-media-query'
-import type { AuditSearch } from '../schemas'
+import { auditEntityLabel } from '../domain/presentation'
+import type { AuditOptions, AuditSearch } from '../schemas'
 
-type FilterKey = Exclude<keyof AuditSearch, 'page'>
-
-const FILTERS: Array<{ key: FilterKey; label: string; type?: string }> = [
-  { key: 'entityType', label: 'Tipo de entidad' },
-  { key: 'entityId', label: 'ID de entidad' },
-  { key: 'actorId', label: 'ID de actor' },
-  { key: 'from', label: 'Desde', type: 'date' },
-  { key: 'to', label: 'Hasta', type: 'date' },
-]
-
-const PRIMARY_KEYS: FilterKey[] = ['entityType', 'actorId']
-const SECONDARY_KEYS: FilterKey[] = ['entityId', 'from', 'to']
+type FieldsProps = {
+  query: AuditSearch
+  options: AuditOptions | undefined
+  onUpdate: (patch: Partial<AuditSearch>) => void
+}
 
 const emptyFilters: Partial<AuditSearch> = {
   entityType: '',
@@ -39,82 +34,165 @@ const emptyFilters: Partial<AuditSearch> = {
   page: 1,
 }
 
-type FieldsProps = {
-  query: AuditSearch
-  onUpdate: (patch: Partial<AuditSearch>) => void
-}
-
-function AuditField({
-  filter,
-  query,
-  onUpdate,
-}: FieldsProps & { filter: (typeof FILTERS)[number] }) {
+function ModuleField({ query, options, onUpdate }: FieldsProps) {
+  const types = options?.entityTypes ?? []
+  const list =
+    query.entityType && !types.includes(query.entityType)
+      ? [...types, query.entityType]
+      : types
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={`audit-${filter.key}`} className="text-sm font-medium">
-        {filter.label}
+      <label htmlFor="audit-entityType" className="text-sm font-medium">
+        Módulo
+      </label>
+      <Select
+        id="audit-entityType"
+        value={query.entityType}
+        onChange={(event) =>
+          onUpdate({ entityType: event.target.value, page: 1 })
+        }
+      >
+        <option value="">Todos los módulos</option>
+        {list.map((type) => (
+          <option key={type} value={type}>
+            {auditEntityLabel(type)}
+          </option>
+        ))}
+      </Select>
+    </div>
+  )
+}
+
+function ActorField({ query, options, onUpdate }: FieldsProps) {
+  const actors = options?.actors ?? []
+  const hasSelected = actors.some((actor) => actor.id === query.actorId)
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor="audit-actorId" className="text-sm font-medium">
+        Usuario
+      </label>
+      <Select
+        id="audit-actorId"
+        value={query.actorId}
+        onChange={(event) => onUpdate({ actorId: event.target.value, page: 1 })}
+      >
+        <option value="">Todos los usuarios</option>
+        {query.actorId && !hasSelected ? (
+          <option value={query.actorId}>Usuario seleccionado</option>
+        ) : null}
+        {actors.map((actor) => (
+          <option key={actor.id} value={actor.id}>
+            {actor.fullName} · {actor.email}
+          </option>
+        ))}
+      </Select>
+    </div>
+  )
+}
+
+function DateField({
+  id,
+  label,
+  value,
+  onUpdate,
+}: {
+  id: 'from' | 'to'
+  label: string
+  value: string
+  onUpdate: (patch: Partial<AuditSearch>) => void
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={`audit-${id}`} className="text-sm font-medium">
+        {label}
       </label>
       <Input
-        id={`audit-${filter.key}`}
-        type={filter.type ?? 'text'}
-        value={query[filter.key]}
-        onChange={(event) =>
-          onUpdate({ [filter.key]: event.target.value, page: 1 })
-        }
+        id={`audit-${id}`}
+        type="date"
+        value={value}
+        onChange={(event) => onUpdate({ [id]: event.target.value, page: 1 })}
       />
     </div>
   )
 }
 
-function FilterFields({
-  keys,
-  query,
-  onUpdate,
-}: FieldsProps & { keys: FilterKey[] }) {
+function DateFields(props: FieldsProps) {
   return (
     <>
-      {keys.map((key) => {
-        const filter = FILTERS.find((item) => item.key === key)
-        return filter ? (
-          <AuditField
-            key={key}
-            filter={filter}
-            query={query}
-            onUpdate={onUpdate}
-          />
-        ) : null
-      })}
+      <DateField
+        id="from"
+        label="Desde"
+        value={props.query.from}
+        onUpdate={props.onUpdate}
+      />
+      <DateField
+        id="to"
+        label="Hasta"
+        value={props.query.to}
+        onUpdate={props.onUpdate}
+      />
     </>
   )
 }
 
 function buildChips(
   query: AuditSearch,
+  options: AuditOptions | undefined,
   onUpdate: FieldsProps['onUpdate'],
 ): FilterChip[] {
-  return FILTERS.filter((filter) => query[filter.key]).map((filter) => ({
-    key: filter.key,
-    label: `${filter.label}: ${query[filter.key]}`,
-    onRemove: () => onUpdate({ [filter.key]: '', page: 1 }),
-  }))
+  const chips: FilterChip[] = []
+  if (query.entityType) {
+    chips.push({
+      key: 'entityType',
+      label: `Módulo: ${auditEntityLabel(query.entityType)}`,
+      onRemove: () => onUpdate({ entityType: '', page: 1 }),
+    })
+  }
+  if (query.actorId) {
+    const actor = options?.actors.find((item) => item.id === query.actorId)
+    chips.push({
+      key: 'actorId',
+      label: `Usuario: ${actor?.fullName ?? 'Seleccionado'}`,
+      onRemove: () => onUpdate({ actorId: '', page: 1 }),
+    })
+  }
+  if (query.from) {
+    chips.push({
+      key: 'from',
+      label: `Desde: ${query.from}`,
+      onRemove: () => onUpdate({ from: '', page: 1 }),
+    })
+  }
+  if (query.to) {
+    chips.push({
+      key: 'to',
+      label: `Hasta: ${query.to}`,
+      onRemove: () => onUpdate({ to: '', page: 1 }),
+    })
+  }
+  return chips
 }
 
 function DesktopAuditFilters(props: FieldsProps & { chips: FilterChip[] }) {
-  const secondaryCount = SECONDARY_KEYS.filter((key) => props.query[key]).length
+  const [open, setOpen] = useState(false)
+  const secondaryCount = [props.query.from, props.query.to].filter(
+    Boolean,
+  ).length
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid flex-1 gap-3 sm:grid-cols-2">
-          <FilterFields keys={PRIMARY_KEYS} {...props} />
+          <ModuleField {...props} />
+          <ActorField {...props} />
         </div>
-        <Popover>
+        <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button type="button" variant="outline" className="min-h-11">
-              Más filtros{secondaryCount > 0 ? ` (${secondaryCount})` : ''}
+              Fechas{secondaryCount > 0 ? ` (${secondaryCount})` : ''}
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="grid gap-3 sm:grid-cols-2">
-            <FilterFields keys={SECONDARY_KEYS} {...props} />
+            <DateFields {...props} />
           </PopoverContent>
         </Popover>
       </div>
@@ -155,11 +233,9 @@ function MobileAuditFilters(props: FieldsProps & { chips: FilterChip[] }) {
             <SheetTitle>Filtros de auditoría</SheetTitle>
           </SheetHeader>
           <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-4">
-            <FilterFields
-              keys={FILTERS.map((filter) => filter.key)}
-              query={props.query}
-              onUpdate={props.onUpdate}
-            />
+            <ModuleField {...props} />
+            <ActorField {...props} />
+            <DateFields {...props} />
           </div>
           <div className="flex shrink-0 gap-2 border-t px-4 pt-3 pb-[calc(0.75rem+var(--app-safe-bottom))]">
             <Button
@@ -188,13 +264,19 @@ function MobileAuditFilters(props: FieldsProps & { chips: FilterChip[] }) {
 }
 
 export const auditHasFilters = (query: AuditSearch): boolean =>
-  FILTERS.some((filter) => Boolean(query[filter.key]))
+  Boolean(
+    query.entityType ||
+    query.entityId ||
+    query.actorId ||
+    query.from ||
+    query.to,
+  )
 
 export { emptyFilters as emptyAuditFilters }
 
 export function AuditFilters(props: FieldsProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
-  const chips = buildChips(props.query, props.onUpdate)
+  const chips = buildChips(props.query, props.options, props.onUpdate)
   if (isDesktop) return <DesktopAuditFilters {...props} chips={chips} />
   return <MobileAuditFilters {...props} chips={chips} />
 }

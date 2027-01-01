@@ -1,10 +1,12 @@
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
-import { formatAuditDate } from '../domain/labels'
 import type { AuditEvent } from '../schemas'
 import { AuditCards } from './audit-cards'
 import {
-  AuditActionBadge,
-  AuditData,
+  AuditActivity,
+  AuditActor,
+  AuditDate,
+  AuditDetails,
+  AuditModule,
   AuditReferences,
 } from './audit-event-parts'
 
@@ -12,34 +14,23 @@ const columns: Array<DataTableColumn<AuditEvent>> = [
   {
     id: 'date',
     header: 'Fecha',
-    cell: (event) => (
-      <span className="whitespace-nowrap text-xs text-muted-foreground">
-        {formatAuditDate(event.createdAt)}
-      </span>
-    ),
+    cell: (event) => <AuditDate event={event} />,
   },
   {
     id: 'actor',
-    header: 'Actor',
-    hideBelow: '2xl',
-    cell: (event) => <span className="font-mono text-xs">{event.actorId}</span>,
+    header: 'Usuario',
+    hideBelow: 'xl',
+    cell: (event) => <AuditActor event={event} />,
   },
   {
-    id: 'entity',
-    header: 'Entidad',
+    id: 'activity',
+    header: 'Actividad',
     cell: (event) => (
-      <div>
-        <p className="font-medium">{event.entityType}</p>
-        <p className="font-mono text-xs text-muted-foreground">
-          {event.entityId}
-        </p>
+      <div className="flex max-w-md flex-col gap-1">
+        <AuditActivity event={event} />
+        <AuditModule event={event} />
       </div>
     ),
-  },
-  {
-    id: 'action',
-    header: 'Acción',
-    cell: (event) => <AuditActionBadge action={event.action} />,
   },
   {
     id: 'reference',
@@ -48,10 +39,10 @@ const columns: Array<DataTableColumn<AuditEvent>> = [
     cell: (event) => <AuditReferences event={event} />,
   },
   {
-    id: 'data',
-    header: 'Datos',
+    id: 'details',
+    header: 'Detalles',
     hideBelow: '2xl',
-    cell: (event) => <AuditData data={event.data} />,
+    cell: (event) => <AuditDetails event={event} />,
   },
 ]
 

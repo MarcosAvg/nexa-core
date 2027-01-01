@@ -73,6 +73,7 @@ export const notificationsKeys = {
 export const auditKeys = {
   root: ['audit'] as const,
   list: (key: string) => ['audit', 'list', key] as const,
+  options: ['audit', 'options'] as const,
 }
 
 export const provisionalAccessKeys = {

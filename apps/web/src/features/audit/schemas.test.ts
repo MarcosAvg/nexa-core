@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { auditPageSchema, auditSearchSchema } from './schemas'
+import {
+  auditOptionsSchema,
+  auditPageSchema,
+  auditSearchSchema,
+} from './schemas'
 
 describe('esquemas de auditoría', () => {
   it('normaliza filtros inválidos y conserva los válidos', () => {
@@ -37,8 +41,11 @@ describe('esquemas de auditoría', () => {
         {
           id: 12,
           actorId: 'user-1',
+          actorName: 'Ana Pérez',
+          actorEmail: 'ana@example.com',
           entityType: 'ticket',
           entityId: 'ticket-1',
+          entityLabel: null,
           action: 'resolved',
           data: { outcome: 'updated' },
           ticketId: 'ticket-1',
@@ -51,5 +58,23 @@ describe('esquemas de auditoría', () => {
       pageSize: 20,
     })
     expect(parsed.items[0]?.data).toEqual({ outcome: 'updated' })
+    expect(parsed.items[0]?.actorName).toBe('Ana Pérez')
+  })
+})
+
+describe('opciones de filtro de auditoría', () => {
+  it('lee actores y tipos de entidad', () => {
+    expect(
+      auditOptionsSchema.parse({
+        actors: [
+          {
+            id: 'user-1',
+            fullName: 'Ana Pérez',
+            email: 'ana@example.com',
+          },
+        ],
+        entityTypes: ['personnel', 'ticket'],
+      }).entityTypes,
+    ).toEqual(['personnel', 'ticket'])
   })
 })
