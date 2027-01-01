@@ -97,7 +97,9 @@ especiales, y las unidades organizacionales incluyen su subárbol.
 - **Búsqueda global:** `Ctrl/Cmd+K` busca módulos, personal por nombre/correo/teléfono y
   medios por folio/persona dentro del alcance; seleccionar un resultado abre su detalle.
 - **Tablero de inicio:** conteos de personal, medios y tiquets de los módulos permitidos y
-  dentro del alcance.
+  dentro del alcance. La tarjeta de crecimiento de plantilla permite elegir rango de fechas y
+  tipo de medio, muestra totales y desglose por unidad, edificio y piso, y exporta el mismo
+  análisis en XLSX.
 
 ---
 

@@ -83,6 +83,8 @@ implementarse.
   sin crear tiquets.
 - La búsqueda global (`Ctrl/Cmd+K`) busca módulos, personal por nombre/correo/teléfono y
   medios por folio/persona dentro del alcance; sigue sin buscar tiquets ni otros registros.
+- El crecimiento de plantilla solo cuenta altas por `created_at`; usa la unidad, edificio y
+  piso base actuales de cada persona y no descuenta bajas ni cambios históricos.
 - La purga de auditoría usa una función `security definer`; el rol de aplicación no tiene
   DELETE sobre la bitácora y conserva permisos limitados en tablas de solo agregar.
 - Registro de intentos de acceso básico; no hay bloqueo de cuenta configurable todavía.

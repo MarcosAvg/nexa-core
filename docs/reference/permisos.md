@@ -133,7 +133,8 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
   acciones de programación, responsiva y entrega siguen exigiendo `media.manage`.
 - **Tablero:** cada bloque de métricas exige la capacidad de vista de su módulo
   (`personnel.view`, `media.view`, `tickets.view`) y calcula sus agregados dentro del alcance
-  del usuario.
+  del usuario. El crecimiento de plantilla y su exportación XLSX exigen `personnel.view` y
+  aplican el alcance de personal.
 - **Cuentas:** crear, modificar, cambiar rol o alcance y eliminar cuentas exige
   `users.manage`; consultar exige `users.view`. No se puede eliminar la propia cuenta ni dejar
   la instancia sin una cuenta administradora. Una cuenta con historial se conserva como cuenta

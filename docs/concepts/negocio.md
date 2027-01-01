@@ -381,6 +381,10 @@ correo.
 - El tablero de inicio resume conteos de personal, medios y tiquets calculados por el servidor
   a partir de los datos existentes. Cada bloque exige la capacidad de vista de su módulo y
   aplica el alcance del usuario; no hay cifras almacenadas ni tablas de agregados.
+- El tablero incluye el crecimiento de plantilla por rango de fechas y filtro opcional de tipo
+  de medio: totales y desglose por unidad, edificio y piso según altas por `created_at` en la
+  zona horaria configurada, con exportación XLSX que reproduce los mismos datos y respeta
+  alcance y capacidad de personal.
 - La vista **Por entregar** agrupa a las personas con medios asignados pendientes de entrega.
   Requiere al menos una de `personnel.view`, `media.view` o `tickets.view` y aplica el alcance;
   programar, registrar responsiva y entregar siguen exigiendo `media.manage`.
