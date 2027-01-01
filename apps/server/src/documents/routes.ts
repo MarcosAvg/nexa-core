@@ -25,7 +25,11 @@ import {
   uploadedResponsivaSchema,
 } from './schemas.js'
 import { reorderSchema } from '../ordering.js'
-import { getInstanceSettings, updateInstanceSettings } from './settings.js'
+import {
+  getInstanceSettings,
+  getMailTemplates,
+  updateInstanceSettings,
+} from './settings.js'
 import {
   clearTemplateBackground,
   loadTemplateBackground,
@@ -93,6 +97,11 @@ async function registerTemplateRoutes(
   app.get('/api/instance-settings', async (request) => {
     await requireActor(auth, request, config, 'catalogs.view')
     return getInstanceSettings(db)
+  })
+
+  app.get('/api/mail-templates', async (request) => {
+    await requireActor(auth, request, config)
+    return getMailTemplates(db)
   })
 
   app.put('/api/instance-settings', async (request) => {

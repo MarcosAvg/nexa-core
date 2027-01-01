@@ -40,6 +40,10 @@ export const instanceSettingsUpdateSchema = z.object({
   city: z.string().trim().max(200).optional(),
   replacementCost: z.string().trim().max(500).optional(),
   timezone: timezone.optional(),
+  qrEmailSubject: z.string().trim().min(1).max(300).optional(),
+  qrEmailBody: z.string().trim().min(1).max(10_000).optional(),
+  responsivaEmailSubject: z.string().trim().min(1).max(300).optional(),
+  responsivaEmailBody: z.string().trim().min(1).max(10_000).optional(),
 })
 
 export const generatedResponsivaSchema = z.object({

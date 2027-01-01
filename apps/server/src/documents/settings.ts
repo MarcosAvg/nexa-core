@@ -10,6 +10,17 @@ export type InstanceSettingsDto = {
   city: string
   replacementCost: string
   timezone: string
+  qrEmailSubject: string
+  qrEmailBody: string
+  responsivaEmailSubject: string
+  responsivaEmailBody: string
+}
+
+export type MailTemplatesDto = {
+  organizationName: string
+  timezone: string
+  qr: { subject: string; body: string }
+  responsiva: { subject: string; body: string }
 }
 
 type SettingsRow = {
@@ -17,6 +28,10 @@ type SettingsRow = {
   city: string
   replacement_cost: string
   timezone: string
+  qr_email_subject: string
+  qr_email_body: string
+  responsiva_email_subject: string
+  responsiva_email_body: string
 }
 
 function toDto(row: SettingsRow): InstanceSettingsDto {
@@ -25,6 +40,10 @@ function toDto(row: SettingsRow): InstanceSettingsDto {
     city: row.city,
     replacementCost: row.replacement_cost,
     timezone: row.timezone,
+    qrEmailSubject: row.qr_email_subject,
+    qrEmailBody: row.qr_email_body,
+    responsivaEmailSubject: row.responsiva_email_subject,
+    responsivaEmailBody: row.responsiva_email_body,
   }
 }
 
@@ -32,13 +51,33 @@ export async function getInstanceSettings(
   db: Executor,
 ): Promise<InstanceSettingsDto> {
   const result = await db.execute(sql`
-    select organization_name, city, replacement_cost, timezone
+    select organization_name, city, replacement_cost, timezone,
+      qr_email_subject, qr_email_body,
+      responsiva_email_subject, responsiva_email_body
     from public.instance_settings
     where id
   `)
   const row = result.rows[0] as SettingsRow | undefined
   if (!row) throw new Error('Instance settings row is missing')
   return toDto(row)
+}
+
+export async function getMailTemplates(
+  db: Executor,
+): Promise<MailTemplatesDto> {
+  const settings = await getInstanceSettings(db)
+  return {
+    organizationName: settings.organizationName,
+    timezone: settings.timezone,
+    qr: {
+      subject: settings.qrEmailSubject,
+      body: settings.qrEmailBody,
+    },
+    responsiva: {
+      subject: settings.responsivaEmailSubject,
+      body: settings.responsivaEmailBody,
+    },
+  }
 }
 
 export async function updateInstanceSettings(
@@ -53,7 +92,11 @@ export async function updateInstanceSettings(
         organization_name = coalesce(${input.organizationName ?? null}::text, organization_name),
         city = coalesce(${input.city ?? null}::text, city),
         replacement_cost = coalesce(${input.replacementCost ?? null}::text, replacement_cost),
-        timezone = coalesce(${input.timezone ?? null}::text, timezone)
+        timezone = coalesce(${input.timezone ?? null}::text, timezone),
+        qr_email_subject = coalesce(${input.qrEmailSubject ?? null}::text, qr_email_subject),
+        qr_email_body = coalesce(${input.qrEmailBody ?? null}::text, qr_email_body),
+        responsiva_email_subject = coalesce(${input.responsivaEmailSubject ?? null}::text, responsiva_email_subject),
+        responsiva_email_body = coalesce(${input.responsivaEmailBody ?? null}::text, responsiva_email_body)
       where id
     `)
     await recordAudit(tx, {
