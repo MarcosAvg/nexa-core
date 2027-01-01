@@ -1,3 +1,5 @@
+import { sql } from 'drizzle-orm'
+
 import type { Actor } from '../auth/authorization.js'
 import type { Database, Executor } from '../db/client.js'
 import type { FileStore } from '../files/store.js'
@@ -5,6 +7,7 @@ import { AppError } from '../http/errors.js'
 import { importAccounts } from './accounts.js'
 import { importCatalogs } from './catalogs.js'
 import { importDocuments } from './documents.js'
+import { documentTotals } from './documents-legacy.js'
 import { importMedia } from './media.js'
 import { importPersonnel } from './personnel.js'
 import { importTickets } from './tickets.js'
@@ -18,6 +21,7 @@ import {
   requireSnapshot,
   setState,
   withStep,
+  type ProgressReporter,
 } from './store.js'
 import { buildValidationReport } from './validation.js'
 
@@ -39,7 +43,8 @@ async function totalFor(db: Executor, step: ImportStep): Promise<number> {
   if (step === 'personnel') return (await loadRows(db, 'personnel')).length
   if (step === 'media') return (await loadRows(db, 'access_media')).length
   if (step === 'documents') {
-    return (await loadRows(db, 'signed_documents')).length
+    const totals = await documentTotals(db)
+    return totals.pdfTotal + totals.legacyTotal
   }
   if (step === 'tickets') {
     return (await loadRows(db, 'tickets')).filter(
@@ -49,18 +54,46 @@ async function totalFor(db: Executor, step: ImportStep): Promise<number> {
   return 1
 }
 
+function createProgressReporter(
+  db: Database,
+  step: string,
+  total: number,
+): ProgressReporter {
+  let lastWrite = 0
+  return async (processed, details) => {
+    const now = Date.now()
+    if (processed < total && now - lastWrite < 500) return
+    lastWrite = now
+    const detailJson = details ? JSON.stringify(details) : null
+    try {
+      await db.execute(sql`
+        update legacy_import.step_runs
+        set processed = ${processed},
+            total = ${total},
+            details = coalesce(${detailJson}::jsonb, details),
+            updated_at = now()
+        where step = ${step}
+      `)
+    } catch {
+      // Progress reporting is best-effort and must not fail the import.
+    }
+  }
+}
+
 async function runAccountStep(db: Database, actor: Actor) {
+  const total = (await loadRows(db, 'profiles')).length
   await db.transaction(async (tx) => {
     await markStep(tx, 'accounts', {
       status: 'running',
       startedAt: true,
-      total: 6,
+      total,
     })
   })
   try {
+    const progress = createProgressReporter(db, 'accounts', total)
     const output = await db.transaction(async (tx) => {
       await setState(tx, { status: 'importing' })
-      const result = await importAccounts(tx)
+      const result = await importAccounts(tx, progress)
       await markStep(tx, 'accounts', {
         status: 'completed',
         processed: result.processed,
@@ -97,19 +130,20 @@ export async function runImportStep(
     return runAccountStep(db, actor)
   }
   const total = await totalFor(db, step)
+  const progress = createProgressReporter(db, step, total)
   const output = await withStep(db, step, total, async (tx) => {
     await setState(tx, { status: 'importing' })
     const result =
       step === 'catalogs'
         ? await importCatalogs(tx, files)
         : step === 'personnel'
-          ? await importPersonnel(tx)
+          ? await importPersonnel(tx, progress)
           : step === 'media'
-            ? await importMedia(tx)
+            ? await importMedia(tx, progress)
             : step === 'documents'
-              ? await importDocuments(tx, actor, files)
+              ? await importDocuments(tx, actor, files, progress)
               : step === 'tickets'
-                ? await importTickets(tx, actor)
+                ? await importTickets(tx, actor, progress)
                 : await (async () => {
                     const report = await buildValidationReport(tx)
                     await setState(tx, { report })

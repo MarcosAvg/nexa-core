@@ -49,6 +49,61 @@ function AccountCredentials({ accounts }: { accounts: ImportedAccount[] }) {
   )
 }
 
+type PhaseProgress = { processed: number; total: number }
+
+function readPhase(
+  details: Record<string, unknown> | undefined,
+  key: string,
+): PhaseProgress | null {
+  const value = details?.[key]
+  if (typeof value !== 'object' || value === null) return null
+  const record = value as Record<string, unknown>
+  const processed = Number(record.processed)
+  const total = Number(record.total)
+  if (!Number.isFinite(processed) || !Number.isFinite(total)) return null
+  return { processed, total }
+}
+
+function percentOf(processed: number, total: number): number {
+  if (total <= 0) return 0
+  return Math.min(100, Math.round((processed / total) * 100))
+}
+
+function StepProgress({ state }: { state: LegacyImportStepRun }) {
+  const percent = percentOf(state.processed, state.total)
+  const pdf = readPhase(state.details, 'pdf')
+  const legacy = readPhase(state.details, 'legacy')
+  return (
+    <div className="mt-1 flex min-w-48 flex-col gap-1">
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-label={`Progreso ${percent}%`}
+        className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+      >
+        <div
+          className="h-full rounded-full bg-primary transition-[width]"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {state.status} · {state.processed}/{state.total} · {percent}%
+      </p>
+      {pdf ? (
+        <p className="text-xs text-muted-foreground">
+          PDF: {pdf.processed}/{pdf.total} (
+          {percentOf(pdf.processed, pdf.total)}%)
+          {legacy
+            ? ` · Históricas: ${legacy.processed}/${legacy.total} (${percentOf(legacy.processed, legacy.total)}%)`
+            : ''}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 function StepRow({
   step,
   state,
@@ -63,14 +118,14 @@ function StepRow({
   onRun: () => void
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
-      <div>
+    <div className="flex flex-wrap items-start justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
+      <div className="min-w-0 flex-1">
         <p className="font-medium">{STEP_LABELS[step] ?? step}</p>
-        <p className="text-xs text-muted-foreground">
-          {state
-            ? `${state.status} · ${state.processed}/${state.total}`
-            : 'pendiente'}
-        </p>
+        {state ? (
+          <StepProgress state={state} />
+        ) : (
+          <p className="text-xs text-muted-foreground">pendiente</p>
+        )}
       </div>
       <Button
         type="button"

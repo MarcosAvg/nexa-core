@@ -7,6 +7,11 @@ import { AppError } from '../http/errors.js'
 
 export type SnapshotRow = Record<string, unknown>
 
+export type ProgressReporter = (
+  processed: number,
+  details?: Record<string, unknown>,
+) => Promise<void> | void
+
 export type ImportState = {
   status: 'idle' | 'snapshot_ready' | 'importing' | 'completed'
   snapshotAt: string | null

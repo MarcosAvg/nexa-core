@@ -158,6 +158,7 @@ export function LegacyImportPage() {
   const query = useQuery({
     queryKey: ['legacy-import', 'status'],
     queryFn: fetchLegacyStatus,
+    refetchInterval: 1000,
   })
   if (query.isLoading) return <p className="text-sm">Cargando migración…</p>
   if (query.error || !query.data) {

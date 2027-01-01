@@ -5,7 +5,7 @@ import { conflictResolutionFor } from './diagnose.js'
 import { insertAccessProfiles } from './personnel-access.js'
 import { loadMaps, resolveFloor, type Maps } from './personnel-support.js'
 import { cleanPhone, mapPersonStatus } from './transforms.js'
-import { loadRows, putIdMap } from './store.js'
+import { loadRows, putIdMap, type ProgressReporter } from './store.js'
 
 function isoDate(value: unknown): string {
   if (typeof value === 'string' || typeof value === 'number') {
@@ -114,7 +114,10 @@ async function insertPersonnelRow(input: PersonRowInput): Promise<void> {
   })
 }
 
-export async function importPersonnel(tx: Executor): Promise<{
+export async function importPersonnel(
+  tx: Executor,
+  onProgress?: ProgressReporter,
+): Promise<{
   processed: number
   details: Record<string, unknown>
 }> {
@@ -124,7 +127,7 @@ export async function importPersonnel(tx: Executor): Promise<{
     enlaces.map((row) => [String(row.person_id), cleanPhone(row.extension)]),
   )
   const personnel = await loadRows(tx, 'personnel')
-  for (const row of personnel) {
+  for (const [index, row] of personnel.entries()) {
     const refs = await resolvePersonRefs(tx, row, maps)
     await insertPersonnelRow({
       tx,
@@ -132,6 +135,7 @@ export async function importPersonnel(tx: Executor): Promise<{
       refs,
       phone: phones.get(String(row.id)) ?? null,
     })
+    await onProgress?.(index + 1)
   }
   const access = await insertAccessProfiles(tx, maps)
   return {

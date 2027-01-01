@@ -263,6 +263,18 @@ async function assertImported() {
     select count(*)::int as count from public.person_floor_access where person_id = ${PERSON}
   `)
   expect(floors.rows[0]).toMatchObject({ count: 1 })
+  const documentRun = await ctx.db.execute(sql`
+    select processed, total, details from legacy_import.step_runs
+    where step = 'documents'
+  `)
+  expect(documentRun.rows[0]).toMatchObject({
+    processed: 1,
+    total: 1,
+    details: {
+      pdf: { processed: 0, total: 0 },
+      legacy: { processed: 1, total: 1 },
+    },
+  })
 }
 
 it('diagnostica, resuelve conflictos e importa un snapshot mínimo', async () => {

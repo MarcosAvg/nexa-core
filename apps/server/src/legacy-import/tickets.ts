@@ -2,7 +2,12 @@ import { sql } from 'drizzle-orm'
 
 import type { Actor } from '../auth/authorization.js'
 import type { Executor } from '../db/client.js'
-import { loadIdMap, loadRows, putIdMap } from './store.js'
+import {
+  loadIdMap,
+  loadRows,
+  putIdMap,
+  type ProgressReporter,
+} from './store.js'
 import { deterministicUuid } from './transforms.js'
 
 function isoDate(value: unknown, fallback = new Date()): string {
@@ -113,6 +118,7 @@ async function insertTicket(
 export async function importTickets(
   tx: Executor,
   actor: Actor,
+  onProgress?: ProgressReporter,
 ): Promise<{ processed: number; details: Record<string, unknown> }> {
   const tickets = await loadRows(tx, 'tickets')
   const mediaTypes = await loadRows(tx, 'access_media_types')
@@ -137,6 +143,7 @@ export async function importTickets(
     const target = resolveTarget(ticket, context.media, context.zkbioTypeId)
     if (!target || (!target.targetPersonId && !target.targetMediaId)) continue
     imported.push(await insertTicket(context, ticket, target))
+    await onProgress?.(imported.length)
   }
   return {
     processed: imported.length,

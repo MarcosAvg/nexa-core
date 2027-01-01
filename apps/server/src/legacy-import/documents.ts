@@ -6,8 +6,13 @@ import type { Actor } from '../auth/authorization.js'
 import type { Executor } from '../db/client.js'
 import type { FileStore } from '../files/store.js'
 import { validOldDocuments, type LegacyRow } from './analysis.js'
-import { loadRows } from './store.js'
-import { deterministicUuid, RESPONSIVA_BG } from './transforms.js'
+import { loadRows, type ProgressReporter } from './store.js'
+import {
+  collectLegacyCandidates,
+  createLegacyDocuments,
+  type LegacyCandidate,
+} from './documents-legacy.js'
+import { RESPONSIVA_BG } from './transforms.js'
 import {
   contentObject,
   decodeOldSignature,
@@ -114,6 +119,7 @@ async function importSignedDocuments(
   context: DocumentContext,
   documents: LegacyRow[],
   assignmentsByKey: Map<string, LegacyRow>,
+  onProgress?: ProgressReporter,
 ): Promise<{ imported: number; skipped: number }> {
   const existing = await context.tx.execute(sql`
     select id from public.signed_documents
@@ -123,9 +129,12 @@ async function importSignedDocuments(
   )
   let imported = 0
   let skipped = 0
+  let processed = 0
   for (const document of documents) {
+    processed += 1
     if (existingIds.has(String(document.id))) {
       skipped += 1
+      await onProgress?.(processed)
       continue
     }
     const assignment = assignmentsByKey.get(
@@ -133,91 +142,14 @@ async function importSignedDocuments(
     )
     if (!assignment) {
       skipped += 1
+      await onProgress?.(processed)
       continue
     }
     await insertOldDocument(context, document, assignment)
     imported += 1
+    await onProgress?.(processed)
   }
   return { imported, skipped }
-}
-
-type LegacyDocumentInput = {
-  tx: Executor
-  actor: Actor
-  assignment: LegacyRow
-  mediaId: string
-  personId: string
-}
-
-async function insertLegacyDocument(
-  input: LegacyDocumentInput,
-): Promise<boolean> {
-  const { tx, actor } = input
-  const assignmentId = String(input.assignment.id)
-  const docId = deterministicUuid('legacy-document', assignmentId)
-  const assignedAt = isoDate(input.assignment.assigned_at)
-  const inserted = await tx.execute(sql`
-    insert into public.signed_documents (
-      id, person_id, access_media_id, assignment_id, kind,
-      template_id, template_version, content, legal_snapshot,
-      file_path, file_sha256, signed_at, recorded_by, created_at
-    ) values (
-      ${docId}, ${input.personId}, ${input.mediaId}, ${assignmentId}, 'legacy',
-      null, null, ${JSON.stringify({ legacy: true, source: 'responsiva_status' })}::jsonb,
-      null, null, null, ${assignedAt}::timestamptz, ${actor.id},
-      ${assignedAt}::timestamptz
-    )
-    on conflict (id) do nothing returning id
-  `)
-  if ((inserted.rowCount ?? 0) > 0) {
-    await tx.execute(sql`
-      update public.media_assignments
-      set delivered_at = coalesce(delivered_at, ${assignedAt}::timestamptz)
-      where id = ${assignmentId}
-    `)
-    await tx.execute(sql`
-      update public.access_media set status = 'delivered'
-      where id = ${input.mediaId} and status = 'assigned'
-    `)
-  }
-  return (inserted.rowCount ?? 0) > 0
-}
-
-async function createLegacyDocuments(
-  tx: Executor,
-  actor: Actor,
-): Promise<{ legacyDocuments: number; deliveredLegacy: number }> {
-  const assignments = await loadRows(tx, 'access_assignments')
-  const media = new Map(
-    (await loadRows(tx, 'access_media')).map((row) => [String(row.id), row]),
-  )
-  const documents = await loadRows(tx, 'signed_documents')
-  const validKeys = new Set(
-    validOldDocuments(documents, assignments).map(
-      (doc) => `${String(doc.access_media_id)}:${String(doc.person_id)}`,
-    ),
-  )
-  let legacyDocuments = 0
-  for (const assignment of assignments) {
-    if (assignment.status !== 'active' || assignment.access_media_id == null) {
-      continue
-    }
-    const mediaId = String(assignment.access_media_id)
-    const personId = String(assignment.person_id)
-    const oldMedia = media.get(mediaId)
-    if (!oldMedia || oldMedia.status !== 'active') continue
-    if (validKeys.has(`${mediaId}:${personId}`)) continue
-    if (String(oldMedia.responsiva_status ?? '') !== 'legacy') continue
-    const created = await insertLegacyDocument({
-      tx,
-      actor,
-      assignment,
-      mediaId,
-      personId,
-    })
-    if (created) legacyDocuments += 1
-  }
-  return { legacyDocuments, deliveredLegacy: legacyDocuments }
 }
 
 async function markPdfDeliveries(tx: Executor): Promise<number> {
@@ -248,24 +180,42 @@ async function markPdfDeliveries(tx: Executor): Promise<number> {
   return result.rowCount ?? 0
 }
 
-export async function importDocuments(
-  tx: Executor,
-  actor: Actor,
-  files: FileStore,
-): Promise<{ processed: number; details: Record<string, unknown> }> {
-  const assignments = await loadRows(tx, 'access_assignments')
+type ImportDocumentsInput = {
+  tx: Executor
+  actor: Actor
+  files: FileStore
+  assignments: LegacyRow[]
+  templates: LegacyRow[]
+  documents: LegacyRow[]
+  validDocs: LegacyRow[]
+  legacyCandidates: LegacyCandidate[]
+  onProgress?: ProgressReporter
+}
+
+async function runDocumentImport(input: ImportDocumentsInput): Promise<{
+  imported: number
+  skipped: number
+  pdfDelivered: number
+  legacy: { legacyDocuments: number; deliveredLegacy: number }
+}> {
+  const {
+    tx,
+    actor,
+    files,
+    assignments,
+    templates,
+    validDocs,
+    legacyCandidates,
+  } = input
   const assignmentsByKey = new Map(
     assignments.map((row) => [
       `${String(row.access_media_id)}:${String(row.person_id)}`,
       row,
     ]),
   )
-  const templates = await loadRows(tx, 'document_templates')
   const templateVersion = new Map(
     templates.map((row) => [String(row.id), Number(row.version ?? 1)]),
   )
-  const documents = await loadRows(tx, 'signed_documents')
-  const validDocs = validOldDocuments(documents, assignments)
   const context: DocumentContext = {
     tx,
     actor,
@@ -273,21 +223,75 @@ export async function importDocuments(
     templateVersion,
     backgrounds: new Map(),
   }
+  const report = async (pdf: number, legacy: number) => {
+    await input.onProgress?.(pdf + legacy, {
+      pdf: { processed: pdf, total: validDocs.length },
+      legacy: { processed: legacy, total: legacyCandidates.length },
+    })
+  }
   const result = await importSignedDocuments(
     context,
     validDocs,
     assignmentsByKey,
+    (processed) => report(processed, 0),
   )
-  const legacy = await createLegacyDocuments(tx, actor)
+  const legacy = await createLegacyDocuments(
+    tx,
+    actor,
+    legacyCandidates,
+    (processed) => report(validDocs.length, processed),
+  )
   const pdfDelivered = await markPdfDeliveries(tx)
+  return { ...result, legacy, pdfDelivered }
+}
+
+export async function importDocuments(
+  tx: Executor,
+  actor: Actor,
+  files: FileStore,
+  onProgress?: ProgressReporter,
+): Promise<{ processed: number; details: Record<string, unknown> }> {
+  const assignments = await loadRows(tx, 'access_assignments')
+  const templates = await loadRows(tx, 'document_templates')
+  const documents = await loadRows(tx, 'signed_documents')
+  const validDocs = validOldDocuments(documents, assignments)
+  const validKeys = new Set(
+    validDocs.map(
+      (doc) => `${String(doc.access_media_id)}:${String(doc.person_id)}`,
+    ),
+  )
+  const media = new Map(
+    (await loadRows(tx, 'access_media')).map((row) => [String(row.id), row]),
+  )
+  const legacyCandidates = collectLegacyCandidates(
+    assignments,
+    media,
+    validKeys,
+  )
+  const result = await runDocumentImport({
+    tx,
+    actor,
+    files,
+    assignments,
+    templates,
+    documents,
+    validDocs,
+    legacyCandidates,
+    onProgress,
+  })
   return {
-    processed: result.imported,
+    processed: validDocs.length + legacyCandidates.length,
     details: {
       documentsImported: result.imported,
       documentsSkipped: result.skipped,
       orphanDocuments: documents.length - validDocs.length,
-      pdfDelivered,
-      ...legacy,
+      pdfDelivered: result.pdfDelivered,
+      ...result.legacy,
+      pdf: { processed: validDocs.length, total: validDocs.length },
+      legacy: {
+        processed: legacyCandidates.length,
+        total: legacyCandidates.length,
+      },
     },
   }
 }

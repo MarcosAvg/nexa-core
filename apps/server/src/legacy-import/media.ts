@@ -6,7 +6,7 @@ import {
   validOldDocuments,
   type LegacyRow,
 } from './analysis.js'
-import { loadRows, putIdMap } from './store.js'
+import { loadRows, putIdMap, type ProgressReporter } from './store.js'
 
 function isoDate(value: unknown, fallback = new Date()): string {
   if (typeof value === 'string' || typeof value === 'number') {
@@ -35,10 +35,11 @@ async function importMediaRows(
   tx: Executor,
   activeMediaIds: Set<string>,
   baja: Set<string>,
+  onProgress?: ProgressReporter,
 ): Promise<{ media: number; retiredFromBlocked: number }> {
   const rows = await loadRows(tx, 'access_media')
   let retiredFromBlocked = 0
-  for (const row of rows) {
+  for (const [index, row] of rows.entries()) {
     const id = String(row.id)
     const oldStatus = String(row.status ?? 'available')
     const isBaja = baja.has(id)
@@ -69,6 +70,7 @@ async function importMediaRows(
       targetTable: 'access_media',
       targetId: id,
     })
+    await onProgress?.(index + 1)
   }
   return { media: rows.length, retiredFromBlocked }
 }
@@ -158,7 +160,10 @@ async function importAssignments(
   return { active, revoked }
 }
 
-export async function importMedia(tx: Executor): Promise<{
+export async function importMedia(
+  tx: Executor,
+  onProgress?: ProgressReporter,
+): Promise<{
   processed: number
   details: Record<string, unknown>
 }> {
@@ -172,7 +177,12 @@ export async function importMedia(tx: Executor): Promise<{
   )
   const mediaRows = await loadRows(tx, 'access_media')
   const mediaById = new Map(mediaRows.map((row) => [String(row.id), row]))
-  const media = await importMediaRows(tx, activeMediaIds, historicBaja)
+  const media = await importMediaRows(
+    tx,
+    activeMediaIds,
+    historicBaja,
+    onProgress,
+  )
   const assignmentCounts = await importAssignments(tx, mediaById, historicBaja)
   return {
     processed: media.media,

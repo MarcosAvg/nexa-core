@@ -5,7 +5,12 @@ import { sql } from 'drizzle-orm'
 import { hashPassword } from '../auth/password.js'
 import type { Executor } from '../db/client.js'
 import { AppError } from '../http/errors.js'
-import { loadIdMap, loadRows, putIdMap } from './store.js'
+import {
+  loadIdMap,
+  loadRows,
+  putIdMap,
+  type ProgressReporter,
+} from './store.js'
 
 const ROLE_BY_OLD_ROLE: Record<string, string> = {
   admin: 'Administrador',
@@ -160,7 +165,10 @@ async function processProfile(
   }
 }
 
-export async function importAccounts(tx: Executor): Promise<{
+export async function importAccounts(
+  tx: Executor,
+  onProgress?: ProgressReporter,
+): Promise<{
   processed: number
   accounts: ImportedAccount[]
   details: Record<string, unknown>
@@ -169,9 +177,10 @@ export async function importAccounts(tx: Executor): Promise<{
   const roles = await roleIdsByLowerName(tx)
   const existingMap = await loadIdMap(tx, 'profiles', 'users')
   const accounts: ImportedAccount[] = []
-  for (const profile of profiles) {
+  for (const [index, profile] of profiles.entries()) {
     const account = await processProfile(tx, profile, roles, existingMap)
     if (account) accounts.push(account)
+    await onProgress?.(index + 1)
   }
   return {
     processed: accounts.length,
