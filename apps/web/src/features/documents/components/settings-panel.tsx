@@ -21,12 +21,17 @@ import {
   updateInstanceSettings,
 } from '../api/documents-api'
 import type { InstanceSettings } from '../schemas'
+import { EmailTemplatesFields } from './email-templates-fields'
 
 const settingsSchema = z.object({
   organizationName: z.string().trim().max(200),
   city: z.string().trim().max(200),
   replacementCost: z.string().trim().max(500),
   timezone: z.string().trim().min(1, 'Ingresa la zona horaria').max(80),
+  qrEmailSubject: z.string().trim().min(1, 'Requerido').max(300),
+  qrEmailBody: z.string().trim().min(1, 'Requerido').max(10_000),
+  responsivaEmailSubject: z.string().trim().min(1, 'Requerido').max(300),
+  responsivaEmailBody: z.string().trim().min(1, 'Requerido').max(10_000),
 })
 
 type SettingsValues = z.infer<typeof settingsSchema>
@@ -90,6 +95,10 @@ function useUpdateSettings() {
         city: values.city.trim(),
         replacementCost: values.replacementCost.trim(),
         timezone: values.timezone.trim(),
+        qrEmailSubject: values.qrEmailSubject.trim(),
+        qrEmailBody: values.qrEmailBody.trim(),
+        responsivaEmailSubject: values.responsivaEmailSubject.trim(),
+        responsivaEmailBody: values.responsivaEmailBody.trim(),
       }),
     onSuccess: async (updated) => {
       queryClient.setQueryData(documentKeys.settings, updated)
@@ -131,18 +140,28 @@ function SettingsForm({
           disabled={!canManage}
         />
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
-        {canManage ? (
-          <div className="flex justify-end">
-            <Button
-              type="submit"
-              className="min-h-11"
-              disabled={mutation.isPending}
-            >
-              {mutation.isPending ? 'Guardando…' : 'Guardar ajustes'}
-            </Button>
-          </div>
-        ) : null}
       </FormSection>
+      <FormSection
+        title="Plantillas de correo"
+        description="Se usan para preparar el mensaje con mailto: al enviar responsivas y pases temporales; puedes ajustar asunto y cuerpo con marcadores."
+      >
+        <EmailTemplatesFields
+          register={register}
+          errors={errors}
+          disabled={!canManage}
+        />
+      </FormSection>
+      {canManage ? (
+        <div className="flex justify-end">
+          <Button
+            type="submit"
+            className="min-h-11"
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? 'Guardando…' : 'Guardar ajustes'}
+          </Button>
+        </div>
+      ) : null}
     </form>
   )
 }

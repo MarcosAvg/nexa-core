@@ -52,7 +52,9 @@ especiales, y las unidades organizacionales incluyen su subárbol.
 3. **Plantillas de responsiva:** redacta el texto legal con párrafos y marcadores, vincula como
    máximo una plantilla por tipo de medio y, si se necesita, agrega un fondo PNG/JPG.
 4. **Ajustes de instancia:** organización, ciudad o lugar, monto de reposición y zona horaria se
-   usan para autollenar responsivas y fechas.
+   usan para autollenar responsivas y fechas. En el mismo panel se editan las plantillas de
+   correo de pase y responsiva (asunto y cuerpo con marcadores; el enlace del pase solo aplica a
+   la plantilla de pase).
 5. **Acceso provisional:** configura los medios de referencia en cada edificio y administra el
    catálogo de motivos.
 

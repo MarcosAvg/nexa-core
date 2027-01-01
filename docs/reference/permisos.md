@@ -115,6 +115,10 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
 - **Notificaciones:** cada cuenta solo ve, marca y elimina las suyas.
 - **Responsivas:** descarga, envío preparado por correo y registro requieren sesión, capacidad
   y alcance sobre el recurso.
+- **Plantillas de correo:** `GET /api/mail-templates` requiere solo sesión para preparar
+  `mailto:` en responsivas y pases; editarlas requiere `catalogs.manage` (se guardan en los
+  ajustes de instancia y se auditan). Los ajustes generales consultados con
+  `GET /api/instance-settings` siguen exigiendo `catalogs.view`.
 - **Correo del personal:** guardar solo el correo de una persona (`PATCH
 /api/personnel/:id/email`) se permite con `personnel.manage` o con una capacidad que habilite
   compartir responsivas o pases (`responsives.view`, `provisional_access.view`,

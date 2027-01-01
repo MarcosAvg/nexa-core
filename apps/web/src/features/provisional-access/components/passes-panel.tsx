@@ -45,6 +45,11 @@ function PassQrModal({
           personName={pass.personName}
           personEmail={pass.personEmail}
           mediaTypeName={pass.mediaTypeName}
+          reasonName={pass.reasonName}
+          employeeNumber={pass.employeeNumber}
+          organizationalUnitName={pass.organizationalUnitName}
+          buildingName={pass.buildingName}
+          createdAt={pass.createdAt}
         />
       </div>
     </Modal>

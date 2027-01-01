@@ -22,7 +22,24 @@ export const instanceSettingsSchema = z.object({
   city: z.string(),
   replacementCost: z.string(),
   timezone: z.string(),
+  qrEmailSubject: z.string(),
+  qrEmailBody: z.string(),
+  responsivaEmailSubject: z.string(),
+  responsivaEmailBody: z.string(),
 })
+
+const emailTemplateSchema = z.object({
+  subject: z.string(),
+  body: z.string(),
+})
+
+export const mailTemplateSettingsSchema = z.object({
+  organizationName: z.string(),
+  timezone: z.string(),
+  qr: emailTemplateSchema,
+  responsiva: emailTemplateSchema,
+})
+export type MailTemplateSettings = z.infer<typeof mailTemplateSettingsSchema>
 
 export const responsivaResultSchema = z.object({
   id: z.string(),
@@ -40,6 +57,10 @@ const signedDocumentSchema = z.object({
   personId: z.string(),
   personName: z.string(),
   personEmail: z.string().nullable(),
+  employeeNumber: z.string().nullable(),
+  organizationalUnitName: z.string(),
+  mediaTypeName: z.string(),
+  mediaIdentifier: z.string().nullable(),
   accessMediaId: z.string(),
   assignmentId: z.string(),
   kind: z.string(),

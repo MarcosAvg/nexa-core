@@ -8,9 +8,11 @@ import { PanelSection } from '@/components/shared/panel-kit'
 import { Button } from '@/components/ui/button'
 import { apiErrorMessage } from '@/lib/api-error'
 import { saveBlob } from '@/lib/download'
+import { formatTemplateDate, renderEmailTemplate } from '@/lib/email-templates'
 import { openMailto } from '@/lib/mailto'
 import { downloadSignedDocument, savePersonEmail } from '../api/documents-api'
-import type { SignedDocument } from '../schemas'
+import { useMailTemplates } from '../hooks/use-mail-templates'
+import type { MailTemplateSettings, SignedDocument } from '../schemas'
 
 function DocumentRow({
   document,
@@ -80,39 +82,63 @@ function useDocumentDownload() {
   return { downloading, download }
 }
 
-async function sendDocumentEmail(document: SignedDocument, email: string) {
+async function sendDocumentEmail(
+  document: SignedDocument,
+  email: string,
+  templates: MailTemplateSettings,
+) {
   const blob = await downloadSignedDocument(document.id)
   saveBlob(blob, document.fileName)
-  openMailto({
-    to: email,
-    subject: `Responsiva de ${document.personName}`,
-    body: `Hola ${document.personName},\n\nAdjunto encontrarás tu responsiva firmada.\n\nSaludos.`,
+  const message = renderEmailTemplate(templates.responsiva, {
+    nombre: document.personName,
+    tipo: document.mediaTypeName,
+    folio: document.mediaIdentifier ?? '—',
+    empleado: document.employeeNumber ?? '—',
+    unidad: document.organizationalUnitName,
+    fecha: formatTemplateDate(document.signedAt, templates.timezone),
+    organizacion: templates.organizationName,
   })
+  openMailto({ to: email, subject: message.subject, body: message.body })
   toast.info(
     'Se descargó la responsiva; adjúntala en tu correo antes de enviar',
   )
 }
 
-function useDocumentEmail() {
+async function deliverDocumentEmail(
+  document: SignedDocument,
+  email: string,
+  templates: MailTemplateSettings | undefined,
+  setSending: (id: string | null) => void,
+) {
+  if (!templates) {
+    toast.error('No se pudieron cargar las plantillas de correo')
+    return
+  }
+  setSending(document.id)
+  try {
+    await sendDocumentEmail(document, email, templates)
+  } catch (error) {
+    toast.error(apiErrorMessage(error, 'No se pudo preparar el correo'))
+  } finally {
+    setSending(null)
+  }
+}
+
+function useDocumentEmail(templates: MailTemplateSettings | undefined) {
   const queryClient = useQueryClient()
   const [sending, setSending] = useState<string | null>(null)
   const [emails, setEmails] = useState<Record<string, string>>({})
   const [emailTarget, setEmailTarget] = useState<SignedDocument | null>(null)
   const [savingEmail, setSavingEmail] = useState(false)
   const [saveEmailError, setSaveEmailError] = useState<unknown>(null)
-
-  const send = async (document: SignedDocument, email: string) => {
-    setSending(document.id)
-    try {
-      await sendDocumentEmail(document, email)
-    } catch (error) {
-      toast.error(apiErrorMessage(error, 'No se pudo preparar el correo'))
-    } finally {
-      setSending(null)
-    }
-  }
+  const send = (document: SignedDocument, email: string) =>
+    deliverDocumentEmail(document, email, templates, setSending)
 
   const request = (document: SignedDocument) => {
+    if (!templates) {
+      toast.error('No se pudieron cargar las plantillas de correo')
+      return
+    }
     const email = emails[document.personId] ?? document.personEmail
     if (email) {
       void send(document, email)
@@ -163,7 +189,8 @@ export function SignedDocumentsPanel({
   emptyText?: string
 }) {
   const download = useDocumentDownload()
-  const email = useDocumentEmail()
+  const mailTemplates = useMailTemplates()
+  const email = useDocumentEmail(mailTemplates.data)
   return (
     <PanelSection title={title} framed={false}>
       {documents.length === 0 ? (

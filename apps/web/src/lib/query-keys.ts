@@ -42,6 +42,7 @@ export const deliveriesKeys = {
 export const documentKeys = {
   templates: ['documents', 'templates'] as const,
   settings: ['documents', 'settings'] as const,
+  mailTemplates: ['documents', 'mail-templates'] as const,
   signed: (mediaId: string) => ['documents', 'signed', mediaId] as const,
   person: (personId: string) => ['documents', 'person', personId] as const,
 }

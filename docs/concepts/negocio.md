@@ -193,16 +193,20 @@ distinto de activo.
   descarga ni PDF, y permiten marcar el medio como entregado.
 - El texto legal exacto y la versión de plantilla quedan congelados en cada responsiva; cambios
   posteriores de plantilla no alteran lo firmado.
-- Los ajustes de instancia (organización, ciudad o lugar, monto de reposición y zona horaria)
-  se administran con las capacidades de catálogos y se registran en auditoría.
+- Los ajustes de instancia (organización, ciudad o lugar, monto de reposición, zona horaria y
+  plantillas de correo de pase y responsiva) se administran con las capacidades de catálogos y
+  se registran en auditoría. Las plantillas definen asunto y cuerpo con marcadores; los
+  marcadores desconocidos se conservan y la fecha se formatea con la zona horaria configurada.
 - La entrega del medio (asignado → entregado) depende de que exista la responsiva; si falla el
   guardado del archivo o del registro, el medio no se marca entregado.
 - La firma capturada en pantalla no es firma electrónica certificada ni comprueba por sí sola
   la identidad del firmante; se registra separadamente quién opera la entrega (`recorded_by`).
 - La descarga requiere sesión y capacidad/alcance sobre el recurso. El envío por correo se
-  prepara con `mailto:` en el cliente del usuario: descarga el PDF y abre el correo con
-  destinatario, asunto y cuerpo; el adjunto se agrega manualmente. Si la persona no tiene
-  correo registrado, se captura y guarda antes de abrir el correo.
+  prepara con `mailto:` en el cliente del usuario usando la plantilla configurable de
+  responsiva (asunto y cuerpo con marcadores `{nombre}`, `{tipo}`, `{folio}`, `{empleado}`,
+  `{unidad}`, `{fecha}` y `{organizacion}`): descarga el PDF y abre el correo con destinatario,
+  asunto y cuerpo; el adjunto se agrega manualmente. Si la persona no tiene correo registrado,
+  se captura y guarda antes de abrir el correo.
 
 ---
 
@@ -359,8 +363,10 @@ correo.
   búsqueda, y aplican el alcance sobre el edificio del registro y la unidad de la persona.
   Corregir o eliminar registros requiere `provisional_access.manage`.
 - Todo registro, pase, corrección y revocación deja evento de auditoría en la misma
-  transacción. El pase se comparte como PNG, enlace o correo preparado con `mailto:`; el
-  mensaje incluye el enlace del pase y el QR se adjunta manualmente.
+  transacción. El pase se comparte como PNG, enlace o correo preparado con `mailto:` usando la
+  plantilla configurable de pase (marcadores `{nombre}`, `{motivo}`, `{medio}`, `{empleado}`,
+  `{unidad}`, `{edificio}`, `{fecha}`, `{organizacion}` y `{enlace}`); el mensaje incluye el
+  enlace del pase y el QR se adjunta manualmente.
 - El escáner también reconoce el QR de verificación de visitas de Mi Oficina
   (`mioficina.nl.gob.mx/web/RegistroVisitas/VerificarVisita/<folio>`): el servidor consulta
   el servicio externo con timeout acotado y el resultado es de solo lectura (aceptada,

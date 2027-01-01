@@ -6,6 +6,8 @@ import { toast } from 'sonner'
 
 import { EmailRecipientDialog } from '@/components/shared/email-recipient-dialog'
 import { Button } from '@/components/ui/button'
+import { useMailTemplates } from '@/features/documents'
+import { formatTemplateDate, renderEmailTemplate } from '@/lib/email-templates'
 import { openMailto } from '@/lib/mailto'
 import { provisionalAccessKeys } from '@/lib/query-keys'
 
@@ -107,22 +109,40 @@ type PassEmailInput = {
   personName: string
   personEmail: string | null
   mediaTypeName: string
+  reasonName: string
+  employeeNumber: string | null
+  organizationalUnitName: string
+  buildingName: string
+  createdAt: string
   url: string
   fileName: string
   dataUrl: string
 }
 
-function sendPassEmail(input: PassEmailInput, recipient: string) {
+type PassTemplates = ReturnType<typeof useMailTemplates>['data']
+
+function sendPassEmail(
+  input: PassEmailInput,
+  recipient: string,
+  templates: NonNullable<PassTemplates>,
+) {
   downloadQr(input.dataUrl, input.fileName)
-  openMailto({
-    to: recipient,
-    subject: `Pase temporal de ${input.personName}`,
-    body: `Hola ${input.personName},\n\nAdjunto encontrarás tu pase temporal con código QR para ${input.mediaTypeName}. También puedes abrirlo con este enlace:\n${input.url}\n\nSaludos.`,
+  const message = renderEmailTemplate(templates.qr, {
+    nombre: input.personName,
+    motivo: input.reasonName,
+    medio: input.mediaTypeName,
+    empleado: input.employeeNumber ?? '—',
+    unidad: input.organizationalUnitName,
+    edificio: input.buildingName,
+    fecha: formatTemplateDate(input.createdAt, templates.timezone),
+    organizacion: templates.organizationName,
+    enlace: input.url,
   })
+  openMailto({ to: recipient, subject: message.subject, body: message.body })
   toast.info('Se descargó el QR; adjúntalo en tu correo antes de enviar')
 }
 
-function usePassEmail(input: PassEmailInput) {
+function usePassEmail(input: PassEmailInput, templates: PassTemplates) {
   const queryClient = useQueryClient()
   const [savedEmail, setSavedEmail] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -131,8 +151,12 @@ function usePassEmail(input: PassEmailInput) {
   const recipient = savedEmail ?? input.personEmail ?? ''
 
   function requestEmail() {
+    if (!templates) {
+      toast.error('No se pudieron cargar las plantillas de correo')
+      return
+    }
     if (recipient) {
-      sendPassEmail(input, recipient)
+      sendPassEmail(input, recipient, templates)
       return
     }
     setError(null)
@@ -140,6 +164,10 @@ function usePassEmail(input: PassEmailInput) {
   }
 
   async function saveAndSend(email: string) {
+    if (!templates) {
+      toast.error('No se pudieron cargar las plantillas de correo')
+      return
+    }
     setSaving(true)
     setError(null)
     try {
@@ -155,7 +183,7 @@ function usePassEmail(input: PassEmailInput) {
           queryKey: provisionalAccessKeys.passes,
         }),
       ])
-      sendPassEmail(input, saved)
+      sendPassEmail(input, saved, templates)
     } catch (caught) {
       setError(caught)
     } finally {
@@ -173,35 +201,33 @@ function usePassEmail(input: PassEmailInput) {
   }
 }
 
-export function QrImage({
-  token,
-  fileName,
-  personId,
-  personName,
-  personEmail,
-  mediaTypeName,
-}: {
+type QrImageProps = {
   token: string
   fileName: string
   personId: string
   personName: string
   personEmail: string | null
   mediaTypeName: string
+  reasonName: string
+  employeeNumber: string | null
+  organizationalUnitName: string
+  buildingName: string
+  createdAt: string
+}
+
+function QrImageContent({
+  fileName,
+  personName,
+  dataUrl,
+  url,
+  email,
+}: {
+  fileName: string
+  personName: string
+  dataUrl: string
+  url: string
+  email: ReturnType<typeof usePassEmail>
 }) {
-  const url = passUrl(token)
-  const dataUrl = useQrDataUrl(url)
-  const email = usePassEmail({
-    personId,
-    personName,
-    personEmail,
-    mediaTypeName,
-    url,
-    fileName,
-    dataUrl,
-  })
-  if (!dataUrl) {
-    return <p className="text-xs text-muted-foreground">Generando código QR…</p>
-  }
   return (
     <div className="flex flex-col items-center gap-2">
       <img
@@ -226,5 +252,31 @@ export function QrImage({
         />
       ) : null}
     </div>
+  )
+}
+
+export function QrImage(props: QrImageProps) {
+  const url = passUrl(props.token)
+  const dataUrl = useQrDataUrl(url)
+  const mailTemplates = useMailTemplates()
+  const email = usePassEmail(
+    {
+      ...props,
+      url,
+      dataUrl,
+    },
+    mailTemplates.data,
+  )
+  if (!dataUrl) {
+    return <p className="text-xs text-muted-foreground">Generando código QR…</p>
+  }
+  return (
+    <QrImageContent
+      fileName={props.fileName}
+      personName={props.personName}
+      dataUrl={dataUrl}
+      url={url}
+      email={email}
+    />
   )
 }

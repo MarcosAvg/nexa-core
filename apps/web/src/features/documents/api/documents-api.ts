@@ -1,11 +1,13 @@
 import { apiFetch, apiFetchBlob } from '@/lib/api-client'
 import {
   instanceSettingsSchema,
+  mailTemplateSettingsSchema,
   responsivaResultSchema,
   signedDocumentsPageSchema,
   templateSchema,
   templatesResponseSchema,
   type InstanceSettings,
+  type MailTemplateSettings,
   type SignedDocument,
   type Template,
 } from '../schemas'
@@ -109,6 +111,11 @@ export async function createResponsivaPreview(
 export async function fetchInstanceSettings(): Promise<InstanceSettings> {
   const data = await apiFetch<unknown>('/api/instance-settings')
   return instanceSettingsSchema.parse(data)
+}
+
+export async function fetchMailTemplates(): Promise<MailTemplateSettings> {
+  const data = await apiFetch<unknown>('/api/mail-templates')
+  return mailTemplateSettingsSchema.parse(data)
 }
 
 export async function updateInstanceSettings(
