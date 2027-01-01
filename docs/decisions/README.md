@@ -34,6 +34,7 @@ Las referencias actuales explican cómo funciona Nexa Core:
 | [0026](0026-migracion-datos-legado.md)                          | Migración temporal de datos desde la instancia anterior        |
 | [0027](0027-borrado-de-cuentas-con-historial.md)                | Borrado de cuentas con historial mediante marca de eliminación |
 | [0028](0028-roles-por-defecto-en-instalacion-limpia.md)         | Roles por defecto en instalaciones limpias                     |
+| [0029](0029-directorio-de-contactos.md)                         | Directorio de contactos separado del inventario de personal    |
 
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
 crea para cada cambio de pantalla. Al reemplazar un ADR se agrega una nota en el documento

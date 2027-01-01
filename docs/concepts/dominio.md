@@ -22,6 +22,7 @@ interfaz y documentación, en español es-MX.
 | **Unidad organizacional**          | Nodo de la estructura organizacional del personal (por ejemplo dependencia, dirección, secretaría), separado del árbol físico. |
 | **Dependencia**                    | Nombre usual de una unidad organizacional en algunas instancias; los nombres son configurables.                                |
 | **Persona / personal**             | Registro del inventario de personal operativo, con o sin cuenta vinculada.                                                     |
+| **Directorio de contactos**        | Subconjunto de personas del inventario agregadas para consulta de contacto; no es un registro de personal ni duplica datos.    |
 | **Número de empleado**             | Identificador opcional de una persona.                                                                                         |
 | **Horario**                        | Jornada con días laborables preestablecidos en un catálogo y hora de entrada y salida de una persona.                          |
 | **Estado administrativo**          | Activo, bloqueado o baja de una persona; lo cambian acciones del servidor.                                                     |

@@ -1,6 +1,6 @@
 # Datos
 
-> **Estado:** esquema de dominio (`0003`–`0039`), capa de servidor (servicios y rutas de
+> **Estado:** esquema de dominio (`0003`–`0040`), capa de servidor (servicios y rutas de
 > dominio) y pantallas de dominio implementados. La migración desde la aplicación anterior
 > existe solo como módulo temporal `legacy_import` (`0037`).
 
@@ -86,6 +86,13 @@
 - La **situación de acceso** (sin acceso, parcial, completo) y **en proceso** se calculan a
   partir de esos accesos, las banderas del tipo, los medios listos y los tiquets; no son
   columnas.
+
+### Directorio de contactos (`0040_create_directory_contacts.sql`)
+
+- `directory_contacts`: pertenencia de una persona del inventario al directorio de contactos
+  (`person_id` PK/FK cascade a `personnel`, `created_at`). Solo guarda la pertenencia; nombre,
+  unidad, ubicación, teléfono y correo se leen de `personnel`. `nexa_app` tiene select, insert
+  y delete.
 
 ### Medios y accesos (`0007_create_access_media.sql`)
 
@@ -220,6 +227,7 @@
 - `0038`: colación ICU `media_identifier_natural` para ordenar folios de forma natural.
 - `0039`: `users.deleted_at` para conservar cuentas con historial eliminadas y liberar su
   correo.
+- `0040`: tabla `directory_contacts` para la pertenencia al directorio de contactos.
 
 ---
 
@@ -231,6 +239,7 @@
   alcance, notificaciones ni vínculo con personal; su correo puede usarse en una cuenta nueva.
 - Cada persona tiene una unidad organizacional, un edificio y un piso base válidos; el piso
   pertenece al edificio.
+- La pertenencia al directorio no altera el registro de personal ni sus accesos.
 - Pisos y accesos especiales pertenecen a un edificio. Los accesos del perfil solo pueden usar
   tipos que apliquen al edificio y que tengan configurado ese destino concreto.
 - Una persona puede tener varios medios activos; un medio solo una asignación activa.

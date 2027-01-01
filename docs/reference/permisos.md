@@ -103,6 +103,11 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
   atiende tiene `media.manage`. La solicitud de asignación de medio requiere `tickets.create`,
   exige accesos autorizados vigentes del tipo solicitado y se resuelve con `tickets.attend` +
   `media.manage` y alcance sobre la persona y el medio elegido.
+- **Directorio de contactos:** listar, buscar, preparar correo a contactos y exportar exige
+  `personnel.view`; agregar y quitar personas del directorio exige `personnel.manage`. Todas
+  las operaciones aplican el alcance de personal del actor y un recurso fuera de alcance
+  responde 404 opaco. No hay capacidades nuevas y la pertenencia no altera el registro de
+  personal.
 - **Comentarios:** solo pueden agregarlos el solicitante y cuentas que puedan atender el
   tiquet con su alcance.
 - **Auditoría:** solo visible con la capacidad de consulta de auditoría; la purga por periodo

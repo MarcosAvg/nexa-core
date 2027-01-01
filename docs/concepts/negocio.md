@@ -123,6 +123,18 @@ efectivo.
 entregar), no un estado. "No activo" no es un estado: es el filtro sobre estado administrativo
 distinto de activo.
 
+### 4.4 Directorio de contactos
+
+- El **directorio de contactos** es una lista configurable de personas ya existentes del
+  inventario para consulta de contacto; no crea personas ni duplica sus datos.
+- Cada contacto muestra nombre, unidad organizacional, ubicación (edificio y piso base),
+  teléfono y correo tomados del registro actual de personal. No tiene campo de extensión
+  separado ni depende del alcance de cuentas vinculadas.
+- Agregar o quitar una persona del directorio requiere `personnel.manage`; consultar, buscar,
+  preparar correo y exportar requiere `personnel.view`. El listado, la búsqueda, los correos,
+  la exportación y las mutaciones aplican el alcance de personal del actor.
+- Agregar y quitar dejan evento de auditoría; no generan notificaciones.
+
 ---
 
 ## 5. Medios de acceso

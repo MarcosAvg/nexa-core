@@ -64,6 +64,10 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   autorizados por tipo de medio. Bloquear, desbloquear, dar de baja y reactivar siguen las
   reglas de [negocio](../concepts/negocio.md#4-personal). La situación de acceso y el indicador
   «En proceso» son derivados. La exportación XLSX respeta filtros y alcance.
+- **Directorio de contactos:** agrega personas existentes para consultar su unidad
+  organizacional, ubicación (edificio y piso base), teléfono y correo; permite copiar o
+  preparar correo, enviar a todos con CCO y exportar XLSX respetando filtros y alcance.
+  Agregar y quitar requiere `personnel.manage`.
 - **Medios:** inventario, asignación directa o creación con folio, programación, entrega con
   responsiva, devolución, baja reversible y reposición. La vista **Por entregar** agrupa los
   medios asignados pendientes de entrega.
