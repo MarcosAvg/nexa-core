@@ -12,6 +12,7 @@ import {
   type MediaDto,
   type MediaRow,
 } from './inventory.js'
+import { MEDIA_ORDER_BY } from './order.js'
 import type { MediaListQuery } from './schemas.js'
 
 export async function listAvailableMediaByType(
@@ -27,7 +28,7 @@ export async function listAvailableMediaByType(
   const rows = await db.execute(sql`
     ${MEDIA_SELECT}
     where ${where}
-    order by m.identifier nulls last, m.created_at desc, m.id
+    ${MEDIA_ORDER_BY}
   `)
   return (rows.rows as MediaRow[]).map(toMediaDto)
 }
@@ -121,7 +122,7 @@ export async function loadFilteredMedia(
   const rows = await db.execute(sql`
     ${MEDIA_SELECT}
     where ${listConditions(scope, query)}
-    order by m.identifier nulls last, m.created_at desc, m.id
+    ${MEDIA_ORDER_BY}
   `)
   return (rows.rows as MediaRow[]).map(toMediaDto)
 }
@@ -136,7 +137,7 @@ export async function listMedia(
   const rows = await db.execute(sql`
     ${MEDIA_SELECT}
     where ${where}
-    order by m.identifier nulls last, m.created_at desc, m.id
+    ${MEDIA_ORDER_BY}
     limit ${query.pageSize} offset ${offsetOf(query.page, query.pageSize)}
   `)
   const count = await db.execute(sql`

@@ -129,7 +129,7 @@ export async function loadFilteredPersonnel(
   const rows = await db.execute(sql`
     ${PERSONNEL_SELECT}
     where ${sql.join(personnelFilterConditions(scope, query), sql` and `)}
-    order by p.last_name, p.first_name, p.id
+    order by p.first_name, p.last_name, p.id
   `)
   const list = rows.rows as PersonnelRow[]
   const summaries = await loadAccessSummaries(

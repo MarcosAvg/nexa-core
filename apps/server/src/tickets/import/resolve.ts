@@ -130,7 +130,7 @@ async function queryPeople(
   const result = await db.execute(sql`
     ${PERSON_SELECT}
     where ${sql.join(conditions, sql` and `)}
-    order by p.last_name, p.first_name, p.id
+    order by p.first_name, p.last_name, p.id
     limit 100
   `)
   return result.rows as PersonRow[]

@@ -94,3 +94,39 @@ it('filtra el listado de personal por unidad y subárbol asignados', async () =>
   })
   expect(detail.statusCode).toBe(404)
 })
+
+it('ordena el listado de personal por nombre y luego apellido', async () => {
+  const unit = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/organizational-units',
+    headers: cookieHeaders(adminCookie),
+    payload: { name: 'Unidad para orden alfabético' },
+  })
+  assertStatus(unit, 201, 'create sorting unit')
+  const unitId = unit.json<{ id: string }>().id
+  await createPerson(ctx, adminCookie, base, {
+    organizationalUnitId: unitId,
+    firstName: 'Zoe',
+    lastName: 'Bermúdez',
+  })
+  await createPerson(ctx, adminCookie, base, {
+    organizationalUnitId: unitId,
+    firstName: 'Ana',
+    lastName: 'Zúñiga',
+  })
+  await createPerson(ctx, adminCookie, base, {
+    organizationalUnitId: unitId,
+    firstName: 'Beto',
+    lastName: 'Álvarez',
+  })
+  const list = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/personnel?pageSize=100&organizationalUnitId=${unitId}`,
+    headers: cookieHeaders(adminCookie),
+  })
+  assertStatus(list, 200, 'list sorted personnel')
+  const names = list
+    .json<{ items: Array<{ firstName: string }> }>()
+    .items.map((item) => item.firstName)
+  expect(names).toEqual(['Ana', 'Beto', 'Zoe'])
+})

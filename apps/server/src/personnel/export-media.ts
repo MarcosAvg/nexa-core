@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm'
 
 import type { Database } from '../db/client.js'
 import type { ExportColumn } from '../exports/layout.js'
+import { MEDIA_ORDER_BY } from '../media/order.js'
 import type { PersonnelDto } from './service.js'
 
 export type MediaTypeColumn = {
@@ -51,7 +52,7 @@ export async function loadMediaIdentifiers(
           ${JSON.stringify(personIds)}::jsonb
         )::uuid
       )
-    order by m.identifier nulls last, m.id
+    ${MEDIA_ORDER_BY}
   `)
   const result: MediaIdentifiers = new Map()
   for (const row of rows.rows as Array<{
