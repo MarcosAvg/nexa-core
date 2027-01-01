@@ -157,6 +157,10 @@ distinto de activo.
   dado de baja puede reactivarse y volver a disponible conservando su folio e historial. Un
   medio puede devolverse y reasignarse conservando su historial. Solo existe una asignación
   activa por medio. Cada asignación conserva su origen: asignación o reposición.
+- La importación XLSX de inventario de medios requiere `media.manage`, usa las columnas Tipo y
+  Folio, valida que el tipo esté activo dentro del alcance y que el folio sea único por tipo,
+  crea medios disponibles sin asignar y no modifica medios existentes; los conflictos bloquean
+  la fila y no se importa.
 - Una persona puede tener **varios medios activos** a la vez, incluso de edificios donde no
   radica. Su acceso efectivo es la unión de lo que habilitan sus medios entregados y activos.
   Cambiar o reemplazar un medio no altera los accesos autorizados del perfil.

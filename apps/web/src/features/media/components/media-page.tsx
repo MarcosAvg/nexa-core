@@ -1,7 +1,10 @@
+import { useState } from 'react'
+
 import { ExportButton } from '@/components/shared/export-button'
 import { useAuth } from '@/features/auth'
 import { downloadMediaExport } from '../api/media-api'
 import type { MediaSearch } from '../schemas'
+import { MediaImportModal } from './media-import-modal'
 import {
   InventoryMediaView,
   MediaHeader,
@@ -18,12 +21,14 @@ export function MediaPage({
   onOpen: (id: string) => void
 }) {
   const canManage = useAuth().can('media.manage')
+  const [importOpen, setImportOpen] = useState(false)
   const actions = useMediaPageActions(canManage)
   return (
     <>
       <MediaHeader
         canManage={canManage}
         onNew={() => actions.setForm({ item: null })}
+        onImport={() => setImportOpen(true)}
         exportAction={
           <ExportButton
             filenamePrefix="Medios_Nexa"
@@ -38,6 +43,9 @@ export function MediaPage({
         canManage={canManage}
         actions={actions}
       />
+      {importOpen ? (
+        <MediaImportModal open onClose={() => setImportOpen(false)} />
+      ) : null}
     </>
   )
 }

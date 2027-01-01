@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { CreditCard, Plus } from 'lucide-react'
+import { CreditCard, Plus, Upload } from 'lucide-react'
 import { useState } from 'react'
 
 import { EmptyState } from '@/components/shared/empty-state'
@@ -69,10 +69,12 @@ function useMediaListData(query: MediaSearch) {
 export function MediaHeader({
   canManage,
   onNew,
+  onImport,
   exportAction,
 }: {
   canManage: boolean
   onNew: () => void
+  onImport: () => void
   exportAction: React.ReactNode
 }) {
   return (
@@ -83,10 +85,21 @@ export function MediaHeader({
         <div className="flex flex-wrap gap-2">
           {exportAction}
           {canManage ? (
-            <Button type="button" className="min-h-11" onClick={onNew}>
-              <Plus aria-hidden="true" />
-              Nuevo medio
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={onImport}
+              >
+                <Upload aria-hidden="true" />
+                Importar medios
+              </Button>
+              <Button type="button" className="min-h-11" onClick={onNew}>
+                <Plus aria-hidden="true" />
+                Nuevo medio
+              </Button>
+            </>
           ) : null}
         </div>
       }

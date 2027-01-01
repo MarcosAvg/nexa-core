@@ -76,7 +76,8 @@ especiales, y las unidades organizacionales incluyen su subárbol.
 - **Medios:** inventario, asignación directa o creación con folio, programación, entrega con
   responsiva, devolución, baja reversible y reposición. La vista **Por entregar** agrupa los
   medios asignados pendientes de entrega y permite exportar el filtro actual o un ZIP por
-  unidad.
+  unidad. La importación XLSX de inventario requiere `media.manage`, usa las columnas Tipo y
+  Folio, crea medios disponibles y marca los conflictos sin importar esas filas.
 - **Responsivas:** se generan al firmar en pantalla o se adjuntan como PDF firmado; quedan
   inmutables en el volumen privado. La descarga y el envío preparado con `mailto:` requieren
   sesión, capacidad y alcance.
