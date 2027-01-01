@@ -22,10 +22,29 @@ export function buildMailtoUrl(input: {
   return `mailto:${para}?subject=${subject}&body=${body}`
 }
 
+export function buildAddressMailtoUrl(email: string): string {
+  return `mailto:${encodeURIComponent(normalizeEmail(email))}`
+}
+
+export function buildBccMailtoUrl(emails: string[]): string {
+  const unique = [...new Set(emails.map(normalizeEmail).filter(isValidEmail))]
+  if (unique.length === 0) return ''
+  return `mailto:?bcc=${unique.map(encodeURIComponent).join(',')}`
+}
+
 export function openMailto(input: {
   to: string
   subject: string
   body: string
 }): void {
   window.location.href = buildMailtoUrl(input)
+}
+
+export function openAddressMailto(email: string): void {
+  window.location.href = buildAddressMailtoUrl(email)
+}
+
+export function openBccMailto(emails: string[]): void {
+  const url = buildBccMailtoUrl(emails)
+  if (url) window.location.href = url
 }

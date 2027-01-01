@@ -53,6 +53,11 @@ export const personnelKeys = {
   accessOptions: ['personnel', 'access-options'] as const,
 }
 
+export const directoryKeys = {
+  root: ['directory'] as const,
+  list: (key: string) => ['directory', 'list', key] as const,
+}
+
 export const ticketsKeys = {
   options: ['tickets', 'options'] as const,
   list: (key: string) => ['tickets', 'list', key] as const,
