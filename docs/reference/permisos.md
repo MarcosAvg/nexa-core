@@ -84,6 +84,14 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
   tiquets. El servidor valida cada fila con el alcance del actor, resuelve candidatos dentro
   del alcance y rechaza con 403 a cuentas sin `tickets.create`; las filas fuera de alcance no
   revelan recursos.
+- **Importación directa de personal:** descargar la plantilla, previsualizar, confirmar y
+  descargar el reporte exige `personnel.manage`; crea personas y accesos sin tiquets, valida
+  cada fila con el alcance del actor y no actualiza personas existentes. Las filas fuera de
+  alcance se marcan como `out_of_scope` y el reporte no las incluye.
+- **Importación de inventario de medios:** descargar la plantilla, previsualizar, confirmar y
+  descargar el reporte exige `media.manage`; la plantilla solo lista tipos activos del alcance.
+  Un tipo inexistente, inactivo o fuera de alcance se reporta como no encontrado sin revelar su
+  existencia; crea medios `available` sin asignarlos ni modificar medios existentes.
 - **Atención de tiquets:** todas las transiciones y la resolución exigen `tickets.attend`
   más la capacidad del módulo (`personnel.manage` para personas, `media.manage` para medios)
   y alcance sobre el recurso. Las altas se evalúan contra los datos y accesos solicitados. En

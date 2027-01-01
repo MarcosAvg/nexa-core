@@ -135,6 +135,13 @@ distinto de activo.
   la exportación y las mutaciones aplican el alcance de personal del actor.
 - Agregar y quitar dejan evento de auditoría; no generan notificaciones.
 
+### 4.5 Importación directa de personal
+
+- La importación directa desde la hoja `Altas` requiere `personnel.manage`, crea personas y
+  accesos en una transacción por fila y no crea tiquets ni actualiza personas existentes.
+- Una persona candidata existente, un duplicado dentro del archivo, un catálogo o acceso
+  inválido o una fila fuera de alcance bloquean esa fila; las demás filas válidas continúan.
+
 ---
 
 ## 5. Medios de acceso
@@ -236,8 +243,10 @@ distinto de activo.
   validaciones que las acciones originales, siempre exige `tickets.create` y nunca ejecuta
   cambios directos de inventario aunque la cuenta gestione módulos. Cada fila se procesa por
   separado: un error no revierte los tiquets ya creados; la plantilla nueva no admite la
-  plantilla anterior y no importa medios de inventario. En la revisión se puede descargar un
-  reporte XLSX de conflictos (hojas Resumen y Detalle) con `tickets.create`, sin crear tiquets. Un
+  plantilla anterior y no importa medios de inventario. La importación directa de personal y
+  la importación de inventario de medios son flujos separados que no crean tiquets. En la
+  revisión se puede descargar un reporte XLSX de conflictos (hojas Resumen y Detalle) con
+  `tickets.create`, sin crear tiquets. Un
   administrador tiene control absoluto del inventario; si cambia inventario que gestiona otro
   usuario, se notifica al gestor.
 - Quien atiende el tiquet necesita `tickets.attend`, la capacidad de gestión del módulo
@@ -403,6 +412,8 @@ correo.
   ordenan en orden natural (por ejemplo `MED-2` antes de `MED-10`); la búsqueda de listados usa
   similitud difusa sobre el texto capturado. Los tipos de medio tienen un color de
   identificación visual sin efecto en permisos ni reglas.
+- Los reportes XLSX de conflictos de importación de tiquets, personal y medios usan las hojas
+  Resumen y Detalle, respetan capacidades y alcance, y no crean ni modifican registros.
 - La migración temporal de datos desde la instancia anterior no es un flujo de negocio
   permanente: se ejecuta con el módulo `legacy_import` descrito en la
   [guía de migración](../start/migracion-legado.md) y se retira al cerrar el corte.
@@ -412,8 +423,7 @@ correo.
 ## 12. Fuera de alcance por ahora
 
 - Operación offline: la aplicación requiere conexión; la PWA puede ser instalable.
-- Reportes analíticos y exportaciones de módulos distintos de los indicados en la sección 11;
-  la importación de inventario de medios desde archivos no está disponible.
+- Reportes analíticos y exportaciones de módulos distintos de los indicados en la sección 11.
 - Delegación para actuar en nombre de otra cuenta.
 - Recuperación de contraseña por correo, verificación de correo e invitaciones por correo.
 

@@ -37,6 +37,7 @@ Las referencias actuales explican cómo funciona Nexa Core:
 | [0029](0029-directorio-de-contactos.md)                         | Directorio de contactos separado del inventario de personal    |
 | [0030](0030-plantillas-correo-configurables.md)                 | Plantillas de correo configurables para pase y responsiva      |
 | [0031](0031-exportaciones-por-unidad-y-zip.md)                   | Exportaciones por unidad/ZIP y crecimiento de plantilla         |
+| [0032](0032-importacion-directa-personal-y-medios.md)           | Importación directa de personal y medios por XLSX                |
 
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
 crea para cada cambio de pantalla. Al reemplazar un ADR se agrega una nota en el documento

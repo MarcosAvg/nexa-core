@@ -19,7 +19,8 @@
 - Los estados derivados (situación de acceso, indicador de proceso) se calculan; no se copian a
   columnas.
 - Las exportaciones y el crecimiento de plantilla se calculan al consultar; no agregan tablas
-  ni columnas de agregados.
+  ni columnas de agregados. Las importaciones directas de personal y medios tampoco agregan
+  tablas: usan los servicios de alta existentes y sus transacciones.
 - Valores desconocidos se guardan como `NULL`; nunca se inventan datos.
 - Rutas de archivos relativas en base; los archivos viven fuera de la base en un volumen privado.
 
@@ -163,8 +164,10 @@
   resolución de un alta guarda la `access` aplicada, los `mediaAssignments` asignados y los
   `unassignedMediaTypes` faltantes en `resolution_data`. Checks exigen motivo al
   pausar/rechazar y resultado al resolver.
-- La importación XLSX no agrega tablas: reutiliza `tickets.request_data`, `ticket_comments`
-  y `inventory_actions` a través de `createTicket`; cada fila se crea en su propia transacción.
+- La importación XLSX no agrega tablas: la de tiquets reutiliza `tickets.request_data`,
+  `ticket_comments` y `inventory_actions` a través de `createTicket`; la directa de personal y
+  la de medios usan `createPersonnel` y `createMedia`. Cada fila se crea en su propia
+  transacción.
 - `ticket_comments` (solo agregar para `nexa_app`).
 - `inventory_actions`: acciones concretas (`action_type`, `ticket_id` opcional, actor, un solo
   destino, `payload`, fecha); solo agregar. El cambio de inventario, la acción, el evento de

@@ -30,7 +30,7 @@ interfaz y documentación, en español es-MX.
 | **En proceso**                     | Indicador derivado de tener un tiquet abierto o un medio asignado sin entregar.                                                |
 | **Medio de acceso**                | Soporte inventariable que habilita accesos (tarjeta RFID, credencial, QR u otro).                                              |
 | **Tipo de medio**                  | Catálogo configurable y agnóstico a proveedores que clasifica los medios de acceso.                                            |
-| **Folio / identificador**          | Identificador opcional y único de un medio cuando existe.                                                                      |
+| **Folio / identificador**          | Identificador opcional y único por tipo de medio cuando existe.                                                                |
 | **Acceso autorizado**              | Piso o acceso especial incluido en el perfil de una persona, independiente del medio.                                          |
 | **Acceso efectivo**                | Ubicación autorizada habilitada por un medio activo entregado del tipo correspondiente.                                        |
 | **Tipo de medio requerido**        | Tipo de medio que sirve a un piso autorizado de la persona y del cual necesita un medio listo.                                 |
@@ -54,6 +54,7 @@ interfaz y documentación, en español es-MX.
 | **Motivo de acceso provisional**   | Catálogo configurable que explica por qué una persona ingresó sin su medio.                                                    |
 | **Pase temporal**                  | Autorización de un solo QR, única por persona y tipo de medio, que al escanearse genera un registro de acceso provisional.     |
 | **Plantilla de correo**            | Texto configurable de asunto y cuerpo con marcadores para preparar el correo (`mailto:`) de responsivas y pases temporales.     |
+| **Importación directa**            | Carga masiva de un archivo XLSX que crea personal o medios con las validaciones de alta, sin pasar por tiquets.                |
 
 ---
 

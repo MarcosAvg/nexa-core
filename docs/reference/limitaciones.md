@@ -9,9 +9,9 @@ implementarse.
 ## Fuera de alcance por ahora
 
 - Operación offline: la aplicación requiere conexión; solo la PWA base es instalable.
-- Reportes analíticos, exportaciones de otros módulos (Excel/PDF) e importación de inventario
-  de medios; las exportaciones XLSX de personal, medios, por entregar y acceso provisional sí
-  están disponibles.
+- Reportes analíticos y exportaciones de otros módulos (Excel/PDF); las exportaciones XLSX de
+  personal, medios, por entregar y acceso provisional, y las importaciones XLSX de tiquets,
+  personal y medios sí están disponibles.
 - Delegación para actuar en nombre de otra cuenta.
 
 ---
@@ -69,18 +69,20 @@ implementarse.
 - Sin SSE ni notificaciones en tiempo real; las notificaciones se consultan por API y el
   contador de no leídas se refresca cada 60 segundos.
 - Sin reportes analíticos generales ni QR externo; el acceso provisional incluye QR temporal
-  interno y exportación XLSX de evidencia, reincidencia y detalle. La importación de tiquets
-  XLSX y las exportaciones XLSX de personal, medios y por entregar están disponibles. Las
-  exportaciones generan el archivo en el servidor y respetan los filtros y el alcance del
-  actor.
+  interno y exportación XLSX de evidencia, reincidencia y detalle. Las exportaciones XLSX de
+  personal, medios y por entregar y las importaciones XLSX de tiquets, personal y medios están
+  disponibles; las exportaciones generan el archivo en el servidor y respetan los filtros y el
+  alcance del actor.
 - Sin sincronización offline; solo shell PWA.
 - Sin recuperación de contraseña por correo ni envío automático desde el servidor: los correos
   de responsivas y pases se preparan con `mailto:` en el cliente del usuario usando las
   plantillas configurables, y los adjuntos se agregan a mano.
 - Sin verificación de correo electrónico.
-- La importación de tiquets XLSX admite como máximo 2 MiB y 500 filas por archivo; no importa
-  inventario de medios. Su reporte XLSX de conflictos (hojas Resumen y Detalle) está disponible
-  sin crear tiquets.
+- Las importaciones XLSX de tiquets, personal y medios admiten como máximo 2 MiB y 500 filas
+  por archivo; la de tiquets no importa inventario de medios (esa carga tiene su propio flujo).
+  Las importaciones directas de personal y medios solo crean registros nuevos: no actualizan
+  existentes, no crean tiquets y la de medios no asigna ni cambia estados. Todas ofrecen reporte
+  XLSX de conflictos (hojas Resumen y Detalle) sin crear registros.
 - La búsqueda global (`Ctrl/Cmd+K`) busca módulos, personal por nombre/correo/teléfono y
   medios por folio/persona dentro del alcance; sigue sin buscar tiquets ni otros registros.
 - El crecimiento de plantilla solo cuenta altas por `created_at`; usa la unidad, edificio y
