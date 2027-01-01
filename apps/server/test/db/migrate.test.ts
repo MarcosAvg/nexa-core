@@ -9,6 +9,7 @@ const EXPECTED_TABLES = [
   'building_reference_media_types',
   'buildings',
   'capabilities',
+  'directory_contacts',
   'document_templates',
   'floors',
   'instance_settings',
