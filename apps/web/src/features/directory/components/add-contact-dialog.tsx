@@ -93,10 +93,12 @@ function AddContactFooter({
   disabled,
   pending,
   onClose,
+  onSubmit,
 }: {
   disabled: boolean
   pending: boolean
   onClose: () => void
+  onSubmit: () => void
 }) {
   return (
     <ModalFooter>
@@ -110,9 +112,10 @@ function AddContactFooter({
           Cancelar
         </Button>
         <Button
-          type="submit"
+          type="button"
           className="min-h-11"
           disabled={disabled || pending}
+          onClick={onSubmit}
         >
           {pending ? 'Agregando…' : 'Agregar'}
         </Button>
@@ -164,6 +167,7 @@ function AddContactForm({
         disabled={!form.selected}
         pending={form.mutation.isPending}
         onClose={onClose}
+        onSubmit={form.submit}
       />
     </form>
   )
