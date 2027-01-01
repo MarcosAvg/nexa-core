@@ -96,6 +96,7 @@ function requestDataFor(
     lastName: text(fields, 'lastName'),
     employeeNumber: nullableText(fields, 'employeeNumber'),
     email: email === '' ? null : email,
+    phone: nullableText(fields, 'phone'),
     organizationalUnitId: catalog.unit.id,
     areaTeam: text(fields, 'areaTeam'),
     position: text(fields, 'position'),
@@ -114,6 +115,9 @@ function entriesFor(
   accessEntries: AccessEntry[],
 ): AccessEntry[] {
   const entries: AccessEntry[] = [
+    ...(nullableText(fields, 'phone')
+      ? [{ label: 'Teléfono', value: text(fields, 'phone') }]
+      : []),
     { label: 'Unidad organizacional', value: catalog.unit.name },
     { label: 'Edificio', value: catalog.building.name },
     { label: 'Piso base', value: catalog.floor.name },

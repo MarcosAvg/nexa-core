@@ -83,7 +83,7 @@ const RULES: Array<{ label: string; text: string }> = [
 const EXAMPLES: Array<{ label: string; text: string }> = [
   {
     label: 'Alta',
-    text: 'Apellidos: Pérez · Nombres: Ana · No. empleado: E-100 · Correo: ana@example.com · Unidad organizacional: Dirección General · Edificio: Edificio Central · Piso base: Piso 1 · Área o equipo: Seguridad · Puesto o función: Guardia · Pisos Tarjeta RFID · Edificio Central: Piso 1, Piso 2 · Accesos especiales Tarjeta RFID · Edificio Central: Estacionamiento · Horario: Lunes a viernes · Hora de entrada: 08:00 · Hora de salida: 17:00',
+    text: 'Apellidos: Pérez · Nombres: Ana · No. empleado: E-100 · Correo: ana@example.com · Teléfono: 812 020 1182 · Unidad organizacional: Dirección General · Edificio: Edificio Central · Piso base: Piso 1 · Área o equipo: Seguridad · Puesto o función: Guardia · Pisos Tarjeta RFID · Edificio Central: Piso 1, Piso 2 · Accesos especiales Tarjeta RFID · Edificio Central: Estacionamiento · Horario: Lunes a viernes · Hora de entrada: 08:00 · Hora de salida: 17:00',
   },
   {
     label: 'Modificación',

@@ -89,6 +89,10 @@ it('genera la plantilla con hojas y columnas del contrato', async () => {
 
   const altasHeaders = rowValues(altas, 4)
   expect(altasHeaders).toContain('Unidad organizacional *')
+  expect(altasHeaders).toContain('Teléfono')
+  expect(altasHeaders.indexOf('Teléfono')).toBe(
+    altasHeaders.indexOf('Correo') + 1,
+  )
   expect(altasHeaders).toContain('Pisos Tarjeta RFID · Edificio Central')
   expect(altasHeaders).not.toContain('Tipo de Personal *')
   expect(rowValues(modificaciones, 4)).toContain('Acción Tarjeta RFID')

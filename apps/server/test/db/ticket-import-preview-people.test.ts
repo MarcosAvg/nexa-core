@@ -3,9 +3,13 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { assertStatus, cookieHeaders } from './api-helpers.js'
 import { createPerson, personPayload } from './api-domain-helpers.js'
 import {
+  creationValues,
+  getTemplateWorkbook,
   previewSingleRow,
   rowForKey,
+  setTemplateRow,
   setupPreviewFixture,
+  workbookBase64,
   type PreviewFixture,
 } from './ticket-import-helpers.js'
 
@@ -204,4 +208,90 @@ it('rechaza una persona seleccionada que no coincide con la fila', async () => {
   const row = rowForKey(rows, 'modification')
   expect(row.status).toBe('error')
   expect(row.issues.some((item) => item.code === 'invalid_decision')).toBe(true)
+})
+
+it('conserva y valida el teléfono en el alta importada', async () => {
+  const values = creationValues({
+    Apellidos: 'Telefono',
+    Nombres: 'Valido',
+    Correo: 'telefono.import@example.com',
+    'No. empleado': 'TEL-1',
+    Teléfono: '812 020 1182',
+  })
+  const rows = await previewSingleRow(fixture, 'creation', values)
+  const row = rowForKey(rows, 'creation')
+  expect(row.status).toBe('ready')
+  expect(row.details.entries).toEqual(
+    expect.arrayContaining([{ label: 'Teléfono', value: '812 020 1182' }]),
+  )
+
+  const invalid = await previewSingleRow(
+    fixture,
+    'creation',
+    creationValues({
+      Apellidos: 'Telefono',
+      Nombres: 'Invalido',
+      Correo: 'telefono.invalido@example.com',
+      'No. empleado': 'TEL-2',
+      Teléfono: 'Ext. 1',
+    }),
+  )
+  const invalidRow = rowForKey(invalid, 'creation')
+  expect(invalidRow.status).toBe('error')
+  expect(
+    invalidRow.issues.some((item) => item.message.includes('Teléfono')),
+  ).toBe(true)
+})
+
+it('conserva el teléfono al resolver un tiquet de alta importado', async () => {
+  const values = creationValues({
+    Apellidos: 'Telefono',
+    Nombres: 'Valido',
+    Correo: 'telefono.import@example.com',
+    'No. empleado': 'TEL-1',
+    Teléfono: '812 020 1182',
+  })
+  const workbook = await getTemplateWorkbook(fixture.ctx, fixture.adminCookie)
+  setTemplateRow(workbook, 'creation', values, 5)
+  const fileBase64 = await workbookBase64(workbook)
+  const commit = await fixture.ctx.app.inject({
+    method: 'POST',
+    url: '/api/tickets/import/commit',
+    headers: cookieHeaders(fixture.adminCookie),
+    payload: {
+      fileName: 'plantilla.xlsx',
+      fileBase64,
+      selected: ['creation:5'],
+      decisions: {},
+    },
+  })
+  assertStatus(commit, 200, 'commit creation with phone')
+  const ticketId = commit.json<{
+    rows: Array<{ ticketId?: string }>
+  }>().rows[0]?.ticketId
+  expect(ticketId).toBeTruthy()
+  const start = await fixture.ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticketId}/start`,
+    headers: cookieHeaders(fixture.adminCookie),
+  })
+  assertStatus(start, 200, 'start creation ticket')
+  const resolved = await fixture.ctx.app.inject({
+    method: 'POST',
+    url: `/api/tickets/${ticketId}/resolve`,
+    headers: cookieHeaders(fixture.adminCookie),
+    payload: { outcome: 'created' },
+  })
+  assertStatus(resolved, 200, 'resolve creation ticket')
+  const personId = resolved.json<{
+    resolutionData: { personId?: string }
+  }>().resolutionData.personId
+  expect(personId).toBeTruthy()
+  const person = await fixture.ctx.app.inject({
+    method: 'GET',
+    url: `/api/personnel/${personId}`,
+    headers: cookieHeaders(fixture.adminCookie),
+  })
+  assertStatus(person, 200, 'load created person')
+  expect(person.json<{ phone: string | null }>().phone).toBe('812 020 1182')
 })

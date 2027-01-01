@@ -187,6 +187,7 @@ function creationColumns(catalog: ImportCatalog): ImportColumn[] {
     requiredCol('firstName', 'Nombres', 'Identificación', 22),
     recommendedCol('employeeNumber', 'No. empleado', 'Identificación', 16),
     recommendedCol('email', 'Correo', 'Identificación', 30),
+    optionalCol('phone', 'Teléfono', 'Identificación', 18),
     requiredCol(
       'organizationalUnitId',
       'Unidad organizacional',
