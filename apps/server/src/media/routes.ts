@@ -44,6 +44,7 @@ import {
   updateMediaType,
 } from './types.js'
 import { reorderSchema } from '../ordering.js'
+import { registerMediaImportRoutes } from './import/routes.js'
 
 type RouteDeps = {
   db: Database
@@ -285,6 +286,7 @@ export async function registerMediaRoutes(
 ): Promise<void> {
   await registerMediaTypeRoutes(app, deps)
   await registerMediaExportRoute(app, deps)
+  await registerMediaImportRoutes(app, deps)
   await registerMediaInventoryRoutes(app, deps)
   await registerAssignmentRoutes(app, deps)
   await registerFailureReportRoute(app, deps)
