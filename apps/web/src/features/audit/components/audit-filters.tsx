@@ -272,7 +272,7 @@ export function AuditFilters(props: FieldsProps) {
           />
         </>
       }
-      fieldsClassName="grid-cols-2 xl:grid-cols-3"
+      fieldsClassName="grid-cols-3 xl:grid-cols-6"
       chips={chips}
       onClear={() => props.onUpdate(emptyFilters)}
     />
