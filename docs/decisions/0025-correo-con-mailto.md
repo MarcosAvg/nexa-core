@@ -46,7 +46,7 @@ envío SMTP obligaría a configurar infraestructura adicional o credenciales de 
 - Las cuentas que solo pueden solicitar cambios (`tickets.create`) no obtienen el guardado
   directo del correo si no tienen alguna de las capacidades anteriores.
 
-## Reversión
+## Forma de revertir
 
 Retirar el botón y los endpoints no afecta datos existentes; el correo del personal sigue siendo
 un campo opcional. Los eventos de auditoría de los correos guardados permanecen.

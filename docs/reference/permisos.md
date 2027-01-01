@@ -44,6 +44,21 @@
 - Las cuentas se crean solo con la capacidad correspondiente; no hay registro público,
   invitaciones ni integraciones.
 
+### Capacidades vigentes
+
+El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las suyas:
+
+- **Cuentas y autorización:** `users.view`, `users.manage`, `roles.view`, `roles.manage`.
+- **Catálogos y estructura:** `catalogs.view`, `catalogs.manage`, `structure.view`,
+  `structure.manage`.
+- **Personal y medios:** `personnel.view`, `personnel.manage`, `media.view`, `media.manage`,
+  `responsives.view`, `responsives.manage`.
+- **Tiquets:** `tickets.view`, `tickets.create`, `tickets.attend`.
+- **Auditoría:** `audit.view`, `audit.purge`.
+- **Acceso provisional:** `provisional_access.view`, `provisional_access.register`,
+  `provisional_access.manage`.
+- **Migración temporal:** `legacy_import.manage` (se retira al cerrar la migración).
+
 ## Casos
 
 - **Cambios directos o por tiquet:** cada acción de alta, modificación, bloqueo, baja,
@@ -103,6 +118,15 @@
 - **Tablero:** cada bloque de métricas exige la capacidad de vista de su módulo
   (`personnel.view`, `media.view`, `tickets.view`) y calcula sus agregados dentro del alcance
   del usuario.
+- **Cuentas:** crear, modificar, cambiar rol o alcance y eliminar cuentas exige
+  `users.manage`; consultar exige `users.view`. No se puede eliminar la propia cuenta ni dejar
+  la instancia sin una cuenta administradora. Una cuenta con historial se conserva como cuenta
+  eliminada sin acceso ni vínculo operativo, y su correo queda disponible para una cuenta
+  nueva; una cuenta sin historial se borra físicamente. Ambos casos revocan sesiones y
+  desvinculan al personal.
+- **Migración temporal:** el módulo `legacy_import` exige `legacy_import.manage` y alcance
+  global. La capacidad se concede por migración a los roles que ya tienen `users.manage` y
+  `roles.manage`; no se muestra en la navegación de quien no la tiene.
 - **Acceso provisional:** ver listado, métricas, motivos y exportación exige
   `provisional_access.view`; registrar ingresos y escanear pases exige
   `provisional_access.register`; generar y revocar pases, corregir o eliminar registros exige

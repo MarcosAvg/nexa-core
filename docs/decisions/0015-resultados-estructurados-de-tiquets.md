@@ -25,7 +25,7 @@ Se descartó un catálogo configurable de resultados: los desenlaces están dete
 acciones del dominio y no deben inventarse desde la interfaz. El costo es una lista cerrada
 que debe actualizarse cuando se agregue una acción nueva.
 
-## Reversión
+## Forma de revertir
 
 Retirar la restricción de valores y volver a aceptar texto libre en la API y los formularios.
 Los resultados estructurados guardados siguen siendo legibles y no requieren migración de

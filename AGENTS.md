@@ -55,8 +55,8 @@ la autoridad es la [especificación](docs/concepts/negocio.md), el vocabulario e
 | `pnpm lint` / `pnpm typecheck` / `pnpm test:unit` / `pnpm build` | Chequeos individuales                                                         |
 | `pnpm test:e2e:smoke`                                            | Flujos críticos de Playwright (`@smoke`)                                      |
 | `pnpm check:docs`                                                | Enlaces relativos de la documentación                                         |
-| `pnpm db:start` / `pnpm db:reset`                                | PostgreSQL local / reconstruir base local                                     |
-| `pnpm test:db`                                                   | Integración del servidor contra PostgreSQL real                               |
+| `pnpm db:start` / `pnpm db:reset` / `pnpm db:seed`               | PostgreSQL local / reconstruir base local / datos ficticios                   |
+| `pnpm test:db:start` / `pnpm test:db`                            | PostgreSQL desechable de pruebas / integración contra PostgreSQL real         |
 | `pnpm check:fast`                                                | Ciclo local: lint + typecheck + unitarias                                     |
 | `pnpm check:static`                                              | Docs, fronteras de dependencias y knip                                        |
 | `pnpm check`                                                     | Compuerta completa: lint + tipos + estáticos + unitarias + PostgreSQL + build |
@@ -76,7 +76,7 @@ la autoridad es la [especificación](docs/concepts/negocio.md), el vocabulario e
 8. Código, tablas y columnas en inglés. Textos de interfaz y documentación en español (es-MX).
 9. Actualiza la documentación en el mismo commit que cambia el comportamiento.
 10. Estilo y límites: `docs/reference/convenciones-codigo.md`. Negocio y flujos:
-    `docs/concepts/negocio.md` (cuando esté aprobada).
+    `docs/concepts/negocio.md`.
 
 ## 6. Límites: requieren confirmación explícita
 
@@ -123,7 +123,10 @@ Nunca, sin que quien mantiene el proyecto lo pida claramente en la sesión:
 - `docs/concepts/arquitectura.md`: componentes, decisiones y límites técnicos.
 - `docs/reference/convenciones-codigo.md`: estructura, estilo, pruebas, SQL y git.
 - `docs/reference/limitaciones.md`: límites conocidos y decisiones abiertas.
-- `docs/reference/permisos.md`: criterios de autorización y alcance.
+- `docs/reference/permisos.md`: criterios de autorización, alcance y capacidades.
+- `docs/reference/configuracion.md`: variables de entorno y Compose.
+- `docs/start/operacion.md`: guía de uso y operación diaria.
+- `docs/start/migracion-legado.md`: módulo temporal de migración.
 - `docs/decisions/`: decisiones de arquitectura (ADR).
-- `deploy/README.md`: instalación de una instancia y primer administrador.
+- `deploy/README.md`: instalación, respaldo, restauración y actualización.
 - `prompts/`: prompts de arranque y definición para asistentes.

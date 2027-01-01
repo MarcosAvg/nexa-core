@@ -26,7 +26,7 @@ Requisitos: Node.js ≥ 22, pnpm 12 y Docker (para PostgreSQL local).
 ```bash
 pnpm install
 cp .env.dev.example .env.dev
-# Genera secretos propios para las contraseñas de .env.dev
+# Los valores de ejemplo funcionan en local; para una instancia real usa secretos propios
 pnpm db:start
 pnpm dev
 ```
@@ -41,6 +41,7 @@ Comandos frecuentes:
 | `pnpm dev`            | Servidor de desarrollo (web + API)                   |
 | `pnpm check:fast`     | Lint + tipos + pruebas unitarias                     |
 | `pnpm check`          | Compuerta completa (incluye PostgreSQL real y build) |
+| `pnpm test:db:start`  | Levanta el PostgreSQL desechable de pruebas          |
 | `pnpm test:db`        | Pruebas de integración contra PostgreSQL de pruebas  |
 | `pnpm db:reset`       | Reconstruir la base local                            |
 | `pnpm test:e2e:smoke` | Flujos críticos de Playwright                        |
@@ -50,9 +51,10 @@ Más detalle en [`docs/start/desarrollo.md`](docs/start/desarrollo.md).
 ## Documentación
 
 - [`docs/README.md`](docs/README.md) — índice por tareas.
-- [`AGENTS.md`](AGENTS.md) — guía para asistentes de código.
-- [`deploy/README.md`](deploy/README.md) — instalación self-hosted.
+- [`docs/start/operacion.md`](docs/start/operacion.md) — guía de uso y operación diaria.
+- [`deploy/README.md`](deploy/README.md) — instalación self-hosted, respaldos y actualización.
 - [`docs/decisions/`](docs/decisions/README.md) — decisiones de arquitectura.
+- [`AGENTS.md`](AGENTS.md) — guía para asistentes de código.
 
 ## Licencia
 

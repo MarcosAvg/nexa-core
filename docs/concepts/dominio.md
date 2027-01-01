@@ -9,6 +9,7 @@ interfaz y documentación, en español es-MX.
 | Término                            | Significado                                                                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Cuenta / usuario**               | Identidad local que inicia sesión en la plataforma y actúa en auditoría.                                                       |
+| **Cuenta eliminada**               | Cuenta con historial que se conserva como registro histórico sin acceso ni vínculo operativo; el correo queda libre.           |
 | **Actor**                          | Cuenta que ejecuta una acción.                                                                                                 |
 | **Capacidad**                      | Permiso atómico sobre una vista o acción del catálogo fijo que define la aplicación.                                           |
 | **Rol**                            | Subconjunto configurable de capacidades asignado a cuentas. No incluye alcance.                                                |
@@ -37,7 +38,7 @@ interfaz y documentación, en español es-MX.
 | **Responsiva**                     | Documento firmado que acredita la entrega de un medio a una persona; generado o adjuntado como PDF.                            |
 | **Documento firmado**              | Registro inmutable de una responsiva con su PDF en volumen privado y metadatos de integridad.                                  |
 | **Tiquet / solicitud**             | Caso individual para pedir o atender un cambio sobre una persona o un medio.                                                   |
-| **Motivo / tipo de tiquet**        | Intención inmutable del tiquet: alta, modificación, baja, bloqueo, reporte de falla o reposición.                              |
+| **Motivo / tipo de tiquet**        | Intención inmutable del tiquet: alta, modificación, baja, bloqueo, asignación de medio, reporte de falla o reposición.         |
 | **Acción de inventario**           | Operación concreta que modifica inventario y genera evento; puede ejecutarse directo o al resolver un tiquet.                  |
 | **Resultado**                      | Decisión de cierre de un tiquet (por ejemplo reparado, sin cambio o reposición).                                               |
 | **Comentario / respuesta**         | Nota agregada al tiquet por el solicitante o quien lo atiende.                                                                 |

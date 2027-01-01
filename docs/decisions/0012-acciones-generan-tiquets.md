@@ -44,7 +44,7 @@ duplica endpoints y validaciones.
   deben revisar `result`.
 - No se pueden crear tiquets arbitrarios por API; siempre provienen de una acción validada.
 
-## Reversión
+## Forma de revertir
 
 Restaurar `POST /api/tickets` y la creación manual en la web, quitar la validación estricta de
 `request_data` y retirar la exigencia de capacidad de módulo en las transiciones. Los datos

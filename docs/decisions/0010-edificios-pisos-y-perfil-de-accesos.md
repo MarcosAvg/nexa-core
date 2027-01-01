@@ -34,7 +34,7 @@ perfil de la persona y el medio es una credencial.
 - Se eliminan el árbol genérico, los tipos de nodo, los permisos por medio y las copias de
   permisos por asignación.
 
-## Reversión
+## Forma de revertir
 
 La migración `0014` transforma los datos del árbol anterior a edificios, pisos, accesos
 especiales, perfil y edificios aplicables por tipo. Revertir requiere una migración nueva que

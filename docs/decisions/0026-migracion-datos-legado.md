@@ -24,31 +24,16 @@ desde producción sin depender de scripts puntuales fuera de la aplicación.
 - El servidor lee el origen por `LEGACY_DATABASE_URL` (solo lectura, TLS) y
   copia las tablas necesarias a un snapshot inmutable dentro del esquema
   temporal; el navegador nunca recibe la cadena de conexión.
-- Los conflictos se resuelven en la app antes de importar. Los 125 registros
-  sin área o puesto se completan con `"No especificado"` y se reportan.
+- Los conflictos se resuelven en la app antes de importar; las reglas de datos
+  del corte y el procedimiento operativo viven en la
+  [guía de migración](../start/migracion-legado.md).
 - Se agregan al núcleo tres capacidades permanentes necesarias:
   - `personnel.phone` opcional (viene de `enlaces`);
   - fondo PNG/JPG configurable por plantilla de responsiva, con el formato
     visual de la app anterior;
   - `signed_documents.kind = 'legacy'` sin archivo para entregas históricas.
 - Se siembran por migración los roles por defecto de un despliegue limpio
-  (Gestor de accesos, Operador de tiquets, Consulta y Solicitante).
-- Reglas de datos acordadas:
-  - acceso provisional se arranca desde cero;
-  - KONE = elevadores de Torre; P2000 = edificios y accesos especiales; ZKBIO =
-    Biblioteca con Sótano + piso base;
-  - accesos especiales únicos pasan a P2000;
-  - 104 medios bloqueados con evidencia de “Baja Definitiva” pasan a baja;
-  - solo se generan PDF para los 1,300 documentos existentes; las entregas
-    `legacy` se representan sin archivo;
-  - se importan 2 tiquets abiertos y se omiten los 12 de firma;
-  - los nombres/apellidos y áreas/puestos totalmente en mayúsculas se normalizan a
-    formato de nombre u oración durante la importación, conservando las siglas
-    institucionales detectadas (`OIC`, `DCBS`, `SII`, `SSA`, `ATN`, `SUSPE`,
-    `FIDEURB`, `FASP`, `UANL`, `RH`, `R.H.`, `RPBI`, `PMO`, `KONE`, `NL`,
-    `FIDEPROES`, `ISSSTELEON`) y abreviaturas (`COORD.`, `CTRL.`, `C.`, `2DO`,
-    `3ERO`). Los valores ya combinados, catálogos, documentos firmados y tiquets
-    históricos no se alteran.
+  (ver [0028](0028-roles-por-defecto-en-instalacion-limpia.md)).
 - Al terminar la migración se retiran las carpetas `legacy-import`, su ruta,
   navegación, variable de entorno y se agrega una migración posterior que
   elimina el esquema `legacy_import` y la capacidad temporal.
@@ -63,7 +48,7 @@ desde producción sin depender de scripts puntuales fuera de la aplicación.
   versión por documento, historial de auditoría viejo) se marcan como
   aproximados o exclusiones en el reporte de importación.
 
-## Revertir
+## Forma de revertir
 
 Borrar el módulo, revertir las migraciones permanentes solo si aún no hay datos
 migrados y conservar la base anterior como respaldo de solo lectura. La

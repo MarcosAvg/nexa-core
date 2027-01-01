@@ -52,7 +52,7 @@ en el servidor con alcance por usuario.
 - Los pases se revocan dentro de las transacciones de inventario y personal, con evento de
   auditoría.
 
-## Reversión
+## Forma de revertir
 
 Una migración nueva puede retirar las tablas y capacidades del módulo; las entidades
 existentes no tenían columnas previas que restaurar. El historial de auditoría conserva los

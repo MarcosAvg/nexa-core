@@ -30,7 +30,7 @@ notas no tienen un lugar natural en los eventos y obligarían a consultas comple
 detalle. La contrapartida es duplicar una referencia mínima que también queda en auditoría;
 la auditoría sigue siendo la fuente de trazabilidad.
 
-## Reversión
+## Forma de revertir
 
 Retirar las columnas con una migración nueva y volver a leer el resultado solo de
 `resolution_outcome` y la auditoría. Los tiquets existentes conservan su historial.

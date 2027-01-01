@@ -30,7 +30,9 @@ docker compose up -d --build
 ```
 
 El contenedor de la app aplica las migraciones pendientes con el rol dueño antes de arrancar el
-servidor y después descarta esas credenciales de su proceso. Verifica el estado:
+servidor y después quita esas variables del proceso del servidor. La configuración del
+contenedor conserva las credenciales del dueño y son visibles con `docker inspect`; limita el
+acceso a Docker a personal de confianza. Verifica el estado:
 
 ```bash
 docker compose ps
@@ -50,8 +52,8 @@ cuenta administradora inicial. Esa ruta se cierra automáticamente después del 
 
 ## 5. Respaldos
 
-La base vive en el volumen `nexa_db_data` y las responsivas/adjuntos en `nexa_files_data`. Un
-respaldo mínimo:
+La base vive en el volumen `nexa_db_data` y los archivos privados (responsivas, fondos de
+plantillas y documentos de la migración temporal) en `nexa_files_data`. Un respaldo de ambos:
 
 ```bash
 docker compose exec -T db pg_dump -U nexa_owner -d nexa -Fc > nexa-$(date +%F).dump
@@ -59,15 +61,32 @@ docker run --rm -v nexa_nexa_files_data:/data -v "$PWD":/backup alpine \
   tar czf /backup/nexa-files-$(date +%F).tar.gz -C /data .
 ```
 
-Guarda también `.env` en un lugar seguro fuera del repositorio. Prueba periódicamente la
-restauración en una instancia de pruebas.
+Guarda también `.env` en un lugar seguro fuera del repositorio.
 
-## Actualizar
+### Restaurar
+
+Detén la aplicación antes de reemplazar los datos y hazlo sobre una instancia de pruebas antes
+de tocar producción:
+
+```bash
+docker compose stop app
+docker compose exec -T db pg_restore -U nexa_owner -d nexa --clean --if-exists < nexa-AAA-MM-DD.dump
+docker run --rm -v nexa_nexa_files_data:/data -v "$PWD":/backup alpine \
+  sh -c 'rm -rf /data/* && tar xzf /backup/nexa-files-AAA-MM-DD.tar.gz -C /data'
+docker compose start app
+```
+
+Verifica `/api/health/ready` y prueba el acceso con una cuenta conocida. Los archivos del
+volumen no se borran al reconstruir la base; restaura ambos respaldos de la misma fecha.
+
+## Actualizar y revertir
 
 ```bash
 git pull
 docker compose up -d --build
 ```
 
-La app aplica las migraciones pendientes al arrancar. Antes de actualizar en producción, haz un
-respaldo de la base.
+La app aplica las migraciones pendientes al arrancar. Las migraciones son incrementales y no se
+revierten automáticamente: respalda base y archivos antes de actualizar y, si una versión falla,
+vuelve a la imagen anterior y restaura el respaldo previo. Revisa las variables nuevas o
+eliminadas en [configuración](../docs/reference/configuracion.md).

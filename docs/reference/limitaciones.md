@@ -8,9 +8,8 @@ implementarse.
 
 - Operación offline: la aplicación requiere conexión; solo la PWA base es instalable.
 - Reportes analíticos, exportaciones de otros módulos (Excel/PDF) e importación de inventario
-  de medios; las exportaciones XLSX de personal, medios y por entregar sí están disponibles.
-- Migración de datos desde la aplicación anterior: no es prioritaria ahora; si se retoma, será
-  un proyecto aparte con ETL y validación.
+  de medios; las exportaciones XLSX de personal, medios, por entregar y acceso provisional sí
+  están disponibles.
 - Delegación para actuar en nombre de otra cuenta.
 
 ## Límites del acceso provisional
@@ -29,8 +28,6 @@ implementarse.
 
 ## Detalles de diseño por definir
 
-- Catálogo final de capacidades por módulo (hay una siembra inicial en la migración `0005`).
-- Cómo se combina el alcance por edificios y unidades organizacionales en cada módulo.
 - Horarios con varios rangos o turnos partidos por persona; el esquema actual considera un
   rango diario con días seleccionados.
 - Si el número de empleado debe ser único (hoy es opcional y no único).
@@ -41,20 +38,21 @@ implementarse.
   párrafos, firma y un fondo PNG/JPG opcional por plantilla (puede incluir logos); no hay
   editor visual por coordenadas ni múltiples capas de imagen. Los ajustes de instancia se
   limitan a organización, ciudad, monto de reposición y zona horaria.
-- La migración temporal desde la instancia anterior vive en el módulo `legacy_import` y se
-  retirará después del corte; el origen se configura con `LEGACY_DATABASE_URL` de solo
-  lectura. El snapshot temporal contiene datos personales y firmas hasta su limpieza. No se
-  importan el acceso provisional viejo (se arranca desde cero), el historial general de la
-  app anterior, los documentos huérfanos, las asignaciones sin medio ni los ajustes sin
-  equivalente; las fechas de programación/entrega ausentes y la versión por documento se
-  registran como aproximadas o limitaciones en el reporte.
+- La migración temporal desde la instancia anterior vive en el módulo `legacy_import`, se
+  opera según la [guía de migración](../start/migracion-legado.md) y se retirará después del
+  corte; el origen se configura con `LEGACY_DATABASE_URL` de solo lectura. El snapshot temporal
+  contiene datos personales y firmas hasta su limpieza. No se importan el acceso provisional
+  viejo (se arranca desde cero), el historial general de la app anterior, los documentos
+  huérfanos, las asignaciones sin medio ni los ajustes sin equivalente; las fechas de
+  programación/entrega ausentes y la versión por documento se registran como aproximadas o
+  limitaciones en el reporte.
 - Entrega de notificaciones en tiempo real (SSE) frente a consulta periódica; las
   notificaciones internas ya están definidas como evento, el contador de no leídas se refresca
   periódicamente y SSE no está implementado.
-- Reglas finas de transición de tiquets (quién puede pausar, rechazar o cancelar en cada
-  estado) y formato de los comentarios/respuestas.
 - Política detallada de purga de auditoría (periodo, confirmación y alcance); la función
   administrativa ya existe y queda registrada, pero falta definir la política de operación.
+- Limpieza del esquema temporal `legacy_import` y de la capacidad `legacy_import.manage` al
+  cerrar la migración; requiere una migración de retiro posterior.
 
 ## Límites técnicos actuales
 

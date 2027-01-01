@@ -31,7 +31,7 @@ primer administrador cuando la base no tenga cuentas.
 - `pnpm db:seed` llena una base vacía con datos ficticios de prueba (estructura, personal,
   medios, responsivas, tiquets, notificaciones y auditoría). Se niega si la base ya tiene
   usuarios o si `NODE_ENV=production`; para empezar de nuevo usa
-  `pnpm db:reset && pnpm db:seed`. La seed escribe responsivas en `FILES_DIR`;
+  `pnpm db:reset && pnpm db:seed`. La siembra escribe responsivas en `FILES_DIR`;
   reconstruir la base no borra esos archivos.
 - `pnpm db:stop` detiene la base local.
 
@@ -52,6 +52,7 @@ Las cuentas de la seed comparten la contraseña `NexaDemo2026!`:
 | `pnpm check:fast`     | Lint + tipos + pruebas unitarias (rápido, sin base).                                   |
 | `pnpm test:db:start`  | Levanta el PostgreSQL desechable de pruebas en `127.0.0.1:55433`.                      |
 | `pnpm test:db`        | Integración del servidor contra PostgreSQL real (usa `.env.test`/valores por defecto). |
+| `pnpm test:e2e`       | Playwright completo (levanta API y web de prueba).                                     |
 | `pnpm test:e2e:smoke` | Playwright sobre los flujos críticos `@smoke`.                                         |
 | `pnpm check`          | Compuerta completa antes de integrar a `main`.                                         |
 

@@ -29,12 +29,15 @@ en el repositorio ni variables privadas en el bundle web.
 | `LOG_LEVEL`                                    | no             | Nivel de logs de Fastify (por defecto `info`).                                                                   |
 | `TRUST_PROXY`                                  | no             | Confiar en cabeceras del proxy inverso.                                                                          |
 | `BODY_LIMIT_BYTES`                             | no             | Límite del cuerpo HTTP (1 MiB por defecto).                                                                      |
+| `HEALTH_TIMEOUT_MS`                            | no             | Tiempo máximo de la verificación de salud de la base (2 s por defecto).                                          |
 | `SESSION_COOKIE_NAME`                          | no             | Nombre de la cookie de sesión (por defecto `nexa_session`).                                                      |
 | `SESSION_ABSOLUTE_TTL_HOURS`                   | no             | Vida absoluta de la sesión (168 h por defecto).                                                                  |
 | `SESSION_IDLE_TTL_HOURS`                       | no             | Inactividad máxima (24 h por defecto).                                                                           |
+| `SESSION_TOUCH_INTERVAL_SECONDS`               | no             | Intervalo mínimo para actualizar la última actividad de la sesión (60 s por defecto).                            |
 | `LOGIN_MAX_ATTEMPTS` / `LOGIN_MAX_IP_ATTEMPTS` | no             | Límites de intentos por ventana.                                                                                 |
 | `LOGIN_WINDOW_MINUTES`                         | no             | Ventana de intentos fallidos (15 min por defecto).                                                               |
 | `PASSWORD_MIN_LENGTH`                          | no             | Longitud mínima de contraseña (12 por defecto).                                                                  |
+| `NEXA_ENV_FILE`                                | solo scripts   | Ruta alternativa al archivo de entorno de desarrollo; `/dev/null` desactiva su carga (lo usan las pruebas E2E).  |
 
 `DATABASE_URL` y `MIGRATION_DATABASE_URL` deben usar `postgres://` o `postgresql://`. Las
 contraseñas de base se generan en hexadecimal para poder insertarse en la URL sin escapes.
@@ -43,3 +46,21 @@ En desarrollo, si `.env.dev` define `POSTGRES_OWNER_PASSWORD`, `NEXA_APP_PASSWOR
 el servidor deriva `MIGRATION_DATABASE_URL` (rol `nexa_owner`) y `DATABASE_URL` (rol
 `nexa_app`) sobre `127.0.0.1` y la base `nexa_dev`. En producción y contenedores las URLs se
 pasan explícitamente.
+
+## Variables de Compose
+
+`compose.yaml` y `compose.dev.yaml` leen variables adicionales del archivo `.env`:
+
+| Variable                                                                                                                                     | Uso                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `POSTGRES_DB` / `POSTGRES_OWNER_USER`                                                                                                        | Nombre de la base y del rol dueño (por defecto `nexa` / `nexa_owner`).                  |
+| `POSTGRES_OWNER_PASSWORD`                                                                                                                    | Contraseña del rol dueño; obligatoria en producción.                                    |
+| `NEXA_APP_PASSWORD`                                                                                                                          | Contraseña del rol limitado `nexa_app`; la usa el runner de migraciones la primera vez. |
+| `APP_PORT`                                                                                                                                   | Puerto publicado en `127.0.0.1` para el proxy inverso (3100 por defecto).               |
+| `NEXA_IMAGE`                                                                                                                                 | Nombre e imagen de la aplicación en Compose.                                            |
+| `POSTGRES_SHARED_BUFFERS`, `POSTGRES_EFFECTIVE_CACHE_SIZE`, `POSTGRES_WORK_MEM`, `POSTGRES_MAINTENANCE_WORK_MEM`, `POSTGRES_MAX_CONNECTIONS` | Ajustes opcionales de PostgreSQL.                                                       |
+| `SESSION_COOKIE_NAME`, `BODY_LIMIT_BYTES`, `LOG_LEVEL`                                                                                       | Los reenvía el servicio `app` al contenedor.                                            |
+
+El contenedor de la aplicación recibe también `MIGRATION_DATABASE_URL` y `NEXA_APP_PASSWORD`
+para ejecutar las migraciones al arrancar. Quedan en la configuración del contenedor, visibles
+con `docker inspect`; no los expongas a usuarios sin acceso a Docker.

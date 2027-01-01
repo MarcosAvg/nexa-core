@@ -335,44 +335,30 @@ correo.
   rechazada, no existe o no verificable). No crea registros ni eventos de auditoría y no
   depende de edificios o medios de referencia; exige `provisional_access.register`.
 
-## 11. Fuera de alcance por ahora
+## 11. Indicadores, vistas operativas y exportaciones
+
+- El tablero de inicio resume conteos de personal, medios y tiquets calculados por el servidor
+  a partir de los datos existentes. Cada bloque exige la capacidad de vista de su módulo y
+  aplica el alcance del usuario; no hay cifras almacenadas ni tablas de agregados.
+- La vista **Por entregar** agrupa a las personas con medios asignados pendientes de entrega.
+  Requiere al menos una de `personnel.view`, `media.view` o `tickets.view` y aplica el alcance;
+  programar, registrar responsiva y entregar siguen exigiendo `media.manage`.
+- Las exportaciones XLSX de personal, medios y por entregar se generan en el servidor con los
+  mismos filtros, capacidad y alcance que sus listados. Personal y medios exportan una fila por
+  registro; Por entregar, una fila por medio pendiente. La exportación de acceso provisional
+  usa sus propias hojas (Evidencia, Reincidencia y Detalle).
+- Los listados de catálogos respetan el orden manual configurado; los folios de medios se
+  ordenan en orden natural (por ejemplo `MED-2` antes de `MED-10`); la búsqueda de listados usa
+  similitud difusa sobre el texto capturado. Los tipos de medio tienen un color de
+  identificación visual sin efecto en permisos ni reglas.
+- La migración temporal de datos desde la instancia anterior no es un flujo de negocio
+  permanente: se ejecuta con el módulo `legacy_import` descrito en la
+  [guía de migración](../start/migracion-legado.md) y se retira al cerrar el corte.
+
+## 12. Fuera de alcance por ahora
 
 - Operación offline: la aplicación requiere conexión; la PWA puede ser instalable.
-- Reportes analíticos, exportaciones de otros módulos (Excel/PDF) e importación de inventario
-  de medios; las exportaciones XLSX de personal, medios y por entregar sí están disponibles.
-- Migración de datos desde la aplicación anterior.
+- Reportes analíticos y exportaciones de módulos distintos de los indicados en la sección 11;
+  la importación de inventario de medios desde archivos no está disponible.
 - Delegación para actuar en nombre de otra cuenta.
-
-## 12. Capacidades priorizadas y criterios de aceptación
-
-Sin implementar todavía; orden propuesto para los incrementos:
-
-1. **Roles, capacidades y alcance.** Catálogo de capacidades, CRUD de roles, asignación a
-   cuentas y alcance por usuario. Aceptación: permisos positivos y negativos por capacidad y
-   por alcance; no se puede dejar la instancia sin administrador; un recurso fuera de alcance
-   responde 404.
-2. **Catálogos y estructura.** Edificios con sus pisos y accesos especiales, unidades
-   organizacionales, tipos de medio y plantillas. Aceptación: nombres editables por instancia;
-   borrado/desactivación preserva referencias.
-3. **Personal.** Alta y mantenimiento de los datos base, horario estructurado, vínculo
-   opcional a cuenta, edificio y piso base, accesos autorizados por tipo de medio y accesos
-   especiales, estados administrativos y situación de acceso calculada. Aceptación:
-   transiciones válidas con evento; bloqueo/desbloqueo y baja/reactivación con el efecto
-   acordado sobre medios; filtros por estado, situación y "en proceso".
-4. **Medios y asignaciones.** Inventario por tipo, folio, edificios aplicables y banderas
-   funcionales; ciclo disponible/asignado/entregado/bloqueado/baja, programación, entrega,
-   devolución y reasignación con historial. Aceptación: una asignación activa por medio; la
-   entrega respeta programación y responsiva según el tipo; la situación refleja los tipos de
-   medio requeridos por las ubicaciones autorizadas de la persona.
-5. **Responsivas.** Generación de PDF en servidor y adjunto de PDF firmado, almacenamiento
-   privado inmutable, plantilla versionada y snapshot legal. Aceptación: fallo de archivo o
-   registro no marca entregado; no hay edición/borrado; descarga autorizada; `file_sha256`
-   verificable.
-6. **Tiquets y acciones de inventario.** Tipos, estados, comentarios, resolución
-   con acción y resultado, y cambio directo con la misma acción. Aceptación: transiciones
-   inválidas rechazadas; falla resuelta con reposición sin tiquet nuevo; cambios y evento de
-   auditoría en la misma transacción; permisos positivos y negativos.
-7. **Notificaciones.** Generación y consulta de las notificaciones acordadas, con leído/no
-   leído. Aceptación: cada evento notifica al destinatario correcto y solo a él.
-8. **Auditoría.** Consulta con capacidad y purga por periodo registrada. Aceptación: bitácora
-   sin UPDATE/DELETE desde la aplicación; eventos completos y consultables solo con permiso.
+- Recuperación de contraseña por correo, verificación de correo e invitaciones por correo.

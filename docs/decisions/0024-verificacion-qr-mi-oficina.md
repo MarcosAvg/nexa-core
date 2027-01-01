@@ -41,7 +41,7 @@ funcionando completo sin esa plataforma.
 - Cambios en la URL o el contrato de Mi Oficina requieren actualizar el proxy y el parser.
 - No se guarda historial de visitas verificadas en Nexa.
 
-## Reversión
+## Forma de revertir
 
 Se puede retirar la ruta, los archivos de verificación y el reconocimiento en el escáner sin
 migración de datos; no se agregaron tablas ni columnas.

@@ -1,8 +1,8 @@
 # Arquitectura
 
 Nexa Core es una PWA autoalojable: un servidor Fastify sirve la API y el SPA, PostgreSQL conserva
-los registros y un volumen privado conservará responsivas. Una
-base corresponde a una instancia.
+los registros y un volumen privado contiene las responsivas, los fondos de plantillas y los
+demás archivos privados. Una base corresponde a una instancia.
 
 ## Componentes y límites
 
@@ -31,9 +31,11 @@ La navegación se filtra por capacidades en el cliente y el servidor vuelve a au
 solicitud.
 
 Las listas de dominio usan una tabla densa en escritorio y tarjetas en móvil, con filtros en
-popover o hoja inferior y chips activos. El panel de inicio resume conteos reales de los módulos
-permitidos. El modo de color (claro, oscuro o sistema) se guarda en el navegador y aplica los
-tokens semánticos compartidos.
+popover o hoja inferior y chips activos. El tablero de inicio resume conteos reales de los
+módulos permitidos. Los catálogos respetan el orden manual configurado, los folios de medios se
+ordenan en orden natural (`0038`) y la búsqueda de listados tolera acentos y errores de captura
+mediante `unaccent` y `pg_trgm` (`0020`). El modo de color (claro, oscuro o sistema) se guarda
+en el navegador y aplica los tokens semánticos compartidos.
 
 ## Solicitud, sesión y autorización
 
@@ -49,9 +51,10 @@ tokens semánticos compartidos.
 7. Los límites de intentos de acceso se aplican por cuenta e IP.
 
 El modelo de roles, capacidades y alcance está definido en
-[permisos](../reference/permisos.md). La base incluye el esquema de dominio (`0003`–`0012`), el
-servidor expone los módulos de dominio (autorización, estructura, personal, medios,
-responsivas, tiquets, notificaciones y auditoría) y la web consume esos módulos.
+[permisos](../reference/permisos.md). La base incluye el esquema de dominio (`0003`–`0039`); el
+servidor expone autenticación, autorización, estructura, personal, medios, responsivas,
+entregas pendientes, tiquets, notificaciones, auditoría, acceso provisional, exportaciones
+XLSX, tablero y el módulo temporal `legacy_import`; la web consume esos módulos.
 
 ## Persistencia y migraciones
 
@@ -65,9 +68,11 @@ bajo advisory lock; los SQL ya integrados no se editan. El runner verifica hashe
 
 ## Tiempo real y archivos
 
-El almacenamiento privado en volumen está implementado para responsivas
-(`FILES_DIR`); SSE sigue previsto pero **no implementado**. La operación offline queda fuera por
-ahora; no agregues infraestructura de sincronización offline sin una decisión aprobada.
+El almacenamiento privado en volumen (`FILES_DIR`) guarda responsivas generadas o adjuntadas,
+fondos de plantillas y documentos del módulo temporal de migración. SSE sigue previsto pero
+**no implementado**; las notificaciones se consultan por API y el contador de no leídas se
+refresca periódicamente. La operación offline queda fuera por ahora; no agregues infraestructura
+de sincronización offline sin una decisión aprobada.
 
 ## Pruebas
 

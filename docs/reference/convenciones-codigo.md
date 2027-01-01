@@ -152,4 +152,5 @@ pruebas y toda la integración PostgreSQL.
 Actualizar la referencia canónica del comportamiento en el mismo commit; el [índice](../README.md)
 define dónde vive cada tema. Los comentarios explican decisiones no obvias, no repiten el código.
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
-crea para cada cambio de pantalla.
+crea para cada cambio de pantalla. Al reemplazar un ADR se agrega una nota en el original y se
+marca en el [índice de decisiones](../decisions/README.md).

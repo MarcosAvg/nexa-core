@@ -29,7 +29,7 @@ segunda gestión legítima. Se descartó cerrar tiquets automáticamente al dete
 directo porque borraría la decisión del solicitante y del resolutor; el aviso mantiene la
 trazabilidad y deja la decisión explícita.
 
-## Reversión
+## Forma de revertir
 
 Retirar el cálculo de `warnings` y `duplicates` de las respuestas y volver a las validaciones
 estrictas de bloqueo/baja. No requiere migración de datos.

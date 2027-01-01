@@ -1,5 +1,8 @@
 # 0002 — Sin migración de datos en la base inicial
 
+> **Nota:** la migración de datos se retomó después como módulo temporal fuera de la base
+> inicial; ver [0026](0026-migracion-datos-legado.md).
+
 ## Contexto
 
 La base actual de Nexa contiene datos operativos, pero los flujos y reglas de negocio se van a

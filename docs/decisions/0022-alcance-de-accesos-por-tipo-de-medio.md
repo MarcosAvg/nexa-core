@@ -29,7 +29,7 @@ especiales no estaban separados por tipo de medio.
 - Restringir un tipo no modifica accesos ya guardados por sí solo, pero las cargas nuevas los
   rechazan si el destino ya no está permitido.
 
-## Reversión
+## Forma de revertir
 
 Requiere una migración nueva que retire las tablas de alcance y vuelva a guardar los accesos
 especiales sin tipo. El historial de auditoría conserva los cambios.

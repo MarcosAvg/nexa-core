@@ -1,0 +1,86 @@
+# Operación de la instancia
+
+Guía práctica para usar Nexa Core en el día a día. Las reglas completas viven en
+[negocio](../concepts/negocio.md); los criterios de autorización, en
+[permisos](../reference/permisos.md).
+
+## Acceso y cuentas
+
+- No hay registro público. La primera cuenta administradora se crea desde la pantalla de acceso
+  cuando la base no tiene cuentas; después el alta de cuentas queda solo para quien tenga
+  `users.manage`.
+- Cada cuenta tiene un rol (capacidades) y un alcance independiente por edificios y/o unidades
+  organizacionales. Si se asignan ambos tipos, el recurso debe estar en los dos.
+- Las cuentas pueden eliminarse desde **Usuarios**. Si tienen historial se conservan como
+  cuenta eliminada, sin acceso ni vínculo con personal, y su correo queda libre; si no tienen
+  historial se borran físicamente. No se puede eliminar la propia cuenta ni dejar la instancia
+  sin una cuenta administradora.
+- La sesión usa cookie `HttpOnly`; en producción es obligatorio publicar la instancia por
+  HTTPS. Los parámetros de sesión y contraseña se describen en
+  [configuración](../reference/configuracion.md).
+- No hay recuperación de contraseña por correo ni verificación de correo.
+
+## Roles y alcance
+
+Una instalación limpia recibe el rol **Administrador** al crear la primera cuenta y estos roles
+por defecto (`0034`), que se pueden editar o eliminar:
+
+| Rol                 | Enfoque principal                                                        |
+| ------------------- | ------------------------------------------------------------------------ |
+| Administrador       | Todas las capacidades y alcance global.                                  |
+| Gestor de accesos   | Personal, medios, responsivas y tiquets de su alcance.                   |
+| Operador de tiquets | Atiende tiquets y gestiona personal y medios de su alcance.              |
+| Consulta            | Solo lectura de inventario, tiquets, responsivas y auditoría.            |
+| Solicitante         | Crea y da seguimiento a sus tiquets; ve personal y medios de su alcance. |
+
+El catálogo de capacidades vigente está en [permisos](../reference/permisos.md#capacidades-vigentes).
+El alcance se configura por usuario en **Usuarios**; los edificios incluyen sus pisos y accesos
+especiales, y las unidades organizacionales incluyen su subárbol.
+
+## Configuración inicial
+
+1. **Organización:** crea edificios con sus pisos y accesos especiales, unidades
+   organizacionales y horarios. El orden de los catálogos se ajusta manualmente.
+2. **Tipos de medio:** define edificios aplicables, pisos y accesos especiales que cubre cada
+   tipo, si requiere programación, responsiva e identificador, su color y su orden.
+3. **Plantillas de responsiva:** redacta el texto legal con párrafos y marcadores, vincula como
+   máximo una plantilla por tipo de medio y, si se necesita, agrega un fondo PNG/JPG.
+4. **Ajustes de instancia:** organización, ciudad o lugar, monto de reposición y zona horaria se
+   usan para autollenar responsivas y fechas.
+5. **Acceso provisional:** configura los medios de referencia en cada edificio y administra el
+   catálogo de motivos.
+
+## Tareas frecuentes
+
+- **Personal:** alta y modificación con datos base, edificio y piso base, horario y accesos
+  autorizados por tipo de medio. Bloquear, desbloquear, dar de baja y reactivar siguen las
+  reglas de [negocio](../concepts/negocio.md#4-personal). La situación de acceso y el indicador
+  «En proceso» son derivados. La exportación XLSX respeta filtros y alcance.
+- **Medios:** inventario, asignación directa o creación con folio, programación, entrega con
+  responsiva, devolución, baja reversible y reposición. La vista **Por entregar** agrupa los
+  medios asignados pendientes de entrega.
+- **Responsivas:** se generan al firmar en pantalla o se adjuntan como PDF firmado; quedan
+  inmutables en el volumen privado. La descarga y el envío preparado con `mailto:` requieren
+  sesión, capacidad y alcance.
+- **Tiquets:** nacen de las acciones de personal y medios según la capacidad de la cuenta, no
+  de una creación manual genérica. Quien atiende inicia la atención, puede pausar, reanudar,
+  rechazar o resolver según el estado y las capacidades. Los comentarios solo los agregan el
+  solicitante y quien puede atender. La plantilla XLSX permite crear tiquets en lote.
+- **Acceso provisional:** registra ingresos sin medio por edificio y motivo, genera pases
+  temporales con QR y escanea pases o verificaciones de Mi Oficina. La exportación XLSX genera
+  las hojas Evidencia, Reincidencia y Detalle.
+- **Notificaciones:** internas, con leído/no leído; cada cuenta ve y elimina solo las suyas. El
+  contador de no leídas se actualiza periódicamente (sin SSE).
+- **Auditoría:** bitácora de solo agregar visible con `audit.view`. La purga por periodo es una
+  acción administrativa explícita con `audit.purge` y queda registrada.
+- **Tablero de inicio:** conteos de personal, medios y tiquets de los módulos permitidos y
+  dentro del alcance.
+
+## Operación técnica
+
+- Instalación, primer administrador, proxy HTTPS, respaldo, restauración y actualización:
+  [deploy/README.md](../../deploy/README.md).
+- Variables y secretos: [configuración](../reference/configuracion.md).
+- Migración temporal desde la instancia anterior:
+  [guía de migración](migracion-legado.md).
+- Límites y decisiones abiertas: [limitaciones](../reference/limitaciones.md).

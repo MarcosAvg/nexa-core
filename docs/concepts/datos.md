@@ -1,8 +1,8 @@
 # Datos
 
-> **Estado:** esquema de dominio (`0003`–`0018`), capa de servidor (servicios y rutas de
-> dominio) y pantallas de dominio implementados. No existe migración de datos desde la
-> aplicación anterior.
+> **Estado:** esquema de dominio (`0003`–`0039`), capa de servidor (servicios y rutas de
+> dominio) y pantallas de dominio implementados. La migración desde la aplicación anterior
+> existe solo como módulo temporal `legacy_import` (`0037`).
 
 ## Principios
 
@@ -23,11 +23,15 @@
 
 ### Plataforma (existente)
 
-- `public.users`: cuentas locales (`id uuid`, `email` único, `full_name`, `password_hash`,
-  `is_active`, `role_id`, `has_global_scope`, `created_at`, `updated_at`). `role_id` es
-  nullable solo para bootstrap/transición; el servidor asigna un rol al crear cuentas y el
-  primer administrador recibe el rol `Administrador` con todas las capacidades y alcance
-  global. Una cuenta tiene un rol.
+- `public.users`: cuentas locales (`id uuid`, `email`, `full_name`, `password_hash`,
+  `is_active`, `role_id`, `has_global_scope`, `created_at`, `updated_at`, `deleted_at`).
+  `email` es único en minúsculas entre cuentas no eliminadas; una cuenta con historial
+  eliminada conserva la fila con `deleted_at`, queda inactiva, sin rol, sin sesiones
+  vigentes, desvinculada del personal y con su alcance y notificaciones retirados, de modo
+  que su correo puede reutilizarse. Sin historial se borra físicamente. `role_id` solo es
+  nulo en cuentas eliminadas o durante el bootstrap; el servidor asigna un rol al crear
+  cuentas y el primer administrador recibe el rol `Administrador` con todas las capacidades
+  y alcance global. Una cuenta vigente tiene un solo rol.
 - `public.sessions`: sesiones opacas (`id`, `user_id`, `token_hash` único, `created_at`,
   `last_seen_at`, `expires_at`, `revoked_at`).
 - `public.login_attempts`: intentos de acceso para límites y auditoría básica.
@@ -85,15 +89,16 @@
   edificio. `personnel` guarda `building_id` y `base_floor_id` con FK compuesta para exigir
   que el piso base sea del mismo edificio.
 - `media_types`: catálogo configurable con `requires_programming`,
-  `requires_responsiva`, `requires_identifier`, `is_active` y orden manual (`sort_order`,
-  `0026`).
+  `requires_responsiva`, `requires_identifier`, `is_active`, color de identificación
+  visual (`color`, `0015`) y orden manual (`sort_order`, `0026`).
 - `media_type_buildings`: edificios donde aplica un tipo. No concede permisos por sí misma.
 - `media_type_floors` y `media_type_special_accesses`: destinos concretos que cubre un tipo
   dentro de sus edificios aplicables. Una persona solo puede tener los destinos así
   configurados.
-- `access_media`: tipo, `identifier` único normalizado cuando existe, estado
-  (`available` | `assigned` | `delivered` | `blocked` | `retired`) y notas. No guarda
-  permisos ni persona.
+- `access_media`: tipo, `identifier` normalizado cuando existe, estado
+  (`available` | `assigned` | `delivered` | `blocked` | `retired`). El identificador es
+  único en minúsculas dentro de su tipo (`0016`) y se ordena con la colación natural
+  `media_identifier_natural` (`0038`). No guarda permisos, persona ni notas (`0017`).
 - `media_assignments`: historial de asignaciones (`media_id`, `person_id`, `origin`,
   `assigned_at`, `programmed_at`, `delivered_at`, `ended_at`, `end_reason`). `origin` distingue
   una asignación normal (`assignment`) de una reposición (`replacement`). Una sola asignación
@@ -154,7 +159,7 @@
 ### Notificaciones y auditoría (`0010`, `0011`)
 
 - `notifications`: destinatario, tipo de evento, referencia a recurso o tiquet, `read_at`;
-  `nexa_app` puede insertar, consultar y marcar como leídas, no borrar.
+  `nexa_app` puede insertar, consultar, marcar como leídas y eliminar (`0029`).
 - `audit_events` (solo agregar): actor, entidad, acción, datos (jsonb), referencias opcionales a
   tiquet y acción de inventario, fecha. `nexa_app` solo tiene SELECT e INSERT; la purga por
   periodo usa la función `security definer` `purge_audit_events` (`0012`) previa comprobación
@@ -171,11 +176,20 @@
 - `0014`: edificios, pisos y accesos especiales; perfil de pisos por tipo de medio, accesos
   especiales, edificios aplicables por tipo, banderas funcionales y programación por
   asignación. Reemplaza el árbol genérico de ubicaciones.
+- `0015`: color de identificación visual en `media_types`.
+- `0016`: identificador de medio único por tipo en lugar de único en todo el inventario.
+- `0017`: retiro de `access_media.notes`.
+- `0018`: catálogo de horarios con días laborables preestablecidos.
+- `0019`: correo opcional en `personnel`.
+- `0020`: extensiones `unaccent` y `pg_trgm` para búsqueda tolerante a acentos y errores de
+  captura en los listados.
 - `0021`: retiro de `ticket_attachments`; los tiquets conservan solo comentarios y el resultado
   de la acción.
 - `0022`: responsable que toma el tiquet y datos estructurados de resolución.
 - `0023`: resultados de resolución estructurados y acotados por tipo; los valores históricos
   de texto libre se conservan como nota de resolución.
+- `0024`: tipo de tiquet `assignment` (asignación de medio) y sus datos de solicitud.
+- `0025`: retiro de los tipos de unidad organizacional.
 - `0026`: `sort_order` para unidades organizacionales, horarios, tipos de medio y plantillas;
   el orden manual se guarda por grupo (edificios; pisos y accesos dentro de su edificio;
   unidades entre hermanas) y los registros nuevos se agregan al final.
@@ -183,6 +197,8 @@
   `instance_settings` para los datos de autollenado.
 - `0028`: origen de la asignación (`assignment` | `replacement`), backfill de reposiciones
   históricas desde `inventory_actions` e índice para entregas pendientes.
+- `0029`: permiso de `nexa_app` para eliminar notificaciones propias.
+- `0030`: resultado `no_change` permitido para cerrar tiquets sin aplicar inventario.
 - `0031`: alcance de destinos por tipo de medio (`media_type_floors`,
   `media_type_special_accesses`), retiro de `has_floors` y acceso especial por tipo en
   `person_special_access`.
@@ -195,11 +211,16 @@
 - `0036`: documentos `signed_documents.kind = 'legacy'` sin archivo para entregas históricas.
 - `0037`: esquema temporal `legacy_import` y capacidad temporal `legacy_import.manage` para la
   migración desde la instancia anterior; se retiran con una migración de limpieza posterior.
+- `0038`: colación ICU `media_identifier_natural` para ordenar folios de forma natural.
+- `0039`: `users.deleted_at` para conservar cuentas con historial eliminadas y liberar su
+  correo.
 
 ## Invariantes
 
 - Una cuenta no necesita persona y una persona no necesita cuenta; el vínculo es opcional 1:1.
 - Una cuenta tiene un solo rol y no se elimina un rol asignado.
+- Una cuenta eliminada con historial conserva su fila (`deleted_at`), sin sesiones, rol,
+  alcance, notificaciones ni vínculo con personal; su correo puede usarse en una cuenta nueva.
 - Cada persona tiene una unidad organizacional, un edificio y un piso base válidos; el piso
   pertenece al edificio.
 - Pisos y accesos especiales pertenecen a un edificio. Los accesos del perfil solo pueden usar

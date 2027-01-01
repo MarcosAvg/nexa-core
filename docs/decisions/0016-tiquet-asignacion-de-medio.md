@@ -36,7 +36,7 @@ exige sustituir un medio existente.
 - El catálogo de tipos de medio se expone a quien tiene capacidades de tiquets para solicitar
   y resolver asignaciones.
 
-## Revertir
+## Forma de revertir
 
 Eliminar el motivo y el resultado de las restricciones, retirar la ruta de solicitud y el
 formulario de resolución, y conservar los tiquets existentes solo si se decide migrarlos a

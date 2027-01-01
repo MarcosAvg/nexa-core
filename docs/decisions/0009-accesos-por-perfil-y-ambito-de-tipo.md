@@ -51,7 +51,7 @@ asignación activa no pasan a ningún perfil.
 - No se guarda una copia del acceso efectivo en la asignación; la auditoría registra los
   cambios de perfil, de ámbito y de asignación.
 
-## Reversión
+## Forma de revertir
 
 La migración elimina `media_access_permissions`, por lo que revertir el código sin restaurar
 datos perdería la relación por medio. Para volver atrás se requiere una migración nueva que
