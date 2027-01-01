@@ -23,6 +23,7 @@ const ENTITY_LABELS: Record<string, string> = {
   provisional_access_entry: 'Acceso provisional',
   temporary_access_pass: 'Pases temporales',
   provisional_access_reason: 'Motivos de acceso provisional',
+  directory_contact: 'Directorio de contactos',
   legacy_import: 'Migración de datos',
   audit_event: 'Auditoría',
 }
@@ -64,6 +65,7 @@ const ENTITY_PHRASES: Record<string, (name: string | null) => string> = {
   provisional_access_entry: (name) => withDe('el acceso provisional', name),
   temporary_access_pass: (name) => withDe('el pase temporal', name),
   provisional_access_reason: (name) => withName('el motivo', name),
+  directory_contact: (name) => withDe('el contacto del directorio', name),
   legacy_import: () => 'la migración de datos',
   audit_event: () => 'los eventos de auditoría',
 }

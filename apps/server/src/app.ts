@@ -13,6 +13,7 @@ import type { AppConfig } from './config.js'
 import { registerDashboardRoutes } from './dashboard/routes.js'
 import type { Database } from './db/client.js'
 import { registerDeliveryRoutes } from './deliveries/routes.js'
+import { registerDirectoryRoutes } from './directory/routes.js'
 import { registerDocumentRoutes } from './documents/routes.js'
 import { FileStore } from './files/store.js'
 import { registerLegacyImportRoutes } from './legacy-import/routes.js'
@@ -81,6 +82,7 @@ export async function buildApp({
   await registerAuthorizationRoutes(app, routeDeps)
   await registerStructureRoutes(app, routeDeps)
   await registerPersonnelRoutes(app, routeDeps)
+  await registerDirectoryRoutes(app, routeDeps)
   await registerMediaRoutes(app, routeDeps)
   await registerDeliveryRoutes(app, routeDeps)
   await registerDocumentRoutes(app, { ...routeDeps, files })

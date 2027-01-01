@@ -86,3 +86,18 @@ describe('presentación de auditoría', () => {
     expect(auditEntityLabel('otro')).toBe('Otros registros')
   })
 })
+
+describe('auditoría del directorio de contactos', () => {
+  it('etiqueta y frase legibles', () => {
+    expect(auditEntityLabel('directory_contact')).toBe(
+      'Directorio de contactos',
+    )
+    expect(
+      auditActivity({
+        action: 'created',
+        entityType: 'directory_contact',
+        entityLabel: 'Ana Pérez',
+      }),
+    ).toBe('Creó el contacto del directorio de Ana Pérez')
+  })
+})

@@ -108,6 +108,13 @@ const LABEL_QUERIES: Record<string, LabelQuery> = {
     from public.provisional_access_reasons
     where id in (${ids})
   `,
+  directory_contact: (ids) => sql`
+    select p.id::text as id,
+      nullif(btrim(coalesce(p.first_name, '') || ' ' || coalesce(p.last_name, '')), '')
+        as label
+    from public.personnel p
+    where p.id in (${ids})
+  `,
 }
 
 async function resolveLabelsForType(
