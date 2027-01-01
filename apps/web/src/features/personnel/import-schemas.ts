@@ -49,8 +49,6 @@ export const personnelImportCommitResultSchema = z.object({
   rows: z.array(commitRowSchema),
 })
 
-export type PersonnelImportIssue = z.infer<typeof issueSchema>
-export type PersonnelImportCandidate = z.infer<typeof candidateSchema>
 export type PersonnelImportRow = z.infer<typeof rowSchema>
 export type PersonnelImportPreview = z.infer<
   typeof personnelImportPreviewSchema

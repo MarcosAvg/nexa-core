@@ -34,7 +34,6 @@ export const mediaImportCommitResultSchema = z.object({
   rows: z.array(commitRowSchema),
 })
 
-export type MediaImportIssue = z.infer<typeof issueSchema>
 export type MediaImportRow = z.infer<typeof rowSchema>
 export type MediaImportPreview = z.infer<typeof mediaImportPreviewSchema>
 export type MediaImportCommitResult = z.infer<

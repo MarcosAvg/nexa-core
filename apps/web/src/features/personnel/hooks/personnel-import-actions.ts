@@ -13,7 +13,7 @@ import type {
   PersonnelImportRow,
 } from '../import-schemas'
 
-export type PersonnelImportStep = 'upload' | 'select' | 'result'
+type PersonnelImportStep = 'upload' | 'select' | 'result'
 
 export type PersonnelImportState = {
   step: PersonnelImportStep
@@ -62,7 +62,7 @@ export function initialState(): PersonnelImportState {
   }
 }
 
-export function toError(error: unknown): Error {
+function toError(error: unknown): Error {
   return error instanceof Error ? error : new Error('Error inesperado')
 }
 

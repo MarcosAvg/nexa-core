@@ -8,7 +8,7 @@ import type {
 } from './analysis.js'
 import { loadPersonnelImportAnalysis } from './preview.js'
 
-export type PersonnelImportCommitRowResult = {
+type PersonnelImportCommitRowResult = {
   key: string
   rowNumber: number
   status: 'created' | 'failed'

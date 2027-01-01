@@ -6,7 +6,7 @@ const creationKeySchema = z
   .string()
   .regex(/^creation:[1-9]\d*$/, 'Fila de importación inválida')
 
-export const personnelImportFileSchema = z.object({
+const personnelImportFileSchema = z.object({
   fileName: z
     .string()
     .trim()

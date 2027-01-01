@@ -15,8 +15,8 @@ import type { ParsedImportRow } from '../../tickets/import/parser.js'
 import { normalizeLookup } from '../../tickets/import/resolve.js'
 import { personnelCreateSchema, type PersonnelCreateInput } from '../schemas.js'
 
-export type PersonnelImportIssue = ImportIssue
-export type PersonnelImportCandidate = ImportPersonCandidate
+type PersonnelImportIssue = ImportIssue
+type PersonnelImportCandidate = ImportPersonCandidate
 
 export type PersonnelImportRowDto = {
   key: string

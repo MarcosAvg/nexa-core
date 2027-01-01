@@ -22,13 +22,13 @@ export type MediaImportRowDto = {
 
 export type MediaImportPreviewDto = { rows: MediaImportRowDto[] }
 
-export type MediaImportRowInput = {
+type MediaImportRowInput = {
   key: string
   rowNumber: number
   input: { mediaTypeId: string; identifier: string | null }
 }
 
-export type MediaImportCommitRowResult = {
+type MediaImportCommitRowResult = {
   key: string
   rowNumber: number
   status: 'created' | 'failed'

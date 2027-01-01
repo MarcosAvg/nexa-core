@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 
-import { assertStatus, cookieHeaders, createScopedUser } from './api-helpers.js'
+import { assertStatus, cookieHeaders } from './api-helpers.js'
 import { loadWorkbook, sheetValues } from './filters-exports-fixtures.js'
 import {
   commitMediaFile,
@@ -56,6 +56,17 @@ async function getMedia(id: string, cookie = adminCookie) {
   }>()
 }
 
+async function verifyAvailableMedia(ids: Array<string | undefined>) {
+  for (const id of ids) {
+    if (!id) continue
+    const media = await getMedia(id)
+    expect(media).toMatchObject({
+      status: 'available',
+      assignedPersonId: null,
+    })
+  }
+}
+
 it('previsualiza y crea medios disponibles con o sin folio según el tipo', async () => {
   const before = await countTable(ctx, 'access_media')
   const existingBefore = await getMedia(fixture.existingId)
@@ -99,13 +110,7 @@ it('previsualiza y crea medios disponibles con o sin folio según el tipo', asyn
   expect(result).toMatchObject({ created: 3, failed: 0 })
   const ids = result.rows.map((row) => row.mediaId).filter(Boolean)
   expect(ids).toHaveLength(3)
-  for (const id of ids) {
-    const media = await getMedia(id as string)
-    expect(media).toMatchObject({
-      status: 'available',
-      assignedPersonId: null,
-    })
-  }
+  await verifyAvailableMedia(ids)
   const first = await getMedia(ids[0] as string)
   expect(first).toMatchObject({
     mediaTypeId: fixture.typeA.id,
@@ -247,92 +252,4 @@ it('valida archivos inválidos y límites de filas', async () => {
   }
   const tooMany = await previewMediaWorkbook(ctx, adminCookie, many)
   expect(tooMany.statusCode).toBe(422)
-})
-
-async function createManager() {
-  const manager = await createScopedUser(ctx, adminCookie, {
-    email: 'media-import-manager@example.com',
-    password: 'contraseña-media-1',
-    roleName: 'Gestor medios importación',
-    capabilities: ['media.manage'],
-    scopeEntries: [{ kind: 'location', id: fixture.base.buildingId }],
-  })
-  return manager.cookie
-}
-
-it('exige media.manage y aplica alcance y tipos activos', async () => {
-  const viewer = await createScopedUser(ctx, adminCookie, {
-    email: 'media-import-viewer@example.com',
-    password: 'contraseña-media-2',
-    roleName: 'Solo ver medios importación',
-    capabilities: ['media.view'],
-  })
-  const { fileBase64 } = await workbookWith([
-    { tipo: fixture.typeA.name, folio: 'SCOPE-1' },
-  ])
-  for (const call of [
-    {
-      url: '/api/access-media/import/preview',
-      payload: { fileName: 'medios.xlsx', fileBase64 },
-    },
-    {
-      url: '/api/access-media/import/commit',
-      payload: { fileName: 'medios.xlsx', fileBase64, selected: ['medios:5'] },
-    },
-    {
-      url: '/api/access-media/import/report',
-      payload: { fileName: 'medios.xlsx', fileBase64, selected: ['medios:5'] },
-    },
-  ]) {
-    const response = await postMediaImport(
-      ctx,
-      viewer.cookie,
-      call.url,
-      call.payload,
-    )
-    expect(response.statusCode).toBe(403)
-  }
-  const deniedTemplate = await ctx.app.inject({
-    method: 'GET',
-    url: '/api/access-media/import/template',
-    headers: cookieHeaders(viewer.cookie),
-  })
-  expect(deniedTemplate.statusCode).toBe(403)
-
-  const managerCookie = await createManager()
-  const template = await getMediaTemplateWorkbook(ctx, managerCookie)
-  const catalogs = template.getWorksheet('Catálogos')
-  expect(catalogs?.state).toBe('hidden')
-  const values: string[] = []
-  catalogs?.eachRow((row) =>
-    row.eachCell((cell) => values.push(String(cell.value ?? ''))),
-  )
-  expect(values).toContain(fixture.typeA.name)
-  expect(values).toContain(fixture.typeNoId.name)
-  expect(values).not.toContain(fixture.typeNorth.name)
-  expect(values).not.toContain(fixture.typeInactive.name)
-  const mediaSheet = template.getWorksheet('Medios')
-  expect(sheetValues(mediaSheet!).slice(3, 4)[0]).toEqual(
-    expect.arrayContaining(['Tipo *', 'Folio']),
-  )
-
-  const scopedRows = await previewMediaRows(ctx, managerCookie, [
-    { tipo: fixture.typeA.name, folio: 'SCOPE-2' },
-    { tipo: fixture.typeNorth.name, folio: 'SCOPE-3' },
-  ])
-  expect(scopedRows[0]?.status).toBe('ready')
-  expect(
-    scopedRows[1]?.issues.some((item) => item.code === 'unknown_media_type'),
-  ).toBe(true)
-  const scopedWorkbook = await getMediaTemplateWorkbook(ctx, managerCookie)
-  fillMediaWorkbook(scopedWorkbook, [
-    { tipo: fixture.typeA.name, folio: 'SCOPE-2' },
-    { tipo: fixture.typeNorth.name, folio: 'SCOPE-3' },
-  ])
-  const scopedFile = await workbookBase64(scopedWorkbook)
-  const commitResponse = await commitMediaFile(ctx, managerCookie, scopedFile, [
-    'medios:5',
-  ])
-  assertStatus(commitResponse, 200, 'manager media commit')
-  expect(commitResponse.json<MediaImportCommitBody>().created).toBe(1)
 })

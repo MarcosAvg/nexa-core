@@ -13,7 +13,7 @@ import type {
   MediaImportRow,
 } from '../import-schemas'
 
-export type MediaImportStep = 'upload' | 'select' | 'result'
+type MediaImportStep = 'upload' | 'select' | 'result'
 
 export type MediaImportState = {
   step: MediaImportStep
@@ -60,7 +60,7 @@ export function initialState(): MediaImportState {
   }
 }
 
-export function toError(error: unknown): Error {
+function toError(error: unknown): Error {
   return error instanceof Error ? error : new Error('Error inesperado')
 }
 

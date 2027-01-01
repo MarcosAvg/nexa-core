@@ -6,7 +6,7 @@ const rowKeySchema = z
   .string()
   .regex(/^medios:[1-9]\d*$/, 'Fila de importación inválida')
 
-export const mediaImportFileSchema = z.object({
+const mediaImportFileSchema = z.object({
   fileName: z
     .string()
     .trim()
