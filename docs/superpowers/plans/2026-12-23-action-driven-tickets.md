@@ -29,6 +29,7 @@
 ### Task 1: Ticket rules, request validation and scope
 
 **Files:**
+
 - Modify: `apps/server/src/tickets/repository.ts`, `transitions.ts`, `tickets.ts`, `interactions.ts`, `options.ts`, `schemas.ts`, `detail.ts`
 - Test: `apps/server/test/db/ticket-workflow.test.ts`, new permission tests
 
@@ -37,6 +38,7 @@ Steps: add ticket type→module capability map; require it for start/pause/resum
 ### Task 2: Dual-mode server endpoints
 
 **Files:**
+
 - Modify: `apps/server/src/personnel/routes.ts`, `apps/server/src/media/routes.ts`, `apps/server/src/media/schemas.ts`
 - Test: `apps/server/test/db/*.test.ts`, `api-helpers.ts`, `api-domain-helpers.ts`
 
@@ -45,6 +47,7 @@ Steps: make `POST /api/personnel`, `PATCH /api/personnel/:id`, `block`, `termina
 ### Task 3: Restriction hardening
 
 **Files:**
+
 - Modify: `apps/server/src/media/assignment-actions.ts`, `assignments.ts`
 - Test: DB permission tests
 
@@ -53,6 +56,7 @@ Steps: require scope over both media and person for program/deliver/return/retir
 ### Task 4: Web action results and in-place personnel forms
 
 **Files:**
+
 - Modify: `apps/web/src/features/personnel/api/personnel-api.ts`, `components/personnel-form.tsx`, `personnel-detail-page.tsx`, `personnel-page.tsx`, `personnel-panel-view.tsx`, `person-access-card.tsx`
 - Modify: `apps/web/src/features/tickets/*`, `lib/query-keys.ts` if needed
 - Test: web unit tests for result parsing and visible actions
@@ -62,6 +66,7 @@ Steps: parse `{result:'direct'|'ticket'}` in action APIs; show personnel create/
 ### Task 5: Media failure report and replacement flow
 
 **Files:**
+
 - Modify: `apps/web/src/features/media/api/media-api.ts`, components `media-detail-page.tsx`, `media-detail-views.tsx`, `replace-media-dialog.tsx`, `person-media-panel.tsx`, `use-person-media-replace.ts`, `use-media-replace-action.ts`
 - Add: failure-report dialog/component
 - Test: web unit tests for action visibility/outcome
@@ -71,6 +76,7 @@ Steps: add “Reportar falla” with description dialog; make Reponer call same 
 ### Task 6: Documentation and full verification
 
 **Files:**
+
 - Modify: `docs/concepts/negocio.md`, `docs/reference/permisos.md`, `docs/concepts/datos.md`
 - Add: `docs/decisions/0019-acciones-generan-tiquets.md`, update `docs/decisions/README.md`
 

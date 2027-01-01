@@ -1,5 +1,7 @@
 # 0018 — Correcciones de flujo de tiquets
 
+---
+
 ## Contexto
 
 La auditoría del flujo de tiquets detectó bloqueos: una reposición quedaba atada al medio de
@@ -7,6 +9,8 @@ reemplazo y al destino solicitados aunque ya no sirvieran; un tiquet con el esta
 ya cambiado no podía cerrarse sin aplicar inventario; un responsable inactivo, sin capacidad o
 fuera de alcance impedía continuar; la cuenta vinculada duplicada respondía con el error del
 folio de medio; y la resolución de una modificación combinada solo permitía agregar una nota.
+
+---
 
 ## Decisión
 
@@ -27,6 +31,8 @@ folio de medio; y la resolución de una modificación combinada solo permitía a
   accesos solicitados antes de resolver; la modificación de solo accesos sigue usando su
   formulario actual.
 
+---
+
 ## Alternativas y consecuencias
 
 Se descartó permitir cambiar el medio anterior porque la solicitud identifica la asignación
@@ -34,6 +40,8 @@ que se repone; cambiar solo el reemplazo y el destino conserva la trazabilidad. 
 cerrar tiquets automáticamente al detectar un cambio previo porque borraría la decisión del
 resolutor; `no_change` explícito la conserva. El relevo solo aplica cuando el responsable ya no
 es elegible, para no debilitar la exclusividad mientras sigue pudiendo atender.
+
+---
 
 ## Forma de revertir
 
@@ -45,3 +53,7 @@ que revertir la migración `0030_allow_ticket_no_change_outcome.sql` con una mig
 vuelva a crear el check anterior, y antes limpiar o convertir los tiquets de tipos distintos de
 `failure_report` que ya tengan `resolution_outcome = 'no_change'` para que cumplan la
 restricción restaurada.
+
+---
+
+[Volver al índice de ADR](README.md)

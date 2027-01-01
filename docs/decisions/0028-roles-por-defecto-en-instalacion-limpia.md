@@ -1,10 +1,14 @@
 # 0028 — Roles por defecto en instalaciones limpias
 
+---
+
 ## Contexto
 
 Una instalación nueva solo crea la cuenta administradora inicial. Sin roles predefinidos, cada
 instancia debe configurar a mano los permisos de gestores, operadores, consulta y solicitantes
 antes de poder operar.
+
+---
 
 ## Alternativas
 
@@ -14,6 +18,8 @@ antes de poder operar.
    configurables.
 3. Sembrar cuatro roles por defecto editables, solo si no existen por nombre (elegida).
 
+---
+
 ## Decisión
 
 La migración `0034` crea, en instalaciones limpias y solo si falta su nombre sin distinguir
@@ -21,6 +27,8 @@ mayúsculas, los roles Gestor de accesos, Operador de tiquets, Consulta y Solici
 capacidades descritas en la migración. No modifica roles existentes ni sus capacidades. El rol
 Administrador se crea al dar de alta la primera cuenta administradora con todas las
 capacidades.
+
+---
 
 ## Consecuencias
 
@@ -31,7 +39,13 @@ capacidades.
 - El detalle de capacidades por rol vive en la migración y en la guía de
   [operación](../start/operacion.md#roles-y-alcance).
 
+---
+
 ## Forma de revertir
 
 Eliminar los roles sembrados desde la interfaz si no tienen cuentas asignadas, o retirar su
 creación en una migración nueva. No hay datos de negocio que restaurar.
+
+---
+
+[Volver al índice de ADR](README.md)

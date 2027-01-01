@@ -3,12 +3,16 @@
 > Reemplazada por [0010](0010-edificios-pisos-y-perfil-de-accesos.md): se retiran los nodos
 > genéricos y el ámbito por nodos; el perfil se agrupa por edificio, piso y tipo de medio.
 
+---
+
 ## Contexto
 
 El modelo inicial guardaba los permisos de acceso en cada medio (`media_access_permissions`).
 Eso permitía que dos medios del mismo tipo habilitaran ubicaciones distintas y que los
 permisos viajaran con el medio al devolverlo o reasignarlo. En la operación real el acceso
 pertenece al perfil de la persona y el tipo de medio solo delimita dónde puede utilizarse.
+
+---
 
 ## Alternativas
 
@@ -18,6 +22,8 @@ pertenece al perfil de la persona y el tipo de medio solo delimita dónde puede 
    perfil en cada asignación y obliga a sincronizar cambios.
 3. Separar los accesos autorizados de la persona del ámbito de cada tipo de medio y derivar el
    acceso efectivo. El medio físico no guarda permisos.
+
+---
 
 ## Decisión
 
@@ -41,6 +47,8 @@ efectivo existente se conserva porque los ámbitos incluyen todos los nodos ante
 y los perfiles incluyen los nodos de las asignaciones activas. Los accesos de medios sin
 asignación activa no pasan a ningún perfil.
 
+---
+
 ## Consecuencias
 
 - Cambiar o reemplazar un medio no pierde los accesos del perfil.
@@ -51,6 +59,8 @@ asignación activa no pasan a ningún perfil.
 - No se guarda una copia del acceso efectivo en la asignación; la auditoría registra los
   cambios de perfil, de ámbito y de asignación.
 
+---
+
 ## Forma de revertir
 
 La migración elimina `media_access_permissions`, por lo que revertir el código sin restaurar
@@ -58,3 +68,7 @@ datos perdería la relación por medio. Para volver atrás se requiere una migra
 recree la tabla y copie en cada medio los nodos de su ámbito que estén en el perfil de su
 persona asignada, o el ámbito completo si el medio no tiene persona. El historial de
 auditoría permite reconstruir los cambios posteriores.
+
+---
+
+[Volver al índice de ADR](README.md)

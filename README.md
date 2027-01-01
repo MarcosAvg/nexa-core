@@ -1,13 +1,33 @@
+<div align="center">
+
 # Nexa Core
 
-Plataforma autoalojable y de código abierto para la **gestión de accesos, personal operativo,
-medios de acceso, tiquets, acceso provisional, auditoría y exportaciones**. Multiusuario, con
-roles y alcances configurables, PWA instalable y sin dependencia obligatoria de servicios
-externos.
+**Gestión autoalojable de accesos, personal operativo, medios, tiquets y auditoría**
+
+Plataforma multiusuario, con roles y alcances configurables, PWA instalable, de código abierto y
+sin dependencia obligatoria de servicios externos.
+
+[![CI](https://github.com/MarcosAvg/nexa-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MarcosAvg/nexa-core/actions/workflows/ci.yml)
+[![Licencia](https://img.shields.io/badge/licencia-MIT-green.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-12.8.1-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Fastify](https://img.shields.io/badge/Fastify-5-000000?logo=fastify&logoColor=white)](https://fastify.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+
+</div>
+
+---
 
 > **Estado:** funcional y en desarrollo activo. Los módulos de dominio, la API y las pantallas
 > están implementados; consulta los límites vigentes en
 > [`docs/reference/limitaciones.md`](docs/reference/limitaciones.md).
+
+---
 
 ## Capacidades principales
 
@@ -27,6 +47,8 @@ externos.
 - **Auditoría y avisos:** bitácora de solo agregar con purga administrativa, notificaciones
   internas, tablero de inicio y exportaciones XLSX de personal, medios y por entregar.
 
+---
+
 ## Stack
 
 | Capa          | Tecnología                                                             |
@@ -37,6 +59,8 @@ externos.
 | Autenticación | Sesiones opacas en cookie HttpOnly, Argon2id, autorización en servidor |
 | Pruebas       | Vitest (unitarias e integración con PostgreSQL real), Playwright       |
 | Despliegue    | Docker Compose (PostgreSQL + app) detrás de un proxy HTTPS             |
+
+---
 
 ## Instalación en producción
 
@@ -54,6 +78,8 @@ Edita `.env` con los dos secretos generados y abre la URL pública para crear la
 administradora inicial. El procedimiento completo, respaldos, restauración y actualización están
 en [`deploy/README.md`](deploy/README.md).
 
+---
+
 ## Desarrollo local
 
 Requisitos: Node.js ≥ 22 (recomendado 24, ver `.nvmrc`), pnpm 12.8.1 y Docker Engine con Compose
@@ -70,7 +96,7 @@ pnpm dev
 Abre `http://localhost:5173`. La aplicación pedirá crear el primer administrador cuando la base
 no tenga usuarios.
 
-Comandos frecuentes:
+### Comandos frecuentes
 
 | Comando               | Descripción                                          |
 | --------------------- | ---------------------------------------------------- |
@@ -85,6 +111,8 @@ Comandos frecuentes:
 
 Más detalle en [`docs/start/desarrollo.md`](docs/start/desarrollo.md).
 
+---
+
 ## Documentación
 
 - [`docs/README.md`](docs/README.md) — índice por tareas.
@@ -93,11 +121,15 @@ Más detalle en [`docs/start/desarrollo.md`](docs/start/desarrollo.md).
 - [`docs/decisions/`](docs/decisions/README.md) — decisiones de arquitectura.
 - [`docs/reference/configuracion.md`](docs/reference/configuracion.md) — variables de entorno.
 
+---
+
 ## Contribuir y seguridad
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — flujo de ramas, pruebas y documentación.
 - [`SECURITY.md`](SECURITY.md) — cómo reportar vulnerabilidades y principios de seguridad.
 - [`AGENTS.md`](AGENTS.md) — guía para asistentes de código.
+
+---
 
 ## Licencia
 

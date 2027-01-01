@@ -1,10 +1,14 @@
 # 0005 — Cuenta separada de personal, roles por capacidades y alcance por usuario
 
+---
+
 ## Contexto
 
 Nexa la operan unas cuantas cuentas, mientras el inventario de personal es mucho mayor y la
 mayoría de las personas no inicia sesión. Los roles con alcance incluido multiplicarían roles
 por cada edificio o área, y la anterior aplicación fijaba roles y conceptos.
+
+---
 
 ## Alternativas
 
@@ -14,6 +18,8 @@ por cada edificio o área, y la anterior aplicación fijaba roles y conceptos.
    combinación de permisos y zona.
 3. Cuenta separada de persona con vínculo opcional, roles configurables sobre un catálogo fijo
    de capacidades y alcance configurado por usuario (elegida).
+
+---
 
 ## Decisión
 
@@ -26,6 +32,8 @@ por cada edificio o área, y la anterior aplicación fijaba roles y conceptos.
   asignados.
 - Se protege la instancia de quedar sin una cuenta con capacidad administrativa.
 
+---
+
 ## Consecuencias
 
 - El catálogo de capacidades se mantiene en código y crece con cada módulo; las pruebas de
@@ -33,3 +41,7 @@ por cada edificio o área, y la anterior aplicación fijaba roles y conceptos.
 - Los roles no se multiplican por edificio o área.
 - Revertir sería mover el alcance a los roles o unir cuenta y persona; ambas cambiarían el
   modelo de autorización y requerirían migración.
+
+---
+
+[Volver al índice de ADR](README.md)

@@ -6,6 +6,8 @@ base anterior. Las decisiones de diseño están en el
 [limitaciones](../reference/limitaciones.md). No forma parte del flujo permanente y se retira
 después del corte.
 
+---
+
 ## Requisitos
 
 - Capacidad `legacy_import.manage` y alcance global. La migración `0037` concede la capacidad a
@@ -16,6 +18,8 @@ después del corte.
 - Respaldo previo de la base destino y del volumen de archivos (`FILES_DIR`).
 - Una ventana sin cambios en el origen: el snapshot congela el contenido, pero los cambios
   posteriores en la instancia anterior no se importan.
+
+---
 
 ## Procedimiento
 
@@ -44,6 +48,8 @@ Si un paso falla, revisa el detalle, corrige la causa y repite ese paso; los pas
 completados no se rehacen automáticamente. Cada paso y conflicto resuelto deja evento de
 auditoría.
 
+---
+
 ## Reglas de datos acordadas para el corte
 
 - El acceso provisional se arranca desde cero.
@@ -65,6 +71,8 @@ auditoría.
 - Las fechas de programación o entrega ausentes y la versión por documento se registran como
   aproximadas o exclusiones en el reporte.
 
+---
+
 ## Cierre y limpieza
 
 - El snapshot temporal contiene datos personales y firmas. Trátalo como información sensible y
@@ -72,3 +80,7 @@ auditoría.
 - Al terminar el corte se retiran el módulo, la navegación, `LEGACY_DATABASE_URL` y la
   capacidad mediante una migración de limpieza posterior (pendiente; ver
   [limitaciones](../reference/limitaciones.md)).
+
+---
+
+[Volver al índice de documentación](../README.md)

@@ -1,11 +1,15 @@
 # 0027 — Borrado de cuentas con historial
 
+---
+
 ## Contexto
 
 Las cuentas son el actor de la auditoría y están referenciadas por tiquets, responsivas y otros
 registros. El borrado físico de una cuenta con historial rompe esas referencias; conservarla
 activa o visible bloquea su correo y confunde los listados. La regla de negocio pide eliminar
 la cuenta, liberar el correo y no dejar la instancia sin administrador.
+
+---
 
 ## Alternativas
 
@@ -15,6 +19,8 @@ la cuenta, liberar el correo y no dejar la instancia sin administrador.
    otros registros.
 3. Borrar en cascada: rompe tiquets, responsivas y la bitácora.
 4. Borrar físicamente si no hay historial y conservar una fila marcada si lo hay (elegida).
+
+---
 
 ## Decisión
 
@@ -27,6 +33,8 @@ null`, se revocan sus sesiones, se desvincula del personal, se eliminan su alcan
 - Siguen vigentes las protecciones para no eliminar la propia cuenta ni dejar la instancia sin
   una cuenta administradora. La capacidad requerida es `users.manage`.
 
+---
+
 ## Consecuencias
 
 - La auditoría y los documentos históricos conservan el identificador de la cuenta eliminada,
@@ -34,8 +42,14 @@ null`, se revocan sus sesiones, se desvincula del personal, se eliminan su alcan
 - Las consultas de cuentas, alcance y administradores deben filtrar `deleted_at is null`.
 - La base conserva la marca de eliminación; no hay borrado físico de cuentas con historial.
 
+---
+
 ## Forma de revertir
 
 Agregar una migración que elimine `deleted_at` y restablezca el índice único de correo sobre
 todas las cuentas. Antes hay que resolver las colisiones de correo entre cuentas activas y
 eliminadas y decidir si esas cuentas se conservan desactivadas o se borran.
+
+---
+
+[Volver al índice de ADR](README.md)

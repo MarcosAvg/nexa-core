@@ -3,12 +3,16 @@
 Este procedimiento prepara una instancia nueva con Docker Compose, PostgreSQL 17 y la aplicación
 en un solo contenedor, detrás de un proxy HTTPS.
 
+---
+
 ## Requisitos
 
 - Linux con Docker Engine y Docker Compose v2.
 - Un proxy inverso o túnel que publique HTTPS y apunte a `127.0.0.1:3100` (o al puerto de
   `APP_PORT`).
 - `openssl` para generar secretos.
+
+---
 
 ## 1. Configurar el entorno
 
@@ -22,6 +26,8 @@ openssl rand -hex 32   # úsalo como NEXA_APP_PASSWORD
 
 Edita `.env` y guarda los dos valores. `NEXA_APP_PASSWORD` se usa para crear el rol limitado
 `nexa_app` en la primera migración. No reutilices la contraseña del dueño.
+
+---
 
 ## 2. Construir y arrancar
 
@@ -39,16 +45,22 @@ docker compose ps
 curl http://127.0.0.1:3100/api/health/ready
 ```
 
+---
+
 ## 3. Proxy HTTPS
 
 Configura tu proxy (Caddy, Nginx, Traefik, etc.) para reenviar el dominio de la instancia a
 `http://127.0.0.1:3100` conservando el encabezado `Host`. La app ya confía en `TRUST_PROXY=true`
 para obtener la IP real del cliente.
 
+---
+
 ## 4. Primer administrador
 
 Abre la URL pública. Mientras la base no tenga cuentas, la pantalla de acceso pedirá crear la
 cuenta administradora inicial. Esa ruta se cierra automáticamente después del primer alta.
+
+---
 
 ## 5. Respaldos
 
@@ -79,6 +91,8 @@ docker compose start app
 Verifica `/api/health/ready` y prueba el acceso con una cuenta conocida. Los archivos del
 volumen no se borran al reconstruir la base; restaura ambos respaldos de la misma fecha.
 
+---
+
 ## Actualizar y revertir
 
 ```bash
@@ -90,3 +104,7 @@ La app aplica las migraciones pendientes al arrancar. Las migraciones son increm
 revierten automáticamente: respalda base y archivos antes de actualizar y, si una versión falla,
 vuelve a la imagen anterior y restaura el respaldo previo. Revisa las variables nuevas o
 eliminadas en [configuración](../docs/reference/configuracion.md).
+
+---
+
+[Volver al índice de documentación](../docs/README.md)

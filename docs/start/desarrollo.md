@@ -1,10 +1,14 @@
 # Desarrollo
 
+---
+
 ## Requisitos
 
 - Node.js ≥ 22 (recomendado 24, ver `.nvmrc`).
 - pnpm 12 (`corepack enable` o el binario de pnpm).
 - Docker Engine con Compose v2 para PostgreSQL local y pruebas de integración.
+
+---
 
 ## Primera vez
 
@@ -22,6 +26,8 @@ automáticamente de esas mismas variables y de `DB_PORT`.
 `pnpm dev` aplica las migraciones pendientes y levanta el API en `http://127.0.0.1:${PORT}` y
 la web en `http://localhost:5173` (con proxy de `/api` al mismo `PORT`). La web pedirá crear el
 primer administrador cuando la base no tenga cuentas.
+
+---
 
 ## Base de datos local
 
@@ -45,6 +51,8 @@ Las cuentas de la seed comparten la contraseña `NexaDemo2026!`:
 | `consulta@nexa.example.com`    | Consulta            | Global, solo lectura     |
 | `solicitante@nexa.example.com` | Solicitante         | Dirección de Operaciones |
 
+---
+
 ## Pruebas
 
 | Comando               | Qué hace                                                                               |
@@ -60,6 +68,8 @@ Las pruebas de integración crean las tablas aplicando las migraciones reales; n
 base con datos reales. `compose.test.yaml` usa `tmpfs`, por lo que la base de pruebas se
 descarta al detenerse.
 
+---
+
 ## Estructura
 
 ```
@@ -72,6 +82,8 @@ prompts/    Prompts de trabajo para asistentes
 scripts/    Utilidades del monorepo
 ```
 
+---
+
 ## Solución de problemas
 
 - **`DATABASE_URL is required`**: falta `.env.dev` o no contiene la variable; `pnpm dev` carga
@@ -80,3 +92,7 @@ scripts/    Utilidades del monorepo
   y `NEXA_APP_PASSWORD` la primera vez.
 - **Puerto ocupado**: ajusta `PORT`/`WEB_PORT`/`DB_PORT` en el entorno o `.env.dev`.
 - **Playwright sin navegador**: ejecuta `pnpm --filter @nexa/web exec playwright install chromium`.
+
+---
+
+[Volver al índice de documentación](../README.md)

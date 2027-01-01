@@ -54,11 +54,11 @@ pueden unir sin agregar permisos ni tipos de tiquet.
 
 ## Alternativas consideradas
 
-| | Enfoque | Decisión |
-|---|---|---|
-| A | Alta atómica con accesos; modificación sigue separada. | Se descartó por decisión de producto: unificar también modificación. |
-| **B (elegida)** | Alta y modificación atómicas con accesos, directo y por tiquet; el formulario de edición absorbe el diálogo de accesos. | — |
-| C | Orquestar desde el cliente (crear persona y luego llamar a accesos). | Descartada: no es atómica. |
+|                 | Enfoque                                                                                                                 | Decisión                                                             |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| A               | Alta atómica con accesos; modificación sigue separada.                                                                  | Se descartó por decisión de producto: unificar también modificación. |
+| **B (elegida)** | Alta y modificación atómicas con accesos, directo y por tiquet; el formulario de edición absorbe el diálogo de accesos. | —                                                                    |
+| C               | Orquestar desde el cliente (crear persona y luego llamar a accesos).                                                    | Descartada: no es atómica.                                           |
 
 ## Diseño elegido
 
@@ -72,7 +72,7 @@ pueden unir sin agregar permisos ni tipos de tiquet.
   `access` son opcionales); un tiquet legado `{ access }` sigue validando. Se conserva un
   helper para extraer/validar la parte de accesos de un payload.
 - `POST /api/personnel` y `PATCH /api/personnel/:id` aceptan el esquema combinado. `PUT
-  /api/personnel/:id/access` se conserva como API de accesos para compatibilidad, aunque la web
+/api/personnel/:id/access` se conserva como API de accesos para compatibilidad, aunque la web
   deja de usarlo.
 - No hay cambios de base de datos.
 

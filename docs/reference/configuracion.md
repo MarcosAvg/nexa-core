@@ -3,6 +3,8 @@
 Los valores se leen del entorno y se validan con Zod al arrancar el servidor. No hay secretos
 en el repositorio ni variables privadas en el bundle web.
 
+---
+
 ## Archivos de entorno
 
 | Archivo             | Uso                                                                  |
@@ -12,6 +14,8 @@ en el repositorio ni variables privadas en el bundle web.
 | `.env.test.example` | Valores del PostgreSQL desechable de pruebas (copiar a `.env.test`). |
 
 `.env`, `.env.dev` y `.env.test` no se versionan.
+
+---
 
 ## Variables del servidor
 
@@ -47,6 +51,8 @@ el servidor deriva `MIGRATION_DATABASE_URL` (rol `nexa_owner`) y `DATABASE_URL` 
 `nexa_app`) sobre `127.0.0.1` y la base `nexa_dev`. En producción y contenedores las URLs se
 pasan explícitamente.
 
+---
+
 ## Variables de Compose
 
 `compose.yaml` y `compose.dev.yaml` leen variables adicionales del archivo `.env`:
@@ -64,3 +70,7 @@ pasan explícitamente.
 El contenedor de la aplicación recibe también `MIGRATION_DATABASE_URL` y `NEXA_APP_PASSWORD`
 para ejecutar las migraciones al arrancar. Quedan en la configuración del contenedor, visibles
 con `docker inspect`; no los expongas a usuarios sin acceso a Docker.
+
+---
+
+[Volver al índice de documentación](../README.md)

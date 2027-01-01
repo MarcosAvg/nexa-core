@@ -33,10 +33,12 @@
 ### Task 1: Esquemas combinados y alta/modificación directa atómica
 
 **Files:**
+
 - Modify: `apps/server/src/personnel/schemas.ts`, `apps/server/src/personnel/actions.ts`, `apps/server/src/personnel/service.ts`
 - Test: `apps/server/test/db/personnel-access-atomic.test.ts`
 
 **Interfaces:**
+
 - Consumes: `personAccessUpdateSchema` (mover antes de `personnelCreateSchema`), `replacePersonAccessInTransaction({ tx, actor, id, input, ticketId? })`.
 - Produces: `personnelCreateSchema` y `personnelUpdateSchema` con `access: personAccessUpdateSchema.optional()`; `PersonnelCreateInput`/`PersonnelUpdateInput` incluyen `access?: PersonAccessPayload`.
 - `createPersonnelRecord`/`updatePersonnelRecord` registran en `personnel_actions` solo los campos base (excluyen `access` del payload).
@@ -45,13 +47,16 @@
 - [ ] **Step 1: Escribir prueba fallida de alta/modificación directa atómica**
 
 Crear `apps/server/test/db/personnel-access-atomic.test.ts` con `setupAdmin`, `createBaseStructure`, `createPerson`, `personPayload`, `assertStatus`, `cookieHeaders` y un `accessPayload()` local:
+
 ```ts
 const accessPayload = () => ({
   floorAccess: [{ mediaTypeId: base.mediaTypeId, floorIds: [base.floorId] }],
   specialAccessIds: [base.specialAccessId],
 })
 ```
+
 Probar:
+
 1. `POST /api/personnel` admin con `personPayload(base, { email: 'alta.accesos@example.com' })` + `access` → 201; `GET /api/personnel/:id` devuelve `floorAccess` con `base.floorId` y `specialAccesses` con `base.specialAccessId`.
 2. `POST /api/personnel` con `access.floorAccess[0].floorIds = ['00000000-0000-4000-8000-000000000000']` → 422; `GET /api/personnel?search=alta.invalida@example.com&page=1&pageSize=20` devuelve `items: []`.
 3. `PATCH /api/personnel/:id` con `{ position: 'Jefa', access: accessPayload() }` → 200 y persona con ambos cambios; otro `PATCH` con `{ position: 'Otro', access: acceso inválido }` → 422 y la persona conserva `position: 'Jefa'` y el acceso anterior.
@@ -80,10 +85,12 @@ git commit -m "feat(personnel): allow atomic personnel and access changes"
 ### Task 2: Tiquets de alta y modificación con accesos
 
 **Files:**
+
 - Modify: `apps/server/src/tickets/schemas.ts`, `apps/server/src/tickets/tickets.ts`, `apps/server/src/tickets/actions.ts`, `apps/server/src/tickets/warnings.ts`
 - Test: `apps/server/test/db/personnel-access-tickets.test.ts`, `apps/server/test/db/ticket-warnings.test.ts`
 
 **Interfaces:**
+
 - Consumes: tareas 1 (`personnelCreateSchema`/`personnelUpdateSchema` con `access`) y `validatePersonAccess(tx, scope, floorAccess, specialAccessIds)`.
 - Produces: `parseAccessPayload(data: unknown): PersonAccessPayload | null` en `tickets/schemas.ts` (lee `data.access` y lo valida con `personAccessUpdateSchema`).
 - El esquema de tiquet de modificación es `personnelUpdateSchema.strict()` (acepta `{ access }` legado y campos base + `access`).
@@ -93,6 +100,7 @@ git commit -m "feat(personnel): allow atomic personnel and access changes"
 - [ ] **Step 1: Escribir pruebas fallidas de tiquets combinados**
 
 En `personnel-access-tickets.test.ts` usando `setupActionTickets`:
+
 1. Solicitante (`requester.cookie`) envía `actionRequest` de tipo `creation` con `personPayload(base, { email: 'tiquet.alta@example.com' })` + `access` → 202, `ticket.requestData.access` igual al enviado; buscando `tiquet.alta@example.com` no hay persona. `personnelManager.cookie` inicia y resuelve con `{ outcome: 'created' }` → 200; la persona creada tiene el acceso solicitado.
 2. Alta con ajuste al resolver: resolver con `{ outcome: 'created', changes: { ...personPayload(base, { email: 'tiquet.ajuste@example.com', position: 'Jefa' }), access: accessAjustado } }` crea persona con `position: 'Jefa'` y `accessAjustado`.
 3. Modificación combinada por tiquet: solicitante hace `PATCH /api/personnel/:personId` con `{ position: 'Supervisora', access }` → 202 y `ticket.requestData` tiene ambos; resolver con `{ outcome: 'updated' }` aplica ambos. Otro caso: resolver con `{ outcome: 'updated', changes: { position: 'Otra' } }` aplica `position: 'Otra'` y conserva el acceso solicitado (precedencia de respaldo).
@@ -122,11 +130,13 @@ git commit -m "feat(tickets): include access in creation and modification ticket
 ### Task 3: Selector de accesos reutilizable y helpers de payload
 
 **Files:**
+
 - Modify: `apps/web/src/features/personnel/domain/person-access.ts`, `apps/web/src/features/personnel/components/person-access-form.tsx`, `apps/web/src/features/personnel/index.ts`
 - Create: `apps/web/src/features/personnel/components/person-access-selector.tsx`
 - Test: `apps/web/src/features/personnel/domain/person-access.test.ts`
 
 **Interfaces:**
+
 - `emptyAccessPayload(): PersonAccessPayload` → `{ floorAccess: [], specialAccessIds: [] }`.
 - `accessPayloadFromPerson(person: Personnel): PersonAccessPayload` agrupa `floorAccess` por `mediaTypeId` (sin duplicados) y deduplica `specialAccesses`.
 - `sameAccessPayload(a: PersonAccessPayload, b: PersonAccessPayload): boolean` compara como conjuntos independientemente del orden.
@@ -136,16 +146,30 @@ git commit -m "feat(tickets): include access in creation and modification ticket
 - [ ] **Step 1: Escribir pruebas fallidas de helpers**
 
 Agregar a `person-access.test.ts`:
+
 ```ts
 expect(accessPayloadFromPerson(personaConAccesos)).toEqual({
   floorAccess: [{ mediaTypeId: 'card', floorIds: ['floor-a1'] }],
   specialAccessIds: ['special-a'],
 })
-expect(sameAccessPayload(
-  { floorAccess: [{ mediaTypeId: 'card', floorIds: ['a', 'b'] }], specialAccessIds: ['s1', 's2'] },
-  { floorAccess: [{ mediaTypeId: 'card', floorIds: ['b', 'a'] }], specialAccessIds: ['s2', 's1'] },
-)).toBe(true)
-expect(sameAccessPayload(emptyAccessPayload(), { floorAccess: [{ mediaTypeId: 'card', floorIds: ['a'] }], specialAccessIds: [] })).toBe(false)
+expect(
+  sameAccessPayload(
+    {
+      floorAccess: [{ mediaTypeId: 'card', floorIds: ['a', 'b'] }],
+      specialAccessIds: ['s1', 's2'],
+    },
+    {
+      floorAccess: [{ mediaTypeId: 'card', floorIds: ['b', 'a'] }],
+      specialAccessIds: ['s2', 's1'],
+    },
+  ),
+).toBe(true)
+expect(
+  sameAccessPayload(emptyAccessPayload(), {
+    floorAccess: [{ mediaTypeId: 'card', floorIds: ['a'] }],
+    specialAccessIds: [],
+  }),
+).toBe(false)
 ```
 
 - [ ] **Step 2: Ejecutar prueba para verla fallar**
@@ -172,11 +196,13 @@ git commit -m "refactor(web): extract reusable person access selector"
 ### Task 4: Formulario de persona con accesos y detalle sin diálogo separado
 
 **Files:**
+
 - Modify: `apps/web/src/features/personnel/components/personnel-form.tsx`, `apps/web/src/features/personnel/components/person-access-card.tsx`, `apps/web/src/features/personnel/api/personnel-api.ts`
 - Delete: `apps/web/src/features/personnel/components/person-access-dialog.tsx`
 - Test: `apps/web/src/features/personnel/api/personnel-api.test.ts`
 
 **Interfaces:**
+
 - `PersonnelPayload` incluye `access?: PersonAccessPayload`; `formValuesToPayload(values: PersonnelFormValues, access?: PersonAccessPayload): PersonnelPayload` agrega `access` solo si se pasa.
 - `PersonnelForm` carga `fetchPersonAccessOptions`, mantiene estado `access` inicial (`emptyAccessPayload()` en alta, `accessPayloadFromPerson(item)` en edición) y muestra la sección "Accesos autorizados" con `PersonAccessSelector` y `baseBuildingId` del campo `buildingId` vigilado.
 - Al guardar: en alta siempre envía `access`; en edición envía `access` solo si `!sameAccessPayload(initialAccess, access)`.
@@ -185,9 +211,20 @@ git commit -m "refactor(web): extract reusable person access selector"
 - [ ] **Step 1: Escribir prueba fallida de payload**
 
 Crear `personnel-api.test.ts`:
+
 ```ts
 expect(formValuesToPayload(values)).not.toHaveProperty('access')
-expect(formValuesToPayload(values, { floorAccess: [{ mediaTypeId: 't1', floorIds: ['f1'] }], specialAccessIds: [] })).toMatchObject({ access: { floorAccess: [{ mediaTypeId: 't1', floorIds: ['f1'] }], specialAccessIds: [] } })
+expect(
+  formValuesToPayload(values, {
+    floorAccess: [{ mediaTypeId: 't1', floorIds: ['f1'] }],
+    specialAccessIds: [],
+  }),
+).toMatchObject({
+  access: {
+    floorAccess: [{ mediaTypeId: 't1', floorIds: ['f1'] }],
+    specialAccessIds: [],
+  },
+})
 ```
 
 - [ ] **Step 2: Ejecutar prueba para verla fallar**
@@ -215,10 +252,12 @@ git commit -m "feat(web): edit person and authorized access together"
 ### Task 5: Resolución y resumen de tiquet de alta con accesos
 
 **Files:**
+
 - Modify: `apps/web/src/features/tickets/components/ticket-creation-resolve.tsx`, `apps/web/src/features/tickets/components/ticket-creation-adjustments.tsx`, `apps/web/src/features/tickets/components/ticket-type-summary.tsx`, `apps/web/src/features/tickets/domain/ticket-data.ts`
 - Test: `apps/web/src/features/tickets/domain/ticket-data.test.ts`
 
 **Interfaces:**
+
 - `TicketCreationResolve`: carga `fetchPersonAccessOptions`, estado `access` inicializado desde `ticket.requestData.access` (`personAccessPayloadSchema.safeParse`, si no `emptyAccessPayload()`), renderiza `PersonAccessSelector` con `baseBuildingId` del `buildingId` vigilado, y envía `resolveTicket(ticket.id, { changes: formValuesToPayload(values, access), note })`.
 - `TicketCreationAdjustments` recibe `access: PersonAccessPayload`, `accessOptions?: PersonAccessOptions`; si la solicitud trae `access` y `!sameAccessPayload(requested, access)`, muestra una fila "Accesos autorizados" con etiquetas legibles de `requestDataEntries('creation', { access }, { access: accessOptions })` para solicitado y actual; "Restaurar solicitud" restaura también los accesos.
 - `requestDataEntries(type, data, labels)` devuelve `[...personnelEntries(data, labels), ...accessEntries(data.access, labels?.access)]` para `creation`/`modification` (así el alta combinada muestra datos y accesos).
@@ -252,11 +291,13 @@ git commit -m "feat(web): include access in creation ticket resolution and summa
 ### Task 6: Resolución de modificación combinada en web
 
 **Files:**
+
 - Modify: `apps/web/src/features/tickets/components/ticket-modification-resolve.tsx`, `apps/web/src/features/tickets/components/ticket-modification-compare.tsx`
 - Create: `apps/web/src/features/tickets/domain/modification-access.ts`
 - Test: `apps/web/src/features/tickets/domain/modification-access.test.ts`
 
 **Interfaces:**
+
 - `isAccessOnlyModification(requestData: Record<string, unknown>): boolean` en `domain/modification-access.ts`: `true` solo si existe `access` y no hay otras claves.
 - `TicketModificationResolve`: si `ticketAccessRequest(ticket)` existe y `isAccessOnlyModification(ticket.requestData)` es `true`, renderiza `TicketAccessResolve` (comportamiento legado); en cualquier otro caso renderiza `TicketModificationCompare`.
 - `TicketModificationCompare`: cuando `ticketAccessRequest(ticket)` existe, consulta `fetchPersonAccessOptions`, muestra `TicketAccessSummary` debajo de la comparación de datos y envía `resolveTicket(ticket.id, { changes: formValuesToPayload(values, access), note })` con el acceso solicitado (o sin `access` si no hay).
@@ -265,11 +306,22 @@ git commit -m "feat(web): include access in creation ticket resolution and summa
 - [ ] **Step 1: Escribir prueba fallida del helper de clasificación**
 
 Crear `modification-access.test.ts`:
+
 ```ts
-expect(isAccessOnlyModification({ access: { floorAccess: [], specialAccessIds: [] } })).toBe(true)
-expect(isAccessOnlyModification({ access: { floorAccess: [], specialAccessIds: [] }, position: 'Jefa' })).toBe(false)
+expect(
+  isAccessOnlyModification({
+    access: { floorAccess: [], specialAccessIds: [] },
+  }),
+).toBe(true)
+expect(
+  isAccessOnlyModification({
+    access: { floorAccess: [], specialAccessIds: [] },
+    position: 'Jefa',
+  }),
+).toBe(false)
 expect(isAccessOnlyModification({ position: 'Jefa' })).toBe(false)
 ```
+
 Run: `pnpm --filter @nexa/web exec vitest run src/features/tickets/domain/modification-access.test.ts` → FAIL por módulo/función no definida.
 
 - [ ] **Step 2: Implementar helper, resolución y comparación combinadas**
@@ -291,6 +343,7 @@ git commit -m "feat(web): resolve combined modification tickets with access"
 ### Task 7: Documentación y verificación completa
 
 **Files:**
+
 - Modify: `docs/concepts/negocio.md`, `docs/reference/permisos.md` (y `docs/reference/limitaciones.md` si aplica)
 
 - [ ] **Step 1: Actualizar documentación**

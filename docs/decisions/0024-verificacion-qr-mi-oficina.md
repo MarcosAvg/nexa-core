@@ -1,5 +1,7 @@
 # 0024 — Verificación de QR externo de Mi Oficina
 
+---
+
 ## Contexto
 
 En recepción llegan visitantes con un QR de verificación de visitas de Mi Oficina
@@ -11,6 +13,8 @@ El CSP de Nexa Core solo permite conexiones al mismo origen (`connectSrc: 'self'
 navegador no puede consultar directamente el host externo. Además el núcleo debe seguir
 funcionando completo sin esa plataforma.
 
+---
+
 ## Alternativas
 
 - Llamar al servicio externo desde el navegador: lo bloquea el CSP y expondría una excepción
@@ -19,6 +23,8 @@ funcionando completo sin esa plataforma.
   parte del inventario ni de la bitácora de accesos provisionales.
 - Hacer configurable la URL del servicio: el formato del QR y la respuesta pertenecen a una
   plataforma concreta; configurarla añade superficie sin necesidad actual.
+
+---
 
 ## Decisión
 
@@ -34,6 +40,8 @@ funcionando completo sin esa plataforma.
 - El escáner mantiene la cámara disponible aunque no haya edificios con medios de referencia:
   sin edificio solo se bloquean los pases internos con un aviso, no la verificación externa.
 
+---
+
 ## Consecuencias
 
 - Verificar requiere conexión a internet desde el servidor; si el servicio externo falla o tarda
@@ -41,7 +49,13 @@ funcionando completo sin esa plataforma.
 - Cambios en la URL o el contrato de Mi Oficina requieren actualizar el proxy y el parser.
 - No se guarda historial de visitas verificadas en Nexa.
 
+---
+
 ## Forma de revertir
 
 Se puede retirar la ruta, los archivos de verificación y el reconocimiento en el escáner sin
 migración de datos; no se agregaron tablas ni columnas.
+
+---
+
+[Volver al índice de ADR](README.md)

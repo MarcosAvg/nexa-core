@@ -1,11 +1,15 @@
 # 0011 — Reposición desde el medio vinculado a persona
 
+---
+
 ## Contexto
 
 La reposición sustituye un medio activo de una persona por otro disponible del mismo tipo; el
 medio anterior puede volver a inventario o darse de baja definitiva. La acción pertenece al
 medio, pero solo tiene sentido cuando ese medio está vinculado a una persona. La reposición
 puede ejecutarse como cambio directo o solicitarse mediante tiquet.
+
+---
 
 ## Alternativas
 
@@ -16,6 +20,8 @@ puede ejecutarse como cambio directo o solicitarse mediante tiquet.
 3. Acción rápida del medio, habilitada solo con asignación activa a persona (elegida): usa
    `media.manage` para el cambio directo y `tickets.create` para solicitar un tiquet con
    destino persona. El medio anterior queda disponible o en baja definitiva.
+
+---
 
 ## Decisión
 
@@ -32,6 +38,8 @@ puede ejecutarse como cambio directo o solicitarse mediante tiquet.
 - La acción registra movimiento de inventario, auditoría y notificación en la misma
   transacción.
 
+---
+
 ## Consecuencias
 
 - No requiere migración de tablas: el tiquet ya permite destino persona o medio.
@@ -39,3 +47,7 @@ puede ejecutarse como cambio directo o solicitarse mediante tiquet.
   del medio asignado en el detalle de personal concentran la acción.
 - Revertir implicaría volver a exponerla como acción de persona y cambiar de nuevo la
   condición de disponibilidad por asignación activa.
+
+---
+
+[Volver al índice de ADR](README.md)

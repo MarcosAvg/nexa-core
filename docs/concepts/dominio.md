@@ -4,6 +4,8 @@ Vocabulario de Nexa. No contiene reglas: las reglas aprobadas viven en
 [negocio](negocio.md). El vocabulario de código y base de datos es en inglés; los textos de
 interfaz y documentación, en español es-MX.
 
+---
+
 ## Términos
 
 | Término                            | Significado                                                                                                                    |
@@ -51,6 +53,8 @@ interfaz y documentación, en español es-MX.
 | **Motivo de acceso provisional**   | Catálogo configurable que explica por qué una persona ingresó sin su medio.                                                    |
 | **Pase temporal**                  | Autorización de un solo QR, única por persona y tipo de medio, que al escanearse genera un registro de acceso provisional.     |
 
+---
+
 ## Principios de diseño del dominio
 
 - La identidad (cuenta) y la persona operativa son conceptos separados; su vínculo es opcional.
@@ -66,3 +70,7 @@ interfaz y documentación, en español es-MX.
 - Todo dato de negocio pertenece a un alcance autorizado.
 - Las responsivas viven en un volumen privado; la base guarda rutas y
   metadatos.
+
+---
+
+[Volver al índice de documentación](../README.md)

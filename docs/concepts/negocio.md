@@ -4,6 +4,8 @@
 > servidor y las pantallas de dominio están implementados. Cualquier cambio de regla se
 > registra aquí y, si es estructural, en un ADR antes de escribir código.
 
+---
+
 ## 1. Propósito
 
 Nexa es una plataforma autoalojable para **gestionar el registro de accesos, el personal
@@ -13,6 +15,8 @@ dependencia obligatoria de servicios externos.
 
 Nexa **no** opera ni sincroniza sistemas de control de acceso: es agnóstica a ellos. Lleva el
 registro de qué medio tiene qué permisos y quién lo tiene asignado.
+
+---
 
 ## 2. Cuentas, roles y alcance
 
@@ -39,6 +43,8 @@ registro de qué medio tiene qué permisos y quién lo tiene asignado.
   una cuenta nueva. No se puede eliminar la propia cuenta ni dejar la instancia sin una cuenta
   administradora.
 
+---
+
 ## 3. Estructura física y organizacional
 
 ### 3.1 Estructura física
@@ -57,6 +63,8 @@ registro de qué medio tiene qué permisos y quién lo tiene asignado.
 - Cada persona pertenece **obligatoriamente** a una unidad organizacional.
 - El área o equipo dentro de la dependencia y el puesto o función son texto libre del registro
   de personal; no son catálogos.
+
+---
 
 ## 4. Personal
 
@@ -115,6 +123,8 @@ efectivo.
 entregar), no un estado. "No activo" no es un estado: es el filtro sobre estado administrativo
 distinto de activo.
 
+---
+
 ## 5. Medios de acceso
 
 - La estructura física es **edificio → pisos y accesos especiales**. Pisos y accesos
@@ -142,6 +152,8 @@ distinto de activo.
   otro disponible del mismo tipo y el anterior queda disponible o en baja. Se
   ejecuta directo con capacidad de gestión de medios o mediante tiquet con destino persona
   cuando solo se puede solicitar.
+
+---
 
 ## 6. Responsivas
 
@@ -179,6 +191,8 @@ distinto de activo.
   prepara con `mailto:` en el cliente del usuario: descarga el PDF y abre el correo con
   destinatario, asunto y cuerpo; el adjunto se agrega manualmente. Si la persona no tiene
   correo registrado, se captura y guarda antes de abrir el correo.
+
+---
 
 ## 7. Tiquets
 
@@ -272,6 +286,8 @@ distinto de activo.
 - Un tiquet puede llevar comentarios/respuestas; solo participan el solicitante y cuentas que
   puedan atenderlo con su alcance.
 
+---
+
 ## 8. Notificaciones
 
 Son notificaciones internas de la aplicación, con leído/no leído y referencia al recurso o
@@ -289,6 +305,8 @@ correo.
 | Comentario o respuesta nuevo en tiquet                       | La contraparte (solicitante o quien atiende)              |
 | Cambio de rol o alcance de una cuenta                        | Cuenta afectada                                           |
 
+---
+
 ## 9. Auditoría
 
 - Es una bitácora de solo agregar y de ámbito amplio: toda modificación o movimiento de
@@ -300,6 +318,8 @@ correo.
 - Se conserva sin caducidad por defecto. Un administrador puede purgar eventos anteriores a
   una fecha o periodo; la purga queda registrada como evento y nunca se borra a sí misma.
 - Solo cuentas con la capacidad de consulta de auditoría (roles administrativos) pueden verla.
+
+---
 
 ## 10. Acceso provisional
 
@@ -335,6 +355,8 @@ correo.
   rechazada, no existe o no verificable). No crea registros ni eventos de auditoría y no
   depende de edificios o medios de referencia; exige `provisional_access.register`.
 
+---
+
 ## 11. Indicadores, vistas operativas y exportaciones
 
 - El tablero de inicio resume conteos de personal, medios y tiquets calculados por el servidor
@@ -355,6 +377,8 @@ correo.
   permanente: se ejecuta con el módulo `legacy_import` descrito en la
   [guía de migración](../start/migracion-legado.md) y se retira al cerrar el corte.
 
+---
+
 ## 12. Fuera de alcance por ahora
 
 - Operación offline: la aplicación requiere conexión; la PWA puede ser instalable.
@@ -362,3 +386,7 @@ correo.
   la importación de inventario de medios desde archivos no está disponible.
 - Delegación para actuar en nombre de otra cuenta.
 - Recuperación de contraseña por correo, verificación de correo e invitaciones por correo.
+
+---
+
+[Volver al índice de documentación](../README.md)

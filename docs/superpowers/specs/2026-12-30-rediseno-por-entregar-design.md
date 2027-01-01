@@ -31,11 +31,11 @@ En la vista «Por entregar» cada persona es una tarjeta con dos bloques apilado
 
 ## Alternativas consideradas
 
-| | Enfoque | Por qué no |
-|---|---|---|
-| **A (elegida)** | Una columna: bloque de persona destacado arriba con todos los datos; medios debajo en un bloque más ligero. | — |
-| B | En escritorio, tarjeta en dos columnas: perfil a la izquierda y medios a la derecha. | La usuaria prefirió A; B reduce el ancho disponible para los medios y añade otro breakpoint. |
-| C | Página convertida en lista compacta + panel lateral con el detalle de la persona seleccionada. | Cambio de página demasiado grande y se pierde la vista de varias personas a la vez. |
+|                 | Enfoque                                                                                                     | Por qué no                                                                                   |
+| --------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **A (elegida)** | Una columna: bloque de persona destacado arriba con todos los datos; medios debajo en un bloque más ligero. | —                                                                                            |
+| B               | En escritorio, tarjeta en dos columnas: perfil a la izquierda y medios a la derecha.                        | La usuaria prefirió A; B reduce el ancho disponible para los medios y añade otro breakpoint. |
+| C               | Página convertida en lista compacta + panel lateral con el detalle de la persona seleccionada.              | Cambio de página demasiado grande y se pierde la vista de varias personas a la vez.          |
 
 ## Diseño elegido (A)
 

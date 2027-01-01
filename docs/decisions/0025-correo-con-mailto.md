@@ -1,5 +1,7 @@
 # 0025 — Envío de responsivas y pases con `mailto:`
 
+---
+
 ## Contexto
 
 Nexa es autoalojable y no debe depender de un servidor de correo propio ni de un proveedor
@@ -7,6 +9,8 @@ externo obligatorio. Hace falta compartir por correo las responsivas firmadas y 
 temporales con QR, sin guardar credenciales de correo en la aplicación. Los usuarios finales
 tienen su propio cliente de correo (por ejemplo Outlook conectado a Exchange), y crear un
 envío SMTP obligaría a configurar infraestructura adicional o credenciales de trabajo.
+
+---
 
 ## Alternativas
 
@@ -20,6 +24,8 @@ envío SMTP obligaría a configurar infraestructura adicional o credenciales de 
 - **`mailto:` con descarga del archivo:** el servidor no envía ni almacena credenciales; el
   navegador descarga el PDF o el PNG y abre el cliente de correo con destinatario, asunto y
   cuerpo. El usuario adjunta el archivo y envía.
+
+---
 
 ## Decisión
 
@@ -35,6 +41,8 @@ envío SMTP obligaría a configurar infraestructura adicional o credenciales de 
 - El servidor expone `personEmail` en el listado de documentos firmados y en los pases, y
   `personName` en los documentos, para armar el correo en la web.
 
+---
+
 ## Consecuencias
 
 - No hay envío automático ni registro de auditoría del envío efectivo: el correo sale del
@@ -46,7 +54,13 @@ envío SMTP obligaría a configurar infraestructura adicional o credenciales de 
 - Las cuentas que solo pueden solicitar cambios (`tickets.create`) no obtienen el guardado
   directo del correo si no tienen alguna de las capacidades anteriores.
 
+---
+
 ## Forma de revertir
 
 Retirar el botón y los endpoints no afecta datos existentes; el correo del personal sigue siendo
 un campo opcional. Los eventos de auditoría de los correos guardados permanecen.
+
+---
+
+[Volver al índice de ADR](README.md)

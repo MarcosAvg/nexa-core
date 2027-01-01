@@ -4,6 +4,8 @@ Guía práctica para usar Nexa Core en el día a día. Las reglas completas vive
 [negocio](../concepts/negocio.md); los criterios de autorización, en
 [permisos](../reference/permisos.md).
 
+---
+
 ## Acceso y cuentas
 
 - No hay registro público. La primera cuenta administradora se crea desde la pantalla de acceso
@@ -19,6 +21,8 @@ Guía práctica para usar Nexa Core en el día a día. Las reglas completas vive
   HTTPS. Los parámetros de sesión y contraseña se describen en
   [configuración](../reference/configuracion.md).
 - No hay recuperación de contraseña por correo ni verificación de correo.
+
+---
 
 ## Roles y alcance
 
@@ -37,6 +41,8 @@ El catálogo de capacidades vigente está en [permisos](../reference/permisos.md
 El alcance se configura por usuario en **Usuarios**; los edificios incluyen sus pisos y accesos
 especiales, y las unidades organizacionales incluyen su subárbol.
 
+---
+
 ## Configuración inicial
 
 1. **Organización:** crea edificios con sus pisos y accesos especiales, unidades
@@ -49,6 +55,8 @@ especiales, y las unidades organizacionales incluyen su subárbol.
    usan para autollenar responsivas y fechas.
 5. **Acceso provisional:** configura los medios de referencia en cada edificio y administra el
    catálogo de motivos.
+
+---
 
 ## Tareas frecuentes
 
@@ -76,6 +84,8 @@ especiales, y las unidades organizacionales incluyen su subárbol.
 - **Tablero de inicio:** conteos de personal, medios y tiquets de los módulos permitidos y
   dentro del alcance.
 
+---
+
 ## Operación técnica
 
 - Instalación, primer administrador, proxy HTTPS, respaldo, restauración y actualización:
@@ -84,3 +94,7 @@ especiales, y las unidades organizacionales incluyen su subárbol.
 - Migración temporal desde la instancia anterior:
   [guía de migración](migracion-legado.md).
 - Límites y decisiones abiertas: [limitaciones](../reference/limitaciones.md).
+
+---
+
+[Volver al índice de documentación](../README.md)

@@ -1,11 +1,15 @@
 # 0013 — Datos de resolución y responsable del tiquet
 
+---
+
 ## Contexto
 
 Los tiquets se crean desde acciones de personal y medios, pero al resolver solo se guardaba
 un resultado corto en `resolution_outcome`. No había un lugar estructurado para la persona
 creada, el medio reemplazado, una nota de resolución o el responsable que tomó el tiquet.
 Además, al resolver un alta no se podían revisar y corregir los datos solicitados.
+
+---
 
 ## Decisión
 
@@ -23,6 +27,8 @@ Además, al resolver un alta no se podían revisar y corregir los datos solicita
 - Los formularios de resolución invalidan las consultas de tiquets, personal, medios y
   responsivas para reflejar el cambio.
 
+---
+
 ## Alternativas y consecuencias
 
 Se descartó reconstruir todo el resultado desde la auditoría porque algunas decisiones y
@@ -30,7 +36,13 @@ notas no tienen un lugar natural en los eventos y obligarían a consultas comple
 detalle. La contrapartida es duplicar una referencia mínima que también queda en auditoría;
 la auditoría sigue siendo la fuente de trazabilidad.
 
+---
+
 ## Forma de revertir
 
 Retirar las columnas con una migración nueva y volver a leer el resultado solo de
 `resolution_outcome` y la auditoría. Los tiquets existentes conservan su historial.
+
+---
+
+[Volver al índice de ADR](README.md)

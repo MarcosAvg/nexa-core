@@ -1,5 +1,7 @@
 # 0019 — Importación de tiquets por XLSX
 
+---
+
 ## Contexto
 
 La operación anterior permitía cargar una plantilla Excel para crear tiquets en lote, pero su
@@ -8,6 +10,8 @@ alcance. El modelo actual de tiquets es estricto: cada tipo tiene un contrato en
 `request_data`, un destino único y validaciones reutilizadas por `createTicket`. Se necesita
 una plantilla nueva y una vista previa que permita revisar filas, catálogos, personas y
 duplicados antes de confirmar.
+
+---
 
 ## Alternativas
 
@@ -19,6 +23,8 @@ duplicados antes de confirmar.
    propósito de importar tiquets y mezcla dos flujos de autorización.
 4. Procesar el lote en una transacción atómica: una fila mala revierte todas las buenas y
    dificulta explicar resultados por fila.
+
+---
 
 ## Decisión
 
@@ -35,6 +41,8 @@ duplicados antes de confirmar.
 - Se agrega `exceljs@^4.4.0` (MIT) solo al servidor. Sin migración de base de datos.
 - Límites iniciales: 2 MiB de archivo, 500 filas y cuerpo de ruta de 4 MiB.
 
+---
+
 ## Consecuencias
 
 - La plantilla queda acoplada a los catálogos actuales: cada tipo de medio genera columnas
@@ -47,8 +55,14 @@ duplicados antes de confirmar.
   persona y duplicados se resuelven en el modal.
 - Importar muchas filas genera notificaciones y auditoría por cada tiquet creado.
 
+---
+
 ## Forma de revertir
 
 Retirar las rutas de importación, el modal y los componentes de la vista de Tiquets, eliminar
 la dependencia `exceljs` del servidor y borrar la documentación de la plantilla nueva. No hay
 datos de esquema que revertir; los tiquets creados siguen siendo tiquets normales.
+
+---
+
+[Volver al índice de ADR](README.md)

@@ -9,6 +9,8 @@ la autoridad es la [especificación](docs/concepts/negocio.md), el vocabulario e
 [dominio](docs/concepts/dominio.md) y el estilo en
 [convenciones](docs/reference/convenciones-codigo.md).
 
+---
+
 ## 1. Independencia del núcleo
 
 - El núcleo funciona completo por sí solo, sin plataformas externas ni una segunda fuente de
@@ -18,6 +20,8 @@ la autoridad es la [especificación](docs/concepts/negocio.md), el vocabulario e
 - **Estado:** reglas, flujos, esquema SQL, API de servidor y pantallas de dominio
   implementados. No inventes reglas fuera de la documentación aprobada: si algo no está
   documentado, pregunta o regístralo en [limitaciones](docs/reference/limitaciones.md).
+
+---
 
 ## 2. Modo de trabajo
 
@@ -33,6 +37,8 @@ la autoridad es la [especificación](docs/concepts/negocio.md), el vocabulario e
   la base de desarrollo con `pnpm --filter @nexa/server db:migrate`, sin hacer reset ni borrar
   datos.
 
+---
+
 ## 3. Stack
 
 - Monorepo pnpm (no uses npm ni yarn): `apps/web`, `apps/server`, `deploy/`, `docs/`.
@@ -47,6 +53,8 @@ la autoridad es la [especificación](docs/concepts/negocio.md), el vocabulario e
 - Offline: pendiente de definición. No introduzcas Dexie/outbox ni sincronización hasta tener
   una decisión aprobada; la PWA base solo cubre el shell.
 
+---
+
 ## 4. Comandos
 
 | Comando                                                          | Qué hace                                                                      |
@@ -60,6 +68,8 @@ la autoridad es la [especificación](docs/concepts/negocio.md), el vocabulario e
 | `pnpm check:fast`                                                | Ciclo local: lint + typecheck + unitarias                                     |
 | `pnpm check:static`                                              | Docs, fronteras de dependencias y knip                                        |
 | `pnpm check`                                                     | Compuerta completa: lint + tipos + estáticos + unitarias + PostgreSQL + build |
+
+---
 
 ## 5. Reglas de oro (no negociables)
 
@@ -78,6 +88,8 @@ la autoridad es la [especificación](docs/concepts/negocio.md), el vocabulario e
 10. Estilo y límites: `docs/reference/convenciones-codigo.md`. Negocio y flujos:
     `docs/concepts/negocio.md`.
 
+---
+
 ## 6. Límites: requieren confirmación explícita
 
 Nunca, sin que quien mantiene el proyecto lo pida claramente en la sesión:
@@ -91,6 +103,8 @@ Nunca, sin que quien mantiene el proyecto lo pida claramente en la sesión:
   mantenida y que su licencia es compatible (MIT, Apache-2.0, BSD, ISC), y sin justificarla en
   el commit.
 
+---
+
 ## 7. Cómo verificar
 
 - Durante el desarrollo corre `pnpm check:fast`; no repitas la compuerta completa tras cada
@@ -103,6 +117,8 @@ Nunca, sin que quien mantiene el proyecto lo pida claramente en la sesión:
 - Si un comando falla, lee el error completo. Tras 3 intentos sin avance, cambia de enfoque o
   registra el bloqueo. Todo bug corregido lleva una prueba que lo reproduce.
 
+---
+
 ## 8. Proceso por tarea
 
 1. Lee la especificación, las convenciones y los límites vigentes.
@@ -112,6 +128,8 @@ Nunca, sin que quien mantiene el proyecto lo pida claramente en la sesión:
 4. Antes de integrar, corre `pnpm check` completo una vez. Integra a `main` solo con la
    compuerta en verde.
 5. Actualiza la documentación y limitaciones cuando cambie el comportamiento o un pendiente.
+
+---
 
 ## 9. Documentos del proyecto
 

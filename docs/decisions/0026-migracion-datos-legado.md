@@ -1,5 +1,7 @@
 # 0026 — Migración temporal de datos desde la instancia anterior
 
+---
+
 ## Contexto
 
 La instancia anterior (Supabase) contiene datos operativos que deben pasar al
@@ -7,6 +9,8 @@ modelo actual: catálogos, personal con sus accesos, medios, asignaciones,
 responsivas firmadas, teléfonos, cuentas y dos tiquets abiertos. El esquema
 nuevo no debe adaptarse para imitar el viejo y la migración debe ejecutarse
 desde producción sin depender de scripts puntuales fuera de la aplicación.
+
+---
 
 ## Alternativas
 
@@ -16,6 +20,8 @@ desde producción sin depender de scripts puntuales fuera de la aplicación.
    porque contamina el modelo y el dominio actuales.
 3. Módulo temporal dentro de la app con snapshot inmutable, resolución de
    conflictos y eliminación posterior (elegida).
+
+---
 
 ## Decisión
 
@@ -38,6 +44,8 @@ desde producción sin depender de scripts puntuales fuera de la aplicación.
   navegación, variable de entorno y se agrega una migración posterior que
   elimina el esquema `legacy_import` y la capacidad temporal.
 
+---
+
 ## Consecuencias
 
 - El núcleo consulta solo el esquema público; retirar el módulo no afecta las
@@ -48,9 +56,15 @@ desde producción sin depender de scripts puntuales fuera de la aplicación.
   versión por documento, historial de auditoría viejo) se marcan como
   aproximados o exclusiones en el reporte de importación.
 
+---
+
 ## Forma de revertir
 
 Borrar el módulo, revertir las migraciones permanentes solo si aún no hay datos
 migrados y conservar la base anterior como respaldo de solo lectura. La
 migración de limpieza del módulo temporal no toca `phone`, fondos de plantilla
 ni documentos `legacy`.
+
+---
+
+[Volver al índice de ADR](README.md)

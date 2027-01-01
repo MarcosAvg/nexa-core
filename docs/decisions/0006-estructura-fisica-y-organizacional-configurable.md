@@ -3,11 +3,15 @@
 > Reemplazada por [0010](0010-edificios-pisos-y-perfil-de-accesos.md): la estructura física
 > queda en edificios, pisos y accesos especiales; el acceso vive en el perfil de la persona.
 
+---
+
 ## Contexto
 
 Los edificios tienen pisos, áreas y accesos especiales, no todos con control de acceso. El
 vocabulario cambia por instancia: "dependencia" o "tarjeta" no son universales. Se quiere
 extender áreas más específicas sin rediseñar el esquema, sin complejidad innecesaria.
+
+---
 
 ## Alternativas
 
@@ -17,6 +21,8 @@ extender áreas más específicas sin rediseñar el esquema, sin complejidad inn
    pero confunde conceptos y complica los permisos.
 3. Árbol físico genérico con tipos configurables y semántica fija, más una estructura
    organizacional separada, ambas con etiquetas configurables (elegida).
+
+---
 
 ## Decisión
 
@@ -30,6 +36,8 @@ extender áreas más específicas sin rediseñar el esquema, sin complejidad inn
 - Tipos de medio y plantillas también son catálogos configurables; el código no fija
   proveedores ni nombres visibles.
 
+---
+
 ## Consecuencias
 
 - Se pueden agregar áreas o jerarquías nuevas como nodos o tipos sin migrar el esquema.
@@ -38,3 +46,7 @@ extender áreas más específicas sin rediseñar el esquema, sin complejidad inn
 - Las consultas de subárbol usan CTE recursivas; no se introduce `ltree` ni closure table sin
   evidencia.
 - Revertir exigiría fijar un esquema tipado y migrar catálogos y nodos existentes.
+
+---
+
+[Volver al índice de ADR](README.md)

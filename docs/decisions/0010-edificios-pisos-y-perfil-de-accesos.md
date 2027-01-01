@@ -1,11 +1,15 @@
 # 0010 — Edificios, pisos y perfil de accesos por tipo de medio
 
+---
+
 ## Contexto
 
 El árbol genérico de ubicaciones convirtió cualquier nodo en un posible destino de permisos
 y obligó a mantener ámbitos por tipo de medio separados del perfil. La operación real se
 organiza por edificios que contienen pisos y accesos especiales; el acceso pertenece al
 perfil de la persona y el medio es una credencial.
+
+---
 
 ## Decisión
 
@@ -25,6 +29,8 @@ perfil de la persona y el medio es una credencial.
   requeridos se derivan de los pisos autorizados, no de todos los tipos del edificio.
 - El alcance de gestión por ubicación se simplifica a edificios.
 
+---
+
 ## Consecuencias
 
 - Cambiar o reasignar un medio no pierde accesos del perfil.
@@ -34,8 +40,14 @@ perfil de la persona y el medio es una credencial.
 - Se eliminan el árbol genérico, los tipos de nodo, los permisos por medio y las copias de
   permisos por asignación.
 
+---
+
 ## Forma de revertir
 
 La migración `0014` transforma los datos del árbol anterior a edificios, pisos, accesos
 especiales, perfil y edificios aplicables por tipo. Revertir requiere una migración nueva que
 reconstruya el árbol anterior y los ámbitos; el historial de auditoría conserva los cambios.
+
+---
+
+[Volver al índice de ADR](README.md)

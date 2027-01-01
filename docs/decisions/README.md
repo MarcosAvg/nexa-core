@@ -38,3 +38,7 @@ Las referencias actuales explican cómo funciona Nexa Core:
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
 crea para cada cambio de pantalla. Al reemplazar un ADR se agrega una nota en el documento
 original y se marca en este índice.
+
+---
+
+[Volver al índice de documentación](../README.md)

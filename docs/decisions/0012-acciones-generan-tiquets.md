@@ -1,11 +1,15 @@
 # 0012 — Las acciones generan tiquets según la capacidad
 
+---
+
 ## Contexto
 
 Los tiquets se capturaban manualmente en el módulo de Tiquets y las acciones de personal y
 medios exigían directamente la capacidad de gestión. Se requiere que la solicitud nazca en el
 lugar donde el usuario intenta el cambio, sin duplicar formularios ni permitir que la UI
 decida la autorización.
+
+---
 
 ## Alternativas
 
@@ -16,6 +20,8 @@ decida la autorización.
 La opción 2 concentra la decisión de permisos y validación en el servidor, evita duplicar
 contratos y deja una sola llamada por formulario. La opción 1 deja la elección en la UI y la 3
 duplica endpoints y validaciones.
+
+---
 
 ## Decisión
 
@@ -36,6 +42,8 @@ duplica endpoints y validaciones.
 - Las asignaciones exigen alcance sobre el medio y la persona; los comentarios se limitan a
   solicitante y personal que puede atender.
 
+---
+
 ## Consecuencias
 
 - Sin migración de base de datos: se reutilizan `tickets`, `request_data` e
@@ -44,8 +52,14 @@ duplica endpoints y validaciones.
   deben revisar `result`.
 - No se pueden crear tiquets arbitrarios por API; siempre provienen de una acción validada.
 
+---
+
 ## Forma de revertir
 
 Restaurar `POST /api/tickets` y la creación manual en la web, quitar la validación estricta de
 `request_data` y retirar la exigencia de capacidad de módulo en las transiciones. Los datos
 existentes de tiquets siguen siendo compatibles.
+
+---
+
+[Volver al índice de ADR](README.md)

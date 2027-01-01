@@ -4,6 +4,8 @@
 > dominio) y pantallas de dominio implementados. La migración desde la aplicación anterior
 > existe solo como módulo temporal `legacy_import` (`0037`).
 
+---
+
 ## Principios
 
 - SQL en `apps/server/db/migrations/` es la definición ejecutable del esquema.
@@ -18,6 +20,8 @@
   columnas.
 - Valores desconocidos se guardan como `NULL`; nunca se inventan datos.
 - Rutas de archivos relativas en base; los archivos viven fuera de la base en un volumen privado.
+
+---
 
 ## Esquema
 
@@ -165,6 +169,8 @@
   periodo usa la función `security definer` `purge_audit_events` (`0012`) previa comprobación
   de la capacidad `audit.purge` y registra su propio evento.
 
+---
+
 ## Migraciones
 
 - `0001`–`0002`: plataforma y grants iniciales.
@@ -215,6 +221,8 @@
 - `0039`: `users.deleted_at` para conservar cuentas con historial eliminadas y liberar su
   correo.
 
+---
+
 ## Invariantes
 
 - Una cuenta no necesita persona y una persona no necesita cuenta; el vínculo es opcional 1:1.
@@ -231,3 +239,7 @@
 - Los tiquets son individuales; los estados terminales exigen el motivo o resultado acordado.
 - La bitácora y los documentos firmados no se editan ni se borran desde la aplicación; los
   archivos viven en el volumen privado y la base solo guarda rutas relativas.
+
+---
+
+[Volver al índice de documentación](../README.md)

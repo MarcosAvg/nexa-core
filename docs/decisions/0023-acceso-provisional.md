@@ -1,5 +1,7 @@
 # 0023 — Acceso provisional
 
+---
+
 ## Contexto
 
 La operación de recepción necesita registrar a las personas que ingresan sin su medio de
@@ -8,6 +10,8 @@ aplicación anterior el medio de referencia era único para toda la instalación
 KONE) y el registro dependía de la lectura de un QR interno o de un QR externo de otra
 plataforma. En Nexa Core los medios ya declaran a qué edificios aplican y la autorización vive
 en el servidor con alcance por usuario.
+
+---
 
 ## Alternativas
 
@@ -19,6 +23,8 @@ en el servidor con alcance por usuario.
   validación contra alcance y fuera del modelo de catálogos.
 - Relación explícita edificio–medios de referencia sobre `media_type_buildings`: respeta las
   reglas existentes de aplicabilidad por edificio y permite más de un medio por edificio.
+
+---
 
 ## Decisión
 
@@ -42,6 +48,8 @@ en el servidor con alcance por usuario.
   el mismo alcance y filtros del listado. El QR externo de otras plataformas queda fuera de
   alcance.
 
+---
+
 ## Consecuencias
 
 - Un edificio sin medios de referencia no permite registrar accesos provisionales.
@@ -52,8 +60,14 @@ en el servidor con alcance por usuario.
 - Los pases se revocan dentro de las transacciones de inventario y personal, con evento de
   auditoría.
 
+---
+
 ## Forma de revertir
 
 Una migración nueva puede retirar las tablas y capacidades del módulo; las entidades
 existentes no tenían columnas previas que restaurar. El historial de auditoría conserva los
 eventos emitidos.
+
+---
+
+[Volver al índice de ADR](README.md)

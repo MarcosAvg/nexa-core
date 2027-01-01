@@ -4,12 +4,16 @@ Reglas obligatorias para mantener Nexa Core. La estructura y las decisiones se e
 [arquitectura](../concepts/arquitectura.md); el negocio se define en la
 [especificación](../concepts/negocio.md).
 
+---
+
 ## 1. Principios
 
 Elegir la solución más simple y reversible que cumpla el requisito. Cada archivo y función tiene
 un propósito concreto. La lógica de negocio vive en servicios del servidor y funciones puras; la
 base conserva integridad y transacciones. No abstraer sin una repetición real ni añadir
 frameworks para sustituir unas pocas operaciones claras.
+
+---
 
 ## 2. Idioma y nombres
 
@@ -18,6 +22,8 @@ nombres descriptivos, archivos `kebab-case`, tipos `PascalCase`, funciones/varia
 `camelCase` y constantes `UPPER_SNAKE_CASE`. Booleanos con `is`, `has`, `can` o `should`.
 Centralizar textos de interfaz en los diccionarios existentes; no incrustarlos en reglas de
 negocio. Utilizar el [vocabulario del dominio](../concepts/dominio.md).
+
+---
 
 ## 3. Estructura por funcionalidad
 
@@ -29,6 +35,8 @@ vacías para cumplir una plantilla. Los componentes UI compartidos viven en `com
 El servidor organiza rutas, servicios y repositorios por dominio en `apps/server/src/`. Las
 migraciones SQL viven en `apps/server/db/migrations/`.
 
+---
+
 ## 4. Reglas de dependencia
 
 - Una feature importa otra únicamente a través de su `index.ts`.
@@ -36,6 +44,8 @@ migraciones SQL viven en `apps/server/db/migrations/`.
 - Solo `features/*/api` y `lib/` usan el cliente HTTP. Componentes, rutas y hooks de interfaz no
   llaman directamente a `/api`.
 - `domain/` es TypeScript puro: no importa React, HTTP, TanStack ni Dexie. No hay ciclos.
+
+---
 
 ## 5. Límites de tamaño y complejidad
 
@@ -51,6 +61,8 @@ migraciones SQL viven en `apps/server/db/migrations/`.
 Dividir código en lugar de subir límites. Cualquier supresión de lint requiere justificación
 escrita; no se desactivan reglas para conseguir que una comprobación pase.
 
+---
+
 ## 6. TypeScript y fronteras
 
 Mantener `strict`, `noUncheckedIndexedAccess` y `noFallthroughCasesInSwitch`. No utilizar `any`,
@@ -62,6 +74,8 @@ requisito del framework.
 Zod valida entradas del servidor, formularios, importaciones y DTO externos en sus fronteras.
 Los repositorios tipan resultados SQL; la web no genera tipos desde la base. Dentro del dominio
 se conserva la información de tipos, sin volver a convertir argumentos en registros genéricos.
+
+---
 
 ## 7. React e interfaz
 
@@ -75,6 +89,8 @@ Formularios con React Hook Form y Zod, errores junto al campo, etiquetas, teclad
 contraste, texto alternativo y objetivos táctiles de 44 px. Los componentes shadcn regenerables
 solo se modifican con una necesidad justificada.
 
+---
+
 ## 8. Cliente HTTP
 
 Las lecturas y mutaciones tienen contratos explícitos. Los cambios de flujo se envían como
@@ -82,11 +98,15 @@ acciones del servidor o como sincronización; la web no actualiza columnas de es
 errores interpretables para la interfaz y pedir únicamente datos paginados/filtrados que se
 necesiten.
 
+---
+
 ## 9. Offline
 
 Pendiente de definición. La base actual solo ofrece shell PWA; no agregues caché de datos,
 outbox ni sincronización hasta que exista una decisión aprobada en
 [limitaciones](../reference/limitaciones.md).
+
+---
 
 ## 10. SQL y migraciones
 
@@ -104,11 +124,15 @@ outbox ni sincronización hasta que exista una decisión aprobada en
 - Añadir índices según filtros/claves y medición; no introducir particiones o cachés sin
   evidencia.
 
+---
+
 ## 11. Servidor
 
 Las rutas Fastify validan y delegan en servicios/repositorios. Separar acciones por
 responsabilidad, usando funciones puras donde corresponda. Autorización y alcance son
 obligatorios antes de leer o modificar datos. Un recurso fuera de alcance devuelve 404 opaco.
+
+---
 
 ## 12. Errores, registro y secretos
 
@@ -119,6 +143,8 @@ personales, tokens ni secretos. Solo valores públicos pueden llegar al bundle w
 
 Validar entradas, conservar el escape de React y no utilizar `dangerouslySetInnerHTML` con texto
 externo. No incorporar `.env`, claves, dumps ni archivos de evidencia al repositorio.
+
+---
 
 ## 13. Pruebas
 
@@ -133,12 +159,16 @@ nuevas, permisos y alcance positivos y negativos. Las acciones cubren éxito, pe
 transición inválida e idempotencia. Usar datos ficticios, reloj controlado cuando sea relevante
 y sin dependencia de orden ni red externa.
 
+---
+
 ## 14. Verificación automática
 
 TypeScript, ESLint y dependency-cruiser verifican tipos, límites y fronteras. Knip detecta código
 sin uso; los scripts de documentación revisan enlaces relativos. Prettier, lint-staged y
 commitlint verifican formato y commits. Las configuraciones ejecutables son la referencia de las
 reglas aplicadas.
+
+---
 
 ## 15. Terminado
 
@@ -147,6 +177,8 @@ código comentado o pendientes ocultos. Usar `check:fast` en el ciclo; antes de 
 `pnpm check` completo en verde y evidencia real. Para migraciones, verificar instalación limpia en
 pruebas y toda la integración PostgreSQL.
 
+---
+
 ## 16. Documentación
 
 Actualizar la referencia canónica del comportamiento en el mismo commit; el [índice](../README.md)
@@ -154,3 +186,7 @@ define dónde vive cada tema. Los comentarios explican decisiones no obvias, no 
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
 crea para cada cambio de pantalla. Al reemplazar un ADR se agrega una nota en el original y se
 marca en el [índice de decisiones](../decisions/README.md).
+
+---
+
+[Volver al índice de documentación](../README.md)

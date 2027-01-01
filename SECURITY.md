@@ -1,9 +1,13 @@
 # Seguridad
 
+---
+
 ## Reportar una vulnerabilidad
 
 No abras un issue público con detalles explotables. Contacta de forma privada a quien mantiene
 el repositorio indicando versión/commit, descripción, impacto y pasos de reproducción.
+
+---
 
 ## Principios
 
@@ -16,3 +20,7 @@ el repositorio indicando versión/commit, descripción, impacto y pasos de repro
 
 Consulta [`docs/reference/permisos.md`](docs/reference/permisos.md) y
 [`docs/decisions/0003-sql-fuente-de-verdad-autorizacion-servidor.md`](docs/decisions/0003-sql-fuente-de-verdad-autorizacion-servidor.md).
+
+---
+
+[Volver al índice de documentación](docs/README.md)

@@ -3,6 +3,8 @@
 > **Estado:** modelo aprobado e implementado en servidor y web (roles por capacidades y alcance
 > por usuario).
 
+---
+
 ## Criterios
 
 - **La autorización vive en el servidor.** Ocultar botones o rutas en la web solo orienta; no
@@ -14,6 +16,8 @@
 - Toda capacidad nueva lleva pruebas positivas y negativas de autorización.
 - La propia cuenta y el último administrador están protegidos frente a cambios que dejen la
   instancia sin acceso.
+
+---
 
 ## Modelo
 
@@ -58,6 +62,8 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
 - **Acceso provisional:** `provisional_access.view`, `provisional_access.register`,
   `provisional_access.manage`.
 - **Migración temporal:** `legacy_import.manage` (se retira al cerrar la migración).
+
+---
 
 ## Casos
 
@@ -140,6 +146,8 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
   externo de Mi Oficina exige `provisional_access.register`; es de solo lectura, no crea
   registros ni exige alcance sobre un edificio.
 
+---
+
 ## Estado actual
 
 - Roles, capacidades, alcance por usuario y protección del último administrador implementados.
@@ -147,3 +155,7 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
   posterior queda cerrada.
 - Las rutas y acciones del servidor comprueban sesión, capacidad y alcance; la web orienta con
   la misma navegación por capacidades.
+
+---
+
+[Volver al índice de documentación](../README.md)

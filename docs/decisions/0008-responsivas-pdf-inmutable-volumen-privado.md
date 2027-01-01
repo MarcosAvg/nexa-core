@@ -1,11 +1,15 @@
 # 0008 — Responsivas como PDF inmutable en volumen privado
 
+---
+
 ## Contexto
 
 La aplicación anterior guardaba la responsiva como JSON con firma en base64 y un hash calculado
 en el navegador para ahorrar almacenamiento; el PDF se generaba al vuelo y no se conservaba. En
 una instancia autoalojada se puede conservar el PDF firmado y evitar depender de un hash que el
 cliente controla.
+
+---
 
 ## Alternativas
 
@@ -15,6 +19,8 @@ cliente controla.
    contradice el autoalojamiento y queda fuera de alcance.
 3. Guardar el PDF firmado como artefacto inmutable en volumen privado, con metadatos y
    `file_sha256` del servidor (elegida).
+
+---
 
 ## Decisión
 
@@ -27,6 +33,8 @@ cliente controla.
 - La entrega del medio depende de la responsiva; un fallo de archivo o registro no marca
   entregado. No hay edición ni borrado.
 
+---
+
 ## Consecuencias
 
 - Los respaldos deben incluir el volumen privado además de la base.
@@ -35,3 +43,7 @@ cliente controla.
   datos.
 - Revertir implicaría volver a guardar JSON y perder el PDF como evidencia, lo que no se
   recomienda.
+
+---
+
+[Volver al índice de ADR](README.md)

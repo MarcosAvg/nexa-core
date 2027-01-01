@@ -4,6 +4,8 @@ Este documento reúne lo que está pendiente o deliberadamente fuera de la base 
 lista de deseos: cada punto se resuelve con una decisión aprobada (y ADR si aplica) antes de
 implementarse.
 
+---
+
 ## Fuera de alcance por ahora
 
 - Operación offline: la aplicación requiere conexión; solo la PWA base es instalable.
@@ -11,6 +13,8 @@ implementarse.
   de medios; las exportaciones XLSX de personal, medios, por entregar y acceso provisional sí
   están disponibles.
 - Delegación para actuar en nombre de otra cuenta.
+
+---
 
 ## Límites del acceso provisional
 
@@ -25,6 +29,8 @@ implementarse.
 - La exportación de acceso provisional es un libro XLSX de tres hojas; no incluye el ZIP por
   dependencia de la aplicación anterior.
 - Las métricas se calculan al consultar los registros, sin tablas de agregados.
+
+---
 
 ## Detalles de diseño por definir
 
@@ -54,6 +60,8 @@ implementarse.
 - Limpieza del esquema temporal `legacy_import` y de la capacidad `legacy_import.manage` al
   cerrar la migración; requiere una migración de retiro posterior.
 
+---
+
 ## Límites técnicos actuales
 
 - El esquema de dominio, la API de servidor y las pantallas de dominio del frontend existen.
@@ -76,3 +84,7 @@ implementarse.
 - La purga de auditoría usa una función `security definer`; el rol de aplicación no tiene
   DELETE sobre la bitácora y conserva permisos limitados en tablas de solo agregar.
 - Registro de intentos de acceso básico; no hay bloqueo de cuenta configurable todavía.
+
+---
+
+[Volver al índice de documentación](../README.md)

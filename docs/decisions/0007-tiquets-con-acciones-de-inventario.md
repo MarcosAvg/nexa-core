@@ -1,11 +1,15 @@
 # 0007 — Tiquets como caso único con acciones de inventario
 
+---
+
 ## Contexto
 
 Los tiquets de alta, modificación, baja, bloqueo, reporte de falla y reposición cambian
 inventario. Un reporte de falla puede derivar en reposición; crear un tiquet desde otro duplica
 estados, responsables y auditoría. Además, algunos roles pueden cambiar inventario directo y
 otros requieren tiquet.
+
+---
 
 ## Alternativas
 
@@ -15,6 +19,8 @@ otros requieren tiquet.
    inventario entre tiquets y cambios directos.
 3. Un caso único con motivo inmutable, estados, acciones de inventario y resultado dentro del
    mismo tiquet, sin vínculos (elegida).
+
+---
 
 ## Decisión
 
@@ -29,6 +35,8 @@ otros requieren tiquet.
 - Estados: abierto, en atención, pausado, resuelto, rechazado y cancelado; los tres últimos son
   terminales y no hay reapertura.
 
+---
+
 ## Consecuencias
 
 - La lógica de inventario se concentra en servicios de acciones reutilizables por cambios
@@ -36,3 +44,7 @@ otros requieren tiquet.
 - Los reportes pueden distinguir motivos de resultados sin tablas de relaciones.
 - Revertir hacia tiquets derivados requeriría agregar relaciones y reglas de coordinación de
   estados.
+
+---
+
+[Volver al índice de ADR](README.md)

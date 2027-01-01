@@ -4,6 +4,8 @@ Nexa Core es una PWA autoalojable: un servidor Fastify sirve la API y el SPA, Po
 los registros y un volumen privado contiene las responsivas, los fondos de plantillas y los
 demás archivos privados. Una base corresponde a una instancia.
 
+---
+
 ## Componentes y límites
 
 | Componente    | Responsabilidad                                                               |
@@ -37,6 +39,8 @@ ordenan en orden natural (`0038`) y la búsqueda de listados tolera acentos y er
 mediante `unaccent` y `pg_trgm` (`0020`). El modo de color (claro, oscuro o sistema) se guarda
 en el navegador y aplica los tokens semánticos compartidos.
 
+---
+
 ## Solicitud, sesión y autorización
 
 1. La cookie opaca identifica una sesión; el servidor carga la cuenta y su estado actual.
@@ -56,6 +60,8 @@ servidor expone autenticación, autorización, estructura, personal, medios, res
 entregas pendientes, tiquets, notificaciones, auditoría, acceso provisional, exportaciones
 XLSX, tablero y el módulo temporal `legacy_import`; la web consume esos módulos.
 
+---
+
 ## Persistencia y migraciones
 
 Las migraciones SQL de `apps/server/db/migrations/` son la única definición ejecutable del
@@ -66,6 +72,8 @@ El rol dueño (`MIGRATION_DATABASE_URL`) ejecuta las migraciones y puede hacer D
 aplicación (`nexa_app`) tiene permisos limitados y no es dueño de objetos. Cada archivo se aplica
 bajo advisory lock; los SQL ya integrados no se editan. El runner verifica hashes del historial.
 
+---
+
 ## Tiempo real y archivos
 
 El almacenamiento privado en volumen (`FILES_DIR`) guarda responsivas generadas o adjuntadas,
@@ -74,8 +82,14 @@ fondos de plantillas y documentos del módulo temporal de migración. SSE sigue 
 refresca periódicamente. La operación offline queda fuera por ahora; no agregues infraestructura
 de sincronización offline sin una decisión aprobada.
 
+---
+
 ## Pruebas
 
 - Vitest sin base: configuración, contratos, formularios y lógica pura.
 - Vitest contra PostgreSQL real: migraciones, sesiones, autorización y rutas HTTP críticas.
 - Playwright: flujos de usuario críticos (`@smoke`).
+
+---
+
+[Volver al índice de documentación](../README.md)

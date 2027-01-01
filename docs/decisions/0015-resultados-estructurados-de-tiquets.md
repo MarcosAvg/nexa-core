@@ -1,10 +1,14 @@
 # 0015 — Resultados estructurados de tiquets
 
+---
+
 ## Contexto
 
 El resultado de resolver un tiquet era texto libre. Repetía información que la acción de
 inventario ya conoce, permitía inconsistencias y mostraba códigos o texto sin formato en el
 detalle y la línea de tiempo.
+
+---
 
 ## Decisión
 
@@ -19,14 +23,22 @@ detalle y la línea de tiempo.
   restricciones de valores y coherencia con el tipo. En fallas, “sin cambio” registra la
   acción de inventario `no_change` y no `repair`.
 
+---
+
 ## Alternativas y consecuencias
 
 Se descartó un catálogo configurable de resultados: los desenlaces están determinados por las
 acciones del dominio y no deben inventarse desde la interfaz. El costo es una lista cerrada
 que debe actualizarse cuando se agregue una acción nueva.
 
+---
+
 ## Forma de revertir
 
 Retirar la restricción de valores y volver a aceptar texto libre en la API y los formularios.
 Los resultados estructurados guardados siguen siendo legibles y no requieren migración de
 vuelta.
+
+---
+
+[Volver al índice de ADR](README.md)
