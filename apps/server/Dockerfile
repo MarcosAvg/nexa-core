@@ -42,6 +42,7 @@ RUN HUSKY=0 pnpm install --frozen-lockfile --prod --filter @nexa/server... --ign
 
 COPY --from=build --chown=node:node /app/apps/server/dist ./apps/server/dist
 COPY --from=build --chown=node:node /app/apps/server/db ./apps/server/db
+COPY --from=build --chown=node:node /app/apps/server/assets ./apps/server/assets
 COPY --from=build --chown=node:node /app/apps/web/dist ./web
 
 FROM runtime AS app

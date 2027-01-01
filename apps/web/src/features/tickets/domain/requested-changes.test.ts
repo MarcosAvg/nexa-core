@@ -13,6 +13,7 @@ const current: PersonnelFormValues = {
   lastName: 'Pérez',
   employeeNumber: 'E-1',
   email: 'ana@example.com',
+  phone: '',
   organizationalUnitId: 'unit-1',
   areaTeam: 'Sistemas',
   position: 'Analista',

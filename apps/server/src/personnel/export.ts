@@ -128,6 +128,12 @@ function personnelPersonalColumns(
       width: 26,
     },
     {
+      group: 'Identificación',
+      header: 'Teléfono',
+      value: (p) => p.phone ?? '—',
+      width: 18,
+    },
+    {
       group: 'Adscripción',
       header: 'Unidad organizacional',
       value: (p) => maps.units.get(p.organizationalUnitId) ?? '—',

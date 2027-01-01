@@ -30,6 +30,7 @@ export async function resetTestDatabase(): Promise<void> {
   await owner.connect()
   try {
     await owner.query('drop schema if exists public cascade')
+    await owner.query('drop schema if exists legacy_import cascade')
     await owner.query('create schema public')
     await owner.query('drop schema if exists nexa_migrations cascade')
     await ensureAppRole(owner)

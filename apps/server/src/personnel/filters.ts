@@ -13,6 +13,7 @@ function personnelSearchCondition(search?: string): SQL | null {
       sql`p.first_name || ' ' || p.last_name`,
       sql`p.employee_number`,
       sql`p.email`,
+      sql`p.phone`,
     ],
     search,
   )

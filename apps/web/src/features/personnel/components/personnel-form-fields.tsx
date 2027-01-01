@@ -51,15 +51,21 @@ export function PersonBasicFields({ register, errors }: BasicProps) {
           error={errors.position?.message}
           {...register('position')}
         />
-        <div className="sm:col-span-2">
-          <FormField
-            id="person-email"
-            type="email"
-            label="Correo electrónico (opcional)"
-            error={errors.email?.message}
-            {...register('email')}
-          />
-        </div>
+        <FormField
+          id="person-email"
+          type="email"
+          label="Correo electrónico (opcional)"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <FormField
+          id="person-phone"
+          type="tel"
+          label="Teléfono (opcional)"
+          placeholder="Extensión o teléfono"
+          error={errors.phone?.message}
+          {...register('phone')}
+        />
       </div>
     </>
   )

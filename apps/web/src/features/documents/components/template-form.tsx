@@ -26,6 +26,7 @@ import {
   templateFormSchema,
   type TemplateFormValues,
 } from './template-form-model'
+import { TemplateBackgroundSection } from './template-background-field'
 import { TemplateParagraphEditor } from './template-paragraph-editor'
 
 type MediaTypeOption = { id: string; name: string }
@@ -220,6 +221,7 @@ export function TemplateForm({
           error={paragraphError}
         />
         <TemplatePreview paragraphs={paragraphs} />
+        {item ? <TemplateBackgroundSection item={item} /> : null}
         <FormActions
           error={mutation.error}
           isPending={mutation.isPending}

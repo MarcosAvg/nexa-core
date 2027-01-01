@@ -8,6 +8,7 @@ const values: PersonnelFormValues = {
   lastName: 'Pérez',
   employeeNumber: '',
   email: 'ana@example.com',
+  phone: '12345',
   organizationalUnitId: 'unit-1',
   areaTeam: 'Seguridad',
   position: 'Guardia',

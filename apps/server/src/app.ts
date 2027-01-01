@@ -15,6 +15,7 @@ import type { Database } from './db/client.js'
 import { registerDeliveryRoutes } from './deliveries/routes.js'
 import { registerDocumentRoutes } from './documents/routes.js'
 import { FileStore } from './files/store.js'
+import { registerLegacyImportRoutes } from './legacy-import/routes.js'
 import { errorHandler, registerNotFoundHandler } from './http/errors.js'
 import { registerHealthRoutes, type ReadinessProbe } from './http/health.js'
 import { registerOriginGuard } from './http/origin.js'
@@ -88,6 +89,7 @@ export async function buildApp({
   await registerAuditRoutes(app, routeDeps)
   await registerProvisionalAccessRoutes(app, routeDeps)
   await registerDashboardRoutes(app, routeDeps)
+  await registerLegacyImportRoutes(app, { ...routeDeps, files })
 
   if (config.STATIC_DIR) {
     await registerStatic(app, config.STATIC_DIR)

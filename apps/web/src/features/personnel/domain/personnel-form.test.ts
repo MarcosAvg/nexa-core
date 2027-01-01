@@ -23,6 +23,7 @@ describe('valores iniciales de personal', () => {
       lastName: 'Pérez',
       employeeNumber: null,
       email: 'ana@example.com',
+      phone: null,
       organizationalUnitId: 'unit-1',
       areaTeam: 'Seguridad',
       position: 'Guardia',

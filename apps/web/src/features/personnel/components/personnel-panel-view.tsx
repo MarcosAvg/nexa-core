@@ -23,6 +23,7 @@ import { PersonPassSection } from '@/features/provisional-access'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
 import { dayLabels } from '../domain/labels'
 import type { Personnel } from '../schemas'
+import { ContactRows } from './personnel-contact-rows'
 import { PersonAccessCard } from './person-access-card'
 import { PersonnelBadges } from './personnel-badges'
 
@@ -171,16 +172,7 @@ function GeneralRows({
         value={person.lastName}
         copyValue={person.lastName}
       />
-      <DetailRow
-        label="No. Empleado"
-        value={person.employeeNumber ?? '—'}
-        copyValue={person.employeeNumber ?? undefined}
-      />
-      <DetailRow
-        label="Correo electrónico"
-        value={person.email ?? '—'}
-        copyValue={person.email ?? undefined}
-      />
+      <ContactRows person={person} />
       <DetailRow
         label="Unidad"
         value={unit?.name ?? '—'}

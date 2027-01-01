@@ -8,6 +8,7 @@ export const templateSchema = z.object({
   sortOrder: z.number().nullable().optional(),
   mediaTypeId: z.string().nullable(),
   isActive: z.boolean(),
+  hasBackground: z.boolean().default(false),
   createdAt: z.string(),
   updatedAt: z.string(),
 })

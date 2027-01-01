@@ -10,6 +10,7 @@ function person(id: string, firstName: string, lastName: string): Personnel {
     lastName,
     employeeNumber: null,
     email: null,
+    phone: null,
     organizationalUnitId: 'unit-1',
     areaTeam: 'Sistemas',
     position: 'Analista',

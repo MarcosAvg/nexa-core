@@ -20,6 +20,7 @@ const environmentSchema = z.object({
   HOST: z.string().min(1).default('0.0.0.0'),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3100),
   DATABASE_URL: postgresUrl,
+  LEGACY_DATABASE_URL: postgresUrl.optional(),
   STATIC_DIR: z.string().min(1).optional(),
   FILES_DIR: z.string().min(1).default('data/files'),
   LOG_LEVEL: z

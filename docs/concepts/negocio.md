@@ -56,8 +56,9 @@ registro de qué medio tiene qué permisos y quién lo tiene asignado.
 
 ### 4.1 Datos base
 
-Nombres, apellidos, número de empleado opcional, correo electrónico opcional, unidad
-organizacional (dependencia), área o equipo (texto libre), puesto o función (texto libre),
+Nombres, apellidos, número de empleado opcional, correo electrónico opcional, teléfono o
+extensión opcional, unidad organizacional (dependencia), área o equipo (texto libre),
+puesto o función (texto libre),
 edificio y piso base dentro de ese edificio, y horario estructurado con días laborables
 preestablecidos en un catálogo de horarios y hora de entrada y salida. El horario no es texto
 libre.
@@ -143,7 +144,9 @@ distinto de activo.
   como PDF de un documento físico firmado.
 - La plantilla de responsiva se compone de párrafos (separados por línea en blanco) con
   marcadores y negritas (`**texto**`). Puede vincularse a un tipo de medio (como máximo una
-  plantilla por tipo) para preseleccionarse al entregar medios de ese tipo.
+  plantilla por tipo) para preseleccionarse al entregar medios de ese tipo. También puede
+  tener un fondo PNG/JPG de página completa configurable (por ejemplo, con logos
+  institucionales).
 - Los marcadores de persona, medio, fecha y ajustes de la instancia se llenan
   automáticamente desde el servidor (`{nombre}`, `{numEmpleado}`, `{dependencia}`, `{folio}`,
   `{tipo}`, `{fecha}`, `{organizacion}`, `{ciudad}`, `{monto}`); los valores enviados por el cliente para
@@ -155,7 +158,9 @@ distinto de activo.
 - Se guarda como PDF inmutable en el volumen privado; la base conserva metadatos de solo
   agregar: persona, medio, asignación, tipo, plantilla y su versión, snapshot de campos y texto
   legal, ruta del archivo, `file_sha256` calculado en el servidor, fecha y cuenta que la
-  registró. No hay edición ni borrado; la corrección es un documento o evento nuevo.
+  registró. No hay edición ni borrado; la corrección es un documento o evento nuevo. Las
+  entregas históricas importadas sin archivo se conservan con `kind = 'legacy'`, sin
+  descarga ni PDF, y permiten marcar el medio como entregado.
 - El texto legal exacto y la versión de plantilla quedan congelados en cada responsiva; cambios
   posteriores de plantilla no alteran lo firmado.
 - Los ajustes de instancia (organización, ciudad o lugar, monto de reposición y zona horaria)

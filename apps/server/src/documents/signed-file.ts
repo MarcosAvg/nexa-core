@@ -13,7 +13,8 @@ import { buildResponsivaFileName } from './filename.js'
 
 type SignedFileRow = {
   id: string
-  file_path: string
+  kind: string
+  file_path: string | null
   access_media_id: string
   person_id: string
   building_id: string
@@ -34,7 +35,7 @@ export async function getSignedDocumentFile(
   id: string,
 ): Promise<{ buffer: Buffer; fileName: string }> {
   const result = await db.execute(sql`
-    select sd.id, sd.file_path, sd.access_media_id, sd.person_id,
+    select sd.id, sd.kind, sd.file_path, sd.access_media_id, sd.person_id,
       p.building_id, p.base_floor_id, p.organizational_unit_id,
       p.first_name, p.last_name,
       ou.name as organizational_unit_name,
@@ -67,6 +68,13 @@ export async function getSignedDocumentFile(
       organizationalUnitId: row.organizational_unit_id,
     })
   if (!inScope) throw new AppError(404, 'not_found', 'Documento no encontrado')
+  if (row.kind === 'legacy' || !row.file_path) {
+    throw new AppError(
+      409,
+      'legacy_without_file',
+      'La entrega histórica no tiene archivo descargable',
+    )
+  }
   return {
     buffer: await files.get(row.file_path),
     fileName: buildResponsivaFileName({

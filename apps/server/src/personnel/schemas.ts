@@ -13,12 +13,20 @@ const emailFormat = z
   .email('Correo inválido')
   .max(254)
 const email = emailFormat.nullable().optional()
+const phoneFormat = z
+  .string()
+  .trim()
+  .min(1)
+  .max(40)
+  .regex(/^[0-9+\-().\s]+$/, 'Teléfono inválido')
+const phone = phoneFormat.nullable().optional()
 
 const personnelFields = {
   firstName: text,
   lastName: text,
   employeeNumber,
   email,
+  phone,
   organizationalUnitId: z.string().uuid(),
   areaTeam: text,
   position: text,
@@ -61,6 +69,7 @@ export const personnelUpdateSchema = z.object({
   lastName: text.optional(),
   employeeNumber,
   email,
+  phone,
   organizationalUnitId: z.string().uuid().optional(),
   areaTeam: text.optional(),
   position: text.optional(),

@@ -21,6 +21,7 @@ export const CAPABILITIES = [
   'provisional_access.view',
   'provisional_access.register',
   'provisional_access.manage',
+  'legacy_import.manage',
 ] as const
 
 export type Capability = (typeof CAPABILITIES)[number]

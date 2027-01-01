@@ -98,4 +98,9 @@ export const CAPABILITY_COPY: Record<
     label: 'Gestionar acceso provisional',
     description: 'Generar y revocar pases temporales y corregir registros.',
   },
+  'legacy_import.manage': {
+    label: 'Gestionar migración anterior',
+    description:
+      'Ejecutar y resolver la importación temporal de datos de la instancia anterior.',
+  },
 }

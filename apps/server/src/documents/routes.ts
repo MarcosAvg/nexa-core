@@ -19,12 +19,18 @@ import {
   instanceSettingsUpdateSchema,
   previewResponsivaSchema,
   signedDocumentsQuerySchema,
+  templateBackgroundSchema,
   templateCreateSchema,
   templateUpdateSchema,
   uploadedResponsivaSchema,
 } from './schemas.js'
 import { reorderSchema } from '../ordering.js'
 import { getInstanceSettings, updateInstanceSettings } from './settings.js'
+import {
+  clearTemplateBackground,
+  loadTemplateBackground,
+  updateTemplateBackground,
+} from './template-background.js'
 import {
   createTemplate,
   deleteTemplate,
@@ -34,17 +40,16 @@ import {
   updateTemplate,
 } from './templates.js'
 
-type TemplateDeps = {
+type ResponsivaDeps = {
   db: Database
   auth: AuthService
   config: AppConfig
+  files: FileStore
 }
-
-type ResponsivaDeps = TemplateDeps & { files: FileStore }
 
 async function registerTemplateRoutes(
   app: FastifyInstance,
-  deps: TemplateDeps,
+  deps: ResponsivaDeps,
 ) {
   const { db, auth, config } = deps
 
@@ -97,6 +102,38 @@ async function registerTemplateRoutes(
   })
 }
 
+async function registerTemplateBackgroundRoutes(
+  app: FastifyInstance,
+  deps: ResponsivaDeps,
+) {
+  const { db, auth, config, files } = deps
+  app.get('/api/document-templates/:id/background', async (request, reply) => {
+    await requireActor(auth, request, config, 'catalogs.view')
+    const { id } = uuidParamSchema.parse(request.params)
+    const background = await loadTemplateBackground(db, id, files)
+    return reply
+      .type(background.extension === 'jpg' ? 'image/jpeg' : 'image/png')
+      .send(background.buffer)
+  })
+  app.put('/api/document-templates/:id/background', async (request) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    const input = templateBackgroundSchema.parse(request.body)
+    return updateTemplateBackground({
+      db,
+      files,
+      actor,
+      id,
+      imageBase64: input.imageBase64,
+    })
+  })
+  app.delete('/api/document-templates/:id/background', async (request) => {
+    const actor = await requireActor(auth, request, config, 'catalogs.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    return clearTemplateBackground(db, files, actor, id)
+  })
+}
+
 async function registerDocumentListRoute(
   app: FastifyInstance,
   deps: ResponsivaDeps,
@@ -114,7 +151,7 @@ async function registerPreviewRoute(
   app: FastifyInstance,
   deps: ResponsivaDeps,
 ) {
-  const { db, auth, config } = deps
+  const { db, files, auth, config } = deps
   app.post(
     '/api/assignments/:id/responsivas/preview',
     async (request, reply) => {
@@ -128,6 +165,7 @@ async function registerPreviewRoute(
       const input = previewResponsivaSchema.parse(request.body)
       const pdf = await previewResponsiva({
         db,
+        files,
         actor,
         assignmentId: id,
         input,
@@ -217,6 +255,7 @@ export async function registerDocumentRoutes(
   deps: ResponsivaDeps,
 ): Promise<void> {
   await registerTemplateRoutes(app, deps)
+  await registerTemplateBackgroundRoutes(app, deps)
   await registerDocumentListRoute(app, deps)
   await registerPreviewRoute(app, deps)
   await registerResponsivaRoutes(app, deps)

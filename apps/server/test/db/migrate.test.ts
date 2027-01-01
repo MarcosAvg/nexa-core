@@ -47,6 +47,7 @@ beforeAll(async () => {
   owner = new Client({ connectionString: url })
   await owner.connect()
   await owner.query('drop schema if exists public cascade')
+  await owner.query('drop schema if exists legacy_import cascade')
   await owner.query('create schema public')
   await owner.query('drop schema if exists nexa_migrations cascade')
 })

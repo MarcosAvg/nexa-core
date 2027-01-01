@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedMigracionRouteImport } from './routes/_authenticated/migracion'
 import { Route as AuthenticatedAccesoProvisionalIndexRouteImport } from './routes/_authenticated/acceso-provisional/index'
 import { Route as AuthenticatedAdministracionRolesRouteImport } from './routes/_authenticated/administracion/roles'
 import { Route as AuthenticatedAdministracionUsuariosRouteImport } from './routes/_authenticated/administracion/usuarios'
@@ -36,6 +37,11 @@ const LoginRoute = LoginRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedMigracionRoute = AuthenticatedMigracionRouteImport.update({
+  id: '/migracion',
+  path: '/migracion',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedAccesoProvisionalIndexRoute =
@@ -107,6 +113,7 @@ const AuthenticatedTiquetsIdRoute = AuthenticatedTiquetsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
+  '/migracion': typeof AuthenticatedMigracionRoute
   '/administracion/roles': typeof AuthenticatedAdministracionRolesRoute
   '/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
   '/tiquets/$id': typeof AuthenticatedTiquetsIdRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/migracion': typeof AuthenticatedMigracionRoute
   '/': typeof AuthenticatedIndexRoute
   '/administracion/roles': typeof AuthenticatedAdministracionRolesRoute
   '/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
+  '/_authenticated/migracion': typeof AuthenticatedMigracionRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/administracion/roles': typeof AuthenticatedAdministracionRolesRoute
   '/_authenticated/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/migracion'
     | '/administracion/roles'
     | '/administracion/usuarios'
     | '/tiquets/$id'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/migracion'
     | '/'
     | '/administracion/roles'
     | '/administracion/usuarios'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_authenticated'
     | '/login'
+    | '/_authenticated/migracion'
     | '/_authenticated/'
     | '/_authenticated/administracion/roles'
     | '/_authenticated/administracion/usuarios'
@@ -226,6 +238,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/migracion': {
+      id: '/_authenticated/migracion'
+      path: '/migracion'
+      fullPath: '/migracion'
+      preLoaderRoute: typeof AuthenticatedMigracionRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/acceso-provisional/': {
@@ -309,6 +328,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedMigracionRoute: typeof AuthenticatedMigracionRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedAdministracionRolesRoute: typeof AuthenticatedAdministracionRolesRoute
   AuthenticatedAdministracionUsuariosRoute: typeof AuthenticatedAdministracionUsuariosRoute
@@ -324,6 +344,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedMigracionRoute: AuthenticatedMigracionRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedAdministracionRolesRoute: AuthenticatedAdministracionRolesRoute,
   AuthenticatedAdministracionUsuariosRoute:

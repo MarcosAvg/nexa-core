@@ -37,10 +37,17 @@ implementarse.
 - Límites y validación de responsivas: las cargas viajan como JSON en
   base64 sujetas al `BODY_LIMIT_BYTES` global (1 MiB por defecto); no hay límites por tipo MIME
   ni antivirus. Evaluar multipart/streaming si se requieren archivos mayores.
-- Las responsivas generadas usan una hoja limpia con encabezado de lugar y fecha, párrafos y
-  bloque de firma; no hay logotipo, imagen de fondo ni plantillas visuales con diseño de marca.
-  Los ajustes de instancia se limitan a organización, ciudad, monto de reposición y zona
-  horaria.
+- Las responsivas generadas usan el formato carta con encabezado de lugar y fecha, título,
+  párrafos, firma y un fondo PNG/JPG opcional por plantilla (puede incluir logos); no hay
+  editor visual por coordenadas ni múltiples capas de imagen. Los ajustes de instancia se
+  limitan a organización, ciudad, monto de reposición y zona horaria.
+- La migración temporal desde la instancia anterior vive en el módulo `legacy_import` y se
+  retirará después del corte; el origen se configura con `LEGACY_DATABASE_URL` de solo
+  lectura. El snapshot temporal contiene datos personales y firmas hasta su limpieza. No se
+  importan el acceso provisional viejo (se arranca desde cero), el historial general de la
+  app anterior, los documentos huérfanos, las asignaciones sin medio ni los ajustes sin
+  equivalente; las fechas de programación/entrega ausentes y la versión por documento se
+  registran como aproximadas o limitaciones en el reporte.
 - Entrega de notificaciones en tiempo real (SSE) frente a consulta periódica; las
   notificaciones internas ya están definidas como evento, el contador de no leídas se refresca
   periódicamente y SSE no está implementado.

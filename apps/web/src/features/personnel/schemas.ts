@@ -29,6 +29,7 @@ export const personnelSchema = z.object({
   lastName: z.string(),
   employeeNumber: z.string().nullable(),
   email: z.string().nullable(),
+  phone: z.string().nullable(),
   organizationalUnitId: z.string(),
   areaTeam: z.string(),
   position: z.string(),
@@ -130,6 +131,11 @@ export const personnelFormSchema = z
       .max(254, 'Máximo 254 caracteres')
       .email('Correo electrónico inválido')
       .or(z.literal('')),
+    phone: z
+      .string()
+      .trim()
+      .max(40, 'Máximo 40 caracteres')
+      .regex(/^[0-9+\-().\s]*$/, 'Teléfono inválido'),
     organizationalUnitId: uuid,
     areaTeam: text,
     position: text,

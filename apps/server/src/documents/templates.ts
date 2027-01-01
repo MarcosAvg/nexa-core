@@ -21,6 +21,7 @@ export type TemplateDto = {
   sortOrder: number | null
   mediaTypeId: string | null
   isActive: boolean
+  hasBackground: boolean
   createdAt: string
   updatedAt: string
 }
@@ -33,12 +34,14 @@ type TemplateRow = {
   sort_order: number | null
   media_type_id: string | null
   is_active: boolean
+  has_background: boolean
   created_at: Date
   updated_at: Date
 }
 
 const SELECT = sql`
   select id, name, content, version, sort_order, media_type_id, is_active,
+    (background_file_path is not null) as has_background,
     created_at, updated_at
   from public.document_templates
 `
@@ -52,6 +55,7 @@ function toDto(row: TemplateRow): TemplateDto {
     sortOrder: row.sort_order,
     mediaTypeId: row.media_type_id,
     isActive: row.is_active,
+    hasBackground: row.has_background,
     createdAt: toIsoTimestamp(row.created_at),
     updatedAt: toIsoTimestamp(row.updated_at),
   }

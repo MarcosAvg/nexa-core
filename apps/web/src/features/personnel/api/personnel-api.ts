@@ -69,6 +69,7 @@ export type PersonnelPayload = {
   lastName: string
   employeeNumber: string | null
   email: string | null
+  phone: string | null
   organizationalUnitId: string
   areaTeam: string
   position: string
@@ -90,6 +91,7 @@ export function formValuesToPayload(
     lastName: values.lastName,
     employeeNumber: values.employeeNumber || null,
     email: values.email.trim() || null,
+    phone: values.phone.trim() || null,
     organizationalUnitId: values.organizationalUnitId,
     areaTeam: values.areaTeam,
     position: values.position,

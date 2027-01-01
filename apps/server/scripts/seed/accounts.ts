@@ -17,16 +17,27 @@ export type SeedAccounts = {
 
 type ScopeEntry = { kind: 'location' | 'organizational'; id: string }
 
+type RoleListResponse = {
+  items: Array<{ id: string; name: string }>
+}
+
 async function createRoles(client: SeedClient) {
   const ids = {} as Record<RoleKey, string>
+  const existing = await client.get<RoleListResponse>('/api/roles?pageSize=100')
+  const byName = new Map(
+    existing.items.map((role) => [role.name.toLowerCase(), role.id]),
+  )
   for (const [key, role] of Object.entries(DEMO_ROLES) as Array<
     [RoleKey, (typeof DEMO_ROLES)[RoleKey]]
   >) {
-    ids[key] = await postId(client, '/api/roles', {
-      name: role.name,
-      description: role.description,
-      capabilityCodes: role.capabilities,
-    })
+    const existingId = byName.get(role.name.toLowerCase())
+    ids[key] =
+      existingId ??
+      (await postId(client, '/api/roles', {
+        name: role.name,
+        description: role.description,
+        capabilityCodes: role.capabilities,
+      }))
   }
   return ids
 }

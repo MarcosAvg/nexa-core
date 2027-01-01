@@ -9,6 +9,7 @@ export type PersonnelRow = {
   last_name: string
   employee_number: string | null
   email: string | null
+  phone: string | null
   organizational_unit_id: string
   area_team: string
   position: string
@@ -32,6 +33,7 @@ export const PERSONNEL_SELECT = sql`
     p.last_name,
     p.employee_number,
     p.email,
+    p.phone,
     p.organizational_unit_id,
     p.area_team,
     p.position,

@@ -3,6 +3,7 @@ import {
   Building2,
   ClipboardList,
   CreditCard,
+  Database,
   DoorOpen,
   Home,
   ScrollText,
@@ -25,6 +26,7 @@ type NavPath =
   | '/estructura'
   | '/administracion/usuarios'
   | '/administracion/roles'
+  | '/migracion'
   | '/auditoria'
   | '/notificaciones'
 
@@ -118,6 +120,12 @@ const NAV_SECTIONS: NavSection[] = [
         label: 'Auditoría',
         icon: ScrollText,
         capability: 'audit.view',
+      },
+      {
+        to: '/migracion',
+        label: 'Migración',
+        icon: Database,
+        capability: 'legacy_import.manage',
       },
     ],
   },

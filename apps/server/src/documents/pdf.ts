@@ -3,18 +3,24 @@ import {
   StandardFonts,
   rgb,
   type PDFFont,
+  type PDFImage,
   type PDFPage,
 } from 'pdf-lib'
 
 const PAGE_WIDTH = 612
 const PAGE_HEIGHT = 792
-const MARGIN = 56
+const MM = 72 / 25.4
+const MARGIN = 25 * MM
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2
 const BODY_SIZE = 11
-const LINE_HEIGHT = 17
-const PARAGRAPH_GAP = 12
+const LINE_HEIGHT = 6.5 * MM
+const PARAGRAPH_GAP = 4 * MM
 const TEXT_COLOR = rgb(0.1, 0.1, 0.1)
-const MUTED_COLOR = rgb(0.4, 0.4, 0.4)
+const MUTED_COLOR = rgb(68 / 255, 68 / 255, 68 / 255)
+const DATE_Y = PAGE_HEIGHT - 55 * MM
+const TITLE_Y = PAGE_HEIGHT - 80 * MM
+const BODY_Y = PAGE_HEIGHT - 100 * MM
+const SIGNATURE_Y = PAGE_HEIGHT - 220 * MM
 
 export type ResponsivaPdfInput = {
   title: string
@@ -22,7 +28,7 @@ export type ResponsivaPdfInput = {
   paragraphs: string[]
   signaturePng?: Buffer
   signerName: string
-  footer?: string
+  background?: { buffer: Buffer; extension: 'png' | 'jpg' }
 }
 
 type Fonts = { regular: PDFFont; bold: PDFFont }
@@ -34,6 +40,27 @@ type Cursor = {
   fonts: Fonts
   y: number
   spaceWidth: number
+  background?: PDFImage
+}
+
+async function embedBackground(
+  document: PDFDocument,
+  background: ResponsivaPdfInput['background'],
+): Promise<PDFImage | undefined> {
+  if (!background) return undefined
+  return background.extension === 'png'
+    ? document.embedPng(background.buffer)
+    : document.embedJpg(background.buffer)
+}
+
+function drawBackground(cursor: Cursor): void {
+  if (!cursor.background) return
+  cursor.page.drawImage(cursor.background, {
+    x: 0,
+    y: 0,
+    width: PAGE_WIDTH,
+    height: PAGE_HEIGHT,
+  })
 }
 
 function parseWords(text: string, fonts: Fonts): Word[] {
@@ -81,7 +108,8 @@ function layoutLines(words: Word[], spaceWidth: number): Line[] {
 
 function newPage(cursor: Cursor): void {
   cursor.page = cursor.document.addPage([PAGE_WIDTH, PAGE_HEIGHT])
-  cursor.y = PAGE_HEIGHT - MARGIN
+  drawBackground(cursor)
+  cursor.y = BODY_Y
 }
 
 function ensureSpace(cursor: Cursor, needed: number): void {
@@ -124,55 +152,27 @@ function drawParagraph(cursor: Cursor, text: string): void {
 }
 
 function drawTitle(cursor: Cursor, title: string): void {
-  const words = title
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((text) => ({
-      text,
-      width: cursor.fonts.bold.widthOfTextAtSize(text, 14),
-    }))
-  const lines: Array<{ words: typeof words; width: number }> = []
-  let current: typeof words = []
-  let width = 0
-  for (const word of words) {
-    const needed = current.length ? cursor.spaceWidth + word.width : word.width
-    if (current.length > 0 && width + needed > CONTENT_WIDTH) {
-      lines.push({ words: current, width })
-      current = [word]
-      width = word.width
-    } else {
-      current.push(word)
-      width += needed
-    }
-  }
-  if (current.length > 0) lines.push({ words: current, width })
-  for (const line of lines) {
-    let x = (PAGE_WIDTH - line.width) / 2
-    for (const word of line.words) {
-      cursor.page.drawText(word.text, {
-        x,
-        y: cursor.y,
-        size: 14,
-        font: cursor.fonts.bold,
-        color: TEXT_COLOR,
-      })
-      x += word.width + cursor.spaceWidth
-    }
-    cursor.y -= 20
-  }
-  cursor.y -= 18
+  const size = 14
+  const width = cursor.fonts.bold.widthOfTextAtSize(title, size)
+  cursor.page.drawText(title, {
+    x: (PAGE_WIDTH - width) / 2,
+    y: TITLE_Y,
+    size,
+    font: cursor.fonts.bold,
+    color: rgb(0, 0, 0),
+  })
 }
 
 function drawPlaceAndDate(cursor: Cursor, text: string): void {
-  const width = cursor.fonts.regular.widthOfTextAtSize(text, 10)
+  const size = 11
+  const width = cursor.fonts.regular.widthOfTextAtSize(text, size)
   cursor.page.drawText(text, {
     x: PAGE_WIDTH - MARGIN - width,
-    y: cursor.y,
-    size: 10,
+    y: DATE_Y,
+    size,
     font: cursor.fonts.regular,
-    color: TEXT_COLOR,
+    color: rgb(0, 0, 0),
   })
-  cursor.y -= 30
 }
 
 async function drawSignature(
@@ -180,58 +180,41 @@ async function drawSignature(
   signaturePng: Buffer | undefined,
   signerName: string,
 ): Promise<void> {
-  ensureSpace(cursor, 150)
-  cursor.y -= 28
+  cursor.page = cursor.document.getPages().at(-1) ?? cursor.page
   if (signaturePng) {
     const image = await cursor.document.embedPng(signaturePng)
-    const scaled = image.scaleToFit(200, 80)
+    const size = image.scaleToFit(60 * MM, 25 * MM)
     cursor.page.drawImage(image, {
-      x: (PAGE_WIDTH - scaled.width) / 2,
-      y: cursor.y - scaled.height,
-      width: scaled.width,
-      height: scaled.height,
+      x: (PAGE_WIDTH - size.width) / 2,
+      y: SIGNATURE_Y + MM,
+      width: size.width,
+      height: size.height,
     })
-    cursor.y -= scaled.height + 6
-  } else {
-    cursor.y -= 76
   }
+  const half = 40 * MM
   const center = PAGE_WIDTH / 2
   cursor.page.drawLine({
-    start: { x: center - 110, y: cursor.y },
-    end: { x: center + 110, y: cursor.y },
-    thickness: 0.8,
+    start: { x: center - half, y: SIGNATURE_Y },
+    end: { x: center + half, y: SIGNATURE_Y },
+    thickness: 0.3 * MM,
     color: rgb(0, 0, 0),
   })
-  cursor.y -= 16
   const label = 'FIRMA DEL EMPLEADO'
   const labelWidth = cursor.fonts.bold.widthOfTextAtSize(label, 9)
   cursor.page.drawText(label, {
     x: (PAGE_WIDTH - labelWidth) / 2,
-    y: cursor.y,
+    y: SIGNATURE_Y - 5 * MM,
     size: 9,
     font: cursor.fonts.bold,
     color: MUTED_COLOR,
   })
-  cursor.y -= 15
   const nameWidth = cursor.fonts.regular.widthOfTextAtSize(signerName, 10)
   cursor.page.drawText(signerName, {
     x: (PAGE_WIDTH - nameWidth) / 2,
-    y: cursor.y,
+    y: SIGNATURE_Y - 11 * MM,
     size: 10,
     font: cursor.fonts.regular,
-    color: TEXT_COLOR,
-  })
-}
-
-function drawFooter(cursor: Cursor, footer: string | undefined): void {
-  if (!footer) return
-  const width = cursor.fonts.regular.widthOfTextAtSize(footer, 8)
-  cursor.page.drawText(footer, {
-    x: (PAGE_WIDTH - width) / 2,
-    y: 28,
-    size: 8,
-    font: cursor.fonts.regular,
-    color: MUTED_COLOR,
+    color: rgb(0, 0, 0),
   })
 }
 
@@ -243,14 +226,17 @@ export async function renderResponsivaPdf(
     regular: await document.embedFont(StandardFonts.Helvetica),
     bold: await document.embedFont(StandardFonts.HelveticaBold),
   }
+  const background = await embedBackground(document, input.background)
   const page = document.addPage([PAGE_WIDTH, PAGE_HEIGHT])
   const cursor: Cursor = {
     document,
     page,
     fonts,
-    y: PAGE_HEIGHT - MARGIN,
+    y: BODY_Y,
     spaceWidth: fonts.regular.widthOfTextAtSize(' ', BODY_SIZE),
+    background,
   }
+  drawBackground(cursor)
   drawPlaceAndDate(cursor, input.placeAndDate)
   drawTitle(cursor, input.title)
   for (const paragraph of input.paragraphs) {
@@ -259,6 +245,5 @@ export async function renderResponsivaPdf(
     }
   }
   await drawSignature(cursor, input.signaturePng, input.signerName)
-  drawFooter(cursor, input.footer)
   return Buffer.from(await document.save())
 }

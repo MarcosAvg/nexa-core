@@ -46,6 +46,7 @@ export type PersonnelDto = {
   lastName: string
   employeeNumber: string | null
   email: string | null
+  phone: string | null
   organizationalUnitId: string
   areaTeam: string
   position: string
@@ -93,6 +94,7 @@ function toDto(row: PersonnelRow, summary?: AccessSummary): PersonnelDto {
     lastName: row.last_name,
     employeeNumber: row.employee_number,
     email: row.email,
+    phone: row.phone,
     organizationalUnitId: row.organizational_unit_id,
     areaTeam: row.area_team,
     position: row.position,

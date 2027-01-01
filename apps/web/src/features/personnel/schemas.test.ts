@@ -7,6 +7,7 @@ const base = {
   lastName: 'Pérez',
   employeeNumber: '',
   email: 'ana@example.com',
+  phone: '',
   organizationalUnitId: '7f2f7a8a-3a5d-4b5e-9a1b-1d2e3f4a5b6c',
   areaTeam: 'Seguridad',
   position: 'Guardia',
@@ -37,6 +38,15 @@ describe('esquemas de personal', () => {
     expect(
       personnelFormSchema.safeParse({ ...base, email: 'no-es-correo' }).success,
     ).toBe(false)
+  })
+
+  it('valida el teléfono opcional', () => {
+    expect(
+      personnelFormSchema.safeParse({ ...base, phone: 'Ext. 123' }).success,
+    ).toBe(false)
+    expect(
+      personnelFormSchema.safeParse({ ...base, phone: '812 020 1182' }).success,
+    ).toBe(true)
   })
 
   it('normaliza filtros inválidos de búsqueda', () => {

@@ -59,8 +59,8 @@
 
 ### Personal (`0006_create_personnel.sql`)
 
-- `personnel`: nombres, apellidos, `employee_number` y `email` opcionales (no únicos por
-  ahora), `organizational_unit_id` obligatorio, `area_team` y `position` como texto libre,
+- `personnel`: nombres, apellidos, `employee_number`, `email` y `phone` opcionales (no únicos
+  por ahora), `organizational_unit_id` obligatorio, `area_team` y `position` como texto libre,
   `building_id` y `base_floor_id`, `schedule_id` al catálogo de horarios,
   `schedule_start_time`/`schedule_end_time`,
   `administrative_status` (`active` | `blocked` | `terminated`) y `user_id` opcional y único
@@ -103,12 +103,14 @@
 ### Responsivas y archivos (`0008_create_signed_documents.sql`)
 
 - `document_templates`: plantilla de responsiva con texto legal por párrafos, `version`,
-  `is_active`, orden manual (`sort_order`, `0026`) y `media_type_id` opcional único por tipo de
-  medio (`0027`).
+  `is_active`, orden manual (`sort_order`, `0026`), `media_type_id` opcional único por tipo de
+  medio (`0027`) y `background_file_path` opcional para el fondo PNG/JPG del volumen privado
+  (`0035`).
 - `signed_documents` (solo agregar para `nexa_app`): persona, medio y asignación consistentes
-  mediante FK compuesta; `kind` (`generated` | `uploaded`); plantilla y versión; `content`
-  jsonb; `legal_snapshot`; `file_path` relativo; `file_sha256` hexadecimal de 64; `signed_at`;
-  `recorded_by`. El check de documentos generados exige plantilla, versión y texto legal.
+  mediante FK compuesta; `kind` (`generated` | `uploaded` | `legacy`); plantilla y versión;
+  `content` jsonb; `legal_snapshot`; `file_path` relativo; `file_sha256` hexadecimal de 64;
+  `signed_at`; `recorded_by`. Los documentos generados exigen plantilla, versión y texto
+  legal; los `legacy` no tienen archivo (`0036`).
 - Un trigger impide marcar un medio como `delivered` sin una responsiva de su asignación
   activa. Los PDF viven en el volumen privado; el servidor calcula el SHA-256 al guardarlos.
 - `instance_settings` (`0027`): fila única con organización, ciudad o lugar, monto de
@@ -187,6 +189,12 @@
 - `0032`: acceso provisional; medios de referencia por edificio, catálogo de motivos, pases
   temporales, registros con snapshot y capacidades `provisional_access.view`,
   `provisional_access.register` y `provisional_access.manage`.
+- `0033`: teléfono opcional en `personnel`.
+- `0034`: siembra de roles por defecto para instalaciones limpias (solo crea los ausentes).
+- `0035`: `document_templates.background_file_path` para fondo opcional del volumen privado.
+- `0036`: documentos `signed_documents.kind = 'legacy'` sin archivo para entregas históricas.
+- `0037`: esquema temporal `legacy_import` y capacidad temporal `legacy_import.manage` para la
+  migración desde la instancia anterior; se retiran con una migración de limpieza posterior.
 
 ## Invariantes
 

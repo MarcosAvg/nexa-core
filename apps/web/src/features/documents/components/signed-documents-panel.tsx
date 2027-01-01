@@ -25,36 +25,41 @@ function DocumentRow({
   onDownload: () => void
   onEmail: () => void
 }) {
+  const legacy = document.kind === 'legacy'
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
       <span>
         {document.kind === 'generated'
           ? `Generada · v${document.templateVersion ?? 1}`
-          : 'PDF adjunto'}{' '}
+          : legacy
+            ? 'Entrega histórica (sin archivo)'
+            : 'PDF adjunto'}{' '}
         · {document.signedAt.slice(0, 10)}
       </span>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={downloading || sending}
-          onClick={onDownload}
-        >
-          <Download aria-hidden="true" />
-          Descargar
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={downloading || sending}
-          onClick={onEmail}
-        >
-          <Mail aria-hidden="true" />
-          {sending ? 'Preparando…' : 'Enviar por correo'}
-        </Button>
-      </div>
+      {legacy ? null : (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={downloading || sending}
+            onClick={onDownload}
+          >
+            <Download aria-hidden="true" />
+            Descargar
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={downloading || sending}
+            onClick={onEmail}
+          >
+            <Mail aria-hidden="true" />
+            {sending ? 'Preparando…' : 'Enviar por correo'}
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

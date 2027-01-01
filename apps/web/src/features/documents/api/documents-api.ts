@@ -55,6 +55,32 @@ export async function reorderTemplates(ids: string[]): Promise<void> {
   })
 }
 
+export async function uploadTemplateBackground(
+  id: string,
+  imageBase64: string,
+): Promise<Template> {
+  const data = await apiFetch<unknown>(
+    `/api/document-templates/${id}/background`,
+    {
+      method: 'PUT',
+      body: JSON.stringify({ imageBase64 }),
+    },
+  )
+  return templateSchema.parse(data)
+}
+
+export async function removeTemplateBackground(id: string): Promise<Template> {
+  const data = await apiFetch<unknown>(
+    `/api/document-templates/${id}/background`,
+    { method: 'DELETE' },
+  )
+  return templateSchema.parse(data)
+}
+
+export function templateBackgroundUrl(id: string, version = 0): string {
+  return `/api/document-templates/${id}/background?v=${version}`
+}
+
 export async function createGeneratedResponsiva(
   assignmentId: string,
   input: {

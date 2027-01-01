@@ -60,7 +60,7 @@ beforeAll(async () => {
   const operator = await createScopedUser(ctx, adminCookie, {
     email: 'resolver-operator@example.com',
     password: 'contraseña-resolver-1',
-    roleName: 'Solicitante',
+    roleName: 'Solicitante resolución',
     capabilities: ['tickets.create', 'tickets.view', 'personnel.view'],
     scopeEntries: [{ kind: 'location', id: base.buildingId }],
   })

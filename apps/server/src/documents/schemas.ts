@@ -61,6 +61,10 @@ export const uploadedResponsivaSchema = z.object({
   signedAt: isoDate.optional(),
 })
 
+export const templateBackgroundSchema = z.object({
+  imageBase64: z.string().min(1).max(2_000_000),
+})
+
 export const signedDocumentsQuerySchema = paginationSchema.extend({
   personId: z.string().uuid().optional(),
   mediaId: z.string().uuid().optional(),

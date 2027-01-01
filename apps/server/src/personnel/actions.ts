@@ -40,12 +40,13 @@ export async function createPersonnelRecord({
   }
   const created = await tx.execute(sql`
     insert into public.personnel (
-      first_name, last_name, employee_number, email, organizational_unit_id,
-      area_team, position, building_id, base_floor_id,
+      first_name, last_name, employee_number, email, phone,
+      organizational_unit_id, area_team, position, building_id, base_floor_id,
       schedule_start_time, schedule_end_time, schedule_id, user_id
     ) values (
       ${data.firstName}, ${data.lastName}, ${data.employeeNumber ?? null},
-      ${data.email ?? null}, ${data.organizationalUnitId}, ${data.areaTeam}, ${data.position},
+      ${data.email ?? null}, ${data.phone ?? null},
+      ${data.organizationalUnitId}, ${data.areaTeam}, ${data.position},
       ${data.buildingId}, ${data.baseFloorId},
       ${data.scheduleStartTime}::time, ${data.scheduleEndTime}::time,
       ${data.scheduleId}, ${data.userId ?? null}
@@ -69,6 +70,7 @@ type UpdateValues = {
   lastName: string
   employeeNumber: string | null | undefined
   email: string | null | undefined
+  phone: string | null | undefined
   organizationalUnitId: string
   areaTeam: string
   position: string
@@ -89,6 +91,7 @@ function updateValues(
     lastName: valueOr(data.lastName, row.last_name),
     employeeNumber: data.employeeNumber,
     email: data.email,
+    phone: data.phone,
     organizationalUnitId: valueOr(
       data.organizationalUnitId,
       row.organizational_unit_id,
@@ -116,6 +119,7 @@ async function applyPersonnelUpdate(
       last_name = ${values.lastName},
       employee_number = ${nullableUpdate(values.employeeNumber, 'employee_number')},
       email = ${nullableUpdate(values.email, 'email')},
+      phone = ${nullableUpdate(values.phone, 'phone')},
       organizational_unit_id = ${values.organizationalUnitId},
       area_team = ${values.areaTeam},
       position = ${values.position},

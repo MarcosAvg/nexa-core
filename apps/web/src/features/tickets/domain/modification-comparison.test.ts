@@ -17,6 +17,7 @@ const person = {
   lastName: 'Pérez',
   employeeNumber: 'E-1',
   email: 'ana@example.com',
+  phone: null,
   organizationalUnitId: 'unit-1',
   areaTeam: 'Sistemas',
   position: 'Analista',

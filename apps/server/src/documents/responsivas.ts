@@ -219,7 +219,7 @@ export async function createGeneratedResponsiva({
 }: GeneratedContext): Promise<SignedDocumentDto> {
   const scope = await loadScope(db, actor)
   const assignment = await requireDeliverable(db, scope, assignmentId)
-  const prepared = await prepareResponsiva(db, assignment, input)
+  const prepared = await prepareResponsiva(db, files, assignment, input)
   const signature = decodeSignature(input.signaturePngBase64)
   const pdf = await buildResponsivaPdf(prepared, signature)
   const stored = await files.put('responsivas', pdf, 'pdf')
