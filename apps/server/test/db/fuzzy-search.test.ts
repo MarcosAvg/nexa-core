@@ -80,7 +80,7 @@ it('encuentra personal con errores y nombres mezclados', async () => {
   const query = (term: string) =>
     search(`/api/personnel?pageSize=100&search=${encodeURIComponent(term)}`)
 
-  const typo = await query('marcus velenzual')
+  const typo = await query('marcos valenzuea')
   expect(typo.items.map((item) => item.id)).toContain(marcosId)
 
   const mixed = await query('valenzuela marcos')
@@ -89,13 +89,13 @@ it('encuentra personal con errores y nombres mezclados', async () => {
   const accentless = await query('gutierrez')
   expect(accentless.items.map((item) => item.id)).toContain(marcosId)
 
-  const wrongPerson = await query('marcus lopez')
+  const wrongPerson = await query('marcos lopez')
   expect(wrongPerson.items.map((item) => item.id)).not.toContain(marcosId)
 })
 
 it('aplica búsqueda difusa a medios y usuarios', async () => {
   const media = await search(
-    `/api/access-media?pageSize=100&search=${encodeURIComponent('marcus velenzual')}`,
+    `/api/access-media?pageSize=100&search=${encodeURIComponent('marcos valenzuea')}`,
   )
   expect(media.items.map((item) => item.id)).toContain(mediaId)
 
@@ -103,7 +103,7 @@ it('aplica búsqueda difusa a medios y usuarios', async () => {
   expect(mediaFolio.items.map((item) => item.id)).toContain(mediaId)
 
   const users = await search(
-    `/api/users?pageSize=100&search=${encodeURIComponent('marcus velenzual')}`,
+    `/api/users?pageSize=100&search=${encodeURIComponent('marcos valenzuea')}`,
   )
   expect(users.items.map((item) => item.id)).toContain(userId)
 

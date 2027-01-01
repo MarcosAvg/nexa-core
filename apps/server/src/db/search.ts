@@ -1,6 +1,6 @@
 import { sql, type SQL } from 'drizzle-orm'
 
-const FUZZY_THRESHOLD = 0.3
+const FUZZY_THRESHOLD = 0.6
 const ACCENT_MARKS = /[\u0300-\u036f]/g
 
 export function normalizeSearchTokens(term: string): string[] {
