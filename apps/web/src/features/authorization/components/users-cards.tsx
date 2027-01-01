@@ -1,21 +1,19 @@
-import { MapPin, Pencil } from 'lucide-react'
+import { MapPin, Pencil, Trash2 } from 'lucide-react'
 
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { User } from '../schemas'
 
-function UserCard({
-  user,
-  canManage,
-  onEdit,
-  onScope,
-}: {
+type CardProps = {
   user: User
   canManage: boolean
   onEdit: (user: User) => void
   onScope: (user: User) => void
-}) {
+  onDelete: (user: User) => void
+}
+
+function UserCard({ user, canManage, onEdit, onScope, onDelete }: CardProps) {
   return (
     <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <div className="flex flex-col gap-1">
@@ -42,15 +40,26 @@ function UserCard({
           Alcance
         </Button>
         {canManage ? (
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11 flex-1"
-            onClick={() => onEdit(user)}
-          >
-            <Pencil aria-hidden="true" />
-            Editar
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 flex-1"
+              onClick={() => onEdit(user)}
+            >
+              <Pencil aria-hidden="true" />
+              Editar
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 flex-1"
+              onClick={() => onDelete(user)}
+            >
+              <Trash2 aria-hidden="true" />
+              Eliminar
+            </Button>
+          </>
         ) : null}
       </div>
     </article>
@@ -62,11 +71,13 @@ export function UsersCards({
   canManage,
   onEdit,
   onScope,
+  onDelete,
 }: {
   users: User[]
   canManage: boolean
   onEdit: (user: User) => void
   onScope: (user: User) => void
+  onDelete: (user: User) => void
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -77,6 +88,7 @@ export function UsersCards({
           canManage={canManage}
           onEdit={onEdit}
           onScope={onScope}
+          onDelete={onDelete}
         />
       ))}
     </div>

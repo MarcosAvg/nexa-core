@@ -43,7 +43,9 @@ async function findUserIdByEmail(
   email: string,
 ): Promise<string | null> {
   const result = await tx.execute(sql`
-    select id from public.users where lower(email) = lower(${email}) limit 1
+    select id from public.users
+    where lower(email) = lower(${email}) and deleted_at is null
+    limit 1
   `)
   return (result.rows[0] as { id: string } | undefined)?.id ?? null
 }

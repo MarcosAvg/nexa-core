@@ -60,7 +60,7 @@ async function ensureAdministratorRole(tx: Executor): Promise<string> {
 
 async function setupStatus(db: Database): Promise<SetupStatus> {
   const result = await db.execute(
-    sql`select count(*)::int as count from public.users`,
+    sql`select count(*)::int as count from public.users where deleted_at is null`,
   )
   const count = (result.rows[0] as { count: number } | undefined)?.count ?? 0
   return { required: count === 0 }
@@ -76,7 +76,7 @@ async function setup(
   const userId = await db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(${SETUP_LOCK_KEY})`)
     const countResult = await tx.execute(
-      sql`select count(*)::int as count from public.users`,
+      sql`select count(*)::int as count from public.users where deleted_at is null`,
     )
     const count =
       (countResult.rows[0] as { count: number } | undefined)?.count ?? 0
@@ -124,7 +124,8 @@ async function login(
 
   const result = await db.execute(sql`
     select id, email, full_name, password_hash, is_active
-    from public.users where lower(email) = ${input.email.toLowerCase()}
+    from public.users
+    where lower(email) = ${input.email.toLowerCase()} and deleted_at is null
     limit 1
   `)
   const user = result.rows[0] as UserRow | undefined

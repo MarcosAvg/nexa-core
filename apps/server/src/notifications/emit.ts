@@ -58,7 +58,7 @@ export async function notifyScopeManagers(
     join public.roles r on r.id = u.role_id and r.is_active
     join public.role_capabilities rc
       on rc.role_id = r.id and rc.capability_code = ${input.capability}
-    where u.is_active and u.id <> ${input.actorId}
+    where u.is_active and u.deleted_at is null and u.id <> ${input.actorId}
       ${required}
   `)
 

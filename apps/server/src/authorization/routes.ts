@@ -22,6 +22,7 @@ import {
   usersQuerySchema,
 } from './schemas.js'
 import { getUserScope, replaceUserScope } from './user-scope.js'
+import { deleteUser } from './user-delete.js'
 import { createUser, getUser, listUsers, updateUser } from './users.js'
 
 type RouteDeps = {
@@ -99,6 +100,13 @@ async function registerUserRoutes(app: FastifyInstance, deps: RouteDeps) {
       request.body,
     )
     return updateUser(db, actor, id, input)
+  })
+
+  app.delete('/api/users/:id', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'users.manage')
+    const { id } = uuidParamSchema.parse(request.params)
+    await deleteUser(db, actor, id)
+    return reply.status(204).send()
   })
 
   app.get('/api/users/:id/scope', async (request) => {

@@ -27,7 +27,7 @@ export async function listRequesterAccounts(
     join public.roles r on r.id = u.role_id and r.is_active
     join public.role_capabilities rc
       on rc.role_id = r.id and rc.capability_code = 'tickets.create'
-    where u.is_active
+    where u.is_active and u.deleted_at is null
     order by u.full_name, u.email
   `)
   return (result.rows as RequesterRow[]).map((row) => ({

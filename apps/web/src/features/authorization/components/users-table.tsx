@@ -1,4 +1,4 @@
-import { MapPin, Pencil } from 'lucide-react'
+import { MapPin, Pencil, Trash2 } from 'lucide-react'
 
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { StatusBadge } from '@/components/shared/status-badge'
@@ -12,6 +12,7 @@ type TableProps = {
   canManage: boolean
   onEdit: (user: User) => void
   onScope: (user: User) => void
+  onDelete: (user: User) => void
 }
 
 function UserAccountCell({ user }: { user: User }) {
@@ -28,11 +29,13 @@ function UserActionsCell({
   canManage,
   onEdit,
   onScope,
+  onDelete,
 }: {
   user: User
   canManage: boolean
   onEdit: TableProps['onEdit']
   onScope: TableProps['onScope']
+  onDelete: TableProps['onDelete']
 }) {
   return (
     <div className="flex flex-wrap justify-end gap-2">
@@ -46,15 +49,26 @@ function UserActionsCell({
         Alcance
       </Button>
       {canManage ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onEdit(user)}
-        >
-          <Pencil aria-hidden="true" />
-          Editar
-        </Button>
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onEdit(user)}
+          >
+            <Pencil aria-hidden="true" />
+            Editar
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onDelete(user)}
+          >
+            <Trash2 aria-hidden="true" />
+            Eliminar
+          </Button>
+        </>
       ) : null}
     </div>
   )
@@ -64,6 +78,7 @@ function buildColumns({
   canManage,
   onEdit,
   onScope,
+  onDelete,
 }: Omit<TableProps, 'users'>): Array<DataTableColumn<User>> {
   return [
     {
@@ -101,6 +116,7 @@ function buildColumns({
           canManage={canManage}
           onEdit={onEdit}
           onScope={onScope}
+          onDelete={onDelete}
         />
       ),
     },
@@ -108,8 +124,8 @@ function buildColumns({
 }
 
 export function UsersTable(props: TableProps) {
-  const { users, canManage, onEdit, onScope } = props
-  const columns = buildColumns({ canManage, onEdit, onScope })
+  const { users, canManage, onEdit, onScope, onDelete } = props
+  const columns = buildColumns({ canManage, onEdit, onScope, onDelete })
   return (
     <>
       <div className="hidden lg:block">

@@ -9,6 +9,7 @@ export async function ensureAdminExists(tx: Executor): Promise<void> {
     from public.users u
     join public.roles r on r.id = u.role_id and r.is_active
     where u.is_active
+      and u.deleted_at is null
       and exists (
         select 1 from public.role_capabilities rc
         where rc.role_id = r.id and rc.capability_code = 'users.manage'

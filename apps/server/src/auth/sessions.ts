@@ -79,6 +79,7 @@ export async function resolveSession(
       and s.last_seen_at > now() - ${config.SESSION_IDLE_TTL_HOURS}
         * interval '1 hour'
       and u.is_active
+      and u.deleted_at is null
     limit 1
   `)
   const row = result.rows[0] as SessionRow | undefined

@@ -32,6 +32,12 @@ registro de qué medio tiene qué permisos y quién lo tiene asignado.
   tipos de alcance.
 - La cuenta administradora inicial y cualquier cambio que deje la instancia sin una cuenta con
   capacidad de administrar cuentas y roles están protegidos.
+- Las cuentas pueden eliminarse. Si la cuenta no tiene historial se borra físicamente; si
+  tiene historial (auditoría, tiquets, responsivas u otros registros que la referencian) se
+  conserva como cuenta eliminada, oculta del listado y sin posibilidad de iniciar sesión. En
+  ambos casos se revocan sus sesiones, se desvincula del personal y el correo queda libre para
+  una cuenta nueva. No se puede eliminar la propia cuenta ni dejar la instancia sin una cuenta
+  administradora.
 
 ## 3. Estructura física y organizacional
 

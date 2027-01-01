@@ -60,7 +60,7 @@ function toUserDto(row: UserRow): UserDto {
 
 async function loadUser(db: Executor, id: string): Promise<UserDto | null> {
   const result = await db.execute(
-    sql`${USER_SELECT} where u.id = ${id} limit 1`,
+    sql`${USER_SELECT} where u.id = ${id} and u.deleted_at is null limit 1`,
   )
   const row = result.rows[0] as UserRow | undefined
   return row ? toUserDto(row) : null
@@ -88,7 +88,9 @@ export async function listUsers(
   const search = query.search
     ? fuzzySearchCondition([sql`u.full_name`, sql`u.email`], query.search)
     : null
-  const where = search ? sql`where ${search}` : sql``
+  const where = sql`where u.deleted_at is null${
+    search ? sql` and ${search}` : sql``
+  }`
   const rows = await db.execute(sql`
     ${USER_SELECT} ${where}
     order by u.email

@@ -32,7 +32,7 @@ export async function loadActorById(
       u.has_global_scope
     from public.users u
     left join public.roles r on r.id = u.role_id and r.is_active
-    where u.id = ${userId}
+    where u.id = ${userId} and u.deleted_at is null
     limit 1
   `)
   const row = result.rows[0] as ActorRow | undefined

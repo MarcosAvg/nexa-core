@@ -12,6 +12,7 @@ import { authorizationKeys } from '@/lib/query-keys'
 import { fetchRoles, fetchUsers } from '../api/authorization-api'
 import type { User } from '../schemas'
 import { ScopeDialog } from './scope-dialog'
+import { UserDeleteDialog } from './user-delete-dialog'
 import { UserForm } from './user-form'
 import { UsersTable } from './users-table'
 import { UsersToolbar } from './users-toolbar'
@@ -75,11 +76,13 @@ function UsersResults({
   canManage,
   onEdit,
   onScope,
+  onDelete,
 }: {
   users: User[]
   canManage: boolean
   onEdit: (user: User) => void
   onScope: (user: User) => void
+  onDelete: (user: User) => void
 }) {
   if (users.length === 0) {
     return (
@@ -96,6 +99,7 @@ function UsersResults({
       canManage={canManage}
       onEdit={onEdit}
       onScope={onScope}
+      onDelete={onDelete}
     />
   )
 }
@@ -110,6 +114,7 @@ export function UsersPage({
   const canManage = can('users.manage')
   const [editing, setEditing] = useState<User | null | undefined>(undefined)
   const [scopeUser, setScopeUser] = useState<User | null>(null)
+  const [deleting, setDeleting] = useState<User | null>(null)
   const { usersQuery, rolesQuery, refetch } = useUsersData(page, search)
 
   return (
@@ -132,6 +137,7 @@ export function UsersPage({
             canManage={canManage}
             onEdit={setEditing}
             onScope={setScopeUser}
+            onDelete={setDeleting}
           />
           <PaginationControls
             page={page}
@@ -150,6 +156,7 @@ export function UsersPage({
         />
       ) : null}
       <ScopeDialog user={scopeUser} onClose={() => setScopeUser(null)} />
+      <UserDeleteDialog user={deleting} onClose={() => setDeleting(null)} />
     </>
   )
 }

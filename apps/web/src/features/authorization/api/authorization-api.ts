@@ -114,6 +114,10 @@ export async function updateUser(
   return userSchema.parse(data)
 }
 
+export async function deleteUser(id: string): Promise<void> {
+  await apiFetch<void>(`/api/users/${id}`, { method: 'DELETE' })
+}
+
 export async function fetchUserScope(userId: string): Promise<ScopeEntry[]> {
   const data = await apiFetch<unknown>(`/api/users/${userId}/scope`)
   return scopeResponseSchema.parse(data).entries
