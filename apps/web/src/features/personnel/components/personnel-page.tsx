@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Plus, Users } from 'lucide-react'
+import { Plus, Upload, Users } from 'lucide-react'
 import { useState } from 'react'
 
 import { EmptyState } from '@/components/shared/empty-state'
@@ -28,6 +28,7 @@ import type {
   PersonnelPage as PersonnelPageData,
   PersonnelSearch,
 } from '../schemas'
+import { PersonnelImportModal } from './personnel-import-modal'
 import { PersonnelFilters } from './personnel-filters'
 import { PersonnelForm } from './personnel-form'
 import { PersonnelTable } from './personnel-table'
@@ -74,11 +75,15 @@ function usePersonnelData(query: PersonnelSearch) {
 
 function PersonnelHeader({
   canManage,
+  canImport,
   onNew,
+  onImport,
   exportAction,
 }: {
   canManage: boolean
+  canImport: boolean
   onNew: () => void
+  onImport: () => void
   exportAction: React.ReactNode
 }) {
   return (
@@ -88,6 +93,17 @@ function PersonnelHeader({
       actions={
         <div className="flex flex-wrap gap-2">
           {exportAction}
+          {canImport ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={onImport}
+            >
+              <Upload aria-hidden="true" />
+              Importar personal
+            </Button>
+          ) : null}
           {canManage ? (
             <Button type="button" className="min-h-11" onClick={onNew}>
               <Plus aria-hidden="true" />
@@ -192,7 +208,9 @@ export function PersonnelPage({
 }) {
   const auth = useAuth()
   const canManage = auth.can('personnel.manage') || auth.can('tickets.create')
+  const canImport = auth.can('personnel.manage')
   const [form, setForm] = useState<{ item: Personnel | null } | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
   const { peopleQuery, units, nodes, mediaTypes, error, refetch } =
     usePersonnelData({
       ...query,
@@ -204,7 +222,9 @@ export function PersonnelPage({
     <>
       <PersonnelHeader
         canManage={canManage}
+        canImport={canImport}
         onNew={() => setForm({ item: null })}
+        onImport={() => setImportOpen(true)}
         exportAction={<PersonnelExportMenu query={query} />}
       />
       <PersonnelFilters
@@ -226,13 +246,42 @@ export function PersonnelPage({
           onOpen={onOpen}
         />
       ) : null}
+      <PersonnelDialogs
+        form={form}
+        importOpen={importOpen}
+        onCloseForm={() => setForm(null)}
+        onCloseImport={() => setImportOpen(false)}
+        onOpen={onOpen}
+      />
+    </>
+  )
+}
+
+function PersonnelDialogs({
+  form,
+  importOpen,
+  onCloseForm,
+  onCloseImport,
+  onOpen,
+}: {
+  form: { item: Personnel | null } | null
+  importOpen: boolean
+  onCloseForm: () => void
+  onCloseImport: () => void
+  onOpen: (id: string) => void
+}) {
+  return (
+    <>
       {form ? (
         <PersonnelForm
           key={form.item?.id ?? 'new'}
           item={form.item}
-          onClose={() => setForm(null)}
+          onClose={onCloseForm}
           onCreated={(person) => onOpen(person.id)}
         />
+      ) : null}
+      {importOpen ? (
+        <PersonnelImportModal open onClose={onCloseImport} />
       ) : null}
     </>
   )

@@ -48,18 +48,4 @@ export async function commitTicketImport(input: {
   })
   return importCommitResultSchema.parse(data)
 }
-
-export function fileToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : ''
-      const comma = result.indexOf(',')
-      resolve(comma >= 0 ? result.slice(comma + 1) : result)
-    }
-    reader.onerror = () => {
-      reject(reader.error ?? new Error('No se pudo leer el archivo'))
-    }
-    reader.readAsDataURL(file)
-  })
-}
+export { fileToBase64 } from '@/lib/file-to-base64'

@@ -66,7 +66,9 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   autorizados por tipo de medio. Bloquear, desbloquear, dar de baja y reactivar siguen las
   reglas de [negocio](../concepts/negocio.md#4-personal). La situación de acceso y el indicador
   «En proceso» son derivados. La exportación XLSX respeta filtros y alcance y permite hoja
-  única, libro separado por unidad o ZIP por unidad.
+  única, libro separado por unidad o ZIP por unidad. La importación directa desde la hoja
+  Altas requiere `personnel.manage`, crea personas y accesos sin tiquets, marca los conflictos
+  sin importar esas filas y permite descargar el reporte de conflictos.
 - **Directorio de contactos:** agrega personas existentes para consultar su unidad
   organizacional, ubicación (edificio y piso base), teléfono y correo; permite copiar o
   preparar correo, enviar a todos con CCO y exportar XLSX por hoja única, libro por unidad o
