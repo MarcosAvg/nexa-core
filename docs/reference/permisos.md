@@ -78,9 +78,10 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
   quien tenga `tickets.create` o `media.manage`; la solicitud de asignación requiere
   `tickets.create` y solo permite tipos para los que la persona ya tiene accesos autorizados
   (se valida al solicitar y al resolver); la asignación directa requiere `media.manage`.
-- **Importación de tiquets:** descargar la plantilla, previsualizar y confirmar exige
-  `tickets.create`; siempre crea tiquets, incluso para cuentas con capacidad de gestión
-  directa. El servidor valida cada fila con el alcance del actor, resuelve candidatos dentro
+- **Importación de tiquets:** descargar la plantilla, previsualizar, confirmar y descargar el
+  reporte de conflictos exige `tickets.create`; confirmar siempre crea tiquets, incluso para
+  cuentas con capacidad de gestión directa, mientras que el reporte no crea ni modifica
+  tiquets. El servidor valida cada fila con el alcance del actor, resuelve candidatos dentro
   del alcance y rechaza con 403 a cuentas sin `tickets.create`; las filas fuera de alcance no
   revelan recursos.
 - **Atención de tiquets:** todas las transiciones y la resolución exigen `tickets.attend`

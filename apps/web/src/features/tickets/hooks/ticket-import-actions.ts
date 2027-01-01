@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { Dispatch, RefObject, SetStateAction } from 'react'
 
-import { downloadImportTemplate, fileToBase64 } from '../api/ticket-import-api'
+import { fileToBase64 } from '../api/ticket-import-api'
 import {
   canCommitImport,
   isImportRowSelectable,
@@ -31,9 +31,10 @@ export type TicketImportState = {
   commitError: Error | null
   file: { name: string; base64: string } | null
   templateDownloading: boolean
+  reportDownloading: boolean
 }
 
-type SetState = Dispatch<SetStateAction<TicketImportState>>
+export type SetState = Dispatch<SetStateAction<TicketImportState>>
 
 type PreviewMutation = {
   mutateAsync: (input: {
@@ -68,22 +69,12 @@ export function initialState(): TicketImportState {
     commitError: null,
     file: null,
     templateDownloading: false,
+    reportDownloading: false,
   }
 }
 
-function toError(error: unknown): Error {
+export function toError(error: unknown): Error {
   return error instanceof Error ? error : new Error('Error inesperado')
-}
-
-function triggerDownload(blob: Blob): void {
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = 'Plantilla_Solicitudes_Nexa.xlsx'
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-  URL.revokeObjectURL(url)
 }
 
 export function resetImport(input: {
@@ -97,20 +88,6 @@ export function resetImport(input: {
   setState(initialState())
   previewMutation.reset()
   commitMutation.reset()
-}
-
-export async function downloadTemplateAction(input: {
-  setState: SetState
-}): Promise<void> {
-  const { setState } = input
-  setState((prev) => ({ ...prev, templateDownloading: true }))
-  try {
-    triggerDownload(await downloadImportTemplate())
-  } catch (error) {
-    setState((prev) => ({ ...prev, previewError: toError(error) }))
-  } finally {
-    setState((prev) => ({ ...prev, templateDownloading: false }))
-  }
 }
 
 async function runPreview(input: {

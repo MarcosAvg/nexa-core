@@ -40,3 +40,7 @@ export const importCommitSchema = importFileSchema.extend({
   selected: z.array(rowKeySchema).min(1).max(IMPORT_MAX_ROWS),
   requesterId: z.string().uuid().optional(),
 })
+
+export const importReportSchema = importFileSchema.extend({
+  selected: z.array(rowKeySchema).max(IMPORT_MAX_ROWS).default([]),
+})

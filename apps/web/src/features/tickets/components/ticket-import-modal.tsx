@@ -22,9 +22,11 @@ function ReviewModalStep({
       requesterId={state.requesterId}
       isBusy={state.previewPending || state.commitPending}
       canCommit={canCommitImport(state.rows, state.selected, state.decisions)}
+      reportDownloading={state.reportDownloading}
       error={state.commitError ?? state.previewError}
       onDecision={(key, personId) => void state.setDecision(key, personId)}
       onRequesterChange={state.setRequester}
+      onDownloadReport={() => void state.downloadReport()}
       onBack={state.goToSelect}
       onCommit={() => void state.commit()}
       onClose={onClose}

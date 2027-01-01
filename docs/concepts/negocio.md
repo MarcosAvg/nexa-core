@@ -232,7 +232,8 @@ distinto de activo.
   validaciones que las acciones originales, siempre exige `tickets.create` y nunca ejecuta
   cambios directos de inventario aunque la cuenta gestione módulos. Cada fila se procesa por
   separado: un error no revierte los tiquets ya creados; la plantilla nueva no admite la
-  plantilla anterior y no importa medios de inventario. Un
+  plantilla anterior y no importa medios de inventario. En la revisión se puede descargar un
+  reporte XLSX de conflictos (hojas Resumen y Detalle) con `tickets.create`, sin crear tiquets. Un
   administrador tiene control absoluto del inventario; si cambia inventario que gestiona otro
   usuario, se notifica al gestor.
 - Quien atiende el tiquet necesita `tickets.attend`, la capacidad de gestión del módulo

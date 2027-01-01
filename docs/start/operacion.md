@@ -79,7 +79,8 @@ especiales, y las unidades organizacionales incluyen su subárbol.
 - **Tiquets:** nacen de las acciones de personal y medios según la capacidad de la cuenta, no
   de una creación manual genérica. Quien atiende inicia la atención, puede pausar, reanudar,
   rechazar o resolver según el estado y las capacidades. Los comentarios solo los agregan el
-  solicitante y quien puede atender. La plantilla XLSX permite crear tiquets en lote.
+  solicitante y quien puede atender. La plantilla XLSX permite crear tiquets en lote; en la
+  revisión se puede descargar el reporte XLSX de conflictos sin crear tiquets.
 - **Acceso provisional:** registra ingresos sin medio por edificio y motivo, genera pases
   temporales con QR y escanea pases o verificaciones de Mi Oficina. La exportación XLSX genera
   las hojas Evidencia, Reincidencia y Detalle.

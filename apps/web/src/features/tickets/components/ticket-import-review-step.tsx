@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
-import { ModalFooter } from '@/components/shared/modal-footer'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { ticketTypeLabels } from '../domain/labels'
@@ -12,6 +11,7 @@ import type {
   ImportRowStatus,
   ImportSheet,
 } from '../import-schemas'
+import { ReviewFooter } from './ticket-import-review-footer'
 import { TicketImportReviewRow } from './ticket-import-review-row'
 
 type StatusFilter = 'all' | ImportRowStatus
@@ -73,54 +73,6 @@ function ReviewFilters({
         ))}
       </div>
     </>
-  )
-}
-
-function ReviewFooter({
-  selectedCount,
-  isBusy,
-  canCommit,
-  onBack,
-  onCommit,
-  onClose,
-}: {
-  selectedCount: number
-  isBusy: boolean
-  canCommit: boolean
-  onBack: () => void
-  onCommit: () => void
-  onClose: () => void
-}) {
-  return (
-    <ModalFooter>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={isBusy}
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isBusy}
-            onClick={onBack}
-          >
-            Volver
-          </Button>
-        </div>
-        <Button
-          type="button"
-          disabled={!canCommit || isBusy}
-          onClick={onCommit}
-        >
-          {`Importar ${selectedCount} tiquets`}
-        </Button>
-      </div>
-    </ModalFooter>
   )
 }
 
@@ -240,29 +192,35 @@ type ReviewStepProps = {
   decisions: ImportDecisions
   isBusy: boolean
   canCommit: boolean
+  reportDownloading: boolean
   error?: Error | null
   onDecision: (key: string, personId: string) => void
   onRequesterChange: (requesterId: string) => void
+  onDownloadReport: () => void
   onBack: () => void
   onCommit: () => void
   onClose: () => void
 }
 
-export function TicketImportReviewStep({
+function ReviewContent({
   rows,
   requesters,
   requesterId,
   selected,
   decisions,
   isBusy,
-  canCommit,
-  error,
   onDecision,
   onRequesterChange,
-  onBack,
-  onCommit,
-  onClose,
-}: ReviewStepProps) {
+}: {
+  rows: ImportRowDto[]
+  requesters: ImportRequester[]
+  requesterId: string
+  selected: Set<string>
+  decisions: ImportDecisions
+  isBusy: boolean
+  onDecision: (key: string, personId: string) => void
+  onRequesterChange: (requesterId: string) => void
+}) {
   const selectedRows = rows.filter((row) => selected.has(row.key))
   const sheets = [...new Set(selectedRows.map((row) => row.sheet))]
   const [sheetFilter, setSheetFilter] = useState<'all' | ImportSheet>('all')
@@ -272,10 +230,8 @@ export function TicketImportReviewStep({
       (sheetFilter === 'all' || row.sheet === sheetFilter) &&
       (statusFilter === 'all' || row.status === statusFilter),
   )
-  const requesterBlocked = isRequesterBlocked(requesters, requesterId, selected)
   return (
-    <div className="flex flex-col gap-4">
-      {error ? <ErrorAlert error={error} /> : null}
+    <>
       <FileRequesterField
         requesters={requesters}
         requesterId={requesterId}
@@ -296,12 +252,49 @@ export function TicketImportReviewStep({
         isBusy={isBusy}
         onDecision={onDecision}
       />
+    </>
+  )
+}
+
+export function TicketImportReviewStep({
+  rows,
+  requesters,
+  requesterId,
+  selected,
+  decisions,
+  isBusy,
+  canCommit,
+  reportDownloading,
+  error,
+  onDecision,
+  onRequesterChange,
+  onDownloadReport,
+  onBack,
+  onCommit,
+  onClose,
+}: ReviewStepProps) {
+  const requesterBlocked = isRequesterBlocked(requesters, requesterId, selected)
+  return (
+    <div className="flex flex-col gap-4">
+      {error ? <ErrorAlert error={error} /> : null}
+      <ReviewContent
+        rows={rows}
+        requesters={requesters}
+        requesterId={requesterId}
+        selected={selected}
+        decisions={decisions}
+        isBusy={isBusy}
+        onDecision={onDecision}
+        onRequesterChange={onRequesterChange}
+      />
       <ReviewFooter
         selectedCount={selected.size}
         isBusy={isBusy}
         canCommit={canCommit && !requesterBlocked}
+        reportDownloading={reportDownloading}
         onBack={onBack}
         onCommit={onCommit}
+        onDownloadReport={onDownloadReport}
         onClose={onClose}
       />
     </div>

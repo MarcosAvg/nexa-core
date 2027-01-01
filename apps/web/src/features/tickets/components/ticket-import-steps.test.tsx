@@ -189,8 +189,10 @@ it('deshabilita importar si no se puede confirmar o está ocupado', () => {
       decisions={{}}
       isBusy={false}
       canCommit={false}
+      reportDownloading={false}
       onDecision={() => {}}
       onRequesterChange={() => {}}
+      onDownloadReport={() => {}}
       onBack={() => {}}
       onCommit={() => {}}
       onClose={() => {}}
@@ -210,14 +212,43 @@ it('deshabilita importar si no se puede confirmar o está ocupado', () => {
       decisions={{}}
       isBusy
       canCommit
+      reportDownloading={false}
       onDecision={() => {}}
       onRequesterChange={() => {}}
+      onDownloadReport={() => {}}
       onBack={() => {}}
       onCommit={() => {}}
       onClose={() => {}}
     />,
   )
   expect(busy).toMatch(/<button[^>]*disabled[^>]*>Importar 1 tiquets/)
+})
+
+it('ofrece descargar el reporte de conflictos y lo deshabilita al generarlo', () => {
+  const base = {
+    rows: [row()],
+    requesters,
+    requesterId: 'user-2',
+    selected: new Set(['creation:5']),
+    decisions: {},
+    isBusy: false,
+    canCommit: true,
+    onDecision: () => {},
+    onRequesterChange: () => {},
+    onDownloadReport: () => {},
+    onBack: () => {},
+    onCommit: () => {},
+    onClose: () => {},
+  }
+  const available = renderToStaticMarkup(
+    <TicketImportReviewStep {...base} reportDownloading={false} />,
+  )
+  expect(available).toContain('Descargar reporte de conflictos')
+
+  const downloading = renderToStaticMarkup(
+    <TicketImportReviewStep {...base} reportDownloading />,
+  )
+  expect(downloading).toMatch(/<button[^>]*disabled[^>]*>Generando…<\/button>/)
 })
 
 it('muestra resultado, enlace al tiquet y error de fila', () => {

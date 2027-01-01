@@ -7,7 +7,6 @@ import {
 } from '../api/ticket-import-api'
 import {
   commitAction,
-  downloadTemplateAction,
   initialState,
   resetImport,
   selectFileAction,
@@ -16,6 +15,10 @@ import {
   toggleSheetState,
   type TicketImportState,
 } from './ticket-import-actions'
+import {
+  downloadReportAction,
+  downloadTemplateAction,
+} from './ticket-import-downloads'
 
 export function useTicketImport() {
   const [state, setState] = useState<TicketImportState>(() => initialState())
@@ -31,6 +34,12 @@ export function useTicketImport() {
     previewPending: previewMutation.isPending,
     commitPending: commitMutation.isPending,
     downloadTemplate: () => downloadTemplateAction({ setState }),
+    downloadReport: () =>
+      downloadReportAction({
+        state,
+        setState,
+        previewPending: previewMutation.isPending,
+      }),
     selectFile: (file: File) =>
       selectFileAction({ file, setState, requestId, previewMutation }),
     changeFile: reset,

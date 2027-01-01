@@ -11,6 +11,18 @@ export function downloadImportTemplate(): Promise<Blob> {
   return apiFetchBlob('/api/tickets/import/template')
 }
 
+export function downloadImportConflictReport(input: {
+  fileName: string
+  fileBase64: string
+  decisions: ImportDecisions
+  selected: string[]
+}): Promise<Blob> {
+  return apiFetchBlob('/api/tickets/import/conflict-report', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
 export async function previewTicketImport(input: {
   fileName: string
   fileBase64: string

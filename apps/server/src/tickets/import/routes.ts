@@ -4,10 +4,16 @@ import type { AuthService } from '../../auth/service.js'
 import { requireActor } from '../../authorization/guards.js'
 import type { AppConfig } from '../../config.js'
 import type { Database } from '../../db/client.js'
+import { exportFileName, XLSX_MIME } from '../../exports/workbook.js'
 import { commitTicketImport } from './commit.js'
 import { IMPORT_ROUTE_BODY_LIMIT } from './contract.js'
 import { previewTicketImport } from './preview.js'
-import { importCommitSchema, importPreviewSchema } from './schemas.js'
+import { buildTicketImportConflictReport } from './report.js'
+import {
+  importCommitSchema,
+  importPreviewSchema,
+  importReportSchema,
+} from './schemas.js'
 import { buildTicketImportTemplate } from './template.js'
 
 type RouteDeps = {
@@ -15,9 +21,6 @@ type RouteDeps = {
   auth: AuthService
   config: AppConfig
 }
-
-const XLSX_MIME =
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 function registerTemplateRoute(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/api/tickets/import/template', async (request, reply) => {
@@ -86,6 +89,37 @@ function registerCommitRoute(app: FastifyInstance, deps: RouteDeps): void {
   )
 }
 
+function registerReportRoute(app: FastifyInstance, deps: RouteDeps): void {
+  app.post(
+    '/api/tickets/import/conflict-report',
+    { bodyLimit: IMPORT_ROUTE_BODY_LIMIT },
+    async (request, reply) => {
+      const actor = await requireActor(
+        deps.auth,
+        request,
+        deps.config,
+        'tickets.create',
+      )
+      const body = importReportSchema.parse(request.body)
+      const buffer = await buildTicketImportConflictReport({
+        db: deps.db,
+        actor,
+        fileName: body.fileName,
+        fileBase64: body.fileBase64,
+        decisions: body.decisions,
+        selected: body.selected,
+      })
+      return reply
+        .header('content-type', XLSX_MIME)
+        .header(
+          'content-disposition',
+          `attachment; filename="${exportFileName('Reporte_Conflictos_Importacion')}"`,
+        )
+        .send(buffer)
+    },
+  )
+}
+
 export async function registerTicketImportRoutes(
   app: FastifyInstance,
   deps: RouteDeps,
@@ -93,4 +127,5 @@ export async function registerTicketImportRoutes(
   registerTemplateRoute(app, deps)
   registerPreviewRoute(app, deps)
   registerCommitRoute(app, deps)
+  registerReportRoute(app, deps)
 }
