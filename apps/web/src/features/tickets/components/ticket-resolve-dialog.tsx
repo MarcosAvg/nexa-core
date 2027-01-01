@@ -12,7 +12,7 @@ import { TicketWarnings } from './ticket-warnings'
 const SIZE_BY_TYPE: Record<string, string> = {
   creation: 'sm:max-w-4xl',
   modification: 'sm:max-w-4xl',
-  replacement: 'sm:max-w-2xl',
+  replacement: 'sm:max-w-xl',
   assignment: 'sm:max-w-xl',
   failure_report: 'sm:max-w-xl',
   block: 'sm:max-w-lg',
@@ -44,41 +44,42 @@ function ResolveBody({
   return <SimpleResolveFields ticket={ticket} onClose={onClose} />
 }
 
+const DIALOG_COPY: Record<string, { title: string; fallback: string }> = {
+  creation: {
+    title: 'Resolver alta',
+    fallback: 'Revisa los datos solicitados y crea la persona.',
+  },
+  modification: {
+    title: 'Resolver modificación',
+    fallback: 'Comparación de datos actuales vs. datos propuestos.',
+  },
+  replacement: {
+    title: 'Resolver reposición',
+    fallback: 'Elige el medio de reemplazo y el destino del medio anterior.',
+  },
+  assignment: {
+    title: 'Resolver asignación',
+    fallback: 'Busca un folio disponible o crea uno nuevo para la persona.',
+  },
+  failure_report: {
+    title: 'Resolver reporte de falla',
+    fallback:
+      'Indica el resultado de la falla y, si aplica, el medio de reemplazo.',
+  },
+}
+
 function dialogCopy(ticket: TicketDetail) {
-  if (ticket.type === 'creation') {
+  const copy = DIALOG_COPY[ticket.type]
+  if (!copy) {
     return {
-      title: 'Resolver alta',
+      title: 'Resolver tiquet',
       description:
-        ticket.description || 'Revisa los datos solicitados y crea la persona.',
-    }
-  }
-  if (ticket.type === 'modification') {
-    return {
-      title: 'Resolver modificación',
-      description:
-        ticket.description ||
-        'Comparación de datos actuales vs. datos propuestos.',
-    }
-  }
-  if (ticket.type === 'assignment') {
-    return {
-      title: 'Resolver asignación',
-      description:
-        ticket.description ||
-        'Busca un folio disponible o crea uno nuevo para la persona.',
-    }
-  }
-  if (ticket.type === 'failure_report') {
-    return {
-      title: 'Resolver reporte de falla',
-      description:
-        ticket.description ||
-        'Indica el resultado de la falla y, si aplica, el medio de reemplazo.',
+        'Revisa la solicitud y confirma los datos antes de aplicarla.',
     }
   }
   return {
-    title: 'Resolver tiquet',
-    description: 'Revisa la solicitud y confirma los datos antes de aplicarla.',
+    title: copy.title,
+    description: ticket.description || copy.fallback,
   }
 }
 

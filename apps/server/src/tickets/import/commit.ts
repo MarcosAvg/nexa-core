@@ -12,6 +12,8 @@ import type {
   ImportDecisions,
 } from './dto.js'
 import { parseImportWorkbook } from './parser.js'
+import { listRequesterAccounts } from './requesters.js'
+import { assertRequesterScope } from './scope.js'
 
 function rowRef(key: string): { sheet: ImportSheet; rowNumber: number } {
   const [sheetRaw, rowRaw] = key.split(':')
@@ -67,6 +69,22 @@ function uniqueSelected(selected: string[]): string[] {
   return [...new Set(selected)]
 }
 
+function assertRequesterAccount(
+  requesterId: string | undefined,
+  requesters: Array<{ id: string }>,
+): void {
+  if (
+    requesterId &&
+    !requesters.some((requester) => requester.id === requesterId)
+  ) {
+    throw new AppError(
+      422,
+      'invalid_requester',
+      'Selecciona una cuenta activa con permiso para crear tiquets',
+    )
+  }
+}
+
 export async function commitTicketImport(input: {
   db: Database
   actor: Actor
@@ -74,8 +92,13 @@ export async function commitTicketImport(input: {
   fileBase64: string
   selected: string[]
   decisions?: ImportDecisions
+  requesterId?: string
 }): Promise<ImportCommitResult> {
-  const catalog = await loadImportCatalog(input.db, input.actor)
+  const [catalog, requesters] = await Promise.all([
+    loadImportCatalog(input.db, input.actor),
+    listRequesterAccounts(input.db),
+  ])
+  assertRequesterAccount(input.requesterId, requesters)
   const parsed = await parseImportWorkbook({
     fileName: input.fileName,
     fileBase64: input.fileBase64,
@@ -94,10 +117,20 @@ export async function commitTicketImport(input: {
     catalog,
     parsed,
     decisions: input.decisions ?? {},
+    requesterId: input.requesterId,
   })
+  const selectedKeys = uniqueSelected(input.selected)
+  if (input.requesterId) {
+    await assertRequesterScope({
+      db: input.db,
+      requesterId: input.requesterId,
+      rows: analyzed,
+      selected: new Set(selectedKeys),
+    })
+  }
   const byKey = new Map(analyzed.map((item) => [item.dto.key, item]))
   const rows: ImportCommitRowResult[] = []
-  for (const key of uniqueSelected(input.selected)) {
+  for (const key of selectedKeys) {
     rows.push(
       await commitRow({
         db: input.db,

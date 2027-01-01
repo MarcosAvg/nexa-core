@@ -54,7 +54,7 @@ function UnitDeleteDialog({
       open
       onClose={onClose}
       title="Eliminar unidad"
-      message={`¿Eliminar "${unit.name}"? Si está en uso o tiene hijas, el servidor lo impedirá.`}
+      message={`¿Eliminar "${unit.name}"? Si está en uso o tiene subunidades, no se podrá eliminar.`}
       isPending={mutation.isPending}
       error={mutation.error}
       onConfirm={() => mutation.mutate()}

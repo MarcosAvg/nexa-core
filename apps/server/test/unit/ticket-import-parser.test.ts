@@ -26,6 +26,7 @@ const catalog: ImportCatalog = {
         },
       ],
       specialAccesses: [],
+      referenceMediaTypeIds: [],
     },
   ],
   schedules: [],

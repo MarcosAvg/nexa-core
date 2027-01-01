@@ -46,7 +46,7 @@ function TemplateDeleteDialog({
     <ConfirmDialog
       open
       title="Eliminar plantilla"
-      message={`¿Eliminar "${item.name}"? Si ya se usó en responsivas, el servidor lo impedirá.`}
+      message={`¿Eliminar "${item.name}"? Si ya se usó en responsivas, no se podrá eliminar.`}
       isPending={mutation.isPending}
       error={mutation.error}
       onConfirm={() => mutation.mutate()}

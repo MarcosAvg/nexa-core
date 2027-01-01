@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 
-import { requireActor } from '../authorization/guards.js'
+import { requireActor, requireAnyCapability } from '../authorization/guards.js'
 import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
@@ -20,12 +20,14 @@ import {
   terminatePersonnel,
   unblockPersonnel,
   updatePersonnel,
+  updatePersonnelEmail,
 } from './service.js'
 import { buildPersonnelExport } from './export.js'
 import { exportFileName, XLSX_MIME } from '../exports/workbook.js'
 import {
   personAccessUpdateSchema,
   personnelCreateSchema,
+  personnelEmailUpdateSchema,
   personnelListQuerySchema,
   personnelUpdateSchema,
   terminateSchema,
@@ -119,6 +121,18 @@ async function registerPersonnelWrites(app: FastifyInstance, deps: RouteDeps) {
     }
     const person = await updatePersonnel(db, actor, id, input)
     return directResult(person)
+  })
+
+  app.patch('/api/personnel/:id/email', async (request) => {
+    const actor = await requireAnyCapability(auth, request, config, [
+      'personnel.manage',
+      'responsives.view',
+      'provisional_access.view',
+      'provisional_access.manage',
+    ])
+    const { id } = uuidParamSchema.parse(request.params)
+    const input = personnelEmailUpdateSchema.parse(request.body)
+    return updatePersonnelEmail(db, actor, id, input.email)
   })
 
   app.put('/api/personnel/:id/access', async (request, reply) => {

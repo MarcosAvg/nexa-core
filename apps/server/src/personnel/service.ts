@@ -13,7 +13,11 @@ import {
   type PersonMediaSummary,
   type SpecialAccessItem,
 } from './access-situation.js'
-import { translatePersonnelError } from './action-support.js'
+import {
+  recordPersonnelAction,
+  requireScopedPerson,
+  translatePersonnelError,
+} from './action-support.js'
 import { replacePersonAccessInTransaction } from './access-actions.js'
 import { createPersonnelRecord, updatePersonnelRecord } from './actions.js'
 import {
@@ -236,6 +240,31 @@ export function updatePersonnel(
   input: PersonnelUpdateInput,
 ): Promise<PersonnelDto> {
   return runMutation(db, actor, { kind: 'update', id, input })
+}
+
+export type PersonnelEmailDto = { id: string; email: string }
+
+export async function updatePersonnelEmail(
+  db: Database,
+  actor: Actor,
+  id: string,
+  email: string,
+): Promise<PersonnelEmailDto> {
+  return db.transaction(async (tx) => {
+    await requireScopedPerson(tx, actor, id)
+    await tx.execute(sql`
+      update public.personnel set email = ${email} where id = ${id}
+    `)
+    const updated = await loadPersonnelRow(tx, id)
+    await recordPersonnelAction({
+      tx,
+      actor,
+      row: updated,
+      actionType: 'modify',
+      payload: { email },
+    })
+    return { id: updated.id, email: updated.email ?? email }
+  })
 }
 
 export function blockPersonnel(

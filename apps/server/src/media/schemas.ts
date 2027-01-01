@@ -84,6 +84,14 @@ export const replaceMediaSchema = z.object({
   oldMediaAction: z.enum(['return', 'retire']),
 })
 
+export const replacementRequestSchema = z.object({
+  oldMediaId: z.string().uuid(),
+  replacementMediaId: z.string().uuid().optional(),
+  oldMediaAction: z.enum(['return', 'retire']).optional(),
+  reason: z.enum(['damage', 'loss']).optional(),
+  description: z.string().trim().max(2000).nullable().optional(),
+})
+
 export const mediaAssignmentRequestSchema = z
   .object({
     mediaTypeId: z.string().uuid(),

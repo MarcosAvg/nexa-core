@@ -96,8 +96,8 @@ export function ScopeSelector({
     <div className="flex flex-col gap-4">
       {error ? <ErrorAlert error={error} /> : null}
       <Input
-        aria-label="Buscar en alcance"
-        placeholder="Buscar ubicación o unidad…"
+        aria-label="Buscar edificio o unidad"
+        placeholder="Buscar edificio o unidad…"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />

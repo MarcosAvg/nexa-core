@@ -39,7 +39,7 @@ function AuditHeader({
             className="min-h-11"
             onClick={onPurge}
           >
-            Purgar
+            Eliminar eventos
           </Button>
         ) : undefined
       }

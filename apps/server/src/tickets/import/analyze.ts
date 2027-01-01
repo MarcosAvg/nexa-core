@@ -17,6 +17,7 @@ export async function analyzeImportRows(input: {
   catalog: AnalyzeContext['catalog']
   parsed: ParsedImportRow[]
   decisions: ImportDecisions
+  requesterId?: string
 }): Promise<AnalyzedImportRow[]> {
   const ctx: AnalyzeContext = {
     db: input.db,
@@ -46,6 +47,13 @@ export async function analyzeImportRows(input: {
       )
     }
   }
-  markFileDuplicates(results)
-  return results
+  const rows = input.requesterId
+    ? results.map((row) =>
+        row.input
+          ? { ...row, input: { ...row.input, requesterId: input.requesterId } }
+          : row,
+      )
+    : results
+  markFileDuplicates(rows)
+  return rows
 }

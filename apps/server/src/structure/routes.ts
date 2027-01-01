@@ -5,6 +5,7 @@ import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { uuidParamSchema } from '../http/pagination.js'
+import { listMediaTypes } from '../media/types.js'
 import { reorderSchema } from '../ordering.js'
 import {
   createBuilding,
@@ -61,6 +62,9 @@ const STRUCTURE_READ_CAPABILITIES = [
   'media.view',
   'tickets.create',
   'tickets.attend',
+  'provisional_access.view',
+  'provisional_access.register',
+  'provisional_access.manage',
 ] as const
 
 const LOCATION_READ_CAPABILITIES = [
@@ -83,6 +87,24 @@ async function registerBuildingRoutes(app: FastifyInstance, deps: RouteDeps) {
       ...LOCATION_READ_CAPABILITIES,
     ])
     return { items: await listBuildings(db, actor) }
+  })
+
+  app.get('/api/structure/media-type-options', async (request) => {
+    const actor = await requireAnyCapability(auth, request, config, [
+      'structure.view',
+      'structure.manage',
+      'catalogs.view',
+      'catalogs.manage',
+    ])
+    const types = await listMediaTypes(db, actor)
+    return {
+      items: types.map((type) => ({
+        id: type.id,
+        name: type.name,
+        isActive: type.isActive,
+        buildingIds: type.buildingIds,
+      })),
+    }
   })
 
   app.post('/api/buildings', async (request, reply) => {

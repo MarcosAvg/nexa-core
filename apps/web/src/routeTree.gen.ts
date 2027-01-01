@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedAccesoProvisionalIndexRouteImport } from './routes/_authenticated/acceso-provisional/index'
 import { Route as AuthenticatedAdministracionRolesRouteImport } from './routes/_authenticated/administracion/roles'
 import { Route as AuthenticatedAdministracionUsuariosRouteImport } from './routes/_authenticated/administracion/usuarios'
 import { Route as AuthenticatedAuditoriaIndexRouteImport } from './routes/_authenticated/auditoria/index'
@@ -37,6 +38,12 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAccesoProvisionalIndexRoute =
+  AuthenticatedAccesoProvisionalIndexRouteImport.update({
+    id: '/acceso-provisional/',
+    path: '/acceso-provisional/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdministracionRolesRoute =
   AuthenticatedAdministracionRolesRouteImport.update({
     id: '/administracion/roles',
@@ -103,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/administracion/roles': typeof AuthenticatedAdministracionRolesRoute
   '/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
   '/tiquets/$id': typeof AuthenticatedTiquetsIdRoute
+  '/acceso-provisional/': typeof AuthenticatedAccesoProvisionalIndexRoute
   '/auditoria/': typeof AuthenticatedAuditoriaIndexRoute
   '/estructura/': typeof AuthenticatedEstructuraIndexRoute
   '/medios/': typeof AuthenticatedMediosIndexRoute
@@ -117,6 +125,7 @@ export interface FileRoutesByTo {
   '/administracion/roles': typeof AuthenticatedAdministracionRolesRoute
   '/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
   '/tiquets/$id': typeof AuthenticatedTiquetsIdRoute
+  '/acceso-provisional': typeof AuthenticatedAccesoProvisionalIndexRoute
   '/auditoria': typeof AuthenticatedAuditoriaIndexRoute
   '/estructura': typeof AuthenticatedEstructuraIndexRoute
   '/medios': typeof AuthenticatedMediosIndexRoute
@@ -133,6 +142,7 @@ export interface FileRoutesById {
   '/_authenticated/administracion/roles': typeof AuthenticatedAdministracionRolesRoute
   '/_authenticated/administracion/usuarios': typeof AuthenticatedAdministracionUsuariosRoute
   '/_authenticated/tiquets/$id': typeof AuthenticatedTiquetsIdRoute
+  '/_authenticated/acceso-provisional/': typeof AuthenticatedAccesoProvisionalIndexRoute
   '/_authenticated/auditoria/': typeof AuthenticatedAuditoriaIndexRoute
   '/_authenticated/estructura/': typeof AuthenticatedEstructuraIndexRoute
   '/_authenticated/medios/': typeof AuthenticatedMediosIndexRoute
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/administracion/roles'
     | '/administracion/usuarios'
     | '/tiquets/$id'
+    | '/acceso-provisional/'
     | '/auditoria/'
     | '/estructura/'
     | '/medios/'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/administracion/roles'
     | '/administracion/usuarios'
     | '/tiquets/$id'
+    | '/acceso-provisional'
     | '/auditoria'
     | '/estructura'
     | '/medios'
@@ -178,6 +190,7 @@ export interface FileRouteTypes {
     | '/_authenticated/administracion/roles'
     | '/_authenticated/administracion/usuarios'
     | '/_authenticated/tiquets/$id'
+    | '/_authenticated/acceso-provisional/'
     | '/_authenticated/auditoria/'
     | '/_authenticated/estructura/'
     | '/_authenticated/medios/'
@@ -213,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/acceso-provisional/': {
+      id: '/_authenticated/acceso-provisional/'
+      path: '/acceso-provisional'
+      fullPath: '/acceso-provisional/'
+      preLoaderRoute: typeof AuthenticatedAccesoProvisionalIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/administracion/roles': {
@@ -293,6 +313,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdministracionRolesRoute: typeof AuthenticatedAdministracionRolesRoute
   AuthenticatedAdministracionUsuariosRoute: typeof AuthenticatedAdministracionUsuariosRoute
   AuthenticatedTiquetsIdRoute: typeof AuthenticatedTiquetsIdRoute
+  AuthenticatedAccesoProvisionalIndexRoute: typeof AuthenticatedAccesoProvisionalIndexRoute
   AuthenticatedAuditoriaIndexRoute: typeof AuthenticatedAuditoriaIndexRoute
   AuthenticatedEstructuraIndexRoute: typeof AuthenticatedEstructuraIndexRoute
   AuthenticatedMediosIndexRoute: typeof AuthenticatedMediosIndexRoute
@@ -308,6 +329,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdministracionUsuariosRoute:
     AuthenticatedAdministracionUsuariosRoute,
   AuthenticatedTiquetsIdRoute: AuthenticatedTiquetsIdRoute,
+  AuthenticatedAccesoProvisionalIndexRoute:
+    AuthenticatedAccesoProvisionalIndexRoute,
   AuthenticatedAuditoriaIndexRoute: AuthenticatedAuditoriaIndexRoute,
   AuthenticatedEstructuraIndexRoute: AuthenticatedEstructuraIndexRoute,
   AuthenticatedMediosIndexRoute: AuthenticatedMediosIndexRoute,

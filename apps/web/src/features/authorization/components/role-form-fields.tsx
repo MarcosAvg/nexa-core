@@ -24,16 +24,16 @@ export function RoleFormFields({
 }) {
   return (
     <>
-      <FormSection title="Datos del rol">
+      <FormSection title="Datos generales">
         <FormField
           id="role-name"
-          label="Nombre"
+          label="Nombre del rol"
           error={errors.name?.message}
           {...register('name')}
         />
         <div className="flex flex-col gap-2">
           <label htmlFor="role-description" className="text-sm font-medium">
-            Descripción
+            Descripción (opcional)
           </label>
           <Textarea
             id="role-description"
@@ -42,7 +42,10 @@ export function RoleFormFields({
           />
         </div>
       </FormSection>
-      <FormSection title="Capacidades" description="Permisos atómicos del rol.">
+      <FormSection
+        title="¿Qué puede hacer este rol?"
+        description="Marca las acciones que podrán realizar las cuentas con este rol. El alcance de cada cuenta se configura aparte."
+      >
         <Controller
           control={control}
           name="capabilityCodes"

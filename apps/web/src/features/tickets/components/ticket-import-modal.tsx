@@ -18,10 +18,13 @@ function ReviewModalStep({
       rows={state.rows}
       selected={state.selected}
       decisions={state.decisions}
+      requesters={state.requesters}
+      requesterId={state.requesterId}
       isBusy={state.previewPending || state.commitPending}
       canCommit={canCommitImport(state.rows, state.selected, state.decisions)}
       error={state.commitError ?? state.previewError}
       onDecision={(key, personId) => void state.setDecision(key, personId)}
+      onRequesterChange={state.setRequester}
       onBack={state.goToSelect}
       onCommit={() => void state.commit()}
       onClose={onClose}

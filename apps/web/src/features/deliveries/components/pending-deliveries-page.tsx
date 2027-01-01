@@ -65,6 +65,7 @@ function hasFilters(query: DeliverySearch) {
   return Boolean(
     query.search ||
     query.origin.length ||
+    query.step.length ||
     query.mediaTypeId.length ||
     query.organizationalUnitId.length ||
     query.buildingId.length ||
@@ -90,7 +91,7 @@ function DeliveryResults({
       <EmptyState
         icon={ClipboardList}
         title="Sin personas por entregar"
-        description="No hay personas con medios asignados pendientes de entrega con estos filtros."
+        description="No hay personas con medios pendientes de programación, responsiva o entrega con estos filtros."
         action={
           hasFilters(query) ? (
             <Button
@@ -146,7 +147,7 @@ export function PendingDeliveriesPage({
     <>
       <PageHeader
         title="Por entregar"
-        description="Personas con medios asignados pendientes de entrega."
+        description="Personas con medios asignados pendientes de programar, firmar responsiva o entregar."
         actions={
           <ExportButton
             filenamePrefix="Por_Entregar_Nexa"

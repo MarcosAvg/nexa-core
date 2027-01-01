@@ -23,6 +23,7 @@ import { registerStatic } from './http/static.js'
 import { registerMediaRoutes } from './media/routes.js'
 import { registerNotificationRoutes } from './notifications/routes.js'
 import { registerPersonnelRoutes } from './personnel/routes.js'
+import { registerProvisionalAccessRoutes } from './provisional-access/routes.js'
 import { registerStructureRoutes } from './structure/routes.js'
 import { registerTicketRoutes } from './tickets/routes.js'
 
@@ -85,6 +86,7 @@ export async function buildApp({
   await registerTicketRoutes(app, routeDeps)
   await registerNotificationRoutes(app, routeDeps)
   await registerAuditRoutes(app, routeDeps)
+  await registerProvisionalAccessRoutes(app, routeDeps)
   await registerDashboardRoutes(app, routeDeps)
 
   if (config.STATIC_DIR) {

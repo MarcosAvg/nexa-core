@@ -3,6 +3,7 @@ import {
   Building2,
   ClipboardList,
   CreditCard,
+  DoorOpen,
   Home,
   ScrollText,
   ShieldCheck,
@@ -20,6 +21,7 @@ type NavPath =
   | '/medios'
   | '/tiquets'
   | '/por-entregar'
+  | '/acceso-provisional'
   | '/estructura'
   | '/administracion/usuarios'
   | '/administracion/roles'
@@ -74,6 +76,12 @@ const NAV_SECTIONS: NavSection[] = [
         label: 'Por entregar',
         icon: ClipboardList,
         capabilities: ['personnel.view', 'media.view', 'tickets.view'],
+      },
+      {
+        to: '/acceso-provisional',
+        label: 'Acceso provisional',
+        icon: DoorOpen,
+        capability: 'provisional_access.view',
       },
     ],
   },

@@ -83,7 +83,7 @@ function ParagraphRow({
 function PlaceholderChips({ onInsert }: { onInsert: (token: string) => void }) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm font-medium">Marcadores autollenados</p>
+      <p className="text-sm font-medium">Datos que se llenan solos</p>
       <div className="flex flex-wrap gap-2">
         {RESERVED_PLACEHOLDERS.map((key) => (
           <Button
@@ -99,8 +99,8 @@ function PlaceholderChips({ onInsert }: { onInsert: (token: string) => void }) {
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        Se insertan en el párrafo activo. También puedes escribir otros
-        marcadores como {'{campo}'}; se pedirán al generar la responsiva.
+        Se agregan al párrafo activo. También puedes escribir otros datos como{' '}
+        {'{campo}'}; se pedirán al generar la responsiva.
       </p>
     </div>
   )

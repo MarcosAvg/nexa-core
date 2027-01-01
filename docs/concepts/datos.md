@@ -115,6 +115,18 @@
   reposición y zona horaria; el rol de aplicación solo puede leerla y actualizarla. Se usa para
   autollenar responsivas y fechas.
 
+### Acceso provisional (`0032_provisional_access.sql`)
+
+- `building_reference_media_types`: medios de referencia por edificio; FK compuesta a
+  `media_type_buildings` para exigir que el tipo aplique al edificio.
+- `provisional_access_reasons`: catálogo de motivos con nombre único, `is_active` y orden.
+- `temporary_access_passes`: pase temporal con `token` único opaco, persona, tipo de medio,
+  motivo y creador; único por persona y tipo de medio. Solo se elimina.
+- `provisional_access_entries`: registro con persona obligatoria, edificio, tipo de medio
+  opcional (en pases), motivo, comentarios, `status_at_registration` inmutable en la práctica
+  (`without_media` | `in_process` | `pending_delivery` | `delivered` | `blocked`), pase de
+  origen opcional, cuenta que registra y fecha. Las métricas se calculan sobre estas filas.
+
 ### Tiquets (`0009_create_tickets.sql`)
 
 - `tickets`: `type` inmutable (`creation` | `modification` | `termination` | `block` |
@@ -172,6 +184,9 @@
 - `0031`: alcance de destinos por tipo de medio (`media_type_floors`,
   `media_type_special_accesses`), retiro de `has_floors` y acceso especial por tipo en
   `person_special_access`.
+- `0032`: acceso provisional; medios de referencia por edificio, catálogo de motivos, pases
+  temporales, registros con snapshot y capacidades `provisional_access.view`,
+  `provisional_access.register` y `provisional_access.manage`.
 
 ## Invariantes
 

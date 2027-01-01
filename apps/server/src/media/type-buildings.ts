@@ -45,12 +45,24 @@ export async function writeBuildings(
   typeId: string,
   buildingIds: string[],
 ): Promise<void> {
-  await tx.execute(
-    sql`delete from public.media_type_buildings where media_type_id = ${typeId}`,
-  )
-  if (buildingIds.length === 0) return
+  if (buildingIds.length === 0) {
+    await tx.execute(
+      sql`delete from public.media_type_buildings where media_type_id = ${typeId}`,
+    )
+    return
+  }
+  // Diff instead of delete-all so reference media type configurations that
+  // depend on kept rows are not cascaded away.
+  await tx.execute(sql`
+    delete from public.media_type_buildings
+    where media_type_id = ${typeId}
+      and building_id not in (
+        select jsonb_array_elements_text(${JSON.stringify(buildingIds)}::jsonb)::uuid
+      )
+  `)
   await tx.execute(sql`
     insert into public.media_type_buildings (media_type_id, building_id)
     select ${typeId}, jsonb_array_elements_text(${JSON.stringify(buildingIds)}::jsonb)::uuid
+    on conflict (media_type_id, building_id) do nothing
   `)
 }

@@ -164,7 +164,10 @@ distinto de activo.
   guardado del archivo o del registro, el medio no se marca entregado.
 - La firma capturada en pantalla no es firma electrónica certificada ni comprueba por sí sola
   la identidad del firmante; se registra separadamente quién opera la entrega (`recorded_by`).
-- La descarga requiere sesión y capacidad/alcance sobre el recurso.
+- La descarga requiere sesión y capacidad/alcance sobre el recurso. El envío por correo se
+  prepara con `mailto:` en el cliente del usuario: descarga el PDF y abre el correo con
+  destinatario, asunto y cuerpo; el adjunto se agrega manualmente. Si la persona no tiene
+  correo registrado, se captura y guarda antes de abrir el correo.
 
 ## 7. Tiquets
 
@@ -287,16 +290,49 @@ correo.
   una fecha o periodo; la purga queda registrada como evento y nunca se borra a sí misma.
 - Solo cuentas con la capacidad de consulta de auditoría (roles administrativos) pueden verla.
 
-## 10. Fuera de alcance por ahora
+## 10. Acceso provisional
+
+- Un edificio tiene uno o más **medios de referencia**: tipos de medio que ya aplican al
+  edificio (`media_type_buildings`) y que administración elige al editarlo con
+  `structure.manage`. El personal de recepción no elige el medio.
+- Un **registro de acceso provisional** vincula obligatoriamente a una persona activa del
+  inventario, el edificio de ingreso, un motivo activo del catálogo y, opcionalmente,
+  comentarios. Guarda un snapshot del estado del medio de referencia al momento del registro:
+  sin medio, en proceso, pendiente de entrega, entregado o bloqueado. El snapshot se calcula
+  en el servidor a partir de las asignaciones activas del tipo de medio y no se recalcula.
+- El catálogo de motivos se administra con `catalogs.manage`; los motivos inactivos no se
+  aceptan en registros ni pases nuevos. Un motivo en uso no se elimina.
+- Un **pase temporal** es único por persona y tipo de medio, con token opaco aleatorio sin
+  datos personales, y se genera desde el expediente de la persona con
+  `provisional_access.manage`. El medio debe ser de referencia en algún edificio del alcance.
+  El pase no caduca por fecha; se revoca manualmente o se elimina automáticamente al asignar o
+  reemplazar un medio del mismo tipo a la persona, o al bloquearla o darla de baja.
+- Escanear un pase con `provisional_access.register` registra el ingreso con el motivo y medio
+  del pase en el edificio elegido, siempre que el edificio tenga ese medio como referencia, la
+  persona esté activa y no exista un registro de esa persona en los últimos 60 segundos. El
+  pase se conserva tras el escaneo hasta su revocación.
+- Listado, métricas y exportación XLSX (Evidencia, Reincidencia y Detalle) requieren
+  `provisional_access.view`, respetan los filtros de fecha, edificio, motivo, estado, unidad y
+  búsqueda, y aplican el alcance sobre el edificio del registro y la unidad de la persona.
+  Corregir o eliminar registros requiere `provisional_access.manage`.
+- Todo registro, pase, corrección y revocación deja evento de auditoría en la misma
+  transacción. El pase se comparte como PNG, enlace o correo preparado con `mailto:`; el
+  mensaje incluye el enlace del pase y el QR se adjunta manualmente.
+- El escáner también reconoce el QR de verificación de visitas de Mi Oficina
+  (`mioficina.nl.gob.mx/web/RegistroVisitas/VerificarVisita/<folio>`): el servidor consulta
+  el servicio externo con timeout acotado y el resultado es de solo lectura (aceptada,
+  rechazada, no existe o no verificable). No crea registros ni eventos de auditoría y no
+  depende de edificios o medios de referencia; exige `provisional_access.register`.
+
+## 11. Fuera de alcance por ahora
 
 - Operación offline: la aplicación requiere conexión; la PWA puede ser instalable.
-- Acceso temporal con QR y registro sin tarjeta.
 - Reportes analíticos, exportaciones de otros módulos (Excel/PDF) e importación de inventario
   de medios; las exportaciones XLSX de personal, medios y por entregar sí están disponibles.
 - Migración de datos desde la aplicación anterior.
 - Delegación para actuar en nombre de otra cuenta.
 
-## 11. Capacidades priorizadas y criterios de aceptación
+## 12. Capacidades priorizadas y criterios de aceptación
 
 Sin implementar todavía; orden propuesto para los incrementos:
 

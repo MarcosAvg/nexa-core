@@ -26,7 +26,7 @@ export function OrgUnitPrimaryFields({ register, errors }: Props) {
   return (
     <FormField
       id="unit-name"
-      label="Nombre"
+      label="Nombre de la unidad"
       error={errors.name?.message}
       {...register('name')}
     />

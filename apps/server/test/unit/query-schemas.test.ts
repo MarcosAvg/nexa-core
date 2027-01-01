@@ -31,10 +31,12 @@ describe('filtros de lista multi-valor', () => {
     expect(
       pendingDeliveriesQuerySchema.parse({
         origin: 'assignment,replacement',
+        step: 'program,deliver',
         organizationalUnitId: idA,
       }),
     ).toMatchObject({
       origin: ['assignment', 'replacement'],
+      step: ['program', 'deliver'],
       organizationalUnitId: [idA],
     })
     expect(

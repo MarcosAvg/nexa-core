@@ -168,6 +168,40 @@ it('avisa medio sin asignar en reporte de falla', async () => {
   ).toBe(true)
 })
 
+it('avisa medio anterior desasignado en reposición sin reemplazo', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
+  const person = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Reposición',
+    lastName: 'Desasignada',
+    email: 'reposicion.desasignada@example.com',
+  })
+  const oldMedia = await createMedia(ctx, adminCookie, base, {
+    identifier: 'WARN-RETURNED',
+  })
+  const assignmentId = await assignMedia(ctx, adminCookie, oldMedia, person)
+  const ticket = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'replacement',
+    { personId: person, data: { oldMediaId: oldMedia, reason: 'loss' } },
+  )
+  const returned = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/assignments/${assignmentId}/return`,
+    headers: cookieHeaders(adminCookie),
+  })
+  assertStatus(returned, 200, 'return assignment')
+  const detail = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/tickets/${ticket.id}`,
+    headers: cookieHeaders(adminCookie),
+  })
+  assertStatus(detail, 200, 'ticket detail')
+  expect(detail.json<{ warnings: string[] }>().warnings).toContain(
+    'El medio solicitado ya no está asignado a la persona.',
+  )
+})
+
 it('avisa medio dado de baja en reporte de falla', async () => {
   const { ctx, adminCookie, base, requester } = fixture
   const mediaId = await createMedia(ctx, adminCookie, base, {

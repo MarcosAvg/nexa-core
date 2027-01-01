@@ -87,8 +87,13 @@
 - **Auditoría:** solo visible con la capacidad de consulta de auditoría; la purga por periodo
   es una acción administrativa explícita y queda registrada.
 - **Notificaciones:** cada cuenta solo ve, marca y elimina las suyas.
-- **Responsivas:** descarga y registro requieren sesión, capacidad y alcance sobre
-  el recurso.
+- **Responsivas:** descarga, envío preparado por correo y registro requieren sesión, capacidad
+  y alcance sobre el recurso.
+- **Correo del personal:** guardar solo el correo de una persona (`PATCH
+/api/personnel/:id/email`) se permite con `personnel.manage` o con una capacidad que habilite
+  compartir responsivas o pases (`responsives.view`, `provisional_access.view`,
+  `provisional_access.manage`) y alcance sobre la persona; escribe de inmediato sin tiquet y
+  solo modifica `email`.
 - **Opciones y formularios:** el alta, la atención y los formularios operativos de personal y
   medios cargan las opciones de estructura con su capacidad de módulo y alcance, sin exigir
   `structure.view`; la sección Estructura y sus escrituras siguen requiriendo esa capacidad.
@@ -98,6 +103,18 @@
 - **Tablero:** cada bloque de métricas exige la capacidad de vista de su módulo
   (`personnel.view`, `media.view`, `tickets.view`) y calcula sus agregados dentro del alcance
   del usuario.
+- **Acceso provisional:** ver listado, métricas, motivos y exportación exige
+  `provisional_access.view`; registrar ingresos y escanear pases exige
+  `provisional_access.register`; generar y revocar pases, corregir o eliminar registros exige
+  `provisional_access.manage`. El listado, las métricas y la exportación aplican el alcance
+  sobre el edificio del registro y la unidad organizacional de la persona; un registro fuera
+  de alcance responde 404. Registrar exige alcance sobre el edificio y la unidad de la persona,
+  y la persona debe estar activa. Los medios de referencia del edificio se configuran con
+  `structure.manage`; el catálogo de motivos se administra con `catalogs.manage`. Un usuario
+  con solo `provisional_access.register` puede consultar edificios y unidades de su alcance
+  para operar el módulo, sin acceso a las escrituras de estructura. La verificación de un QR
+  externo de Mi Oficina exige `provisional_access.register`; es de solo lectura, no crea
+  registros ni exige alcance sobre un edificio.
 
 ## Estado actual
 

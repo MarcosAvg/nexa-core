@@ -37,6 +37,8 @@ export const responsivaResultSchema = z.object({
 const signedDocumentSchema = z.object({
   id: z.string(),
   personId: z.string(),
+  personName: z.string(),
+  personEmail: z.string().nullable(),
   accessMediaId: z.string(),
   assignmentId: z.string(),
   kind: z.string(),

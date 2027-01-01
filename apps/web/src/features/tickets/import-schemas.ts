@@ -73,8 +73,16 @@ const importRowSchema = z.object({
   duplicateTickets: z.array(importDuplicateTicketSchema),
 })
 
+const importRequesterSchema = z.object({
+  id: z.string(),
+  fullName: z.string(),
+  email: z.string(),
+  outOfScopeKeys: z.array(z.string()).default([]),
+})
+
 export const importPreviewSchema = z.object({
   rows: z.array(importRowSchema),
+  requesters: z.array(importRequesterSchema),
 })
 
 type ImportDecision = { targetPersonId?: string }
@@ -95,6 +103,7 @@ export const importCommitResultSchema = z.object({
   rows: z.array(importCommitRowResultSchema),
 })
 
+export type ImportRequester = z.infer<typeof importRequesterSchema>
 export type ImportSheet = z.infer<typeof importSheetSchema>
 export type ImportRowStatus = z.infer<typeof importRowStatusSchema>
 export type ImportRowDto = z.infer<typeof importRowSchema>

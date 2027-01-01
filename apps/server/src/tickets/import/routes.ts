@@ -80,6 +80,7 @@ function registerCommitRoute(app: FastifyInstance, deps: RouteDeps): void {
         fileBase64: body.fileBase64,
         selected: body.selected,
         decisions: body.decisions,
+        requesterId: body.requesterId,
       })
     },
   )

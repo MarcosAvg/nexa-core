@@ -9,8 +9,10 @@ import {
 } from '../domain/ticket-import'
 import type {
   ImportCommitResult,
+  ImportDecision,
   ImportDecisions,
   ImportPreviewDto,
+  ImportRequester,
   ImportRowDto,
   ImportSheet,
 } from '../import-schemas'
@@ -20,6 +22,8 @@ type ImportStep = 'upload' | 'select' | 'review' | 'result'
 export type TicketImportState = {
   step: ImportStep
   rows: ImportRowDto[]
+  requesters: ImportRequester[]
+  requesterId: string
   selected: Set<string>
   decisions: ImportDecisions
   result: ImportCommitResult | null
@@ -46,6 +50,7 @@ type CommitMutation = {
     fileBase64: string
     selected: string[]
     decisions: ImportDecisions
+    requesterId?: string
   }) => Promise<ImportCommitResult>
   reset: () => void
 }
@@ -54,6 +59,8 @@ export function initialState(): TicketImportState {
   return {
     step: 'upload',
     rows: [],
+    requesters: [],
+    requesterId: '',
     selected: new Set(),
     decisions: {},
     result: null,
@@ -113,7 +120,11 @@ async function runPreview(input: {
   setState: SetState
   requestId: RefObject<number>
   previewMutation: PreviewMutation
-}): Promise<{ rows: ImportRowDto[]; selected: Set<string> } | null> {
+}): Promise<{
+  rows: ImportRowDto[]
+  requesters: ImportRequester[]
+  selected: Set<string>
+} | null> {
   const { file, decisions, selected, setState, requestId, previewMutation } =
     input
   const id = ++requestId.current
@@ -127,6 +138,7 @@ async function runPreview(input: {
     const base = selected ?? new Set(preview.rows.map((row) => row.key))
     return {
       rows: preview.rows,
+      requesters: preview.requesters,
       selected: reconcileImportSelection(preview.rows, base),
     }
   } catch (error) {
@@ -151,6 +163,7 @@ export async function selectFileAction(input: {
     commitError: null,
     result: null,
     decisions: {},
+    requesterId: '',
   }))
   try {
     const base64 = await fileToBase64(file)
@@ -169,6 +182,7 @@ export async function selectFileAction(input: {
       previewError: null,
       file: target,
       rows: output.rows,
+      requesters: output.requesters,
       selected: output.selected,
       step: 'select',
     }))
@@ -179,17 +193,17 @@ export async function selectFileAction(input: {
 
 export async function setDecisionAction(input: {
   key: string
-  personId: string
+  patch: Partial<ImportDecision>
   state: TicketImportState
   setState: SetState
   requestId: RefObject<number>
   previewMutation: PreviewMutation
 }): Promise<void> {
-  const { key, personId, state, setState, requestId, previewMutation } = input
+  const { key, patch, state, setState, requestId, previewMutation } = input
   if (!state.file) return
   const decisions = {
     ...state.decisions,
-    [key]: { ...state.decisions[key], targetPersonId: personId },
+    [key]: { ...state.decisions[key], ...patch },
   }
   setState((prev) => ({ ...prev, decisions, commitError: null }))
   const output = await runPreview({
@@ -205,6 +219,7 @@ export async function setDecisionAction(input: {
     ...prev,
     previewError: null,
     rows: output.rows,
+    requesters: output.requesters,
     selected: output.selected,
   }))
 }
@@ -278,6 +293,7 @@ export async function commitAction(input: {
       fileBase64: state.file.base64,
       selected: [...state.selected],
       decisions: state.decisions,
+      requesterId: state.requesterId || undefined,
     })
     if (id === requestId.current) {
       setState((prev) => ({ ...prev, result, step: 'result' }))

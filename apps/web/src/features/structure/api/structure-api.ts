@@ -1,5 +1,6 @@
 import { apiFetch } from '@/lib/api-client'
 import {
+  buildingMediaTypeOptionSchema,
   buildingSchema,
   buildingsResponseSchema,
   floorSchema,
@@ -9,6 +10,7 @@ import {
   scheduleSchema,
   schedulesResponseSchema,
   type Building,
+  type BuildingMediaTypeOption,
   type Floor,
   type LocationNode,
   type OrganizationalUnit,
@@ -56,16 +58,26 @@ async function mutateItem<T>(
   return schema.parse(data)
 }
 
+export async function fetchBuildingMediaTypeOptions(): Promise<
+  BuildingMediaTypeOption[]
+> {
+  const data = await apiFetch<unknown>('/api/structure/media-type-options')
+  return buildingMediaTypeOptionSchema
+    .array()
+    .parse((data as { items: unknown[] }).items)
+}
+
 export function createBuilding(input: {
   name: string
   isActive: boolean
+  referenceMediaTypeIds?: string[]
 }): Promise<Building> {
   return mutateItem('/api/buildings', 'POST', input, buildingSchema)
 }
 
 export function updateBuilding(
   id: string,
-  input: { name: string; isActive: boolean },
+  input: { name: string; isActive: boolean; referenceMediaTypeIds?: string[] },
 ): Promise<Building> {
   return mutateItem(`/api/buildings/${id}`, 'PATCH', input, buildingSchema)
 }

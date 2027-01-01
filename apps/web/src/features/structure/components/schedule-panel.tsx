@@ -257,6 +257,8 @@ export function SchedulePanel() {
       {deleting ? (
         <CatalogDeleteDialog
           item={deleting}
+          title="Eliminar horario"
+          successMessage="Horario eliminado"
           deleteItem={deleteSchedule}
           onSaved={invalidate}
           onClose={() => setDeleting(null)}

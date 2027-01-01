@@ -28,6 +28,7 @@ export async function commitTicketImport(input: {
   fileBase64: string
   selected: string[]
   decisions: ImportDecisions
+  requesterId?: string
 }): Promise<ImportCommitResult> {
   const data = await apiFetch<unknown>('/api/tickets/import/commit', {
     method: 'POST',

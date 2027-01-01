@@ -27,6 +27,21 @@ function roleSavedMessage(role: Role | null): string {
   return role ? 'Rol actualizado' : 'Rol creado'
 }
 
+function useSaveRole(role: Role | null, onClose: () => void) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (values: RoleFormValues) => saveRole(role, values),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: authorizationKeys.roles })
+      await queryClient.invalidateQueries({
+        queryKey: ['authorization', 'users'],
+      })
+      toast.success(roleSavedMessage(role))
+      onClose()
+    },
+  })
+}
+
 export function RoleForm({
   role,
   capabilities,
@@ -36,7 +51,6 @@ export function RoleForm({
   capabilities: CapabilityDto[]
   onClose: () => void
 }) {
-  const queryClient = useQueryClient()
   const {
     register,
     handleSubmit,
@@ -50,20 +64,16 @@ export function RoleForm({
       capabilityCodes: role?.capabilityCodes ?? [],
     },
   })
-  const mutation = useMutation({
-    mutationFn: (values: RoleFormValues) => saveRole(role, values),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: authorizationKeys.roles })
-      await queryClient.invalidateQueries({
-        queryKey: ['authorization', 'users'],
-      })
-      toast.success(roleSavedMessage(role))
-      onClose()
-    },
-  })
+  const mutation = useSaveRole(role, onClose)
 
   return (
-    <Modal open onClose={onClose} title={roleFormTitle(role)}>
+    <Modal
+      open
+      onClose={onClose}
+      title={roleFormTitle(role)}
+      description="Agrupa las acciones que podrá realizar una cuenta; el alcance se asigna en cada cuenta."
+      className="max-w-2xl"
+    >
       <form
         noValidate
         className="flex flex-col gap-4"

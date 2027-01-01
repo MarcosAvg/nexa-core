@@ -1,4 +1,5 @@
 import type { ImportSheet } from './contract.js'
+import type { RequesterOption } from './requesters.js'
 
 type ImportRowStatus = 'ready' | 'warning' | 'needs_resolution' | 'error'
 
@@ -34,7 +35,10 @@ export type ImportRowDto = {
   duplicateTickets: Array<{ id: string; status: string; createdAt: string }>
 }
 
-export type ImportPreviewDto = { rows: ImportRowDto[] }
+export type ImportPreviewDto = {
+  rows: ImportRowDto[]
+  requesters: RequesterOption[]
+}
 
 type ImportDecision = { targetPersonId?: string }
 export type ImportDecisions = Record<string, ImportDecision>

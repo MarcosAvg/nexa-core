@@ -19,6 +19,7 @@ import {
   QuickActionGrid,
 } from '@/components/shared/panel-kit'
 import { SignedDocumentsPanel, type SignedDocument } from '@/features/documents'
+import { PersonPassSection } from '@/features/provisional-access'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
 import { dayLabels } from '../domain/labels'
 import type { Personnel } from '../schemas'
@@ -289,6 +290,7 @@ export function PersonnelPanelView({
           </PanelSection>
         ) : null}
         {mediaSection}
+        <PersonPassSection personId={person.id} />
         <SignedDocumentsPanel
           title="Historial de responsivas"
           documents={documents}

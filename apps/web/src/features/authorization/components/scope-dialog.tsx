@@ -42,8 +42,8 @@ function ScopeEditor({
   return (
     <>
       <FormSection
-        title="Nodos y unidades autorizados"
-        description="El alcance delimita qué recursos puede gestionar la cuenta."
+        title="Edificios y unidades organizacionales"
+        description="Marca los edificios y las unidades a los que tendrá acceso esta cuenta."
       >
         <ScopeSelector entries={entries} onChange={setEntries} />
       </FormSection>
@@ -100,8 +100,8 @@ function ScopeDialogBody({
       {user?.hasGlobalScope ? (
         <Alert>
           <AlertDescription>
-            Esta cuenta tiene alcance global; las asignaciones no restringen su
-            acceso.
+            Esta cuenta tiene acceso a toda la instancia; no necesita asignar
+            edificios ni unidades.
           </AlertDescription>
         </Alert>
       ) : null}
@@ -129,7 +129,13 @@ export function ScopeDialog({
 }) {
   const canManage = useAuth().can('users.manage')
   return (
-    <Modal open={Boolean(user)} onClose={onClose} title={scopeTitle(user)}>
+    <Modal
+      open={Boolean(user)}
+      onClose={onClose}
+      title={scopeTitle(user)}
+      description="Elige los edificios y unidades organizacionales que esta cuenta puede ver y gestionar."
+      className="max-w-3xl"
+    >
       <ScopeDialogBody user={user} canManage={canManage} onClose={onClose} />
     </Modal>
   )

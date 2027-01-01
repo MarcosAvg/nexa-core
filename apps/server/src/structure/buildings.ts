@@ -9,10 +9,15 @@ import {
   type Scope,
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
-import { isForeignKeyViolation, isUniqueViolation } from '../db/errors.js'
 import { AppError } from '../http/errors.js'
 import { reorderGroup, type ReorderInput } from '../ordering.js'
 import type { BuildingInput, BuildingUpdateInput } from './schemas.js'
+import {
+  referenceMediaTypeIdsForBuilding,
+  translateBuildingWriteError,
+  validateReferenceMediaTypes,
+  writeReferenceMediaTypes,
+} from './building-references.js'
 
 export type FloorDto = {
   id: string
@@ -37,6 +42,7 @@ export type BuildingDto = {
   isActive: boolean
   floors: FloorDto[]
   specialAccesses: SpecialAccessDto[]
+  referenceMediaTypeIds: string[]
 }
 
 type BuildingRow = {
@@ -86,7 +92,7 @@ async function loadBuildingRow(db: Executor, id: string): Promise<BuildingRow> {
 }
 
 async function buildingDto(db: Executor, id: string): Promise<BuildingDto> {
-  const [building, floors, specials] = await Promise.all([
+  const [building, floors, specials, references] = await Promise.all([
     loadBuildingRow(db, id),
     db.execute(sql`
       select id, building_id, name, sort_order, is_active
@@ -98,6 +104,7 @@ async function buildingDto(db: Executor, id: string): Promise<BuildingDto> {
       from public.special_accesses where building_id = ${id}
       order by sort_order nulls last, name, id
     `),
+    referenceMediaTypeIdsForBuilding(db, id),
   ])
   return {
     id: building.id,
@@ -106,6 +113,7 @@ async function buildingDto(db: Executor, id: string): Promise<BuildingDto> {
     isActive: building.is_active,
     floors: (floors.rows as FloorRow[]).map(toFloor),
     specialAccesses: (specials.rows as SpecialRow[]).map(toSpecial),
+    referenceMediaTypeIds: references,
   }
 }
 
@@ -185,21 +193,6 @@ export async function requireScopedBuilding(
   return building
 }
 
-function translateWriteError(error: unknown): never {
-  if (error instanceof AppError) throw error
-  if (isUniqueViolation(error)) {
-    throw new AppError(
-      409,
-      'name_taken',
-      'Ya existe un registro con ese nombre',
-    )
-  }
-  if (isForeignKeyViolation(error)) {
-    throw new AppError(409, 'in_use', 'El registro está en uso')
-  }
-  throw error
-}
-
 export async function createBuilding(
   db: Database,
   actor: Actor,
@@ -217,6 +210,12 @@ export async function createBuilding(
         returning id
       `)
       const id = (created.rows[0] as { id: string }).id
+      const referenceIds = await validateReferenceMediaTypes(
+        tx,
+        id,
+        input.referenceMediaTypeIds,
+      )
+      await writeReferenceMediaTypes(tx, id, referenceIds)
       await recordAudit(tx, {
         actorId: actor.id,
         entityType: 'building',
@@ -227,7 +226,7 @@ export async function createBuilding(
       return buildingDto(tx, id)
     })
   } catch (error) {
-    translateWriteError(error)
+    translateBuildingWriteError(error)
   }
 }
 
@@ -249,6 +248,14 @@ export async function updateBuilding(
           is_active = ${input.isActive ?? current.is_active}
         where id = ${id}
       `)
+      if (input.referenceMediaTypeIds !== undefined) {
+        const referenceIds = await validateReferenceMediaTypes(
+          tx,
+          id,
+          input.referenceMediaTypeIds,
+        )
+        await writeReferenceMediaTypes(tx, id, referenceIds)
+      }
       await recordAudit(tx, {
         actorId: actor.id,
         entityType: 'building',
@@ -259,7 +266,7 @@ export async function updateBuilding(
       return buildingDto(tx, id)
     })
   } catch (error) {
-    translateWriteError(error)
+    translateBuildingWriteError(error)
   }
 }
 
@@ -293,7 +300,7 @@ export async function deleteBuilding(
     try {
       await tx.execute(sql`delete from public.buildings where id = ${id}`)
     } catch (error) {
-      translateWriteError(error)
+      translateBuildingWriteError(error)
     }
     await recordAudit(tx, {
       actorId: actor.id,

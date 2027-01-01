@@ -17,16 +17,26 @@ export const scheduleUpdateSchema = z.object({
   days: scheduleDays.optional(),
 })
 
+const referenceMediaTypeIds = z
+  .array(z.string().uuid())
+  .max(50)
+  .refine(
+    (ids) => new Set(ids).size === ids.length,
+    'Tipos de medio de referencia duplicados',
+  )
+
 export const buildingCreateSchema = z.object({
   name,
   sortOrder,
   isActive: z.boolean().default(true),
+  referenceMediaTypeIds: referenceMediaTypeIds.default([]),
 })
 
 export const buildingUpdateSchema = z.object({
   name: name.optional(),
   sortOrder,
   isActive: z.boolean().optional(),
+  referenceMediaTypeIds: referenceMediaTypeIds.optional(),
 })
 
 export const floorCreateSchema = z.object({

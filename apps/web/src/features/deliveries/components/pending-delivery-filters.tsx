@@ -8,6 +8,10 @@ import { Input } from '@/components/ui/input'
 import { assignmentOriginLabels } from '@/features/media'
 import { buildingOptions, floorsForBuilding } from '@/features/personnel'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
+import {
+  pendingDeliveryActionLabels,
+  type PendingDeliveryAction,
+} from '../domain/pending-deliveries'
 import type { DeliverySearch } from '../schemas'
 
 export const emptyDeliveryFilters: Partial<DeliverySearch> = {
@@ -15,6 +19,7 @@ export const emptyDeliveryFilters: Partial<DeliverySearch> = {
   search: '',
   mediaTypeId: [],
   origin: [],
+  step: [],
   organizationalUnitId: [],
   buildingId: [],
   baseFloorId: [],
@@ -44,6 +49,19 @@ function floorOptions(
     }
   }
   return [...floors].map(([value, label]) => ({ value, label }))
+}
+
+function stepChips(
+  query: DeliverySearch,
+  onUpdate: (patch: Partial<DeliverySearch>) => void,
+): FilterChip[] {
+  return valueChips(
+    'step',
+    query.step,
+    (value) =>
+      pendingDeliveryActionLabels[value as PendingDeliveryAction] ?? value,
+    (step) => onUpdate({ step, page: 1 }),
+  )
 }
 
 function DeliveryChips({
@@ -76,6 +94,7 @@ function DeliveryChips({
       (value) => originLabels[value] ?? value,
       (origin) => onUpdate({ origin, page: 1 }),
     ),
+    ...stepChips(query, onUpdate),
     ...valueChips(
       'mediaTypeId',
       query.mediaTypeId,
@@ -118,8 +137,20 @@ function DeliveryCoreFields({
     { value: 'assignment', label: assignmentOriginLabels.assignment ?? '' },
     { value: 'replacement', label: assignmentOriginLabels.replacement ?? '' },
   ]
+  const stepOptions: MultiSelectOption<DeliverySearch['step'][number]>[] = [
+    { value: 'program', label: pendingDeliveryActionLabels.program },
+    { value: 'responsiva', label: pendingDeliveryActionLabels.responsiva },
+    { value: 'deliver', label: pendingDeliveryActionLabels.deliver },
+  ]
   return (
     <>
+      <MultiSelectFilter
+        label="Siguiente paso"
+        placeholder="Paso"
+        values={query.step}
+        options={stepOptions}
+        onChange={(step) => onUpdate({ step, page: 1 })}
+      />
       <MultiSelectFilter
         label="Tipo de movimiento"
         placeholder="Movimiento"
@@ -232,7 +263,7 @@ export function PendingDeliveryFilters({
           />
         </>
       }
-      fieldsClassName="grid-cols-3 xl:grid-cols-5"
+      fieldsClassName="grid-cols-3 xl:grid-cols-6"
       chips={chips}
       onClear={() => onUpdate(emptyDeliveryFilters)}
     />

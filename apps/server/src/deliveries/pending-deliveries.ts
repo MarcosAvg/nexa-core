@@ -89,6 +89,17 @@ function pushPersonFilters(
   }
 }
 
+type PendingStep = 'program' | 'responsiva' | 'deliver'
+
+function stepCondition(step: PendingStep): SQL {
+  const needsProgramming = sql`(t.requires_programming and ma.programmed_at is null)`
+  if (step === 'program') return needsProgramming
+  if (step === 'responsiva') {
+    return sql`not ${needsProgramming} and t.requires_responsiva`
+  }
+  return sql`not ${needsProgramming} and not t.requires_responsiva`
+}
+
 function pushMediaConditions(
   conditions: SQL[],
   query: PendingDeliveriesQuery,
@@ -98,6 +109,11 @@ function pushMediaConditions(
   }
   if (query.origin?.length) {
     conditions.push(valueIn(sql`ma.origin`, query.origin))
+  }
+  if (query.step?.length) {
+    conditions.push(
+      sql`(${sql.join(query.step.map(stepCondition), sql` or `)})`,
+    )
   }
   if (query.search) {
     const search = fuzzySearchCondition(
@@ -141,6 +157,7 @@ const PERSON_PAGE_SELECT = sql`
     count(distinct ma.id)::int as pending_count
   from public.media_assignments ma
   join public.access_media m on m.id = ma.media_id
+  join public.media_types t on t.id = m.media_type_id
   join public.personnel p on p.id = ma.person_id
   left join public.organizational_units u
     on u.id = p.organizational_unit_id
@@ -284,6 +301,7 @@ export async function listPendingDeliveries(
     select count(distinct p.id)::int as total
     from public.media_assignments ma
     join public.access_media m on m.id = ma.media_id
+    join public.media_types t on t.id = m.media_type_id
     join public.personnel p on p.id = ma.person_id
     where ${where}
   `)

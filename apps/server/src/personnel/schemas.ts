@@ -6,14 +6,13 @@ import { csvList } from '../http/query.js'
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Hora inválida')
 const text = z.string().trim().min(1).max(160)
 const employeeNumber = z.string().trim().min(1).max(120).nullable().optional()
-const email = z
+const emailFormat = z
   .string()
   .trim()
   .toLowerCase()
   .email('Correo inválido')
   .max(254)
-  .nullable()
-  .optional()
+const email = emailFormat.nullable().optional()
 
 const personnelFields = {
   firstName: text,
@@ -73,6 +72,10 @@ export const personnelUpdateSchema = z.object({
   userId: z.string().uuid().nullable().optional(),
   access: personAccessUpdateSchema.optional(),
 })
+
+export const personnelEmailUpdateSchema = z
+  .object({ email: emailFormat })
+  .strict()
 
 export const personnelListQuerySchema = paginationSchema.extend({
   search: z.string().trim().max(120).optional(),

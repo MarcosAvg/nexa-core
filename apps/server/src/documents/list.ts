@@ -16,6 +16,8 @@ import type { SignedDocumentsQuery } from './schemas.js'
 export type SignedDocumentSummaryDto = {
   id: string
   personId: string
+  personName: string
+  personEmail: string | null
   accessMediaId: string
   assignmentId: string
   kind: string
@@ -42,6 +44,7 @@ type DocumentRow = {
   created_at: Date
   first_name: string
   last_name: string
+  email: string | null
   organizational_unit_name: string
   media_identifier: string | null
   media_type_name: string
@@ -51,6 +54,8 @@ function toDto(row: DocumentRow): SignedDocumentSummaryDto {
   return {
     id: row.id,
     personId: row.person_id,
+    personName: `${row.first_name} ${row.last_name}`,
+    personEmail: row.email,
     accessMediaId: row.access_media_id,
     assignmentId: row.assignment_id,
     kind: row.kind,
@@ -112,7 +117,8 @@ export async function listSignedDocuments(
     select sd.id, sd.person_id, sd.access_media_id, sd.assignment_id,
       sd.kind, sd.template_id, sd.template_version, sd.content,
       sd.signed_at, sd.recorded_by, sd.created_at,
-      p.first_name, p.last_name, ou.name as organizational_unit_name,
+      p.first_name, p.last_name, p.email,
+      ou.name as organizational_unit_name,
       am.identifier as media_identifier, mt.name as media_type_name
     ${FROM}
     where ${where}

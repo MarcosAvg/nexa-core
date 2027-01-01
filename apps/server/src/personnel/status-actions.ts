@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm'
 
 import type { Executor } from '../db/client.js'
+import { revokePassesForPerson } from '../provisional-access/passes.js'
 import { AppError } from '../http/errors.js'
 import {
   recordPersonnelAction,
@@ -37,6 +38,7 @@ export async function blockPersonnelRecord({
       and ma.ended_at is null
       and am.status in ('assigned', 'delivered')
   `)
+  await revokePassesForPerson(tx, actor.id, id, 'person_blocked')
   const updated = await loadPersonnelRow(tx, id)
   await recordPersonnelAction({
     tx,
@@ -124,6 +126,7 @@ export async function terminatePersonnelRecord({
     update public.personnel set administrative_status = 'terminated' where id = ${id}
   `)
   await closePersonnelMedia(tx, id, mediaAction)
+  await revokePassesForPerson(tx, actor.id, id, 'person_terminated')
   const updated = await loadPersonnelRow(tx, id)
   await recordPersonnelAction({
     tx,

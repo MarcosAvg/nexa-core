@@ -1,18 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import {
-  FormProvider,
-  useForm,
-  useFormContext,
-  useWatch,
-} from 'react-hook-form'
+import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { useMemo, useState } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { FormActions } from '@/components/shared/form-actions'
 import { FormSection } from '@/components/shared/form-section'
-import { Input } from '@/components/ui/input'
-import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import {
+  AvailableMediaResults,
+  FolioSearchInput,
+  ReplacementOldMediaSection,
+} from '@/features/media'
+import { canResolveWithoutChange } from '../domain/ticket-rules'
 import {
   resolveFormSchema,
   type ResolveFormValues,
@@ -28,168 +27,73 @@ import {
   type OldMediaOption,
 } from './ticket-replacement-hooks'
 
-function OldMediaField({
-  ticket,
-  options,
-}: {
-  ticket: TicketDetail
-  options: OldMediaOption[]
-}) {
-  const requestedId = initialOldMediaId(ticket)
-  const fixed = ticket.targetPersonId
-    ? options.find((item) => item.id === requestedId)
-    : options[0]
-  if (!fixed) {
-    return ticket.targetPersonId ? (
-      <p className="text-sm text-muted-foreground">
-        El medio solicitado ya no está disponible.
-      </p>
-    ) : null
-  }
-  return (
-    <p className="text-sm">
-      <span className="text-muted-foreground">Medio a reponer:</span>{' '}
-      {fixed.identifier ?? 'Sin folio'} · {fixed.mediaTypeName}
-    </p>
-  )
-}
-
-function ReplacementMediaField({
+function ReplacementMediaSection({
   oldMedia,
   available,
   search,
+  selectedId,
+  error,
   onSearch,
+  onSelect,
 }: {
-  oldMedia: OldMediaOption | undefined
+  oldMedia: OldMediaOption
   available: ReturnType<typeof useAvailableReplacement>
   search: string
+  selectedId: string
+  error?: string
   onSearch: (value: string) => void
+  onSelect: (id: string) => void
 }) {
-  const {
-    register,
-    formState: { errors },
-  } = useFormContext<ResolveFormValues>()
   const data = available.data
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor="ticket-replace-media" className="text-sm font-medium">
-        Medio de reemplazo
-      </label>
-      <Input
-        type="search"
-        aria-label="Buscar medio de reemplazo"
-        placeholder="Buscar medio disponible…"
+    <FormSection
+      title="Medio de reemplazo"
+      description={`Busca un medio disponible del tipo ${oldMedia.mediaTypeName}.`}
+    >
+      <FolioSearchInput
         value={search}
-        onChange={(event) => onSearch(event.target.value)}
+        placeholder="Ingresa folio para buscar…"
+        onChange={onSearch}
       />
-      <Select id="ticket-replace-media" {...register('replacementMediaId')}>
-        <option value="">
-          {oldMedia ? 'Selecciona un medio' : 'Selecciona el medio a reponer'}
-        </option>
-        {data.items.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.identifier ?? 'Sin folio'} · {item.mediaTypeName}
-          </option>
-        ))}
-      </Select>
-      {available.query.isFetching ? (
-        <p className="text-xs text-muted-foreground">Buscando medios…</p>
-      ) : null}
-      {errors.replacementMediaId?.message ? (
-        <p className="text-xs text-destructive">
-          {errors.replacementMediaId.message}
-        </p>
-      ) : null}
-    </div>
+      <AvailableMediaResults
+        items={data.items}
+        total={data.total}
+        page={data.page}
+        pageSize={data.pageSize}
+        loading={available.query.isFetching}
+        error={available.query.error}
+        selectedId={selectedId}
+        onSelect={(option) => onSelect(option.id)}
+        onPageChange={() => {}}
+      />
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+    </FormSection>
   )
 }
 
-function DestinationField() {
-  const {
-    register,
-    formState: { errors },
-  } = useFormContext<ResolveFormValues>()
-  return (
-    <div className="flex flex-col gap-2">
-      <label
-        htmlFor="ticket-replace-destination"
-        className="text-sm font-medium"
-      >
-        Destino del medio anterior
-      </label>
-      <Select id="ticket-replace-destination" {...register('oldMediaAction')}>
-        <option value="">Selecciona una opción</option>
-        <option value="return">Devolver a disponibles</option>
-        <option value="retire">Dar de baja</option>
-      </Select>
-      {errors.oldMediaAction?.message ? (
-        <p className="text-xs text-destructive">
-          {errors.oldMediaAction.message}
-        </p>
-      ) : null}
-    </div>
-  )
-}
-
-function ReplacementFormFields({
-  ticket,
-  oldOptions,
-  oldMedia,
-  available,
-  search,
-  onSearch,
+function NoteSection({
+  register,
 }: {
-  ticket: TicketDetail
-  oldOptions: OldMediaOption[]
-  oldMedia: OldMediaOption | undefined
-  available: ReturnType<typeof useAvailableReplacement>
-  search: string
-  onSearch: (value: string) => void
+  register: ReturnType<typeof useForm<ResolveFormValues>>['register']
 }) {
-  const { register } = useFormContext<ResolveFormValues>()
   return (
-    <>
-      {available.query.error ? (
-        <ErrorAlert error={available.query.error} />
-      ) : null}
-      <FormSection title="Resolución">
-        <OldMediaField ticket={ticket} options={oldOptions} />
-        <ReplacementMediaField
-          oldMedia={oldMedia}
-          available={available}
-          search={search}
-          onSearch={onSearch}
-        />
-        <DestinationField />
-        <div className="flex flex-col gap-2">
-          <label
-            htmlFor="ticket-replacement-note"
-            className="text-sm font-medium"
-          >
-            Nota de resolución (opcional)
-          </label>
-          <Textarea
-            id="ticket-replacement-note"
-            maxLength={1000}
-            {...register('note')}
-          />
-        </div>
-      </FormSection>
-    </>
+    <FormSection title="Nota de resolución (opcional)">
+      <Textarea
+        id="ticket-replacement-note"
+        maxLength={1000}
+        {...register('note')}
+      />
+    </FormSection>
   )
 }
 
 type ReplacementFormProps = {
   ticket: TicketDetail
-  oldOptions: OldMediaOption[]
+  oldMedia: OldMediaOption
   onClose: () => void
 }
 
-function ReplacementForm({
-  ticket,
-  oldOptions,
-  onClose,
-}: ReplacementFormProps) {
+function ReplacementForm({ ticket, oldMedia, onClose }: ReplacementFormProps) {
   const [search, setSearch] = useState('')
   const schema = useMemo(() => resolveFormSchema(ticket.type), [ticket.type])
   const form = useForm<ResolveFormValues>({
@@ -200,14 +104,18 @@ function ReplacementForm({
       oldMediaAction:
         requestedString(ticket, 'oldMediaAction') === 'return'
           ? 'return'
-          : requestedString(ticket, 'oldMediaAction') === 'retire'
-            ? 'retire'
-            : '',
+          : 'retire',
       replacementMediaId: requestedString(ticket, 'replacementMediaId'),
     },
   })
-  const oldMediaId = useWatch({ control: form.control, name: 'oldMediaId' })
-  const oldMedia = oldOptions.find((item) => item.id === oldMediaId)
+  const oldMediaAction = useWatch({
+    control: form.control,
+    name: 'oldMediaAction',
+  })
+  const replacementId = useWatch({
+    control: form.control,
+    name: 'replacementMediaId',
+  })
   const available = useAvailableReplacement(ticket.id, oldMedia, search)
   const mutation = useReplacementMutation(ticket.id, onClose)
   const submit = form.handleSubmit((values) =>
@@ -216,17 +124,24 @@ function ReplacementForm({
   return (
     <FormProvider {...form}>
       <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
-        <ReplacementFormFields
-          ticket={ticket}
-          oldOptions={oldOptions}
+        <ReplacementOldMediaSection
+          media={oldMedia}
+          action={oldMediaAction === 'return' ? 'return' : 'retire'}
+          onActionChange={(value) => form.setValue('oldMediaAction', value)}
+        />
+        <ReplacementMediaSection
           oldMedia={oldMedia}
           available={available}
           search={search}
+          selectedId={replacementId ?? ''}
+          error={form.formState.errors.replacementMediaId?.message}
           onSearch={(value) => {
             setSearch(value)
             form.setValue('replacementMediaId', '')
           }}
+          onSelect={(id) => form.setValue('replacementMediaId', id)}
         />
+        <NoteSection register={form.register} />
         <FormActions
           error={mutation.error}
           isPending={mutation.isPending}
@@ -251,26 +166,24 @@ export function TicketReplacementResolve({
   }
   if (oldMediaState.error) return <ErrorAlert error={oldMediaState.error} />
   const requestedId = initialOldMediaId(ticket)
-  if (
-    ticket.targetPersonId &&
-    !oldMediaState.options.some((item) => item.id === requestedId)
-  ) {
+  const fixed = ticket.targetPersonId
+    ? oldMediaState.options.find((item) => item.id === requestedId)
+    : oldMediaState.options[0]
+  if (!fixed) {
+    if (!ticket.targetPersonId) return null
+    const canSkip = canResolveWithoutChange(ticket)
     return (
       <div className="flex flex-col gap-2">
         <p className="text-sm text-muted-foreground">
-          El medio solicitado ya no está disponible.
+          El medio solicitado ya no está asignado a la persona.
         </p>
         <p className="text-sm text-muted-foreground">
-          Usa «Resolver sin cambio» o rechaza el tiquet.
+          {canSkip
+            ? 'Usa «Resolver sin cambio» o rechaza el tiquet.'
+            : 'Rechaza el tiquet o crea una nueva solicitud.'}
         </p>
       </div>
     )
   }
-  return (
-    <ReplacementForm
-      ticket={ticket}
-      oldOptions={oldMediaState.options}
-      onClose={onClose}
-    />
-  )
+  return <ReplacementForm ticket={ticket} oldMedia={fixed} onClose={onClose} />
 }

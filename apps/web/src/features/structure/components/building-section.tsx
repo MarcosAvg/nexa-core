@@ -31,6 +31,12 @@ import { StructureChildForm } from './structure-child-form'
 
 const NO_BUILDINGS: Building[] = []
 
+function deleteLabel(kind: DeleteTarget['kind']): string {
+  if (kind === 'building') return 'edificio'
+  if (kind === 'floor') return 'piso'
+  return 'acceso especial'
+}
+
 function DeleteDialog({
   target,
   onClose,
@@ -39,6 +45,7 @@ function DeleteDialog({
   onClose: () => void
 }) {
   const queryClient = useQueryClient()
+  const label = deleteLabel(target.kind)
   const mutation = useMutation({
     mutationFn: () => {
       if (target.kind === 'building') return deleteBuilding(target.id)
@@ -48,15 +55,15 @@ function DeleteDialog({
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['structure'] })
       await queryClient.invalidateQueries({ queryKey: ['personnel'] })
-      toast.success('Registro eliminado')
+      toast.success(`${label} eliminado`)
       onClose()
     },
   })
   return (
     <ConfirmDialog
       open
-      title="Eliminar registro"
-      message={`¿Eliminar "${target.name}"? Si está en uso, el servidor lo impedirá.`}
+      title={`Eliminar ${label}`}
+      message={`¿Eliminar "${target.name}"? Si está en uso, no se podrá eliminar.`}
       isPending={mutation.isPending}
       error={mutation.error}
       onConfirm={() => mutation.mutate()}

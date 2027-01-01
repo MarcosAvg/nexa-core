@@ -126,3 +126,14 @@ export async function fetchSignedDocuments(params: {
 export async function downloadSignedDocument(id: string): Promise<Blob> {
   return apiFetchBlob(`/api/signed-documents/${id}/file`)
 }
+
+export async function savePersonEmail(
+  personId: string,
+  email: string,
+): Promise<string> {
+  const data = await apiFetch<{ id: string; email: string }>(
+    `/api/personnel/${personId}/email`,
+    { method: 'PATCH', body: JSON.stringify({ email }) },
+  )
+  return data.email
+}

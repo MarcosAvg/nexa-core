@@ -4,6 +4,13 @@ import { importCommitResultSchema, importPreviewSchema } from './import-schemas'
 
 it('parsea un preview completo', () => {
   const preview = {
+    requesters: [
+      {
+        id: 'user-1',
+        fullName: 'Sofía Ramírez',
+        email: 'solicitante@example.com',
+      },
+    ],
     rows: [
       {
         key: 'creation:5',
@@ -49,6 +56,7 @@ it('parsea un preview completo', () => {
   const parsed = importPreviewSchema.parse(preview)
   expect(parsed.rows[0]?.status).toBe('warning')
   expect(parsed.rows[0]?.details.accessChanges?.[0]?.added).toEqual(['Piso 2'])
+  expect(parsed.requesters[0]?.email).toBe('solicitante@example.com')
 })
 
 it('rechaza fila sin key o status', () => {

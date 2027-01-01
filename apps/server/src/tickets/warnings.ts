@@ -133,18 +133,18 @@ async function replacementWarning(
 ): Promise<string | null> {
   if (!ticket.target_person_id) return null
   const oldMediaId = normalizeText(ticket.request_data.oldMediaId)
+  if (!oldMediaId) return null
+  const assignment = await activeAssignmentForMedia(db, oldMediaId)
+  if (!assignment || assignment.person_id !== ticket.target_person_id) {
+    return 'El medio solicitado ya no está asignado a la persona.'
+  }
   const replacementMediaId = normalizeText(
     ticket.request_data.replacementMediaId,
   )
-  if (!oldMediaId || !replacementMediaId) return null
-  const assignment = await activeAssignmentForMedia(db, oldMediaId)
+  if (!replacementMediaId) return null
   const replacement = await loadMediaRow(db, replacementMediaId)
-  if (
-    !assignment ||
-    assignment.person_id !== ticket.target_person_id ||
-    replacement.status !== 'available'
-  ) {
-    return 'El estado de los medios cambió desde la solicitud; revisa antes de resolver.'
+  if (replacement.status !== 'available') {
+    return 'El medio de reemplazo ya no está disponible; elige otro antes de resolver.'
   }
   return null
 }

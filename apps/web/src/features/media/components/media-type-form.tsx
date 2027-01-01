@@ -108,16 +108,16 @@ function CatalogFields({
   editing: boolean
 }) {
   return (
-    <FormSection title="Catálogo">
+    <FormSection title="Datos generales">
       <FormField
         id="media-type-name"
-        label="Nombre"
+        label="Nombre del tipo de medio"
         error={errors.name?.message}
         {...register('name')}
       />
       <div className="flex flex-col gap-2">
         <label htmlFor="media-type-description" className="text-sm font-medium">
-          Descripción
+          Descripción (opcional)
         </label>
         <Textarea id="media-type-description" {...register('description')} />
       </div>
@@ -125,7 +125,7 @@ function CatalogFields({
       {editing ? (
         <div className="flex min-h-11 items-center gap-2 text-sm">
           <Checkbox id="media-type-active" {...register('isActive')} />
-          <label htmlFor="media-type-active">Activo</label>
+          <label htmlFor="media-type-active">Tipo de medio activo</label>
         </div>
       ) : null}
     </FormSection>
@@ -138,12 +138,12 @@ function FlagsField({
   register: ReturnType<typeof useForm<FormValues>>['register']
 }) {
   const flags = [
-    ['requiresProgramming', 'Requiere programación'],
-    ['requiresResponsiva', 'Requiere responsiva'],
-    ['requiresIdentifier', 'Requiere identificador o folio'],
+    ['requiresProgramming', 'Se debe programar antes de entregarlo'],
+    ['requiresResponsiva', 'Requiere responsiva firmada al entregarlo'],
+    ['requiresIdentifier', 'Cada medio debe tener un folio o identificador'],
   ] as const
   return (
-    <FormSection title="Funcionamiento">
+    <FormSection title="Reglas de entrega">
       {flags.map(([key, label]) => (
         <label key={key} className="flex min-h-11 items-center gap-2 text-sm">
           <Checkbox id={`media-type-${key}`} {...register(key)} />
@@ -162,7 +162,7 @@ function useSaveMediaType(item: MediaType | null, onClose: () => void) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['media'] })
       await queryClient.invalidateQueries({ queryKey: ['personnel'] })
-      toast.success(item ? 'Tipo actualizado' : 'Tipo creado')
+      toast.success(item ? 'Tipo de medio actualizado' : 'Tipo de medio creado')
       onClose()
     },
   })
@@ -191,7 +191,13 @@ export function MediaTypeForm({
   })
   const mutation = useSaveMediaType(item, onClose)
   return (
-    <Modal open onClose={onClose} title={item ? item.name : 'Nuevo tipo'}>
+    <Modal
+      open
+      onClose={onClose}
+      title={item ? item.name : 'Nuevo tipo de medio'}
+      description="Define cómo se identifica, se entrega y dónde puede usarse este tipo de medio."
+      className="max-w-2xl"
+    >
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -203,7 +209,7 @@ export function MediaTypeForm({
           errors={errors}
           editing={Boolean(item)}
         />
-        <FormSection title="Edificios">
+        <FormSection title="Dónde puede usarse">
           <ScopeField
             buildings={buildings}
             control={control}

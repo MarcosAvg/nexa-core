@@ -75,6 +75,22 @@ function ScheduleDaysField({ control }: { control: Control<FormValues> }) {
   )
 }
 
+function useSaveSchedule(
+  item: Schedule | null,
+  onSaved: () => Promise<void>,
+  onClose: () => void,
+) {
+  return useMutation({
+    mutationFn: (values: FormValues) =>
+      item ? updateSchedule(item.id, values) : createSchedule(values),
+    onSuccess: async () => {
+      await onSaved()
+      toast.success(item ? 'Horario actualizado' : 'Horario creado')
+      onClose()
+    },
+  })
+}
+
 export function ScheduleForm({
   item,
   onSaved,
@@ -96,20 +112,14 @@ export function ScheduleForm({
       days: item?.days ?? [],
     },
   })
-  const mutation = useMutation({
-    mutationFn: (values: FormValues) =>
-      item ? updateSchedule(item.id, values) : createSchedule(values),
-    onSuccess: async () => {
-      await onSaved()
-      toast.success(item ? 'Horario actualizado' : 'Horario creado')
-      onClose()
-    },
-  })
+  const mutation = useSaveSchedule(item, onSaved, onClose)
   return (
     <Modal
       open
       onClose={onClose}
       title={item ? 'Editar horario' : 'Nuevo horario'}
+      description="Elige los días de la semana en que aplica este horario."
+      className="max-w-xl"
     >
       <form
         noValidate
@@ -118,7 +128,7 @@ export function ScheduleForm({
       >
         <FormField
           id="schedule-name"
-          label="Nombre"
+          label="Nombre del horario"
           placeholder="Ej. Lunes a viernes"
           error={errors.name?.message}
           {...register('name')}

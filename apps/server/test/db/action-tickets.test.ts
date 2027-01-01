@@ -135,6 +135,40 @@ it('convierte baja y reposición en tiquets sin mutar el inventario', async () =
   expect(mediaAfter.json<{ status: string }>().status).toBe('available')
 })
 
+it('solicita reposición solo con motivo y observaciones', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
+  const person = await createPerson(ctx, adminCookie, base, {
+    firstName: 'Objetivo',
+    lastName: 'Motivo',
+    email: 'objetivo.motivo@example.com',
+  })
+  const oldMediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'REQ-REASON-OLD',
+  })
+  await assignMedia(ctx, adminCookie, oldMediaId, person)
+  const response = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/personnel/${person}/replace-media`,
+    headers: cookieHeaders(requester.cookie),
+    payload: {
+      oldMediaId,
+      reason: 'loss',
+      description: 'Se perdió en el acceso',
+    },
+  })
+  assertStatus(response, 202, 'replacement request')
+  const body = response.json<{
+    ticket: {
+      type: string
+      description: string
+      requestData: Record<string, unknown>
+    }
+  }>()
+  expect(body.ticket.type).toBe('replacement')
+  expect(body.ticket.description).toBe('Se perdió en el acceso')
+  expect(body.ticket.requestData).toEqual({ oldMediaId, reason: 'loss' })
+})
+
 it('registra reporte de falla como tiquet y conserva el medio', async () => {
   const { ctx, adminCookie, base, viewer, requester } = fixture
   const mediaId = await createMedia(ctx, adminCookie, base, {

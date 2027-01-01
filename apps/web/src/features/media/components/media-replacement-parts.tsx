@@ -1,8 +1,11 @@
 import { FormSection } from '@/components/shared/form-section'
 import { MediaTypeLabel } from '@/components/shared/media-type-label'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 
 export type MediaDestination = 'return' | 'retire'
+export type ReplacementReason = 'damage' | 'loss'
 
 function DestinationButton({
   action,
@@ -33,6 +36,52 @@ function DestinationButton({
   )
 }
 
+export function ReplacementRequestFields({
+  reason,
+  onReasonChange,
+  description,
+  onDescriptionChange,
+}: {
+  reason: ReplacementReason | ''
+  onReasonChange: (value: ReplacementReason | '') => void
+  description: string
+  onDescriptionChange: (value: string) => void
+}) {
+  return (
+    <>
+      <FormSection title="Motivo de la reposición">
+        <Select
+          id="replacement-request-reason"
+          value={reason}
+          onChange={(event) =>
+            onReasonChange(
+              event.target.value === 'damage' || event.target.value === 'loss'
+                ? event.target.value
+                : '',
+            )
+          }
+        >
+          <option value="">Selecciona una opción</option>
+          <option value="damage">Daño</option>
+          <option value="loss">Pérdida</option>
+        </Select>
+      </FormSection>
+      <FormSection title="Observaciones (opcional)">
+        <Textarea
+          id="replacement-request-description"
+          maxLength={2000}
+          value={description}
+          onChange={(event) => onDescriptionChange(event.target.value)}
+        />
+      </FormSection>
+      <p className="text-xs text-muted-foreground">
+        Quien atienda la solicitud elegirá el medio de reemplazo y el destino
+        del medio anterior.
+      </p>
+    </>
+  )
+}
+
 export function ReplacementOldMediaSection({
   media,
   action,
@@ -44,8 +93,8 @@ export function ReplacementOldMediaSection({
     mediaTypeName: string
     mediaTypeColor: string
   }
-  action: MediaDestination
-  onActionChange: (value: MediaDestination) => void
+  action?: MediaDestination
+  onActionChange?: (value: MediaDestination) => void
 }) {
   return (
     <FormSection title="Medio a reponer">
@@ -62,27 +111,29 @@ export function ReplacementOldMediaSection({
           variant="badge"
         />
       </div>
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">Estado del medio anterior</span>
-        <div className="grid grid-cols-2 gap-2">
-          <DestinationButton
-            action="retire"
-            current={action}
-            title="Baja"
-            hint="Bloquear (robo/extravío)"
-            tone="destructive"
-            onSelect={onActionChange}
-          />
-          <DestinationButton
-            action="return"
-            current={action}
-            title="Disponible"
-            hint="Regresar a inventario"
-            tone="success"
-            onSelect={onActionChange}
-          />
+      {action && onActionChange ? (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium">Estado del medio anterior</span>
+          <div className="grid grid-cols-2 gap-2">
+            <DestinationButton
+              action="retire"
+              current={action}
+              title="Baja"
+              hint="Bloquear (robo/extravío)"
+              tone="destructive"
+              onSelect={onActionChange}
+            />
+            <DestinationButton
+              action="return"
+              current={action}
+              title="Disponible"
+              hint="Regresar a inventario"
+              tone="success"
+              onSelect={onActionChange}
+            />
+          </div>
         </div>
-      </div>
+      ) : null}
     </FormSection>
   )
 }

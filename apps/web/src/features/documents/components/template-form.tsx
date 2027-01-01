@@ -44,7 +44,7 @@ function TemplateBasicFields({
   return (
     <FormSection
       title="Datos de la plantilla"
-      description="Se autollenan los marcadores de persona, medio, fecha y ajustes de la instancia."
+      description="Los datos entre llaves se llenan automáticamente al generar la responsiva."
     >
       <FormField
         id="template-name"
@@ -113,8 +113,8 @@ function TemplateContentSection({
 }) {
   return (
     <FormSection
-      title="Contenido legal"
-      description="Cada cambio de contenido incrementa la versión y se congela en cada responsiva."
+      title="Contenido de la responsiva"
+      description="Al guardar cambios se crea una nueva versión; las responsivas ya generadas no se modifican."
     >
       <TemplateParagraphEditor
         paragraphs={paragraphs}
@@ -140,15 +140,7 @@ function useSaveTemplate(item: Template | null, onClose: () => void) {
   })
 }
 
-export function TemplateForm({
-  item,
-  mediaTypes,
-  onClose,
-}: {
-  item: Template | null
-  mediaTypes: MediaTypeOption[]
-  onClose: () => void
-}) {
+function useTemplateForm(item: Template | null, onClose: () => void) {
   const [activeIndex, setActiveIndex] = useState(0)
   const {
     register,
@@ -167,8 +159,47 @@ export function TemplateForm({
     typeof errors.paragraphs?.message === 'string'
       ? errors.paragraphs.message
       : undefined
+  return {
+    activeIndex,
+    setActiveIndex,
+    register,
+    handleSubmit,
+    setValue,
+    errors,
+    paragraphs,
+    mutation,
+    paragraphError,
+  }
+}
+
+export function TemplateForm({
+  item,
+  mediaTypes,
+  onClose,
+}: {
+  item: Template | null
+  mediaTypes: MediaTypeOption[]
+  onClose: () => void
+}) {
+  const {
+    activeIndex,
+    setActiveIndex,
+    register,
+    handleSubmit,
+    setValue,
+    errors,
+    paragraphs,
+    mutation,
+    paragraphError,
+  } = useTemplateForm(item, onClose)
   return (
-    <Modal open onClose={onClose} title={formTitle(item)}>
+    <Modal
+      open
+      onClose={onClose}
+      title={formTitle(item)}
+      description="Define el texto de la responsiva; los datos entre llaves se completan al generar el documento."
+      className="max-w-3xl"
+    >
       <form
         noValidate
         className="flex flex-col gap-4"

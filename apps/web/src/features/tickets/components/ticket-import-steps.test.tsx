@@ -2,7 +2,11 @@ import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 
-import type { ImportCommitResult, ImportRowDto } from '../import-schemas'
+import type {
+  ImportCommitResult,
+  ImportRequester,
+  ImportRowDto,
+} from '../import-schemas'
 import { TicketImportResultStep } from './ticket-import-result-step'
 import { TicketImportReviewRow } from './ticket-import-review-row'
 import { TicketImportReviewStep } from './ticket-import-review-step'
@@ -25,6 +29,27 @@ vi.mock('@tanstack/react-router', () => ({
       children,
     ),
 }))
+
+const requesters: ImportRequester[] = [
+  {
+    id: 'user-1',
+    fullName: 'Sofía Ramírez',
+    email: 'solicitante@example.com',
+    outOfScopeKeys: [],
+  },
+  {
+    id: 'user-2',
+    fullName: 'Patricia Gómez',
+    email: 'gestor@example.com',
+    outOfScopeKeys: [],
+  },
+  {
+    id: 'user-3',
+    fullName: 'Carlos Mendoza',
+    email: 'operador@example.com',
+    outOfScopeKeys: ['creation:5', 'modification:5'],
+  },
+]
 
 function row(overrides: Partial<ImportRowDto> = {}): ImportRowDto {
   return {
@@ -90,7 +115,7 @@ it('muestra resumen, estado de error y revisar deshabilitado', () => {
   expect(markup).toMatch(/<button[^>]*disabled[^>]*>Revisar/)
 })
 
-it('muestra candidatos, cambios y accesos en revisión', () => {
+it('muestra candidatos y cambios en revisión', () => {
   const needs = row({
     key: 'modification:5',
     sheet: 'modification',
@@ -158,27 +183,35 @@ it('deshabilita importar si no se puede confirmar o está ocupado', () => {
   const blocked = renderToStaticMarkup(
     <TicketImportReviewStep
       rows={rows}
+      requesters={requesters}
+      requesterId=""
       selected={new Set(['modification:5'])}
       decisions={{}}
       isBusy={false}
       canCommit={false}
       onDecision={() => {}}
+      onRequesterChange={() => {}}
       onBack={() => {}}
       onCommit={() => {}}
       onClose={() => {}}
     />,
   )
+  expect(blocked).toContain('Solicitante del archivo')
+  expect(blocked).toContain('sin alcance en 1 fila(s)')
   expect(blocked).toContain('Importar 1 tiquets')
   expect(blocked).toMatch(/<button[^>]*disabled[^>]*>Importar 1 tiquets/)
 
   const busy = renderToStaticMarkup(
     <TicketImportReviewStep
       rows={[row()]}
+      requesters={requesters}
+      requesterId="user-2"
       selected={new Set(['creation:5'])}
       decisions={{}}
       isBusy
       canCommit
       onDecision={() => {}}
+      onRequesterChange={() => {}}
       onBack={() => {}}
       onCommit={() => {}}
       onClose={() => {}}

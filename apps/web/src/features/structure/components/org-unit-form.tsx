@@ -54,23 +54,9 @@ function formTitle(item: OrganizationalUnit | null, parentId: string | null) {
   return parentId ? 'Nueva subunidad' : 'Nueva unidad'
 }
 
-export function OrgUnitForm({
-  item,
-  defaultParentId = null,
-  units,
-  onClose,
-}: Props) {
+function useSaveUnit(item: OrganizationalUnit | null, onClose: () => void) {
   const queryClient = useQueryClient()
-  const {
-    register,
-    handleSubmit,
-    control,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: initialValues(item, defaultParentId),
-  })
-  const mutation = useMutation({
+  return useMutation({
     mutationFn: (values: FormValues) => saveUnit(item, values),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
@@ -81,8 +67,32 @@ export function OrgUnitForm({
       onClose()
     },
   })
+}
+
+export function OrgUnitForm({
+  item,
+  defaultParentId = null,
+  units,
+  onClose,
+}: Props) {
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: initialValues(item, defaultParentId),
+  })
+  const mutation = useSaveUnit(item, onClose)
   return (
-    <Modal open onClose={onClose} title={formTitle(item, defaultParentId)}>
+    <Modal
+      open
+      onClose={onClose}
+      title={formTitle(item, defaultParentId)}
+      description="Las unidades organizacionales agrupan áreas y equipos; una unidad puede depender de otra."
+      className="max-w-xl"
+    >
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -91,7 +101,7 @@ export function OrgUnitForm({
         <FormSection title="Datos de la unidad">
           <OrgUnitPrimaryFields register={register} errors={errors} />
         </FormSection>
-        <FormSection title="Jerarquía">
+        <FormSection title="Ubicación en la organización">
           <OrgUnitRelationFields
             register={register}
             control={control}

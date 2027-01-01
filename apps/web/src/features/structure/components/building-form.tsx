@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { createBuilding, updateBuilding } from '../api/structure-api'
 import type { Building } from '../schemas'
+import { BuildingReferenceMediaField } from './building-reference-media-field'
 
 function BuildingFooter({
   error,
@@ -40,6 +41,57 @@ function BuildingFooter({
   )
 }
 
+function BuildingFields({
+  name,
+  setName,
+  isActive,
+  setIsActive,
+  item,
+  referenceMediaTypeIds,
+  setReferenceMediaTypeIds,
+}: {
+  name: string
+  setName: (value: string) => void
+  isActive: boolean
+  setIsActive: (value: boolean) => void
+  item: Building | null
+  referenceMediaTypeIds: string[]
+  setReferenceMediaTypeIds: (value: string[]) => void
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <FormSection title="Datos del edificio">
+        <label htmlFor="building-name" className="text-sm font-medium">
+          Nombre del edificio
+        </label>
+        <Input
+          id="building-name"
+          placeholder="Ej. Torre Norte"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <div className="flex min-h-11 items-center gap-2 text-sm">
+          <Checkbox
+            id="building-active"
+            checked={isActive}
+            onChange={(event) => setIsActive(event.target.checked)}
+          />
+          <label htmlFor="building-active">Edificio activo</label>
+        </div>
+      </FormSection>
+      {item ? (
+        <FormSection title="Acceso provisional">
+          <BuildingReferenceMediaField
+            buildingId={item.id}
+            value={referenceMediaTypeIds}
+            onChange={setReferenceMediaTypeIds}
+          />
+        </FormSection>
+      ) : null}
+    </div>
+  )
+}
+
 export function BuildingForm({
   item,
   onClose,
@@ -50,10 +102,13 @@ export function BuildingForm({
   const queryClient = useQueryClient()
   const [name, setName] = useState(item?.name ?? '')
   const [isActive, setIsActive] = useState(item?.isActive ?? true)
+  const [referenceMediaTypeIds, setReferenceMediaTypeIds] = useState(
+    item?.referenceMediaTypeIds ?? [],
+  )
   const mutation = useMutation({
     mutationFn: () =>
       item
-        ? updateBuilding(item.id, { name, isActive })
+        ? updateBuilding(item.id, { name, isActive, referenceMediaTypeIds })
         : createBuilding({ name, isActive }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['structure'] })
@@ -63,27 +118,21 @@ export function BuildingForm({
     },
   })
   return (
-    <Modal open onClose={onClose} title={item ? item.name : 'Nuevo edificio'}>
-      <div className="flex flex-col gap-4">
-        <FormSection title="Edificio">
-          <label htmlFor="building-name" className="text-sm font-medium">
-            Nombre
-          </label>
-          <Input
-            id="building-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <div className="flex min-h-11 items-center gap-2 text-sm">
-            <Checkbox
-              id="building-active"
-              checked={isActive}
-              onChange={(event) => setIsActive(event.target.checked)}
-            />
-            <label htmlFor="building-active">Activo</label>
-          </div>
-        </FormSection>
-      </div>
+    <Modal
+      open
+      onClose={onClose}
+      title={item ? item.name : 'Nuevo edificio'}
+      description="Los edificios agrupan sus propios pisos y accesos especiales."
+    >
+      <BuildingFields
+        name={name}
+        setName={setName}
+        isActive={isActive}
+        setIsActive={setIsActive}
+        item={item}
+        referenceMediaTypeIds={referenceMediaTypeIds}
+        setReferenceMediaTypeIds={setReferenceMediaTypeIds}
+      />
       <BuildingFooter
         error={mutation.error}
         disabled={!name.trim()}

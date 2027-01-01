@@ -46,6 +46,7 @@ export const deliverySearchSchema = z.object({
   search: z.string().max(120).catch('').default(''),
   mediaTypeId: csvListParam(z.string()),
   origin: csvListParam(z.enum(['assignment', 'replacement'])),
+  step: csvListParam(z.enum(['program', 'responsiva', 'deliver'])),
   organizationalUnitId: csvListParam(z.string()),
   buildingId: csvListParam(z.string()),
   baseFloorId: csvListParam(z.string()),

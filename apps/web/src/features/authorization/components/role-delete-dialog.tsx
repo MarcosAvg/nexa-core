@@ -31,7 +31,8 @@ export function RoleDeleteDialog({
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">
           ¿Eliminar el rol <strong>{role?.name}</strong>? Esta acción no se
-          puede deshacer; si tiene cuentas asignadas, el servidor lo impedirá.
+          puede deshacer. Si hay cuentas asignadas a este rol, no se podrá
+          eliminar.
         </p>
       </div>
       <ModalFooter>

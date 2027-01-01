@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
+import type { AvailableMediaOption } from '@/features/media'
 import { ticketsKeys } from '@/lib/query-keys'
 import {
   fetchTicketMediaOptions,
@@ -8,13 +9,18 @@ import {
   resolveTicket,
   type ResolveTicketPayload,
 } from '../api/tickets-api'
-import type { ResolveFormValues, TicketDetail } from '../schemas'
+import type {
+  ResolveFormValues,
+  TicketAssignableMedia,
+  TicketDetail,
+} from '../schemas'
 
 export type OldMediaOption = {
   id: string
   identifier: string | null
   mediaTypeId: string
   mediaTypeName: string
+  mediaTypeColor: string
   status: string
 }
 
@@ -23,6 +29,7 @@ type TicketMedia = {
   identifier: string | null
   mediaTypeId: string
   mediaTypeName: string
+  mediaTypeColor: string
   status: string
 }
 
@@ -32,13 +39,14 @@ function toOldMedia(item: TicketMedia): OldMediaOption {
     identifier: item.identifier,
     mediaTypeId: item.mediaTypeId,
     mediaTypeName: item.mediaTypeName,
+    mediaTypeColor: item.mediaTypeColor,
     status: item.status,
   }
 }
 
 export function useReplacementOldMedia(ticket: TicketDetail) {
   const query = useQuery({
-    queryKey: ticketsKeys.resolveContext(ticket.id),
+    queryKey: ticketsKeys.resolveMediaContext(ticket.id),
     queryFn: () => fetchTicketResolveMediaContext(ticket.id),
     enabled: ticket.type === 'replacement',
   })
@@ -55,8 +63,22 @@ export function useReplacementOldMedia(ticket: TicketDetail) {
   }
 }
 
+function toAvailableOption(item: TicketAssignableMedia): AvailableMediaOption {
+  return {
+    id: item.id,
+    identifier: item.identifier,
+    label: `${item.identifier ?? 'Sin folio'} · ${item.mediaTypeName}`,
+    mediaTypeId: item.mediaTypeId,
+    mediaTypeName: item.mediaTypeName,
+    mediaTypeColor: item.mediaTypeColor,
+    typeBuildingIds: item.typeBuildingIds,
+    requiresProgramming: item.requiresProgramming,
+    requiresResponsiva: item.requiresResponsiva,
+  }
+}
+
 function matchingMedia(
-  media: Array<TicketMedia & { mediaTypeColor: string }> | undefined,
+  media: TicketAssignableMedia[] | undefined,
   search: string,
 ) {
   if (!media) return []
@@ -66,7 +88,7 @@ function matchingMedia(
       if (!needle) return true
       return (item.identifier ?? '').toLocaleLowerCase('es-MX').includes(needle)
     })
-    .map(toOldMedia)
+    .map(toAvailableOption)
 }
 
 export function useAvailableReplacement(

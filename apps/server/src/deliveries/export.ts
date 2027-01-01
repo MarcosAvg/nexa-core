@@ -26,6 +26,12 @@ const ORIGIN_LABELS: Record<string, string> = {
   replacement: 'Reposición',
 }
 
+const STEP_LABELS: Record<string, string> = {
+  program: 'Programar',
+  responsiva: 'Responsiva',
+  deliver: 'Entregar',
+}
+
 type DeliveryRow = {
   person: PendingDeliveryPerson
   delivery: PendingDeliveryPerson['deliveries'][number]
@@ -75,6 +81,7 @@ function deliveryFilterSummary(
   return filterList([
     describeSearch(query.search),
     describeMappedFilter('Origen', query.origin, ORIGIN_LABELS),
+    describeMappedFilter('Siguiente paso', query.step, STEP_LABELS),
     describeFilter('Tipo de medio', query.mediaTypeId, names.types),
     describeFilter('Unidad', query.organizationalUnitId, names.units),
     describeFilter('Edificio', query.buildingId, names.buildings),

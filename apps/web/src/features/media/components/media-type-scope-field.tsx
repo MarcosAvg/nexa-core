@@ -162,10 +162,13 @@ export function ScopeField({
   const values = { buildingIds, floorIds, specialAccessIds }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm font-medium">Edificios y destinos donde aplica</p>
+      <p className="text-sm font-medium">
+        Marca los edificios donde aplica y, si quieres, limita los pisos o
+        accesos especiales.
+      </p>
       {buildings.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          Sin edificios configurados.
+          Aún no hay edificios configurados en Estructura.
         </p>
       ) : (
         buildings.map((building) => (

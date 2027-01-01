@@ -5,8 +5,11 @@ import {
   HEADER_ROW,
   IMPORT_SHEET_LABELS,
 } from '../../src/tickets/import/contract.js'
-import type { ImportCommitResult } from '../../src/tickets/import/dto.js'
-import { assertStatus, cookieHeaders } from './api-helpers.js'
+import type {
+  ImportCommitResult,
+  ImportDecisions,
+} from '../../src/tickets/import/dto.js'
+import { assertStatus, cookieHeaders, createScopedUser } from './api-helpers.js'
 import { assignMedia, createMedia, createPerson } from './api-domain-helpers.js'
 import {
   getTemplateWorkbook,
@@ -146,4 +149,131 @@ it('crea tiquets de reposición y baja con request_data mínimo', async () => {
   expect(replacement?.description).toBe('Se rompió la tarjeta')
   expect(termination?.request_data).toEqual({})
   expect(termination?.description).toBe('Fin de contrato')
+})
+
+async function createImportAccount(input: {
+  email: string
+  password: string
+  roleName: string
+  capabilities: Array<'tickets.create' | 'tickets.view'>
+  scopeEntries?: Parameters<typeof createScopedUser>[2]['scopeEntries']
+}) {
+  return createScopedUser(fixture.ctx, fixture.adminCookie, {
+    ...input,
+    scopeEntries: input.scopeEntries ?? [
+      { kind: 'location', id: fixture.base.buildingId },
+      { kind: 'organizational', id: fixture.base.orgUnitId },
+    ],
+  })
+}
+
+async function terminationWorkbook() {
+  await createPerson(fixture.ctx, fixture.adminCookie, fixture.base, {
+    firstName: 'Solicitante',
+    lastName: 'Alterno',
+    email: 'solicitante.alterno@example.com',
+    employeeNumber: 'REQ-2',
+  })
+  const workbook = await getTemplateWorkbook(
+    fixture.ctx,
+    fixture.requesterCookie,
+  )
+  setTemplateRow(
+    workbook,
+    'termination',
+    {
+      Apellidos: 'Alterno',
+      Nombres: 'Solicitante',
+      Observaciones: 'Fin de contrato',
+    },
+    5,
+  )
+  return workbook
+}
+
+async function commitRaw(
+  workbook: Awaited<ReturnType<typeof getTemplateWorkbook>>,
+  selected: string[],
+  decisions: ImportDecisions,
+  requesterId?: string,
+) {
+  return fixture.ctx.app.inject({
+    method: 'POST',
+    url: '/api/tickets/import/commit',
+    headers: cookieHeaders(fixture.requesterCookie),
+    payload: {
+      fileName: 'plantilla.xlsx',
+      fileBase64: await workbookBase64(workbook),
+      selected,
+      decisions,
+      ...(requesterId ? { requesterId } : {}),
+    },
+  })
+}
+
+async function commitWorkbook(
+  workbook: Awaited<ReturnType<typeof getTemplateWorkbook>>,
+  selected: string[],
+  decisions: ImportDecisions,
+  requesterId?: string,
+) {
+  const response = await commitRaw(workbook, selected, decisions, requesterId)
+  assertStatus(response, 200, 'commit alternate requester')
+  return response.json<ImportCommitResult>()
+}
+
+it('permite asignar otro solicitante con permiso para crear tiquets', async () => {
+  const other = await createImportAccount({
+    email: 'otro-solicitante@example.com',
+    password: 'contraseña-requester-9',
+    roleName: 'Solicitante alterno',
+    capabilities: ['tickets.create', 'tickets.view'],
+  })
+  const viewer = await createImportAccount({
+    email: 'sin-crear@example.com',
+    password: 'contraseña-requester-10',
+    roleName: 'Solo consulta importación',
+    capabilities: ['tickets.view'],
+  })
+  const limited = await createImportAccount({
+    email: 'alcance-limitado@example.com',
+    password: 'contraseña-requester-11',
+    roleName: 'Solicitante otro edificio',
+    capabilities: ['tickets.create', 'tickets.view'],
+    scopeEntries: [{ kind: 'location', id: fixture.secondBuildingId }],
+  })
+  const workbook = await terminationWorkbook()
+  const key = 'termination:5'
+  const preview = await previewWorkbook(
+    fixture.ctx,
+    fixture.requesterCookie,
+    workbook,
+  )
+  expect(preview.requesters.map((item) => item.id)).toContain(other.id)
+  expect(preview.requesters.map((item) => item.id)).not.toContain(viewer.id)
+  const limitedOption = preview.requesters.find(
+    (item) => item.id === limited.id,
+  )
+  expect(limitedOption?.outOfScopeKeys).toContain(key)
+  const otherOption = preview.requesters.find((item) => item.id === other.id)
+  expect(otherOption?.outOfScopeKeys).toEqual([])
+  const invalid = await commitRaw(
+    workbook,
+    [key],
+    {},
+    '00000000-0000-4000-8000-000000000001',
+  )
+  assertStatus(invalid, 422, 'invalid requester commit')
+  const outOfScope = await commitRaw(workbook, [key], {}, limited.id)
+  assertStatus(outOfScope, 422, 'out of scope requester commit')
+  expect(outOfScope.json()).toMatchObject({
+    error: { code: 'requester_out_of_scope' },
+  })
+  const result = await commitWorkbook(workbook, [key], {}, other.id)
+  expect(result.created).toBe(1)
+  const stored = await fixture.ctx.db.execute(sql`
+    select requester_id from public.tickets
+    where id = ${result.rows[0]?.ticketId}
+  `)
+  expect(stored.rows[0]).toEqual({ requester_id: other.id })
 })

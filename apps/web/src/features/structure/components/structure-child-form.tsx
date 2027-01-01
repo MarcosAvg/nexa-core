@@ -19,6 +19,10 @@ import type { Floor, SpecialAccess } from '../schemas'
 
 type ChildKind = 'floor' | 'special'
 
+function childLabel(kind: ChildKind): string {
+  return kind === 'floor' ? 'Piso' : 'Acceso especial'
+}
+
 function useSaveChild(
   kind: ChildKind,
   item: Floor | SpecialAccess | null,
@@ -38,10 +42,56 @@ function useSaveChild(
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['structure'] })
       await queryClient.invalidateQueries({ queryKey: ['personnel'] })
-      toast.success(item ? 'Registro actualizado' : 'Registro creado')
+      const label = childLabel(kind).toLowerCase()
+      toast.success(item ? `${label} actualizado` : `${label} creado`)
       onClose()
     },
   })
+}
+
+function ChildFooter({
+  error,
+  disabled,
+  pending,
+  onClose,
+  onSave,
+}: {
+  error: unknown
+  disabled: boolean
+  pending: boolean
+  onClose: () => void
+  onSave: () => void
+}) {
+  return (
+    <ModalFooter>
+      {error ? <ErrorAlert error={error} /> : null}
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancelar
+        </Button>
+        <Button type="button" disabled={disabled || pending} onClick={onSave}>
+          {pending ? 'Guardando…' : 'Guardar'}
+        </Button>
+      </div>
+    </ModalFooter>
+  )
+}
+
+function useChildForm(
+  kind: ChildKind,
+  buildingId: string,
+  item: Floor | SpecialAccess | null,
+  onClose: () => void,
+) {
+  const [name, setName] = useState(item?.name ?? '')
+  const [isActive, setIsActive] = useState(item?.isActive ?? true)
+  const mutation = useSaveChild(
+    kind,
+    item,
+    { buildingId, name, isActive },
+    onClose,
+  )
+  return { name, setName, isActive, setIsActive, mutation }
 }
 
 export function StructureChildForm({
@@ -55,21 +105,25 @@ export function StructureChildForm({
   item: Floor | SpecialAccess | null
   onClose: () => void
 }) {
-  const [name, setName] = useState(item?.name ?? '')
-  const [isActive, setIsActive] = useState(item?.isActive ?? true)
-  const mutation = useSaveChild(
+  const { name, setName, isActive, setIsActive, mutation } = useChildForm(
     kind,
+    buildingId,
     item,
-    { buildingId, name, isActive },
     onClose,
   )
-  const label = kind === 'floor' ? 'Piso' : 'Acceso especial'
+  const label = childLabel(kind)
+  const lowerLabel = label.toLowerCase()
   return (
-    <Modal open onClose={onClose} title={item ? item.name : `Nuevo ${label}`}>
+    <Modal
+      open
+      onClose={onClose}
+      title={item ? item.name : `Nuevo ${lowerLabel}`}
+      description={`Este ${lowerLabel} pertenece al edificio seleccionado.`}
+    >
       <div className="flex flex-col gap-4">
-        <FormSection title={label}>
+        <FormSection title={`Datos del ${lowerLabel}`}>
           <label htmlFor="child-name" className="text-sm font-medium">
-            Nombre
+            Nombre del {lowerLabel}
           </label>
           <Input
             id="child-name"
@@ -82,25 +136,17 @@ export function StructureChildForm({
               checked={isActive}
               onChange={(event) => setIsActive(event.target.checked)}
             />
-            <label htmlFor="child-active">Activo</label>
+            <label htmlFor="child-active">{label} activo</label>
           </div>
         </FormSection>
       </div>
-      <ModalFooter>
-        {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            disabled={!name.trim() || mutation.isPending}
-            onClick={() => mutation.mutate()}
-          >
-            {mutation.isPending ? 'Guardando…' : 'Guardar'}
-          </Button>
-        </div>
-      </ModalFooter>
+      <ChildFooter
+        error={mutation.error}
+        disabled={!name.trim()}
+        pending={mutation.isPending}
+        onClose={onClose}
+        onSave={() => mutation.mutate()}
+      />
     </Modal>
   )
 }

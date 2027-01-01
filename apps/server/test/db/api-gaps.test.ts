@@ -138,10 +138,14 @@ it('lista responsivas con filtros y respeta capacidades y alcance', async () => 
     headers: cookieHeaders(adminCookie),
   })
   assertStatus(byPerson, 200, 'list signed documents')
-  const listed = byPerson.json<{
-    items: Array<{ id: string; assignmentId: string }>
-  }>()
-  expect(listed.items.some((item) => item.id === documentId)).toBe(true)
+  const listed = byPerson.json<{ items: Array<Record<string, unknown>> }>()
+  expect(listed.items).toContainEqual(
+    expect.objectContaining({
+      id: documentId,
+      personName: 'Ana Pérez',
+      personEmail: 'ana@example.com',
+    }),
+  )
 
   const byAssignment = await ctx.app.inject({
     method: 'GET',

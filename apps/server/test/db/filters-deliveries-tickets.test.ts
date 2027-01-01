@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { assertStatus, setupAdmin } from './api-helpers.js'
+import { assertStatus, cookieHeaders, setupAdmin } from './api-helpers.js'
 import {
   get,
   seedFixture,
@@ -41,6 +41,70 @@ describe('por entregar multi-valor', () => {
     )
     assertStatus(excluded, 200, 'pending excluded')
     expect(excluded.json<{ total: number }>().total).toBe(0)
+  })
+})
+
+async function pendingStep(typeId: string, step: string) {
+  const response = await get(
+    ctx,
+    `/api/pending-deliveries?mediaTypeId=${typeId}&step=${step}`,
+    adminCookie,
+  )
+  assertStatus(response, 200, `pending step ${step}`)
+  return response.json<{
+    total: number
+    items: Array<{ deliveries: Array<{ mediaId: string }> }>
+  }>()
+}
+
+describe('por entregar por siguiente paso', () => {
+  it('filtra programación pendiente y responsiva', async () => {
+    const type = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/media-types',
+      headers: cookieHeaders(adminCookie),
+      payload: {
+        name: 'Tipo paso programación',
+        buildingIds: [f.base.buildingId],
+        requiresProgramming: true,
+        requiresResponsiva: true,
+      },
+    })
+    assertStatus(type, 201, 'create programming type')
+    const typeId = type.json<{ id: string }>().id
+    const media = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/access-media',
+      headers: cookieHeaders(adminCookie),
+      payload: { mediaTypeId: typeId, identifier: 'STEP-PROG-1' },
+    })
+    assertStatus(media, 201, 'create media')
+    const mediaId = media.json<{ id: string }>().id
+    const assigned = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/access-media/${mediaId}/assignments`,
+      headers: cookieHeaders(adminCookie),
+      payload: { personId: f.anaId },
+    })
+    assertStatus(assigned, 201, 'assign media')
+    const assignmentId = assigned.json<{ id: string }>().id
+
+    expect(await pendingStep(typeId, 'program')).toMatchObject({
+      total: 1,
+      items: [{ deliveries: [{ mediaId }] }],
+    })
+    expect((await pendingStep(typeId, 'responsiva')).total).toBe(0)
+    const programmed = await ctx.app.inject({
+      method: 'POST',
+      url: `/api/assignments/${assignmentId}/program`,
+      headers: cookieHeaders(adminCookie),
+    })
+    assertStatus(programmed, 200, 'program assignment')
+    expect((await pendingStep(typeId, 'program')).total).toBe(0)
+    expect(await pendingStep(typeId, 'responsiva')).toMatchObject({
+      total: 1,
+      items: [{ deliveries: [{ mediaId }] }],
+    })
   })
 })
 

@@ -21,7 +21,7 @@ const PAGE_SIZE = 10
 
 function useFailureQueries(ticketId: string) {
   const context = useQuery({
-    queryKey: ticketsKeys.resolveContext(ticketId),
+    queryKey: ticketsKeys.resolveMediaContext(ticketId),
     queryFn: () => fetchTicketResolveMediaContext(ticketId),
   })
   const targetMedia = context.data?.targetMedia ?? null

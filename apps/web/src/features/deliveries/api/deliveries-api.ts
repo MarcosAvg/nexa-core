@@ -11,6 +11,7 @@ function filterParams(query: DeliverySearch): URLSearchParams {
   if (query.search) params.set('search', query.search)
   appendList(params, 'mediaTypeId', query.mediaTypeId)
   appendList(params, 'origin', query.origin)
+  appendList(params, 'step', query.step)
   appendList(params, 'organizationalUnitId', query.organizationalUnitId)
   appendList(params, 'buildingId', query.buildingId)
   appendList(params, 'baseFloorId', query.baseFloorId)

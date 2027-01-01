@@ -60,8 +60,8 @@ function SettingsFields({
     {
       id: 'settings-timezone',
       name: 'timezone',
-      label: 'Zona horaria (IANA)',
-      placeholder: 'America/Monterrey',
+      label: 'Zona horaria',
+      placeholder: 'Ej. America/Monterrey',
     },
   ]
   return (
@@ -123,7 +123,7 @@ function SettingsForm({
     >
       <FormSection
         title="Ajustes de responsiva"
-        description="Datos de la instancia que se autollenan en las plantillas: {organizacion}, {ciudad}, {monto} y la fecha."
+        description="Estos datos se llenan solos en las plantillas: {organizacion}, {ciudad}, {monto} y la fecha."
       >
         <SettingsFields
           register={register}

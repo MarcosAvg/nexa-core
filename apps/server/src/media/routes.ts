@@ -34,6 +34,7 @@ import {
   failureReportSchema,
   mediaAssignmentRequestSchema,
   replaceMediaSchema,
+  replacementRequestSchema,
 } from './schemas.js'
 import {
   createMediaType,
@@ -190,15 +191,19 @@ async function registerAssignmentRoutes(app: FastifyInstance, deps: RouteDeps) {
   app.post('/api/personnel/:id/replace-media', async (request, reply) => {
     const actor = await requireActor(auth, request, config)
     const { id } = uuidParamSchema.parse(request.params)
-    const input = replaceMediaSchema.strict().parse(request.body)
     if (actionModeFor(actor, 'media.manage') === 'ticket') {
+      const { description, ...requestData } = replacementRequestSchema
+        .strict()
+        .parse(request.body)
       const { ticket, duplicates } = await createTicket(db, actor, {
         type: 'replacement',
         targetPersonId: id,
-        requestData: input,
+        description: description ?? null,
+        requestData,
       })
       return reply.status(202).send(ticketResult(ticket, duplicates))
     }
+    const input = replaceMediaSchema.strict().parse(request.body)
     const result = await replacePersonMedia(db, actor, id, input)
     return reply.status(201).send(directResult(result))
   })

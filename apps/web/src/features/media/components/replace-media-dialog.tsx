@@ -18,7 +18,9 @@ import {
 import { AvailableMediaResults, FolioSearchInput } from './media-dialog-parts'
 import {
   ReplacementOldMediaSection,
+  ReplacementRequestFields,
   type MediaDestination,
+  type ReplacementReason,
 } from './media-replacement-parts'
 
 type ReplaceableMedia = {
@@ -80,35 +82,56 @@ function useReplaceMediaDialog(
   media: ReplaceableMedia,
   personId: string,
   onClose: () => void,
+  canManage: boolean,
 ) {
   const [oldMediaAction, setOldMediaAction] =
     useState<MediaDestination>('retire')
   const [replacementId, setReplacementId] = useState('')
+  const [reason, setReason] = useState<ReplacementReason | ''>('')
+  const [description, setDescription] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const mutation = useReplaceMutation(personId, onClose)
-  const available = useAvailableReplacement(media.mediaTypeId, search, page)
+  const available = useAvailableReplacement(
+    canManage ? media.mediaTypeId : '',
+    search,
+    page,
+  )
   const changeSearch = (value: string) => {
     setSearch(value)
     setPage(1)
     setReplacementId('')
   }
   const submit = () => {
-    mutation.mutate({
-      oldMediaId: media.id,
-      replacementMediaId: replacementId,
-      oldMediaAction,
-    })
+    mutation.mutate(
+      canManage
+        ? {
+            oldMediaId: media.id,
+            replacementMediaId: replacementId,
+            oldMediaAction,
+          }
+        : {
+            oldMediaId: media.id,
+            reason: reason || undefined,
+            description: description.trim() || null,
+          },
+    )
   }
   return {
     oldMediaAction,
     replacementId,
+    reason,
+    description,
     search,
     available,
     mutation,
-    canSubmit: Boolean(replacementId) && !mutation.isPending,
+    canSubmit:
+      (canManage ? Boolean(replacementId) : reason !== '') &&
+      !mutation.isPending,
     changeSearch,
     setOldMediaAction,
+    setReason,
+    setDescription,
     setPage,
     setReplacementId,
     submit,
@@ -158,6 +181,44 @@ function ReplacementSection({
   )
 }
 
+function ReplaceMediaFields({
+  media,
+  dialog,
+  canManage,
+}: {
+  media: ReplaceableMedia
+  dialog: ReturnType<typeof useReplaceMediaDialog>
+  canManage: boolean
+}) {
+  return (
+    <>
+      <ReplacementOldMediaSection
+        media={media}
+        action={canManage ? dialog.oldMediaAction : undefined}
+        onActionChange={canManage ? dialog.setOldMediaAction : undefined}
+      />
+      {canManage ? (
+        <ReplacementSection
+          mediaTypeName={media.mediaTypeName}
+          available={dialog.available}
+          replacementId={dialog.replacementId}
+          search={dialog.search}
+          onSearch={dialog.changeSearch}
+          onPage={dialog.setPage}
+          onSelect={dialog.setReplacementId}
+        />
+      ) : (
+        <ReplacementRequestFields
+          reason={dialog.reason}
+          onReasonChange={dialog.setReason}
+          description={dialog.description}
+          onDescriptionChange={dialog.setDescription}
+        />
+      )}
+    </>
+  )
+}
+
 type ReplaceMediaDialogProps = {
   personId: string
   personName: string
@@ -171,9 +232,9 @@ export function ReplaceMediaDialog({
   media,
   onClose,
 }: ReplaceMediaDialogProps) {
-  const dialog = useReplaceMediaDialog(media, personId, onClose)
   const auth = useAuth()
   const canManage = auth.can('media.manage')
+  const dialog = useReplaceMediaDialog(media, personId, onClose, canManage)
   const { submit, confirmDialog } = useReplaceMediaSubmit({
     canManage,
     mediaLabel: `${media.mediaTypeName} · ${media.identifier ?? 'Sin folio'}`,
@@ -188,25 +249,16 @@ export function ReplaceMediaDialog({
       <Modal
         open
         onClose={onClose}
-        title="Reponer medio"
+        title={canManage ? 'Reponer medio' : 'Solicitar reposición'}
         description={`Sustitución de ${media.mediaTypeName} · ${media.identifier ?? 'Sin folio'} · ${personName}`}
         className="max-w-xl"
         fullScreenOnMobile
       >
         <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
-          <ReplacementOldMediaSection
+          <ReplaceMediaFields
             media={media}
-            action={dialog.oldMediaAction}
-            onActionChange={dialog.setOldMediaAction}
-          />
-          <ReplacementSection
-            mediaTypeName={media.mediaTypeName}
-            available={dialog.available}
-            replacementId={dialog.replacementId}
-            search={dialog.search}
-            onSearch={dialog.changeSearch}
-            onPage={dialog.setPage}
-            onSelect={dialog.setReplacementId}
+            dialog={dialog}
+            canManage={canManage}
           />
           <FormActions
             error={dialog.mutation.error}

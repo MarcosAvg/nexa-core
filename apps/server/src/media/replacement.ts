@@ -8,6 +8,7 @@ import {
   personnelInScope,
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
+import { revokePassesForMediaType } from '../provisional-access/passes.js'
 import { AppError } from '../http/errors.js'
 import { notifyScopeManagers } from '../notifications/emit.js'
 import { loadPersonnelRow, personScopeTarget } from '../personnel/repository.js'
@@ -232,6 +233,12 @@ export async function replaceMediaInTransaction(
     update public.access_media set status = 'assigned'
     where id = ${validated.newMedia.id}
   `)
+  await revokePassesForMediaType(
+    tx,
+    input.actor.id,
+    validated.person.id,
+    validated.newMedia.media_type_id,
+  )
   await recordReplacement({
     tx,
     actor: input.actor,

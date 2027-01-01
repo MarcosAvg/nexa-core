@@ -16,13 +16,13 @@ import { purgeAuditEvents } from '../api/audit-api'
 
 function purgeRequest(cutoff: string, onConfirm: () => void): ConfirmRequest {
   return {
-    title: 'Confirmar purga de auditoría',
+    title: 'Confirmar eliminación de auditoría',
     message: `Se eliminarán los eventos anteriores a ${cutoff}.`,
-    confirmLabel: 'Purgar',
+    confirmLabel: 'Eliminar eventos',
     tone: 'destructive',
     details: (
       <p className="text-xs text-muted-foreground">
-        La purga queda registrada y no se puede deshacer.
+        Esta acción queda registrada y no se puede deshacer.
       </p>
     ),
     onConfirm,
@@ -37,7 +37,7 @@ export function AuditPurgeDialog({ onClose }: { onClose: () => void }) {
     mutationFn: () => purgeAuditEvents(new Date(cutoff).toISOString()),
     onSuccess: async (deletedCount) => {
       await queryClient.invalidateQueries({ queryKey: auditKeys.root })
-      toast.success(`Se purgaron ${deletedCount} eventos`)
+      toast.success(`Se eliminaron ${deletedCount} eventos de auditoría`)
       onClose()
     },
   })
@@ -47,15 +47,17 @@ export function AuditPurgeDialog({ onClose }: { onClose: () => void }) {
   }
   return (
     <>
-      <Modal open onClose={onClose} title="Purgar auditoría">
+      <Modal
+        open
+        onClose={onClose}
+        title="Eliminar eventos de auditoría"
+        description="Se borrarán los eventos anteriores a la fecha indicada; esta acción no se puede deshacer."
+        className="max-w-xl"
+      >
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-muted-foreground">
-            Se eliminarán los eventos anteriores a la fecha indicada. La purga
-            queda registrada y no se puede deshacer.
-          </p>
           <div className="flex flex-col gap-2">
             <label htmlFor="audit-cutoff" className="text-sm font-medium">
-              Purgar eventos anteriores a
+              Eliminar eventos anteriores a
             </label>
             <Input
               id="audit-cutoff"
@@ -77,7 +79,7 @@ export function AuditPurgeDialog({ onClose }: { onClose: () => void }) {
               disabled={!cutoff || mutation.isPending}
               onClick={purge}
             >
-              {mutation.isPending ? 'Purgando…' : 'Purgar'}
+              {mutation.isPending ? 'Eliminando…' : 'Eliminar eventos'}
             </Button>
           </div>
         </ModalFooter>

@@ -51,7 +51,8 @@ export async function createTicket(
         type, requester_id, target_person_id, target_media_id,
         description, request_data
       ) values (
-        ${input.type}, ${actor.id}, ${input.targetPersonId ?? null},
+        ${input.type}, ${input.requesterId ?? actor.id},
+        ${input.targetPersonId ?? null},
         ${input.targetMediaId ?? null}, ${input.description ?? null},
         ${JSON.stringify(requestData)}::jsonb
       ) returning id

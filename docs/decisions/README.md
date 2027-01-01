@@ -26,6 +26,9 @@ Las referencias actuales explican cómo funciona Nexa Core:
 | [0020](0020-exportaciones-xlsx-en-servidor.md)                  | Exportaciones XLSX en servidor y filtros multi-valor  |
 | [0021](0021-plantilla-solicitante-sin-decisiones-inventario.md) | Plantilla de solicitante sin decisiones de inventario |
 | [0022](0022-alcance-de-accesos-por-tipo-de-medio.md)            | Alcance de accesos por tipo de medio                  |
+| [0023](0023-acceso-provisional.md)                              | Acceso provisional, medios de referencia y pases QR   |
+| [0024](0024-verificacion-qr-mi-oficina.md)                      | Verificación de QR externo de Mi Oficina              |
+| [0025](0025-correo-con-mailto.md)                               | Envío de responsivas y pases con `mailto:`            |
 
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
 crea para cada cambio de pantalla.

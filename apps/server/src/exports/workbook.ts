@@ -283,12 +283,10 @@ function configureSheet<T>(sheet: ExcelJS.Worksheet, input: ExportSheet<T>) {
   sheet.headerFooter.oddFooter = 'Nexa · Página &P de &N'
 }
 
-export async function buildExportWorkbook<T>(
+export function addExportSheet<T>(
+  workbook: ExcelJS.Workbook,
   input: ExportSheet<T>,
-): Promise<Buffer> {
-  const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'Nexa'
-  workbook.title = input.title
+): void {
   const sheet = workbook.addWorksheet(input.name)
   const ranges = groupRanges(input.columns)
   paintTitle(sheet, input)
@@ -296,6 +294,15 @@ export async function buildExportWorkbook<T>(
   paintColumnHeaders(sheet, input, ranges)
   paintRows(sheet, input, ranges)
   configureSheet(sheet, input)
+}
+
+export async function buildExportWorkbook<T>(
+  input: ExportSheet<T>,
+): Promise<Buffer> {
+  const workbook = new ExcelJS.Workbook()
+  workbook.creator = 'Nexa'
+  workbook.title = input.title
+  addExportSheet(workbook, input)
   return Buffer.from(await workbook.xlsx.writeBuffer())
 }
 

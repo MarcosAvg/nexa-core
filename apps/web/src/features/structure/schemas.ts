@@ -26,6 +26,14 @@ export const buildingSchema = z.object({
   isActive: z.boolean(),
   floors: z.array(floorSchema),
   specialAccesses: z.array(floorSchema),
+  referenceMediaTypeIds: z.array(z.string()),
+})
+
+export const buildingMediaTypeOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  isActive: z.boolean(),
+  buildingIds: z.array(z.string()),
 })
 
 export const organizationalUnitSchema = z.object({
@@ -55,6 +63,9 @@ export const schedulesResponseSchema = listResponse(scheduleSchema)
 
 export type LocationNode = z.infer<typeof locationNodeSchema>
 export type Building = z.infer<typeof buildingSchema>
+export type BuildingMediaTypeOption = z.infer<
+  typeof buildingMediaTypeOptionSchema
+>
 export type Floor = z.infer<typeof floorSchema>
 export type SpecialAccess = Floor
 export type OrganizationalUnit = z.infer<typeof organizationalUnitSchema>

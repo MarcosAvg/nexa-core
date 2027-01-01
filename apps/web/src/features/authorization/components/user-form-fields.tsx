@@ -27,7 +27,7 @@ export function UserCredentialsFields({
       />
       <FormField
         id="user-email"
-        label="Correo"
+        label="Correo electrónico"
         type="email"
         autoComplete="email"
         error={errors.email?.message}
@@ -35,7 +35,11 @@ export function UserCredentialsFields({
       />
       <FormField
         id="user-password"
-        label={isEditing ? 'Nueva contraseña (opcional)' : 'Contraseña inicial'}
+        label={
+          isEditing
+            ? 'Nueva contraseña (opcional, mínimo 12 caracteres)'
+            : 'Contraseña inicial (mínimo 12 caracteres)'
+        }
         type="password"
         autoComplete="new-password"
         error={errors.password?.message}
@@ -72,11 +76,14 @@ export function UserAccessFields({
         {errors.roleId ? (
           <p className="text-xs text-destructive">{errors.roleId.message}</p>
         ) : null}
+        <p className="text-xs text-muted-foreground">
+          El rol define qué acciones puede realizar la cuenta.
+        </p>
       </div>
       <div className="flex min-h-11 items-center gap-2 text-sm">
         <Checkbox id="user-global-scope" {...register('hasGlobalScope')} />
         <label htmlFor="user-global-scope">
-          Alcance global (sin restricción de nodos ni unidades)
+          Acceso a toda la instancia (sin límite de edificios ni unidades)
         </label>
       </div>
       {isEditing ? (

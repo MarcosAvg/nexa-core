@@ -130,6 +130,7 @@ export type TicketCreateInput = {
   targetMediaId?: string | null
   description?: string | null
   requestData?: Record<string, unknown>
+  requesterId?: string
 }
 export type TicketListQuery = z.infer<typeof ticketListQuerySchema>
 export type ResolveTicketInput = z.infer<typeof resolveSchema>

@@ -18,6 +18,9 @@ export const CAPABILITIES = [
   'tickets.attend',
   'audit.view',
   'audit.purge',
+  'provisional_access.view',
+  'provisional_access.register',
+  'provisional_access.manage',
 ] as const
 
 export type Capability = (typeof CAPABILITIES)[number]

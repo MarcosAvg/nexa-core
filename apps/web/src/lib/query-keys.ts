@@ -58,6 +58,8 @@ export const ticketsKeys = {
   list: (key: string) => ['tickets', 'list', key] as const,
   detail: (id: string) => ['tickets', 'detail', id] as const,
   resolveContext: (id: string) => ['tickets', 'resolve-context', id] as const,
+  resolveMediaContext: (id: string) =>
+    ['tickets', 'resolve-media-context', id] as const,
   mediaOptions: (id: string, mediaTypeId: string) =>
     ['tickets', 'media-options', id, mediaTypeId] as const,
 }
@@ -71,4 +73,16 @@ export const notificationsKeys = {
 export const auditKeys = {
   root: ['audit'] as const,
   list: (key: string) => ['audit', 'list', key] as const,
+}
+
+export const provisionalAccessKeys = {
+  options: ['provisional-access', 'options'] as const,
+  entries: (key: string) => ['provisional-access', 'entries', key] as const,
+  metrics: (key: string) => ['provisional-access', 'metrics', key] as const,
+  passes: ['provisional-access', 'passes'] as const,
+  personPasses: (personId: string) =>
+    ['provisional-access', 'person-passes', personId] as const,
+  reasons: ['provisional-access', 'reasons'] as const,
+  persons: (search: string) =>
+    ['provisional-access', 'persons', search] as const,
 }

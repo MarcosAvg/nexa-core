@@ -40,12 +40,14 @@ export function useTicketImport() {
     setDecision: (key: string, personId: string) =>
       setDecisionAction({
         key,
-        personId,
+        patch: { targetPersonId: personId },
         state,
         setState,
         requestId,
         previewMutation,
       }),
+    setRequester: (requesterId: string) =>
+      setState((prev) => ({ ...prev, requesterId, commitError: null })),
     goToReview: () =>
       setState((prev) =>
         prev.selected.size > 0 ? { ...prev, step: 'review' } : prev,

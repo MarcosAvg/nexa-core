@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { ModalFooter } from '@/components/shared/modal-footer'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { ticketTypeLabels } from '../domain/labels'
 import type {
   ImportDecisions,
+  ImportRequester,
   ImportRowDto,
   ImportRowStatus,
   ImportSheet,
@@ -122,6 +124,82 @@ function ReviewFooter({
   )
 }
 
+function requesterOutOfScopeCount(
+  requester: ImportRequester,
+  selected: Set<string>,
+): number {
+  return requester.outOfScopeKeys.filter((key) => selected.has(key)).length
+}
+
+function isRequesterBlocked(
+  requesters: ImportRequester[],
+  requesterId: string,
+  selected: Set<string>,
+): boolean {
+  if (!requesterId) return false
+  const requester = requesters.find((item) => item.id === requesterId)
+  return !requester || requesterOutOfScopeCount(requester, selected) > 0
+}
+
+function FileRequesterField({
+  requesters,
+  requesterId,
+  selected,
+  isBusy,
+  onChange,
+}: {
+  requesters: ImportRequester[]
+  requesterId: string
+  selected: Set<string>
+  isBusy: boolean
+  onChange: (requesterId: string) => void
+}) {
+  const selectedRequester = requesters.find((item) => item.id === requesterId)
+  const selectedOutCount = selectedRequester
+    ? requesterOutOfScopeCount(selectedRequester, selected)
+    : 0
+  const invalid = Boolean(requesterId) && selectedOutCount > 0
+  return (
+    <section className="flex flex-col gap-1.5 rounded-lg border border-border bg-card p-3 shadow-xs">
+      <label htmlFor="import-requester" className="text-xs font-semibold">
+        Solicitante del archivo
+      </label>
+      <Select
+        id="import-requester"
+        value={requesterId}
+        disabled={isBusy}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="">Quien importa</option>
+        {requesters.map((requester) => {
+          const outCount = requesterOutOfScopeCount(requester, selected)
+          return (
+            <option
+              key={requester.id}
+              value={requester.id}
+              disabled={outCount > 0}
+            >
+              {requester.fullName} · {requester.email}
+              {outCount > 0 ? ` (sin alcance en ${outCount} fila(s))` : ''}
+            </option>
+          )
+        })}
+      </Select>
+      {invalid ? (
+        <p className="text-xs text-destructive">
+          La cuenta seleccionada no tiene alcance sobre todas las filas
+          seleccionadas.
+        </p>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          Se aplicará a todos los tiquets importados de este archivo. Solo se
+          pueden elegir cuentas con alcance sobre las filas seleccionadas.
+        </p>
+      )}
+    </section>
+  )
+}
+
 function ReviewList({
   rows,
   decisions,
@@ -154,29 +232,37 @@ function ReviewList({
   )
 }
 
-export function TicketImportReviewStep({
-  rows,
-  selected,
-  decisions,
-  isBusy,
-  canCommit,
-  error,
-  onDecision,
-  onBack,
-  onCommit,
-  onClose,
-}: {
+type ReviewStepProps = {
   rows: ImportRowDto[]
+  requesters: ImportRequester[]
+  requesterId: string
   selected: Set<string>
   decisions: ImportDecisions
   isBusy: boolean
   canCommit: boolean
   error?: Error | null
   onDecision: (key: string, personId: string) => void
+  onRequesterChange: (requesterId: string) => void
   onBack: () => void
   onCommit: () => void
   onClose: () => void
-}) {
+}
+
+export function TicketImportReviewStep({
+  rows,
+  requesters,
+  requesterId,
+  selected,
+  decisions,
+  isBusy,
+  canCommit,
+  error,
+  onDecision,
+  onRequesterChange,
+  onBack,
+  onCommit,
+  onClose,
+}: ReviewStepProps) {
   const selectedRows = rows.filter((row) => selected.has(row.key))
   const sheets = [...new Set(selectedRows.map((row) => row.sheet))]
   const [sheetFilter, setSheetFilter] = useState<'all' | ImportSheet>('all')
@@ -186,9 +272,17 @@ export function TicketImportReviewStep({
       (sheetFilter === 'all' || row.sheet === sheetFilter) &&
       (statusFilter === 'all' || row.status === statusFilter),
   )
+  const requesterBlocked = isRequesterBlocked(requesters, requesterId, selected)
   return (
     <div className="flex flex-col gap-4">
       {error ? <ErrorAlert error={error} /> : null}
+      <FileRequesterField
+        requesters={requesters}
+        requesterId={requesterId}
+        selected={selected}
+        isBusy={isBusy}
+        onChange={onRequesterChange}
+      />
       <ReviewFilters
         sheets={sheets}
         sheetFilter={sheetFilter}
@@ -205,7 +299,7 @@ export function TicketImportReviewStep({
       <ReviewFooter
         selectedCount={selected.size}
         isBusy={isBusy}
-        canCommit={canCommit}
+        canCommit={canCommit && !requesterBlocked}
         onBack={onBack}
         onCommit={onCommit}
         onClose={onClose}

@@ -15,6 +15,8 @@ import { useMediaDashboard } from '../hooks/use-dashboard-metrics'
 import type { MediaDashboard } from '../schemas'
 
 const pendingSearch = deliverySearchSchema.parse({})
+const programSearch = deliverySearchSchema.parse({ step: ['program'] })
+const responsivaSearch = deliverySearchSchema.parse({ step: ['responsiva'] })
 
 const gaugeConfig = {
   value: { label: 'Cobertura', color: 'var(--primary)' },
@@ -76,22 +78,35 @@ function PendingDeliveries({
 }: {
   pending: MediaDashboard['pendingDeliveries']
 }) {
+  const linkClass = 'underline underline-offset-2 hover:text-foreground'
   return (
-    <Link
-      to="/por-entregar"
-      search={pendingSearch}
-      className="block rounded-lg border px-3 py-2 text-xs transition-colors hover:bg-muted/40"
-    >
+    <div className="rounded-lg border px-3 py-2 text-xs">
       <p className="font-medium">
-        Entregas pendientes:{' '}
-        <span className="tabular-nums">{pending.total}</span>
+        <Link
+          to="/por-entregar"
+          search={pendingSearch}
+          className="hover:underline"
+        >
+          Entregas pendientes:{' '}
+          <span className="tabular-nums">{pending.total}</span>
+        </Link>
       </p>
       <p className="text-muted-foreground">
-        De ellas, requieren programación: {pending.pendingProgramming} ·
-        requieren responsiva: {pending.pendingResponsiva}. No forman parte del
-        porcentaje de cobertura.
+        De ellas,{' '}
+        <Link to="/por-entregar" search={programSearch} className={linkClass}>
+          requieren programación: {pending.pendingProgramming}
+        </Link>{' '}
+        ·{' '}
+        <Link
+          to="/por-entregar"
+          search={responsivaSearch}
+          className={linkClass}
+        >
+          requieren responsiva: {pending.pendingResponsiva}
+        </Link>
+        . No forman parte del porcentaje de cobertura.
       </p>
-    </Link>
+    </div>
   )
 }
 

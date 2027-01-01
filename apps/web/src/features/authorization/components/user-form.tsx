@@ -70,26 +70,9 @@ function userSavedMessage(user: User | null): string {
   return user ? 'Cuenta actualizada' : 'Cuenta creada'
 }
 
-export function UserForm({
-  user,
-  roles,
-  onClose,
-}: {
-  user: User | null
-  roles: Role[]
-  onClose: () => void
-}) {
+function useSaveUser(user: User | null, onClose: () => void) {
   const queryClient = useQueryClient()
-  const schema = user ? userEditFormSchema : userCreateFormSchema
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<UserFormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: initialUserValues(user),
-  })
-  const mutation = useMutation({
+  return useMutation({
     mutationFn: (values: UserFormValues) => submitUser(user, values),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
@@ -99,15 +82,42 @@ export function UserForm({
       onClose()
     },
   })
+}
+
+export function UserForm({
+  user,
+  roles,
+  onClose,
+}: {
+  user: User | null
+  roles: Role[]
+  onClose: () => void
+}) {
+  const schema = user ? userEditFormSchema : userCreateFormSchema
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<UserFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: initialUserValues(user),
+  })
+  const mutation = useSaveUser(user, onClose)
 
   return (
-    <Modal open onClose={onClose} title={userFormTitle(user)}>
+    <Modal
+      open
+      onClose={onClose}
+      title={userFormTitle(user)}
+      description="La cuenta inicia sesión con su correo y contraseña; su rol y alcance definen lo que puede ver y hacer."
+      className="max-w-xl"
+    >
       <form
         noValidate
         className="flex flex-col gap-4"
         onSubmit={handleSubmit((values) => mutation.mutate(values))}
       >
-        <FormSection title="Credenciales">
+        <FormSection title="Datos de acceso">
           <UserCredentialsFields
             register={register}
             errors={errors}

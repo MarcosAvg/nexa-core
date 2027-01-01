@@ -236,8 +236,10 @@ export async function assignMedia(
 
 export type ReplaceMediaInput = {
   oldMediaId: string
-  replacementMediaId: string
-  oldMediaAction: 'return' | 'retire'
+  replacementMediaId?: string
+  oldMediaAction?: 'return' | 'retire'
+  reason?: 'damage' | 'loss'
+  description?: string | null
 }
 
 export async function replacePersonMedia(

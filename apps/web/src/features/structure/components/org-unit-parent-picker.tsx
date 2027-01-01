@@ -55,21 +55,21 @@ export function OrgUnitParentPicker({
     : options
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="text-sm font-medium">Unidad padre</legend>
+      <legend className="text-sm font-medium">Depende de</legend>
       <Input
-        aria-label="Buscar unidad padre"
+        aria-label="Buscar unidad superior"
         placeholder="Buscar unidad…"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
       <div
         role="radiogroup"
-        aria-label="Unidad padre"
+        aria-label="Unidad superior"
         className="max-h-64 overflow-y-auto rounded-lg border p-1"
       >
         <ParentRadio
           value=""
-          label="Sin unidad padre"
+          label="Sin unidad superior"
           checked={!value}
           onSelect={onChange}
         />

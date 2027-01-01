@@ -1,5 +1,6 @@
 import type { Capability } from '@/features/auth'
 import { Checkbox } from '@/components/ui/checkbox'
+import { CAPABILITY_COPY } from '../capability-copy'
 import type { CapabilityDto } from '../schemas'
 
 export function CapabilityChecklist({
@@ -37,9 +38,11 @@ export function CapabilityChecklist({
                 }}
               />
               <label htmlFor={inputId} className="flex min-w-0 flex-col">
-                <span className="font-medium">{capability.code}</span>
+                <span className="font-medium">
+                  {CAPABILITY_COPY[capability.code].label}
+                </span>
                 <span className="text-xs text-muted-foreground">
-                  {capability.description}
+                  {CAPABILITY_COPY[capability.code].description}
                 </span>
               </label>
             </div>

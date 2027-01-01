@@ -7,12 +7,25 @@ implementarse.
 ## Fuera de alcance por ahora
 
 - Operación offline: la aplicación requiere conexión; solo la PWA base es instalable.
-- Acceso temporal con QR y registro sin tarjeta.
 - Reportes analíticos, exportaciones de otros módulos (Excel/PDF) e importación de inventario
   de medios; las exportaciones XLSX de personal, medios y por entregar sí están disponibles.
 - Migración de datos desde la aplicación anterior: no es prioritaria ahora; si se retoma, será
   un proyecto aparte con ETL y validación.
 - Delegación para actuar en nombre de otra cuenta.
+
+## Límites del acceso provisional
+
+- El pase temporal se comparte como imagen PNG, enlace copiado o correo preparado con
+  `mailto:` (con el enlace en el cuerpo y el QR descargado para adjuntar); no genera PDF
+  firmado ni lo envía el servidor.
+- El escáner reconoce el QR de Mi Oficina y lo verifica mediante el servidor (solo lectura,
+  sin historial). Otras plataformas externas no están soportadas.
+- La verificación de Mi Oficina depende de que el servidor tenga acceso a internet y de que el
+  servicio externo responda en un máximo de 12 s; el host y el contrato están fijados a esa
+  plataforma.
+- La exportación de acceso provisional es un libro XLSX de tres hojas; no incluye el ZIP por
+  dependencia de la aplicación anterior.
+- Las métricas se calculan al consultar los registros, sin tablas de agregados.
 
 ## Detalles de diseño por definir
 
@@ -41,11 +54,15 @@ implementarse.
 - El esquema de dominio, la API de servidor y las pantallas de dominio del frontend existen.
 - Sin SSE ni notificaciones en tiempo real; las notificaciones se consultan por API y el
   contador de no leídas se refresca cada 60 segundos.
-- Sin reportes ni QR; la importación de tiquets XLSX y las exportaciones XLSX de personal,
-  medios y por entregar están disponibles. Las exportaciones generan el archivo en el servidor
-  y respetan los filtros y el alcance del actor.
+- Sin reportes analíticos generales ni QR externo; el acceso provisional incluye QR temporal
+  interno y exportación XLSX de evidencia, reincidencia y detalle. La importación de tiquets
+  XLSX y las exportaciones XLSX de personal, medios y por entregar están disponibles. Las
+  exportaciones generan el archivo en el servidor y respetan los filtros y el alcance del
+  actor.
 - Sin sincronización offline; solo shell PWA.
-- Sin recuperación de contraseña por correo ni envío de correos.
+- Sin recuperación de contraseña por correo ni envío automático desde el servidor: los correos
+  de responsivas y pases se preparan con `mailto:` en el cliente del usuario y los adjuntos se
+  agregan a mano.
 - Sin verificación de correo electrónico.
 - La importación de tiquets XLSX admite como máximo 2 MiB y 500 filas por archivo; no importa
   inventario de medios.

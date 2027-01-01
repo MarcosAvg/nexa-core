@@ -9,6 +9,7 @@ import {
   type Scope,
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
+import { revokePassesForMediaType } from '../provisional-access/passes.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp, toIsoTimestampOrNull } from '../http/time.js'
 import { notifyScopeManagers } from '../notifications/emit.js'
@@ -201,6 +202,7 @@ export async function assignMediaInTransaction(
   await tx.execute(sql`
     update public.access_media set status = 'assigned' where id = ${mediaId}
   `)
+  await revokePassesForMediaType(tx, actor.id, personId, media.media_type_id)
   await recordMediaChange(tx, {
     actor,
     media,

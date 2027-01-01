@@ -145,6 +145,8 @@ export function MediaTypesPanel() {
       {deleting ? (
         <CatalogDeleteDialog
           item={deleting}
+          title="Eliminar tipo de medio"
+          successMessage="Tipo de medio eliminado"
           deleteItem={deleteMediaType}
           onSaved={invalidate}
           onClose={() => setDeleting(null)}
