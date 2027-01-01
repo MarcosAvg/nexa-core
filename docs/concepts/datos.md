@@ -18,6 +18,8 @@
 - Los estados del dominio no se editan por SQL ad hoc: se cambian mediante acciones del servidor.
 - Los estados derivados (situación de acceso, indicador de proceso) se calculan; no se copian a
   columnas.
+- Las exportaciones y el crecimiento de plantilla se calculan al consultar; no agregan tablas
+  ni columnas de agregados.
 - Valores desconocidos se guardan como `NULL`; nunca se inventan datos.
 - Rutas de archivos relativas en base; los archivos viven fuera de la base en un volumen privado.
 

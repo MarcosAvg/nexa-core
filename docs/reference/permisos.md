@@ -131,6 +131,10 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
 - **Por entregar:** la vista de personas con medios pendientes de entrega requiere al menos una
   de `personnel.view`, `media.view` o `tickets.view` y aplica el alcance configurado; las
   acciones de programación, responsiva y entrega siguen exigiendo `media.manage`.
+- **Exportaciones por unidad y ZIP:** las opciones `group=unit` y `format=zip` exigen la misma
+  capacidad de vista y alcance que la exportación plana de cada módulo; una combinación
+  inválida (`format=zip` sin `group=unit`) responde 400 y un recurso fuera de alcance no se
+  incluye.
 - **Tablero:** cada bloque de métricas exige la capacidad de vista de su módulo
   (`personnel.view`, `media.view`, `tickets.view`) y calcula sus agregados dentro del alcance
   del usuario. El crecimiento de plantilla y su exportación XLSX exigen `personnel.view` y
