@@ -1,240 +1,53 @@
 import type { Actor } from '../auth/authorization.js'
 import type { Database } from '../db/client.js'
-import { getInstanceSettings } from '../documents/settings.js'
 import {
-  describeFilter,
-  describeMappedFilter,
-  describeSearch,
-  filterList,
-  loadNameMap,
-} from '../exports/filters.js'
-import type { ExportColumn } from '../exports/layout.js'
+  getInstanceSettings,
+  type InstanceSettingsDto,
+} from '../documents/settings.js'
+import type { ExportSheet } from '../exports/layout.js'
+import { EXPORT_THEMES, exportSubtitle } from '../exports/style.js'
 import {
-  EXPORT_THEMES,
-  exportSubtitle,
-  type ExportTone,
-} from '../exports/style.js'
-import { buildExportWorkbook } from '../exports/workbook.js'
-import { loadFilteredPersonnel, type PersonnelDto } from './service.js'
-import type { PersonnelListQuery } from './schemas.js'
+  loadUnitPathMap,
+  safeFilePart,
+  uniqueSheetName,
+  zipBuffers,
+} from '../exports/units.js'
+import { buildExportWorkbook, exportFileName } from '../exports/workbook.js'
+import { buildExportWorkbookMany } from '../exports/multi-workbook.js'
 import {
   loadMediaIdentifiers,
   loadMediaTypeColumns,
-  mediaTypeColumns,
+  type MediaIdentifiers,
+  type MediaTypeColumn,
 } from './export-media.js'
+import {
+  personnelColumns,
+  personnelFilterSummary,
+  type NameMaps,
+} from './export-columns.js'
+import { loadFilteredPersonnel, type PersonnelDto } from './service.js'
+import type { PersonnelListQuery } from './schemas.js'
+import { loadNameMap } from '../exports/filters.js'
 
-const STATUS_LABELS: Record<string, string> = {
-  active: 'Activo',
-  blocked: 'Bloqueado',
-  terminated: 'Baja',
+type PersonnelExportData = {
+  people: PersonnelDto[]
+  settings: InstanceSettingsDto
+  maps: NameMaps
+  mediaTypeCatalog: MediaTypeColumn[]
+  identifiers: MediaIdentifiers
 }
 
-const SITUATION_LABELS: Record<string, string> = {
-  without_access: 'Sin acceso',
-  partial: 'Parcial',
-  complete: 'Completo',
+type UnitGroup = {
+  id: string
+  label: string
+  people: PersonnelDto[]
 }
 
-const MEDIA_STATUS_LABELS: Record<string, string> = {
-  available: 'Disponible',
-  assigned: 'Asignado',
-  delivered: 'Entregado',
-  blocked: 'Bloqueado',
-  retired: 'Baja',
-}
-
-const DAY_LABELS: Record<number, string> = {
-  1: 'Lun',
-  2: 'Mar',
-  3: 'Mié',
-  4: 'Jue',
-  5: 'Vie',
-  6: 'Sáb',
-  7: 'Dom',
-}
-
-type NameMaps = {
-  units: Map<string, string>
-  buildings: Map<string, string>
-  floors: Map<string, string>
-  mediaTypes: Map<string, string>
-}
-
-function statusTone(status: string): ExportTone | undefined {
-  if (status === 'active') return 'success'
-  if (status === 'blocked') return 'warning'
-  if (status === 'terminated') return 'danger'
-  return undefined
-}
-
-function situationTone(situation: string): ExportTone | undefined {
-  if (situation === 'complete') return 'success'
-  if (situation === 'partial') return 'warning'
-  if (situation === 'without_access') return 'neutral'
-  return undefined
-}
-
-function mediaSummary(person: PersonnelDto): string {
-  if (person.media.length === 0) return 'Sin medios'
-  return person.media
-    .map(
-      (media) =>
-        `${media.mediaTypeName} (${MEDIA_STATUS_LABELS[media.status] ?? media.status})`,
-    )
-    .join(', ')
-}
-
-function scheduleDays(person: PersonnelDto): string {
-  return person.scheduleDays
-    .map((day) => DAY_LABELS[day] ?? String(day))
-    .join(', ')
-}
-
-function personnelFilterSummary(
-  query: PersonnelListQuery,
-  maps: NameMaps,
-): string[] {
-  return filterList([
-    describeSearch(query.search),
-    describeMappedFilter('Estado', query.administrativeStatus, STATUS_LABELS),
-    describeMappedFilter('Situación', query.accessSituation, SITUATION_LABELS),
-    describeMappedFilter('Proceso', query.inProcess, {
-      true: 'En proceso',
-      false: 'Sin proceso',
-    }),
-    describeFilter('Unidad', query.organizationalUnitId, maps.units),
-    describeFilter('Edificio', query.buildingId, maps.buildings),
-    describeFilter('Piso base', query.baseFloorId, maps.floors),
-    describeFilter('Tipo de medio', query.mediaTypeId, maps.mediaTypes),
-  ])
-}
-
-function personnelPersonalColumns(
-  maps: NameMaps,
-): ExportColumn<PersonnelDto>[] {
-  return [
-    { group: 'Identificación', header: 'Nombre(s)', value: (p) => p.firstName },
-    { group: 'Identificación', header: 'Apellidos', value: (p) => p.lastName },
-    {
-      group: 'Identificación',
-      header: 'No. empleado',
-      value: (p) => p.employeeNumber ?? '—',
-      align: 'center',
-    },
-    {
-      group: 'Identificación',
-      header: 'Correo',
-      value: (p) => p.email ?? '—',
-      width: 26,
-    },
-    {
-      group: 'Identificación',
-      header: 'Teléfono',
-      value: (p) => p.phone ?? '—',
-      width: 18,
-    },
-    {
-      group: 'Adscripción',
-      header: 'Unidad organizacional',
-      value: (p) => maps.units.get(p.organizationalUnitId) ?? '—',
-      width: 28,
-    },
-    {
-      group: 'Adscripción',
-      header: 'Área o equipo',
-      value: (p) => p.areaTeam,
-      width: 22,
-    },
-    {
-      group: 'Adscripción',
-      header: 'Puesto',
-      value: (p) => p.position,
-      width: 22,
-    },
-  ]
-}
-
-function personnelLocationColumns(
-  maps: NameMaps,
-): ExportColumn<PersonnelDto>[] {
-  return [
-    {
-      group: 'Ubicación',
-      header: 'Edificio',
-      value: (p) => maps.buildings.get(p.buildingId) ?? '—',
-      width: 22,
-    },
-    {
-      group: 'Ubicación',
-      header: 'Piso base',
-      value: (p) => maps.floors.get(p.baseFloorId) ?? '—',
-      width: 18,
-    },
-    {
-      group: 'Jornada',
-      header: 'Días',
-      value: (p) =>
-        p.scheduleDays.length > 0 ? scheduleDays(p) : (p.scheduleName ?? ''),
-      align: 'center',
-      width: 24,
-    },
-    {
-      group: 'Jornada',
-      header: 'Entrada',
-      value: (p) => p.scheduleStartTime,
-      align: 'center',
-      width: 14,
-    },
-    {
-      group: 'Jornada',
-      header: 'Salida',
-      value: (p) => p.scheduleEndTime,
-      align: 'center',
-      width: 14,
-    },
-  ]
-}
-
-function personnelStateColumns(): ExportColumn<PersonnelDto>[] {
-  return [
-    {
-      group: 'Estado',
-      header: 'Estado administrativo',
-      value: (p) =>
-        STATUS_LABELS[p.administrativeStatus] ?? p.administrativeStatus,
-      align: 'center',
-      tone: (p) => statusTone(p.administrativeStatus),
-    },
-    {
-      group: 'Estado',
-      header: 'Situación de acceso',
-      value: (p) => SITUATION_LABELS[p.accessSituation] ?? p.accessSituation,
-      align: 'center',
-      tone: (p) => situationTone(p.accessSituation),
-    },
-    {
-      group: 'Estado',
-      header: 'En proceso',
-      value: (p) => (p.inProcess ? 'Sí' : 'No'),
-      width: 12,
-      align: 'center',
-      tone: (p) => (p.inProcess ? 'info' : undefined),
-    },
-    {
-      group: 'Medios',
-      header: 'Medios asignados',
-      value: (p) => mediaSummary(p),
-      width: 34,
-      tone: (p) => (p.media.length === 0 ? 'neutral' : undefined),
-    },
-  ]
-}
-
-export async function buildPersonnelExport(
+async function loadPersonnelExportData(
   db: Database,
   actor: Actor,
   query: PersonnelListQuery,
-): Promise<Buffer> {
+): Promise<PersonnelExportData> {
   const [people, settings, units, buildings, floors, mediaTypeCatalog] =
     await Promise.all([
       loadFilteredPersonnel(db, actor, query),
@@ -251,25 +64,160 @@ export async function buildPersonnelExport(
   const mediaTypes = new Map(
     mediaTypeCatalog.map((type) => [type.id, type.name]),
   )
-  const maps: NameMaps = { units, buildings, floors, mediaTypes }
-  return buildExportWorkbook({
-    name: 'Personal',
-    title: 'Personal',
+  return {
+    people,
+    settings,
+    maps: { units, buildings, floors, mediaTypes },
+    mediaTypeCatalog,
+    identifiers,
+  }
+}
+
+function personnelSheet(
+  data: PersonnelExportData,
+  rows: PersonnelDto[],
+  input: { name: string; title: string; filters: string[] },
+): ExportSheet<PersonnelDto> {
+  return {
+    name: input.name,
+    title: input.title,
     subtitle: exportSubtitle({
-      organizationName: settings.organizationName,
-      timezone: settings.timezone,
-      count: people.length,
+      organizationName: data.settings.organizationName,
+      timezone: data.settings.timezone,
+      count: rows.length,
       noun: 'personas',
-      filters: personnelFilterSummary(query, maps),
+      filters: input.filters,
     }),
     theme: EXPORT_THEMES.personnel,
     freezeColumns: 2,
-    columns: [
-      ...personnelPersonalColumns(maps),
-      ...personnelLocationColumns(maps),
-      ...personnelStateColumns(),
-      ...mediaTypeColumns(mediaTypeCatalog, identifiers, people),
-    ],
-    rows: people,
-  })
+    columns: personnelColumns(
+      data.maps,
+      data.mediaTypeCatalog,
+      data.identifiers,
+      data.people,
+    ),
+    rows,
+  }
+}
+
+export async function buildPersonnelExport(
+  db: Database,
+  actor: Actor,
+  query: PersonnelListQuery,
+): Promise<Buffer> {
+  const data = await loadPersonnelExportData(db, actor, query)
+  return buildExportWorkbook(
+    personnelSheet(data, data.people, {
+      name: 'Personal',
+      title: 'Personal',
+      filters: personnelFilterSummary(query, data.maps),
+    }),
+  )
+}
+
+function unitLabel(
+  id: string,
+  unitPaths: Map<string, string>,
+  maps: NameMaps,
+): string {
+  return unitPaths.get(id) ?? maps.units.get(id) ?? 'Sin unidad'
+}
+
+function groupPeopleByUnit(
+  people: PersonnelDto[],
+  unitPaths: Map<string, string>,
+  maps: NameMaps,
+): UnitGroup[] {
+  const grouped = new Map<string, PersonnelDto[]>()
+  for (const person of people) {
+    const list = grouped.get(person.organizationalUnitId) ?? []
+    list.push(person)
+    grouped.set(person.organizationalUnitId, list)
+  }
+  const order = new Map([...unitPaths.keys()].map((id, index) => [id, index]))
+  return [...grouped.entries()]
+    .map(([id, rows]) => ({
+      id,
+      label: unitLabel(id, unitPaths, maps),
+      people: rows,
+    }))
+    .sort((left, right) => {
+      const a = order.get(left.id) ?? Number.MAX_SAFE_INTEGER
+      const b = order.get(right.id) ?? Number.MAX_SAFE_INTEGER
+      return a === b ? left.label.localeCompare(right.label, 'es') : a - b
+    })
+}
+
+function uniqueFileSlug(raw: string, used: Set<string>): string {
+  const base = safeFilePart(raw)
+  let slug = base
+  let index = 2
+  while (used.has(slug.toLowerCase())) {
+    slug = `${base}_${index}`
+    index += 1
+  }
+  used.add(slug.toLowerCase())
+  return slug
+}
+
+export async function buildPersonnelExportByUnit(
+  db: Database,
+  actor: Actor,
+  query: PersonnelListQuery,
+): Promise<Buffer> {
+  const [data, unitPaths] = await Promise.all([
+    loadPersonnelExportData(db, actor, query),
+    loadUnitPathMap(db),
+  ])
+  const groups = groupPeopleByUnit(data.people, unitPaths, data.maps)
+  const baseFilters = personnelFilterSummary(query, data.maps)
+  const used = new Set<string>()
+  const sheets =
+    groups.length > 0
+      ? groups.map((group) =>
+          personnelSheet(data, group.people, {
+            name: uniqueSheetName(group.label, used),
+            title: `Personal · ${group.label}`,
+            filters: [...baseFilters, `Unidad: ${group.label}`],
+          }),
+        )
+      : [
+          personnelSheet(data, [], {
+            name: 'Personal',
+            title: 'Personal',
+            filters: baseFilters,
+          }),
+        ]
+  return buildExportWorkbookMany(
+    'Personal por unidad',
+    sheets as unknown as Array<ExportSheet<unknown>>,
+  )
+}
+
+export async function buildPersonnelExportZip(
+  db: Database,
+  actor: Actor,
+  query: PersonnelListQuery,
+): Promise<Buffer> {
+  const [data, unitPaths] = await Promise.all([
+    loadPersonnelExportData(db, actor, query),
+    loadUnitPathMap(db),
+  ])
+  const groups = groupPeopleByUnit(data.people, unitPaths, data.maps)
+  const baseFilters = personnelFilterSummary(query, data.maps)
+  const usedSlugs = new Set<string>()
+  const files = await Promise.all(
+    groups.map(async (group) => {
+      const slug = uniqueFileSlug(group.label, usedSlugs)
+      const buffer = await buildExportWorkbook(
+        personnelSheet(data, group.people, {
+          name: 'Personal',
+          title: 'Personal',
+          filters: [...baseFilters, `Unidad: ${group.label}`],
+        }),
+      )
+      return { name: exportFileName(`Personal_${slug}`), buffer }
+    }),
+  )
+  return zipBuffers(files)
 }

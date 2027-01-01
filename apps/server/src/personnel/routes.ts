@@ -22,7 +22,13 @@ import {
   updatePersonnel,
   updatePersonnelEmail,
 } from './service.js'
-import { buildPersonnelExport } from './export.js'
+import {
+  buildPersonnelExport,
+  buildPersonnelExportByUnit,
+  buildPersonnelExportZip,
+} from './export.js'
+import { resolveExportOptions } from '../exports/options.js'
+import { ZIP_MIME } from '../exports/units.js'
 import { exportFileName, XLSX_MIME } from '../exports/workbook.js'
 import {
   personAccessUpdateSchema,
@@ -37,6 +43,38 @@ type RouteDeps = {
   db: Database
   auth: AuthService
   config: AppConfig
+}
+
+function registerPersonnelExportRoute(
+  app: FastifyInstance,
+  deps: RouteDeps,
+): void {
+  const { db, auth, config } = deps
+  app.get('/api/personnel/export', async (request, reply) => {
+    const actor = await requireActor(auth, request, config, 'personnel.view')
+    const options = resolveExportOptions(request.query)
+    const query = personnelListQuerySchema.parse(request.query)
+    if (options.zip) {
+      const buffer = await buildPersonnelExportZip(db, actor, query)
+      return reply
+        .header('content-type', ZIP_MIME)
+        .header(
+          'content-disposition',
+          `attachment; filename="${exportFileName('Personal_Por_Unidad', 'zip')}"`,
+        )
+        .send(buffer)
+    }
+    const buffer = options.grouped
+      ? await buildPersonnelExportByUnit(db, actor, query)
+      : await buildPersonnelExport(db, actor, query)
+    return reply
+      .header('content-type', XLSX_MIME)
+      .header(
+        'content-disposition',
+        `attachment; filename="${exportFileName('Personal_Nexa')}"`,
+      )
+      .send(buffer)
+  })
 }
 
 async function registerPersonnelReads(app: FastifyInstance, deps: RouteDeps) {
@@ -70,18 +108,7 @@ async function registerPersonnelReads(app: FastifyInstance, deps: RouteDeps) {
     }
   })
 
-  app.get('/api/personnel/export', async (request, reply) => {
-    const actor = await requireActor(auth, request, config, 'personnel.view')
-    const query = personnelListQuerySchema.parse(request.query)
-    const buffer = await buildPersonnelExport(db, actor, query)
-    return reply
-      .header('content-type', XLSX_MIME)
-      .header(
-        'content-disposition',
-        `attachment; filename="${exportFileName('Personal_Nexa')}"`,
-      )
-      .send(buffer)
-  })
+  registerPersonnelExportRoute(app, deps)
 
   app.get('/api/personnel/:id', async (request) => {
     const actor = await requireActor(auth, request, config, 'personnel.view')

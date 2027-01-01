@@ -9,6 +9,13 @@ export function saveBlob(blob: Blob, filename: string): void {
   URL.revokeObjectURL(url)
 }
 
+export function datedExportName(
+  prefix: string,
+  extension: 'xlsx' | 'zip',
+): string {
+  return `${prefix}_${new Date().toISOString().slice(0, 10)}.${extension}`
+}
+
 export function datedExcelName(prefix: string): string {
-  return `${prefix}_${new Date().toISOString().slice(0, 10)}.xlsx`
+  return datedExportName(prefix, 'xlsx')
 }

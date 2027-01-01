@@ -25,6 +25,7 @@ export async function loadUnitPathMap(
       join unit_tree tree on child.parent_id = tree.id
     )
     select id, path from unit_tree
+    order by path
   `)
   const rows = result.rows as UnitPathRow[]
   return new Map(rows.map((row) => [row.id, row.path]))

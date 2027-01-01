@@ -38,8 +38,14 @@ export async function fetchPersonnel(
   return personnelPageSchema.parse(data)
 }
 
-export function downloadPersonnelExport(query: PersonnelSearch): Promise<Blob> {
-  return apiFetchBlob(`/api/personnel/export?${filterParams(query).toString()}`)
+export function downloadPersonnelExport(
+  query: PersonnelSearch,
+  options: { group?: 'unit'; format?: 'zip' } = {},
+): Promise<Blob> {
+  const params = filterParams(query)
+  if (options.group) params.set('group', options.group)
+  if (options.format) params.set('format', options.format)
+  return apiFetchBlob(`/api/personnel/export?${params.toString()}`)
 }
 
 export async function fetchDuplicateCandidates(

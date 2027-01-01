@@ -3,7 +3,7 @@ import { Plus, Users } from 'lucide-react'
 import { useState } from 'react'
 
 import { EmptyState } from '@/components/shared/empty-state'
-import { ExportButton } from '@/components/shared/export-button'
+import { ExportMenu } from '@/components/shared/export-menu'
 import { LoadingList } from '@/components/shared/loading-list'
 import { RetryAlert } from '@/components/shared/retry-alert'
 import { PageHeader } from '@/components/shared/page-header'
@@ -154,6 +154,33 @@ function PersonnelResults({
   )
 }
 
+function PersonnelExportMenu({ query }: { query: PersonnelSearch }) {
+  return (
+    <ExportMenu
+      filenamePrefix="Personal_Nexa"
+      options={[
+        {
+          label: 'Hoja única',
+          loadFile: () => downloadPersonnelExport(query),
+        },
+        {
+          label: 'Separado por unidad',
+          loadFile: () => downloadPersonnelExport(query, { group: 'unit' }),
+        },
+        {
+          label: 'Todas las unidades (ZIP)',
+          loadFile: () =>
+            downloadPersonnelExport(query, {
+              group: 'unit',
+              format: 'zip',
+            }),
+          extension: 'zip',
+        },
+      ]}
+    />
+  )
+}
+
 export function PersonnelPage({
   query,
   onUpdate,
@@ -178,12 +205,7 @@ export function PersonnelPage({
       <PersonnelHeader
         canManage={canManage}
         onNew={() => setForm({ item: null })}
-        exportAction={
-          <ExportButton
-            filenamePrefix="Personal_Nexa"
-            loadFile={() => downloadPersonnelExport(query)}
-          />
-        }
+        exportAction={<PersonnelExportMenu query={query} />}
       />
       <PersonnelFilters
         query={query}

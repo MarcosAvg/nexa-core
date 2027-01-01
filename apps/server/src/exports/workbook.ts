@@ -306,6 +306,9 @@ export async function buildExportWorkbook<T>(
   return Buffer.from(await workbook.xlsx.writeBuffer())
 }
 
-export function exportFileName(prefix: string): string {
-  return `${prefix}_${new Date().toISOString().slice(0, 10)}.xlsx`
+export function exportFileName(
+  prefix: string,
+  extension: 'xlsx' | 'zip' = 'xlsx',
+): string {
+  return `${prefix}_${new Date().toISOString().slice(0, 10)}.${extension}`
 }
