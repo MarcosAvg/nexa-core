@@ -34,7 +34,6 @@ export function DirectoryRowActions({
         <Button
           type="button"
           variant="outline"
-          size="sm"
           onClick={() => onOpenPerson(contact.personId)}
         >
           Ver
@@ -43,7 +42,6 @@ export function DirectoryRowActions({
       <IconButton
         label="Copiar correo"
         icon={<Copy aria-hidden="true" />}
-        size="sm"
         disabled={!email}
         onClick={() => {
           if (email) void copyEmail(email)
@@ -52,7 +50,6 @@ export function DirectoryRowActions({
       <IconButton
         label="Enviar correo"
         icon={<Mail aria-hidden="true" />}
-        size="sm"
         disabled={!email}
         onClick={() => {
           if (email) openAddressMailto(email)
@@ -62,7 +59,6 @@ export function DirectoryRowActions({
         <IconButton
           label="Quitar del directorio"
           icon={<Trash2 aria-hidden="true" />}
-          size="sm"
           tone="destructive"
           onClick={() => onRemove(contact)}
         />

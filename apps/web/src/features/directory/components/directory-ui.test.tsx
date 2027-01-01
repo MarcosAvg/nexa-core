@@ -140,6 +140,8 @@ describe('tabla y tarjetas del directorio', () => {
     expect(markup).toContain('Copiar correo')
     expect(markup).toContain('Enviar correo')
     expect(markup).toContain('Quitar del directorio')
+    expect(markup).toContain('size-11')
+    expect(markup).not.toContain('size-9')
   })
 
   it('deshabilita correo sin datos y muestra guiones', () => {
