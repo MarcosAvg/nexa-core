@@ -149,3 +149,13 @@ it('conserva la exportación sin opciones en una sola hoja', async () => {
   expect(book.worksheets.map((sheet) => sheet.name)).toEqual(['Personal'])
   expect(book.getWorksheet('Personal')?.getCell('A1').value).toBe('Personal')
 })
+
+it('conserva filtros combinados en el zip por unidad', async () => {
+  const response = await exportResponse(
+    `/api/personnel/export?group=unit&format=zip&buildingId=${f.base.buildingId}&mediaTypeId=${f.base.mediaTypeId}`,
+  )
+  const entries = await zipWorkbookEntries(response.rawPayload)
+  expect(entries).toHaveLength(1)
+  expect(entries[0]?.name).toContain('Direccion_General')
+  expect(entries[0]?.names).toEqual(['Ana'])
+})

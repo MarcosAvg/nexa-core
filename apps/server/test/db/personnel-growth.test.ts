@@ -201,3 +201,22 @@ it('exporta el crecimiento con resumen y desgloses', async () => {
     .join(' | ')
   expect(floors).toContain('Piso Norte')
 })
+
+it('exporta el crecimiento filtrado por tipo de medio', async () => {
+  const response = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/dashboard/personnel/growth/export?from=2025-01-01&to=2025-12-31&mediaTypeId=${fixture.base.mediaTypeId}`,
+    headers: cookieHeaders(adminCookie),
+  })
+  assertStatus(response, 200, 'filtered growth export')
+  const workbook = await loadWorkbook(response.rawPayload)
+  const summary = sheetValues(workbook.getWorksheet('Resumen')!)
+  expect(summary.find((row) => row[0] === 'Inicial')?.[1]).toBe('0')
+  expect(summary.find((row) => row[0] === 'Final')?.[1]).toBe('1')
+  expect(summary.find((row) => row[0] === 'Porcentaje')?.[2]).toBe('—')
+  const units = sheetValues(workbook.getWorksheet('Unidades')!)
+    .map((row) => row.join(' '))
+    .join(' | ')
+  expect(units).toContain('Dirección General')
+  expect(units).not.toContain('Operaciones Norte')
+})

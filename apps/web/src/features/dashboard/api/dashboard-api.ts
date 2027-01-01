@@ -19,9 +19,9 @@ function growthParams(query: PersonnelGrowthQuery): URLSearchParams {
   return params
 }
 
-function growthUrl(query: PersonnelGrowthQuery): string {
+function growthUrl(path: string, query: PersonnelGrowthQuery): string {
   const params = growthParams(query).toString()
-  return `/api/dashboard/personnel/growth${params ? `?${params}` : ''}`
+  return `${path}${params ? `?${params}` : ''}`
 }
 
 export async function fetchPersonnelDashboard(): Promise<PersonnelDashboard> {
@@ -32,14 +32,18 @@ export async function fetchPersonnelDashboard(): Promise<PersonnelDashboard> {
 export async function fetchPersonnelGrowth(
   query: PersonnelGrowthQuery,
 ): Promise<PersonnelGrowth> {
-  const data = await apiFetch<unknown>(growthUrl(query))
+  const data = await apiFetch<unknown>(
+    growthUrl('/api/dashboard/personnel/growth', query),
+  )
   return personnelGrowthSchema.parse(data)
 }
 
 export function downloadPersonnelGrowthExport(
   query: PersonnelGrowthQuery,
 ): Promise<Blob> {
-  return apiFetchBlob(`${growthUrl(query)}/export`)
+  return apiFetchBlob(
+    growthUrl('/api/dashboard/personnel/growth/export', query),
+  )
 }
 
 export async function fetchMediaDashboard(): Promise<MediaDashboard> {
