@@ -6,6 +6,7 @@ import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { paginationSchema } from '../http/pagination.js'
+import { csvList } from '../http/query.js'
 import {
   listAuditEvents,
   listAuditFilterOptions,
@@ -23,11 +24,11 @@ const isoDate = z
   .refine((value) => !Number.isNaN(Date.parse(value)), 'Fecha inválida')
 
 const auditQuerySchema = paginationSchema.extend({
-  entityType: z.string().trim().min(1).max(120).optional(),
+  entityType: csvList(z.string().trim().min(1).max(120)),
   entityId: z.string().trim().min(1).max(120).optional(),
-  actorId: z.string().uuid().optional(),
-  action: z.string().trim().min(1).max(80).optional(),
-  hasTicket: z.enum(['true', 'false']).optional(),
+  actorId: csvList(z.string().uuid()),
+  action: csvList(z.string().trim().min(1).max(80)),
+  hasTicket: csvList(z.enum(['true', 'false'])),
   q: z.string().trim().min(1).max(120).optional(),
   from: isoDate.optional(),
   to: isoDate.optional(),

@@ -1,7 +1,10 @@
 import type { FilterChip } from '@/components/shared/filter-chips'
 import { FilterToolbar } from '@/components/shared/filter-toolbar'
+import {
+  MultiSelectFilter,
+  type MultiSelectOption,
+} from '@/components/shared/multi-select-filter'
 import { Input } from '@/components/ui/input'
-import { Select } from '@/components/ui/select'
 import { auditActionLabel } from '../domain/labels'
 import { auditEntityLabel } from '../domain/presentation'
 import type { AuditOptions, AuditSearch } from '../schemas'
@@ -14,116 +17,106 @@ type FieldsProps = {
 
 const emptyFilters: Partial<AuditSearch> = {
   q: '',
-  entityType: '',
+  entityType: [],
   entityId: '',
-  actorId: '',
-  action: '',
-  hasTicket: '',
+  actorId: [],
+  action: [],
+  hasTicket: [],
   from: '',
   to: '',
   page: 1,
 }
 
-function withSelected(values: string[], selected: string): string[] {
-  return selected && !values.includes(selected) ? [...values, selected] : values
+function withSelected(
+  options: MultiSelectOption[],
+  selected: string[],
+  fallbackLabel: (value: string) => string,
+): MultiSelectOption[] {
+  const present = new Set(options.map((option) => option.value))
+  return [
+    ...options,
+    ...selected
+      .filter((value) => !present.has(value))
+      .map((value) => ({ value, label: fallbackLabel(value) })),
+  ]
 }
 
 function ModuleField({ query, options, onUpdate }: FieldsProps) {
-  const types = withSelected(options?.entityTypes ?? [], query.entityType)
+  const types = withSelected(
+    (options?.entityTypes ?? []).map((type) => ({
+      value: type,
+      label: auditEntityLabel(type),
+    })),
+    query.entityType,
+    auditEntityLabel,
+  )
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor="audit-entityType" className="text-sm font-medium">
-        Módulo
-      </label>
-      <Select
-        id="audit-entityType"
-        value={query.entityType}
-        onChange={(event) =>
-          onUpdate({ entityType: event.target.value, page: 1 })
-        }
-      >
-        <option value="">Todos los módulos</option>
-        {types.map((type) => (
-          <option key={type} value={type}>
-            {auditEntityLabel(type)}
-          </option>
-        ))}
-      </Select>
-    </div>
+    <MultiSelectFilter
+      label="Módulo"
+      placeholder="Módulo"
+      values={query.entityType}
+      options={types}
+      onChange={(entityType) => onUpdate({ entityType, page: 1 })}
+    />
   )
 }
 
 function ActionField({ query, options, onUpdate }: FieldsProps) {
-  const actions = withSelected(options?.actions ?? [], query.action)
+  const actions = withSelected(
+    (options?.actions ?? []).map((action) => ({
+      value: action,
+      label: auditActionLabel(action),
+    })),
+    query.action,
+    auditActionLabel,
+  )
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor="audit-action" className="text-sm font-medium">
-        Acción
-      </label>
-      <Select
-        id="audit-action"
-        value={query.action}
-        onChange={(event) => onUpdate({ action: event.target.value, page: 1 })}
-      >
-        <option value="">Todas las acciones</option>
-        {actions.map((action) => (
-          <option key={action} value={action}>
-            {auditActionLabel(action)}
-          </option>
-        ))}
-      </Select>
-    </div>
+    <MultiSelectFilter
+      label="Acción"
+      placeholder="Acción"
+      values={query.action}
+      options={actions}
+      onChange={(action) => onUpdate({ action, page: 1 })}
+    />
   )
 }
 
 function ActorField({ query, options, onUpdate }: FieldsProps) {
-  const actors = options?.actors ?? []
-  const hasSelected = actors.some((actor) => actor.id === query.actorId)
+  const actors = withSelected(
+    (options?.actors ?? []).map((actor) => ({
+      value: actor.id,
+      label: `${actor.fullName} · ${actor.email}`,
+    })),
+    query.actorId,
+    () => 'Usuario',
+  )
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor="audit-actorId" className="text-sm font-medium">
-        Usuario
-      </label>
-      <Select
-        id="audit-actorId"
-        value={query.actorId}
-        onChange={(event) => onUpdate({ actorId: event.target.value, page: 1 })}
-      >
-        <option value="">Todos los usuarios</option>
-        {query.actorId && !hasSelected ? (
-          <option value={query.actorId}>Usuario seleccionado</option>
-        ) : null}
-        {actors.map((actor) => (
-          <option key={actor.id} value={actor.id}>
-            {actor.fullName} · {actor.email}
-          </option>
-        ))}
-      </Select>
-    </div>
+    <MultiSelectFilter
+      label="Usuario"
+      placeholder="Usuario"
+      values={query.actorId}
+      options={actors}
+      onChange={(actorId) => onUpdate({ actorId, page: 1 })}
+    />
   )
 }
 
+type TicketReference = 'true' | 'false'
+
+const referenceOptions: MultiSelectOption<TicketReference>[] = [
+  { value: 'true', label: 'Con tiquet' },
+  { value: 'false', label: 'Sin tiquet' },
+]
+
 function ReferenceField({ query, onUpdate }: FieldsProps) {
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor="audit-hasTicket" className="text-sm font-medium">
-        Referencia
-      </label>
-      <Select
-        id="audit-hasTicket"
-        value={query.hasTicket}
-        onChange={(event) =>
-          onUpdate({
-            hasTicket: event.target.value as AuditSearch['hasTicket'],
-            page: 1,
-          })
-        }
-      >
-        <option value="">Todas</option>
-        <option value="true">Con tiquet</option>
-        <option value="false">Sin tiquet</option>
-      </Select>
-    </div>
+    <MultiSelectFilter<TicketReference>
+      label="Referencia"
+      placeholder="Referencia"
+      values={query.hasTicket}
+      options={referenceOptions}
+      onChange={(hasTicket) => onUpdate({ hasTicket, page: 1 })}
+    />
   )
 }
 
@@ -139,13 +132,12 @@ function DateField({
   onUpdate: (patch: Partial<AuditSearch>) => void
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={`audit-${id}`} className="text-sm font-medium">
-        {label}
-      </label>
+    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <label htmlFor={`audit-${id}`}>{label}</label>
       <Input
         id={`audit-${id}`}
         type="date"
+        className="min-h-11"
         value={value}
         onChange={(event) => onUpdate({ [id]: event.target.value, page: 1 })}
       />
@@ -169,64 +161,83 @@ function AuditSearchInput({
   )
 }
 
+function multiValueChips<T extends string>(
+  key: string,
+  values: T[],
+  labelFor: (value: string) => string,
+  update: (next: T[]) => void,
+): FilterChip[] {
+  return values.map((value) => ({
+    key: `${key}:${value}`,
+    label: labelFor(value),
+    onRemove: () => update(values.filter((item) => item !== value)),
+  }))
+}
+
 function buildChips(
   query: AuditSearch,
   options: AuditOptions | undefined,
   onUpdate: FieldsProps['onUpdate'],
 ): FilterChip[] {
-  const actor = options?.actors.find((item) => item.id === query.actorId)
+  const actorMap = new Map(
+    (options?.actors ?? []).map((actor) => [actor.id, actor.fullName]),
+  )
   const chips: FilterChip[] = []
-  const add = (
-    key: string,
-    active: boolean,
-    label: string,
-    patch: Partial<AuditSearch>,
-  ) => {
-    if (!active) return
+  if (query.q) {
     chips.push({
-      key,
-      label,
-      onRemove: () => onUpdate({ ...patch, page: 1 }),
+      key: 'q',
+      label: `“${query.q}”`,
+      onRemove: () => onUpdate({ q: '', page: 1 }),
     })
   }
-  add('q', Boolean(query.q), `“${query.q}”`, { q: '' })
-  add(
-    'entityType',
-    Boolean(query.entityType),
-    `Módulo: ${auditEntityLabel(query.entityType)}`,
-    { entityType: '' },
+  chips.push(
+    ...multiValueChips(
+      'entityType',
+      query.entityType,
+      auditEntityLabel,
+      (entityType) => onUpdate({ entityType, page: 1 }),
+    ),
+    ...multiValueChips('action', query.action, auditActionLabel, (action) =>
+      onUpdate({ action, page: 1 }),
+    ),
+    ...multiValueChips(
+      'actorId',
+      query.actorId,
+      (value) => actorMap.get(value) ?? 'Usuario',
+      (actorId) => onUpdate({ actorId, page: 1 }),
+    ),
+    ...multiValueChips(
+      'hasTicket',
+      query.hasTicket,
+      (value) => (value === 'true' ? 'Con tiquet' : 'Sin tiquet'),
+      (hasTicket) => onUpdate({ hasTicket, page: 1 }),
+    ),
   )
-  add(
-    'action',
-    Boolean(query.action),
-    `Acción: ${auditActionLabel(query.action)}`,
-    { action: '' },
-  )
-  add(
-    'actorId',
-    Boolean(query.actorId),
-    `Usuario: ${actor?.fullName ?? 'Seleccionado'}`,
-    { actorId: '' },
-  )
-  add(
-    'hasTicket',
-    Boolean(query.hasTicket),
-    `Referencia: ${query.hasTicket === 'true' ? 'Con tiquet' : 'Sin tiquet'}`,
-    { hasTicket: '' },
-  )
-  add('from', Boolean(query.from), `Desde: ${query.from}`, { from: '' })
-  add('to', Boolean(query.to), `Hasta: ${query.to}`, { to: '' })
+  if (query.from) {
+    chips.push({
+      key: 'from',
+      label: `Desde: ${query.from}`,
+      onRemove: () => onUpdate({ from: '', page: 1 }),
+    })
+  }
+  if (query.to) {
+    chips.push({
+      key: 'to',
+      label: `Hasta: ${query.to}`,
+      onRemove: () => onUpdate({ to: '', page: 1 }),
+    })
+  }
   return chips
 }
 
 export const auditHasFilters = (query: AuditSearch): boolean =>
   Boolean(
     query.q ||
-    query.entityType ||
     query.entityId ||
-    query.actorId ||
-    query.action ||
-    query.hasTicket ||
+    query.entityType.length ||
+    query.actorId.length ||
+    query.action.length ||
+    query.hasTicket.length ||
     query.from ||
     query.to,
   )

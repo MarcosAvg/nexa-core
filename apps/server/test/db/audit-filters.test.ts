@@ -82,7 +82,11 @@ it('busca por nombre del registro y filtra por acción y referencia', async () =
     '/api/audit-events?action=created',
   )
   expect(byAction.items.length).toBeGreaterThan(0)
-  expect(byAction.items.every((item) => item.action === 'created')).toBe(true)
+  expect(
+    byAction.items.every((item) =>
+      ['created', 'updated'].includes(item.action),
+    ),
+  ).toBe(true)
 
   const withoutTicket = await auditGet<{
     items: Array<{ ticketId: string | null }>

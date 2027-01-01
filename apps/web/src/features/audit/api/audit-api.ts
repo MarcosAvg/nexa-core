@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { apiFetch } from '@/lib/api-client'
+import { appendList } from '@/lib/search-params'
 import {
   auditOptionsSchema,
   auditPageSchema,
@@ -15,11 +16,11 @@ export async function fetchAuditEvents(query: AuditSearch): Promise<AuditPage> {
     pageSize: '20',
   })
   if (query.q) params.set('q', query.q)
-  if (query.entityType) params.set('entityType', query.entityType)
+  appendList(params, 'entityType', query.entityType)
   if (query.entityId) params.set('entityId', query.entityId)
-  if (query.actorId) params.set('actorId', query.actorId)
-  if (query.action) params.set('action', query.action)
-  if (query.hasTicket) params.set('hasTicket', query.hasTicket)
+  appendList(params, 'actorId', query.actorId)
+  appendList(params, 'action', query.action)
+  appendList(params, 'hasTicket', query.hasTicket)
   if (query.from) params.set('from', query.from)
   if (query.to) params.set('to', query.to)
   const data = await apiFetch<unknown>(`/api/audit-events?${params.toString()}`)

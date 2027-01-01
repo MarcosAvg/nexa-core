@@ -28,11 +28,11 @@ export type AuditEventDto = {
 }
 
 export type AuditFilters = Pagination & {
-  entityType?: string
+  entityType?: string[]
   entityId?: string
-  actorId?: string
-  action?: string
-  hasTicket?: 'true' | 'false'
+  actorId?: string[]
+  action?: string[]
+  hasTicket?: Array<'true' | 'false'>
   q?: string
   from?: string
   to?: string
@@ -58,26 +58,39 @@ type AuditRow = {
   created_at: Date
 }
 
+function inFilter(column: SQL, values: string[] | undefined): SQL | null {
+  if (!values || values.length === 0) return null
+  const list = sql.join(
+    values.map((value) => sql`${value}`),
+    sql`, `,
+  )
+  return sql`${column} in (${list})`
+}
+
 function baseFilters(where: AuditFilters): SQL[] {
   const conditions: SQL[] = [sql`true`]
-  if (where.entityType) {
-    conditions.push(sql`a.entity_type = ${where.entityType}`)
-  }
   if (where.entityId) conditions.push(sql`a.entity_id = ${where.entityId}`)
-  if (where.actorId) conditions.push(sql`a.actor_id = ${where.actorId}`)
-  if (where.action) conditions.push(sql`a.action = ${where.action}`)
+  const lists = [
+    inFilter(sql`a.entity_type`, where.entityType),
+    inFilter(sql`a.actor_id`, where.actorId),
+    inFilter(sql`a.action`, where.action),
+  ]
+  for (const condition of lists) {
+    if (condition) conditions.push(condition)
+  }
   return conditions
 }
 
 function extraFilters(where: AuditFilters): SQL[] {
   const conditions: SQL[] = []
-  const ticketCondition =
-    where.hasTicket === 'true'
-      ? sql`a.ticket_id is not null`
-      : where.hasTicket === 'false'
-        ? sql`a.ticket_id is null`
-        : null
-  if (ticketCondition) conditions.push(ticketCondition)
+  const tickets = where.hasTicket ?? []
+  if (tickets.length === 1) {
+    conditions.push(
+      tickets[0] === 'true'
+        ? sql`a.ticket_id is not null`
+        : sql`a.ticket_id is null`,
+    )
+  }
   const search = where.q ? auditSearchCondition(where.q) : null
   if (search) conditions.push(search)
   if (where.from) {

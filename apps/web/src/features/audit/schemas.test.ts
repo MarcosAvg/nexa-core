@@ -11,11 +11,11 @@ describe('esquemas de auditoría', () => {
     expect(auditSearchSchema.parse({})).toMatchObject({
       page: 1,
       q: '',
-      entityType: '',
+      entityType: [],
       entityId: '',
-      actorId: '',
-      action: '',
-      hasTicket: '',
+      actorId: [],
+      action: [],
+      hasTicket: [],
       from: '',
       to: '',
     })
@@ -23,10 +23,10 @@ describe('esquemas de auditoría', () => {
       auditSearchSchema.parse({
         page: '2',
         q: ' Juan ',
-        entityType: ' ticket ',
+        entityType: ' ticket, personnel ',
         entityId: 'ticket-1',
-        actorId: 'user-1',
-        action: ' resolved ',
+        actorId: 'user-1,user-2',
+        action: 'resolved,updated',
         hasTicket: 'true',
         from: '2026-01-01',
         to: '2026-01-31',
@@ -34,15 +34,15 @@ describe('esquemas de auditoría', () => {
     ).toMatchObject({
       page: 2,
       q: 'Juan',
-      entityType: 'ticket',
+      entityType: ['ticket', 'personnel'],
       entityId: 'ticket-1',
-      actorId: 'user-1',
-      action: 'resolved',
-      hasTicket: 'true',
+      actorId: ['user-1', 'user-2'],
+      action: ['resolved', 'updated'],
+      hasTicket: ['true'],
       from: '2026-01-01',
       to: '2026-01-31',
     })
-    expect(auditSearchSchema.parse({ hasTicket: 'otro' }).hasTicket).toBe('')
+    expect(auditSearchSchema.parse({ hasTicket: 'otro' }).hasTicket).toEqual([])
   })
 })
 
