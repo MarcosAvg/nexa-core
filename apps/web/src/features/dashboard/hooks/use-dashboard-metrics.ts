@@ -5,11 +5,14 @@ import { dashboardKeys } from '@/lib/query-keys'
 import {
   fetchMediaDashboard,
   fetchPersonnelDashboard,
+  fetchPersonnelGrowth,
   fetchTicketDashboard,
 } from '../api/dashboard-api'
 import type {
   MediaDashboard,
   PersonnelDashboard,
+  PersonnelGrowth,
+  PersonnelGrowthQuery,
   TicketDashboard,
 } from '../schemas'
 
@@ -32,6 +35,19 @@ export function usePersonnelDashboard(): DashboardResult<PersonnelDashboard> {
     dashboardKeys.personnel,
     fetchPersonnelDashboard,
   )
+}
+
+export function usePersonnelGrowth(
+  query: PersonnelGrowthQuery,
+): DashboardResult<PersonnelGrowth> {
+  const { can } = useAuth()
+  const enabled = can('personnel.view')
+  const result = useQuery({
+    queryKey: dashboardKeys.personnelGrowth(JSON.stringify(query)),
+    queryFn: () => fetchPersonnelGrowth(query),
+    enabled,
+  })
+  return { enabled, ...result }
 }
 
 export function useMediaDashboard(): DashboardResult<MediaDashboard> {

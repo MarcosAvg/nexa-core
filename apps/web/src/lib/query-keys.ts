@@ -1,5 +1,7 @@
 export const dashboardKeys = {
   personnel: ['dashboard', 'personnel'] as const,
+  personnelGrowth: (key: string) =>
+    ['dashboard', 'personnel-growth', key] as const,
   media: ['dashboard', 'media'] as const,
   tickets: ['dashboard', 'tickets'] as const,
 }

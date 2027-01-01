@@ -101,6 +101,47 @@ export const ticketDashboardSchema = z.object({
   }),
 })
 
+const growthDeltaSchema = z.object({
+  initial: z.number(),
+  final: z.number(),
+  increment: z.number(),
+  percent: z.number().nullable(),
+})
+
+export const personnelGrowthSchema = z.object({
+  startDate: z.string(),
+  endDate: z.string(),
+  minCreatedDate: z.string().nullable(),
+  totals: growthDeltaSchema,
+  byUnit: z.array(
+    growthDeltaSchema.extend({
+      id: z.string(),
+      name: z.string(),
+      buildings: z.array(z.string()),
+    }),
+  ),
+  byBuilding: z.array(
+    growthDeltaSchema.extend({
+      id: z.string(),
+      name: z.string(),
+    }),
+  ),
+  byFloor: z.array(
+    growthDeltaSchema.extend({
+      buildingId: z.string(),
+      buildingName: z.string(),
+      floorId: z.string(),
+      floorName: z.string(),
+    }),
+  ),
+})
+
 export type PersonnelDashboard = z.infer<typeof personnelDashboardSchema>
 export type MediaDashboard = z.infer<typeof mediaDashboardSchema>
 export type TicketDashboard = z.infer<typeof ticketDashboardSchema>
+export type PersonnelGrowth = z.infer<typeof personnelGrowthSchema>
+export type PersonnelGrowthQuery = {
+  from?: string
+  to?: string
+  mediaTypeId?: string
+}

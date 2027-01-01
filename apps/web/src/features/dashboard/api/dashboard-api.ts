@@ -1,16 +1,45 @@
-import { apiFetch } from '@/lib/api-client'
+import { apiFetch, apiFetchBlob } from '@/lib/api-client'
 import {
   mediaDashboardSchema,
   personnelDashboardSchema,
+  personnelGrowthSchema,
   ticketDashboardSchema,
   type MediaDashboard,
   type PersonnelDashboard,
+  type PersonnelGrowth,
+  type PersonnelGrowthQuery,
   type TicketDashboard,
 } from '../schemas'
+
+function growthParams(query: PersonnelGrowthQuery): URLSearchParams {
+  const params = new URLSearchParams()
+  if (query.from) params.set('from', query.from)
+  if (query.to) params.set('to', query.to)
+  if (query.mediaTypeId) params.set('mediaTypeId', query.mediaTypeId)
+  return params
+}
+
+function growthUrl(query: PersonnelGrowthQuery): string {
+  const params = growthParams(query).toString()
+  return `/api/dashboard/personnel/growth${params ? `?${params}` : ''}`
+}
 
 export async function fetchPersonnelDashboard(): Promise<PersonnelDashboard> {
   const data = await apiFetch<unknown>('/api/dashboard/personnel')
   return personnelDashboardSchema.parse(data)
+}
+
+export async function fetchPersonnelGrowth(
+  query: PersonnelGrowthQuery,
+): Promise<PersonnelGrowth> {
+  const data = await apiFetch<unknown>(growthUrl(query))
+  return personnelGrowthSchema.parse(data)
+}
+
+export function downloadPersonnelGrowthExport(
+  query: PersonnelGrowthQuery,
+): Promise<Blob> {
+  return apiFetchBlob(`${growthUrl(query)}/export`)
 }
 
 export async function fetchMediaDashboard(): Promise<MediaDashboard> {

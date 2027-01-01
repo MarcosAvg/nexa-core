@@ -3,6 +3,7 @@ import { useAuth } from '@/features/auth'
 import { DashboardKpis } from './dashboard-kpis'
 import { MediaCoverageCard } from './media-coverage-card'
 import { MediaStockCard } from './media-stock-card'
+import { PersonnelGrowthCard } from './personnel-growth-card'
 import { PersonnelLocationCard } from './personnel-location-card'
 import { PersonnelOverviewCard } from './personnel-overview-card'
 import { TicketBreakdownCard } from './ticket-breakdown-card'
@@ -39,6 +40,9 @@ export function DashboardPage() {
         </div>
         <div className="md:col-span-2 xl:col-span-12">
           <TicketBreakdownCard />
+        </div>
+        <div className="md:col-span-2 xl:col-span-12">
+          <PersonnelGrowthCard />
         </div>
       </div>
     </>
