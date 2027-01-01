@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const exportOptionsSchema = z
+const exportOptionsSchema = z
   .object({
     group: z.enum(['unit']).optional(),
     format: z.enum(['zip']).optional(),
