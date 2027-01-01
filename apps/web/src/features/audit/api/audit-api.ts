@@ -14,9 +14,12 @@ export async function fetchAuditEvents(query: AuditSearch): Promise<AuditPage> {
     page: String(query.page),
     pageSize: '20',
   })
+  if (query.q) params.set('q', query.q)
   if (query.entityType) params.set('entityType', query.entityType)
   if (query.entityId) params.set('entityId', query.entityId)
   if (query.actorId) params.set('actorId', query.actorId)
+  if (query.action) params.set('action', query.action)
+  if (query.hasTicket) params.set('hasTicket', query.hasTicket)
   if (query.from) params.set('from', query.from)
   if (query.to) params.set('to', query.to)
   const data = await apiFetch<unknown>(`/api/audit-events?${params.toString()}`)

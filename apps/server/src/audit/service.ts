@@ -2,6 +2,7 @@ import { sql, type SQL } from 'drizzle-orm'
 
 import type { Database } from '../db/client.js'
 import { resolveEntityLabels } from './entity-labels.js'
+import { auditSearchCondition } from './search.js'
 import { AppError } from '../http/errors.js'
 import { toIsoTimestamp } from '../http/time.js'
 import {
@@ -30,6 +31,9 @@ export type AuditFilters = Pagination & {
   entityType?: string
   entityId?: string
   actorId?: string
+  action?: string
+  hasTicket?: 'true' | 'false'
+  q?: string
   from?: string
   to?: string
 }
@@ -37,6 +41,7 @@ export type AuditFilters = Pagination & {
 export type AuditFilterOptionsDto = {
   actors: Array<{ id: string; fullName: string; email: string }>
   entityTypes: string[]
+  actions: string[]
 }
 
 type AuditRow = {
@@ -53,18 +58,37 @@ type AuditRow = {
   created_at: Date
 }
 
-function auditFilters(where: AuditFilters): SQL {
+function baseFilters(where: AuditFilters): SQL[] {
   const conditions: SQL[] = [sql`true`]
   if (where.entityType) {
     conditions.push(sql`a.entity_type = ${where.entityType}`)
   }
   if (where.entityId) conditions.push(sql`a.entity_id = ${where.entityId}`)
   if (where.actorId) conditions.push(sql`a.actor_id = ${where.actorId}`)
+  if (where.action) conditions.push(sql`a.action = ${where.action}`)
+  return conditions
+}
+
+function extraFilters(where: AuditFilters): SQL[] {
+  const conditions: SQL[] = []
+  const ticketCondition =
+    where.hasTicket === 'true'
+      ? sql`a.ticket_id is not null`
+      : where.hasTicket === 'false'
+        ? sql`a.ticket_id is null`
+        : null
+  if (ticketCondition) conditions.push(ticketCondition)
+  const search = where.q ? auditSearchCondition(where.q) : null
+  if (search) conditions.push(search)
   if (where.from) {
     conditions.push(sql`a.created_at >= ${where.from}::timestamptz`)
   }
   if (where.to) conditions.push(sql`a.created_at <= ${where.to}::timestamptz`)
-  return sql.join(conditions, sql` and `)
+  return conditions
+}
+
+function auditFilters(where: AuditFilters): SQL {
+  return sql.join([...baseFilters(where), ...extraFilters(where)], sql` and `)
 }
 
 function toAuditDto(
@@ -106,6 +130,7 @@ export async function listAuditEvents(
   const count = await db.execute(sql`
     select count(*)::int as total
     from public.audit_events a
+    left join public.users u on u.id = a.actor_id
     where ${where}
   `)
   const auditRows = rows.rows as AuditRow[]
@@ -124,7 +149,7 @@ export async function listAuditEvents(
 export async function listAuditFilterOptions(
   db: Database,
 ): Promise<AuditFilterOptionsDto> {
-  const [actorsResult, typesResult] = await Promise.all([
+  const [actorsResult, typesResult, actionsResult] = await Promise.all([
     db.execute(sql`
       select u.id::text as id, u.full_name, u.email
       from public.users u
@@ -137,6 +162,11 @@ export async function listAuditFilterOptions(
       select distinct entity_type
       from public.audit_events
       order by entity_type
+    `),
+    db.execute(sql`
+      select distinct action
+      from public.audit_events
+      order by action
     `),
   ])
   return {
@@ -153,6 +183,9 @@ export async function listAuditFilterOptions(
     })),
     entityTypes: (typesResult.rows as Array<{ entity_type: string }>).map(
       (row) => row.entity_type,
+    ),
+    actions: (actionsResult.rows as Array<{ action: string }>).map(
+      (row) => row.action,
     ),
   }
 }

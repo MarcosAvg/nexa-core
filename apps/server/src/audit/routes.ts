@@ -26,6 +26,9 @@ const auditQuerySchema = paginationSchema.extend({
   entityType: z.string().trim().min(1).max(120).optional(),
   entityId: z.string().trim().min(1).max(120).optional(),
   actorId: z.string().uuid().optional(),
+  action: z.string().trim().min(1).max(80).optional(),
+  hasTicket: z.enum(['true', 'false']).optional(),
+  q: z.string().trim().min(1).max(120).optional(),
   from: isoDate.optional(),
   to: isoDate.optional(),
 })

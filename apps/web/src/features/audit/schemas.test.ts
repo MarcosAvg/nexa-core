@@ -10,31 +10,43 @@ describe('esquemas de auditoría', () => {
   it('normaliza filtros inválidos y conserva los válidos', () => {
     expect(auditSearchSchema.parse({})).toMatchObject({
       page: 1,
+      q: '',
       entityType: '',
       entityId: '',
       actorId: '',
+      action: '',
+      hasTicket: '',
       from: '',
       to: '',
     })
     expect(
       auditSearchSchema.parse({
         page: '2',
+        q: ' Juan ',
         entityType: ' ticket ',
         entityId: 'ticket-1',
         actorId: 'user-1',
+        action: ' resolved ',
+        hasTicket: 'true',
         from: '2026-01-01',
         to: '2026-01-31',
       }),
     ).toMatchObject({
       page: 2,
+      q: 'Juan',
       entityType: 'ticket',
       entityId: 'ticket-1',
       actorId: 'user-1',
+      action: 'resolved',
+      hasTicket: 'true',
       from: '2026-01-01',
       to: '2026-01-31',
     })
+    expect(auditSearchSchema.parse({ hasTicket: 'otro' }).hasTicket).toBe('')
   })
+})
 
+describe('página de eventos de auditoría', () => {
   it('lee la página de eventos con datos arbitrarios', () => {
     const parsed = auditPageSchema.parse({
       items: [
@@ -74,7 +86,11 @@ describe('opciones de filtro de auditoría', () => {
           },
         ],
         entityTypes: ['personnel', 'ticket'],
-      }).entityTypes,
-    ).toEqual(['personnel', 'ticket'])
+        actions: ['created', 'resolved'],
+      }),
+    ).toMatchObject({
+      entityTypes: ['personnel', 'ticket'],
+      actions: ['created', 'resolved'],
+    })
   })
 })
