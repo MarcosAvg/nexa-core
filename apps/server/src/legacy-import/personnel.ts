@@ -4,7 +4,12 @@ import type { Executor } from '../db/client.js'
 import { conflictResolutionFor } from './diagnose.js'
 import { insertAccessProfiles } from './personnel-access.js'
 import { loadMaps, resolveFloor, type Maps } from './personnel-support.js'
-import { cleanPhone, mapPersonStatus } from './transforms.js'
+import {
+  cleanPhone,
+  mapPersonStatus,
+  normalizePersonName,
+  normalizeSentence,
+} from './transforms.js'
 import { loadRows, putIdMap, type ProgressReporter } from './store.js'
 
 function isoDate(value: unknown): string {
@@ -63,7 +68,14 @@ async function resolvePersonRefs(
     throw new Error(`Referencia inválida en personal ${String(row.id)}`)
   }
   const fields = await textFields(tx, row)
-  return { buildingId, unitId, scheduleId, floorId, ...fields }
+  return {
+    buildingId,
+    unitId,
+    scheduleId,
+    floorId,
+    areaTeam: normalizeSentence(fields.areaTeam),
+    position: normalizeSentence(fields.position),
+  }
 }
 
 type PersonRowInput = {
@@ -83,8 +95,8 @@ async function insertPersonnelRow(input: PersonRowInput): Promise<void> {
       schedule_start_time, schedule_end_time, schedule_id,
       administrative_status, created_at, updated_at
     ) values (
-      ${id}, ${String(row.first_name ?? '').trim()},
-      ${String(row.last_name ?? '').trim()},
+      ${id}, ${normalizePersonName(String(row.first_name ?? ''))},
+      ${normalizePersonName(String(row.last_name ?? ''))},
       ${row.employee_no == null ? null : String(row.employee_no)},
       ${safeEmail(row.email)}, ${phone},
       ${refs.unitId}, ${refs.areaTeam}, ${refs.position},

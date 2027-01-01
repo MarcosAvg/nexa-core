@@ -107,3 +107,103 @@ export function finalDeliveryPlan(input: {
   if (input.responsivaStatus === 'legacy') return 'legacy'
   return 'assigned'
 }
+
+const PRESERVED_ACRONYMS = new Set([
+  'OIC',
+  'DCBS',
+  'SII',
+  'SSA',
+  'ATN',
+  'SUSPE',
+  'FIDEURB',
+  'FASP',
+  'UANL',
+  'RH',
+  'R.H',
+  'RPBI',
+  'PMO',
+  'KONE',
+  'NL',
+  'FIDEPROES',
+  'ISSSTELEON',
+])
+
+const PRESERVED_ABBREVIATIONS = new Set(['COORD', 'CTRL', 'C', '2DO', '3ERO'])
+
+const NAME_PARTICLES = new Set([
+  'de',
+  'del',
+  'la',
+  'las',
+  'los',
+  'y',
+  'e',
+  'da',
+  'das',
+  'do',
+  'dos',
+  'van',
+  'von',
+])
+
+function hasLowercaseLetter(value: string): boolean {
+  return /\p{Ll}/u.test(value)
+}
+
+function capitalizeFirst(value: string): string {
+  const letters = Array.from(value)
+  if (letters.length === 0) return value
+  const first = letters[0] ?? ''
+  return `${first.toLocaleUpperCase('es-MX')}${letters.slice(1).join('')}`
+}
+
+function isPreservedToken(token: string): boolean {
+  const upper = token.toUpperCase()
+  const withoutTrailingDot = upper.replace(/\.+$/, '')
+  return (
+    PRESERVED_ACRONYMS.has(withoutTrailingDot) ||
+    PRESERVED_ABBREVIATIONS.has(withoutTrailingDot)
+  )
+}
+
+export function normalizePersonName(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed || hasLowercaseLetter(trimmed)) return trimmed
+  let wordIndex = 0
+  return trimmed.replace(/\p{L}+(?:\.[\p{L}]+)*\.?/gu, (token) => {
+    const currentIndex = wordIndex
+    wordIndex += 1
+    if (currentIndex > 0 && NAME_PARTICLES.has(token.toLowerCase())) {
+      return token.toLowerCase()
+    }
+    if (/^\p{L}{1,2}\.$/u.test(token) || /^\p{L}$/u.test(token)) {
+      return token.toUpperCase()
+    }
+    return capitalizeFirst(token.toLowerCase())
+  })
+}
+
+export function normalizeSentence(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed || hasLowercaseLetter(trimmed)) return trimmed
+  let firstLetterHandled = false
+  return trimmed.replace(
+    /\p{L}[\p{L}0-9]*(?:\.[\p{L}0-9]+)*\.?|\d+[A-Za-zÁÉÍÓÚÜÑ]+/gu,
+    (token) => {
+      if (/^\d/u.test(token)) {
+        if (!firstLetterHandled) firstLetterHandled = true
+        return token.toUpperCase()
+      }
+      if (isPreservedToken(token)) {
+        if (!firstLetterHandled) firstLetterHandled = true
+        return token.toUpperCase()
+      }
+      const lowered = token.toLowerCase()
+      if (!firstLetterHandled) {
+        firstLetterHandled = true
+        return capitalizeFirst(lowered)
+      }
+      return lowered
+    },
+  )
+}

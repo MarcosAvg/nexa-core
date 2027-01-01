@@ -41,7 +41,14 @@ desde producción sin depender de scripts puntuales fuera de la aplicación.
   - 104 medios bloqueados con evidencia de “Baja Definitiva” pasan a baja;
   - solo se generan PDF para los 1,300 documentos existentes; las entregas
     `legacy` se representan sin archivo;
-  - se importan 2 tiquets abiertos y se omiten los 12 de firma.
+  - se importan 2 tiquets abiertos y se omiten los 12 de firma;
+  - los nombres/apellidos y áreas/puestos totalmente en mayúsculas se normalizan a
+    formato de nombre u oración durante la importación, conservando las siglas
+    institucionales detectadas (`OIC`, `DCBS`, `SII`, `SSA`, `ATN`, `SUSPE`,
+    `FIDEURB`, `FASP`, `UANL`, `RH`, `R.H.`, `RPBI`, `PMO`, `KONE`, `NL`,
+    `FIDEPROES`, `ISSSTELEON`) y abreviaturas (`COORD.`, `CTRL.`, `C.`, `2DO`,
+    `3ERO`). Los valores ya combinados, catálogos, documentos firmados y tiquets
+    históricos no se alteran.
 - Al terminar la migración se retiran las carpetas `legacy-import`, su ruta,
   navegación, variable de entorno y se agrega una migración posterior que
   elimina el esquema `legacy_import` y la capacidad temporal.
