@@ -27,6 +27,7 @@ import {
   buildPersonnelExportByUnit,
   buildPersonnelExportZip,
 } from './export.js'
+import { registerPersonnelImportRoutes } from './import/routes.js'
 import { resolveExportOptions } from '../exports/options.js'
 import { ZIP_MIME } from '../exports/units.js'
 import { exportFileName, XLSX_MIME } from '../exports/workbook.js'
@@ -228,6 +229,7 @@ export async function registerPersonnelRoutes(
   app: FastifyInstance,
   deps: RouteDeps,
 ): Promise<void> {
+  await registerPersonnelImportRoutes(app, deps)
   await registerPersonnelReads(app, deps)
   await registerPersonnelWrites(app, deps)
   await registerPersonnelActions(app, deps)
