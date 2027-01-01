@@ -8,7 +8,7 @@ import type { ExportSheet } from '../exports/layout.js'
 import { EXPORT_THEMES, exportSubtitle } from '../exports/style.js'
 import {
   loadUnitPathMap,
-  safeFilePart,
+  uniqueFilePart,
   uniqueSheetName,
   zipBuffers,
 } from '../exports/units.js'
@@ -148,18 +148,6 @@ function groupPeopleByUnit(
     })
 }
 
-function uniqueFileSlug(raw: string, used: Set<string>): string {
-  const base = safeFilePart(raw)
-  let slug = base
-  let index = 2
-  while (used.has(slug.toLowerCase())) {
-    slug = `${base}_${index}`
-    index += 1
-  }
-  used.add(slug.toLowerCase())
-  return slug
-}
-
 export async function buildPersonnelExportByUnit(
   db: Database,
   actor: Actor,
@@ -208,7 +196,7 @@ export async function buildPersonnelExportZip(
   const usedSlugs = new Set<string>()
   const files = await Promise.all(
     groups.map(async (group) => {
-      const slug = uniqueFileSlug(group.label, usedSlugs)
+      const slug = uniqueFilePart(group.label, usedSlugs)
       const buffer = await buildExportWorkbook(
         personnelSheet(data, group.people, {
           name: 'Personal',

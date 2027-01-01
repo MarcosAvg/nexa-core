@@ -1,8 +1,35 @@
-import { ExportButton } from '@/components/shared/export-button'
+import { ExportMenu } from '@/components/shared/export-menu'
 
 import { downloadDirectoryExport } from '../api/directory-api'
 import type { DirectorySearch } from '../schemas'
 import { DirectoryHeader } from './directory-header'
+
+function DirectoryExportMenu({ query }: { query: DirectorySearch }) {
+  return (
+    <ExportMenu
+      filenamePrefix="Directorio_Contactos"
+      options={[
+        {
+          label: 'Hoja única',
+          loadFile: () => downloadDirectoryExport(query),
+        },
+        {
+          label: 'Separado por unidad',
+          loadFile: () => downloadDirectoryExport(query, { group: 'unit' }),
+        },
+        {
+          label: 'Todas las unidades (ZIP)',
+          loadFile: () =>
+            downloadDirectoryExport(query, {
+              group: 'unit',
+              format: 'zip',
+            }),
+          extension: 'zip',
+        },
+      ]}
+    />
+  )
+}
 
 export function DirectoryPageHeader({
   query,
@@ -26,12 +53,7 @@ export function DirectoryPageHeader({
       emailAllPending={emailAllPending}
       onAdd={onAdd}
       onEmailAll={onEmailAll}
-      exportAction={
-        <ExportButton
-          filenamePrefix="Directorio_Contactos"
-          loadFile={() => downloadDirectoryExport(query)}
-        />
-      }
+      exportAction={<DirectoryExportMenu query={query} />}
     />
   )
 }

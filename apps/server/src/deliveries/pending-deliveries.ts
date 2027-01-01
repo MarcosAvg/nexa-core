@@ -29,6 +29,7 @@ export type PendingDeliveryPerson = {
   personId: string
   personName: string
   employeeNumber: string | null
+  organizationalUnitId: string | null
   unitName: string | null
   position: string
   areaTeam: string
@@ -46,6 +47,7 @@ type PersonRow = {
   first_name: string
   last_name: string
   employee_number: string | null
+  organizational_unit_id: string | null
   unit_name: string | null
   position: string
   area_team: string
@@ -153,6 +155,7 @@ const PERSON_PAGE_SELECT = sql`
     p.employee_number, p.email, p.position, p.area_team,
     p.schedule_start_time::text as schedule_start_time,
     p.schedule_end_time::text as schedule_end_time,
+    p.organizational_unit_id,
     u.name as unit_name, b.name as building_name, f.name as floor_name,
     count(distinct ma.id)::int as pending_count
   from public.media_assignments ma
@@ -168,7 +171,7 @@ const PERSON_PAGE_SELECT = sql`
 const PERSON_GROUP_BY = sql`
   group by p.id, p.first_name, p.last_name, p.employee_number, p.email,
     p.position, p.area_team, p.schedule_start_time, p.schedule_end_time,
-    u.name, b.name, f.name
+    p.organizational_unit_id, u.name, b.name, f.name
   order by min(ma.assigned_at) asc, p.id asc
 `
 
@@ -244,6 +247,7 @@ function toPendingPerson(
     personId: person.person_id,
     personName: `${person.first_name} ${person.last_name}`,
     employeeNumber: person.employee_number,
+    organizationalUnitId: person.organizational_unit_id,
     unitName: person.unit_name,
     position: person.position,
     areaTeam: person.area_team,

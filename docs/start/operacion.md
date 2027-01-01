@@ -65,14 +65,16 @@ especiales, y las unidades organizacionales incluyen su subárbol.
 - **Personal:** alta y modificación con datos base, edificio y piso base, horario y accesos
   autorizados por tipo de medio. Bloquear, desbloquear, dar de baja y reactivar siguen las
   reglas de [negocio](../concepts/negocio.md#4-personal). La situación de acceso y el indicador
-  «En proceso» son derivados. La exportación XLSX respeta filtros y alcance.
+  «En proceso» son derivados. La exportación XLSX respeta filtros y alcance y permite hoja
+  única, libro separado por unidad o ZIP por unidad.
 - **Directorio de contactos:** agrega personas existentes para consultar su unidad
   organizacional, ubicación (edificio y piso base), teléfono y correo; permite copiar o
-  preparar correo, enviar a todos con CCO y exportar XLSX respetando filtros y alcance.
-  Agregar y quitar requiere `personnel.manage`.
+  preparar correo, enviar a todos con CCO y exportar XLSX por hoja única, libro por unidad o
+  ZIP por unidad respetando filtros y alcance. Agregar y quitar requiere `personnel.manage`.
 - **Medios:** inventario, asignación directa o creación con folio, programación, entrega con
   responsiva, devolución, baja reversible y reposición. La vista **Por entregar** agrupa los
-  medios asignados pendientes de entrega.
+  medios asignados pendientes de entrega y permite exportar el filtro actual o un ZIP por
+  unidad.
 - **Responsivas:** se generan al firmar en pantalla o se adjuntan como PDF firmado; quedan
   inmutables en el volumen privado. La descarga y el envío preparado con `mailto:` requieren
   sesión, capacidad y alcance.
@@ -83,7 +85,8 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   revisión se puede descargar el reporte XLSX de conflictos sin crear tiquets.
 - **Acceso provisional:** registra ingresos sin medio por edificio y motivo, genera pases
   temporales con QR y escanea pases o verificaciones de Mi Oficina. La exportación XLSX genera
-  las hojas Evidencia, Reincidencia y Detalle.
+  las hojas Evidencia, Reincidencia y Detalle; también puede generar un ZIP con un libro de tres
+  hojas por unidad.
 - **Notificaciones:** internas, con leído/no leído; cada cuenta ve y elimina solo las suyas. El
   contador de no leídas se actualiza periódicamente (sin SSE).
 - **Auditoría:** bitácora de solo agregar visible con `audit.view`. Muestra cada evento con

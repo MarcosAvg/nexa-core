@@ -71,9 +71,13 @@ export async function fetchProvisionalMetrics(
 
 export function downloadProvisionalExport(
   query: ProvisionalSearch,
+  options: { group?: 'unit'; format?: 'zip' } = {},
 ): Promise<Blob> {
+  const params = listParams(query)
+  if (options.group) params.set('group', options.group)
+  if (options.format) params.set('format', options.format)
   return apiFetchBlob(
-    `/api/provisional-access/entries/export?${listParams(query).toString()}`,
+    `/api/provisional-access/entries/export?${params.toString()}`,
   )
 }
 

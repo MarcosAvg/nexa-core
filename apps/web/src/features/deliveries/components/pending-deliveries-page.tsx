@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ClipboardList } from 'lucide-react'
 
 import { EmptyState } from '@/components/shared/empty-state'
-import { ExportButton } from '@/components/shared/export-button'
+import { ExportMenu } from '@/components/shared/export-menu'
 import { LoadingList } from '@/components/shared/loading-list'
 import { PageHeader } from '@/components/shared/page-header'
 import { PaginationControls } from '@/components/shared/pagination-controls'
@@ -129,6 +129,29 @@ function DeliveryResults({
   )
 }
 
+function PendingDeliveriesExportMenu({ query }: { query: DeliverySearch }) {
+  return (
+    <ExportMenu
+      filenamePrefix="Por_Entregar_Nexa"
+      options={[
+        {
+          label: 'Exportar (filtro actual)',
+          loadFile: () => downloadPendingDeliveriesExport(query),
+        },
+        {
+          label: 'Todas las unidades (ZIP)',
+          loadFile: () =>
+            downloadPendingDeliveriesExport(query, {
+              group: 'unit',
+              format: 'zip',
+            }),
+          extension: 'zip',
+        },
+      ]}
+    />
+  )
+}
+
 export function PendingDeliveriesPage({
   query,
   onUpdate,
@@ -148,12 +171,7 @@ export function PendingDeliveriesPage({
       <PageHeader
         title="Por entregar"
         description="Personas con medios asignados pendientes de programar, firmar responsiva o entregar."
-        actions={
-          <ExportButton
-            filenamePrefix="Por_Entregar_Nexa"
-            loadFile={() => downloadPendingDeliveriesExport(query)}
-          />
-        }
+        actions={<PendingDeliveriesExportMenu query={query} />}
       />
       <PendingDeliveryFilters
         query={query}

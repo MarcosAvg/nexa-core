@@ -5,12 +5,17 @@ import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { getInstanceSettings } from '../documents/settings.js'
+import { resolveExportOptions } from '../exports/options.js'
+import { ZIP_MIME } from '../exports/units.js'
 import { exportFileName, XLSX_MIME } from '../exports/workbook.js'
 import { uuidParamSchema } from '../http/pagination.js'
 import { aggregateEntries } from './aggregate.js'
 import { deleteEntry, createEntry, updateEntry } from './entry-write.js'
 import { listEntries, loadEntries } from './entry-read.js'
-import { buildProvisionalAccessExport } from './export.js'
+import {
+  buildProvisionalAccessExport,
+  buildProvisionalAccessExportZip,
+} from './export.js'
 import { getProvisionalOptions, lookupRegistrationPersons } from './options.js'
 import { listPasses, listPersonPasses } from './pass-read.js'
 import { createPass, revokePass, scanPass } from './passes.js'
@@ -101,7 +106,18 @@ async function registerEntryReadRoutes(
       config,
       'provisional_access.view',
     )
+    const options = resolveExportOptions(request.query)
     const query = provisionalEntryListQuerySchema.parse(request.query)
+    if (options.zip) {
+      const buffer = await buildProvisionalAccessExportZip(db, actor, query)
+      return reply
+        .header('content-type', ZIP_MIME)
+        .header(
+          'content-disposition',
+          `attachment; filename="${exportFileName('Acceso_Provisional_Por_Unidad', 'zip')}"`,
+        )
+        .send(buffer)
+    }
     const buffer = await buildProvisionalAccessExport(db, actor, query)
     return reply
       .header('content-type', XLSX_MIME)

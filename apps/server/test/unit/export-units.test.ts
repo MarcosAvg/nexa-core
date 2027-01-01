@@ -5,6 +5,7 @@ import { ZodError } from 'zod'
 import { resolveExportOptions } from '../../src/exports/options.js'
 import {
   safeFilePart,
+  uniqueFilePart,
   uniqueSheetName,
   zipBuffers,
 } from '../../src/exports/units.js'
@@ -53,6 +54,14 @@ describe('nombres de hoja y archivo', () => {
     )
     expect(safeFilePart('')).not.toBe('')
     expect(safeFilePart('   ')).not.toBe('')
+  })
+
+  it('evita partes de archivo repetidas', () => {
+    const used = new Set<string>()
+    expect(uniqueFilePart('Dirección General', used)).toBe('Direccion_General')
+    expect(uniqueFilePart('Dirección General', used)).toBe(
+      'Direccion_General_2',
+    )
   })
 })
 

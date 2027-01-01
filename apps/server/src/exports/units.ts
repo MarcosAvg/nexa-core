@@ -64,6 +64,18 @@ export function safeFilePart(raw: string): string {
   return part || 'Unidad'
 }
 
+export function uniqueFilePart(raw: string, used: Set<string>): string {
+  const base = safeFilePart(raw)
+  let slug = base
+  let index = 2
+  while (used.has(slug.toLowerCase())) {
+    slug = `${base}_${index}`
+    index += 1
+  }
+  used.add(slug.toLowerCase())
+  return slug
+}
+
 export async function zipBuffers(
   files: Array<{ name: string; buffer: Buffer }>,
 ): Promise<Buffer> {

@@ -32,8 +32,10 @@ export async function fetchPendingDeliveries(
 
 export function downloadPendingDeliveriesExport(
   query: DeliverySearch,
+  options: { group?: 'unit'; format?: 'zip' } = {},
 ): Promise<Blob> {
-  return apiFetchBlob(
-    `/api/pending-deliveries/export?${filterParams(query).toString()}`,
-  )
+  const params = filterParams(query)
+  if (options.group) params.set('group', options.group)
+  if (options.format) params.set('format', options.format)
+  return apiFetchBlob(`/api/pending-deliveries/export?${params.toString()}`)
 }

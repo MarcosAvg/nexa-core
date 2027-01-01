@@ -2,7 +2,7 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 
-import { ExportButton } from '@/components/shared/export-button'
+import { ExportMenu } from '@/components/shared/export-menu'
 import { LoadingList } from '@/components/shared/loading-list'
 import { PageHeader } from '@/components/shared/page-header'
 import { RetryAlert } from '@/components/shared/retry-alert'
@@ -63,6 +63,29 @@ function TabButtons({
   )
 }
 
+function ProvisionalExportMenu({ query }: { query: ProvisionalSearch }) {
+  return (
+    <ExportMenu
+      filenamePrefix="Acceso_Provisional_Nexa"
+      options={[
+        {
+          label: 'Exportar (filtro actual)',
+          loadFile: () => downloadProvisionalExport(query),
+        },
+        {
+          label: 'Todas las unidades (ZIP)',
+          loadFile: () =>
+            downloadProvisionalExport(query, {
+              group: 'unit',
+              format: 'zip',
+            }),
+          extension: 'zip',
+        },
+      ]}
+    />
+  )
+}
+
 function HeaderActions({
   query,
   canRegister,
@@ -82,12 +105,7 @@ function HeaderActions({
           Registrar
         </Button>
       ) : null}
-      {canView ? (
-        <ExportButton
-          filenamePrefix="Acceso_Provisional_Nexa"
-          loadFile={() => downloadProvisionalExport(query)}
-        />
-      ) : null}
+      {canView ? <ProvisionalExportMenu query={query} /> : null}
     </>
   )
 }

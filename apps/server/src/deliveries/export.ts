@@ -1,234 +1,50 @@
 import type { Actor } from '../auth/authorization.js'
 import type { Database } from '../db/client.js'
-import { getInstanceSettings } from '../documents/settings.js'
 import {
-  describeFilter,
-  describeMappedFilter,
-  describeSearch,
-  filterList,
-  loadNameMap,
-} from '../exports/filters.js'
-import type { ExportColumn } from '../exports/layout.js'
+  getInstanceSettings,
+  type InstanceSettingsDto,
+} from '../documents/settings.js'
+import { loadNameMap } from '../exports/filters.js'
+import type { ExportSheet } from '../exports/layout.js'
+import { EXPORT_THEMES, exportSubtitle } from '../exports/style.js'
 import {
-  EXPORT_THEMES,
-  exportSubtitle,
-  type ExportTone,
-} from '../exports/style.js'
+  loadUnitPathMap,
+  uniqueFilePart,
+  uniqueSheetName,
+  zipBuffers,
+} from '../exports/units.js'
 import { buildExportWorkbook } from '../exports/workbook.js'
+import { buildExportWorkbookMany } from '../exports/multi-workbook.js'
+import {
+  deliveryColumns,
+  deliveryFilterSummary,
+  toRows,
+  type DeliveryFilterNames,
+  type DeliveryRow,
+} from './export-columns.js'
 import {
   loadFilteredPendingDeliveries,
   type PendingDeliveryPerson,
 } from './pending-deliveries.js'
 import type { PendingDeliveriesQuery } from './schemas.js'
 
-const ORIGIN_LABELS: Record<string, string> = {
-  assignment: 'Asignación',
-  replacement: 'Reposición',
+type DeliveryExportData = {
+  people: PendingDeliveryPerson[]
+  settings: InstanceSettingsDto
+  names: DeliveryFilterNames
 }
 
-const STEP_LABELS: Record<string, string> = {
-  program: 'Programar',
-  responsiva: 'Responsiva',
-  deliver: 'Entregar',
+type UnitGroup = {
+  id: string
+  label: string
+  people: PendingDeliveryPerson[]
 }
 
-type DeliveryRow = {
-  person: PendingDeliveryPerson
-  delivery: PendingDeliveryPerson['deliveries'][number]
-}
-
-function nextAction(row: DeliveryRow): string {
-  const { delivery } = row
-  if (delivery.requiresProgramming && delivery.programmedAt === null) {
-    return 'Programar'
-  }
-  if (delivery.requiresResponsiva) return 'Responsiva'
-  return 'Entregar'
-}
-
-function actionTone(row: DeliveryRow): ExportTone | undefined {
-  const action = nextAction(row)
-  if (action === 'Programar') return 'warning'
-  if (action === 'Responsiva') return 'info'
-  return 'success'
-}
-
-function toRows(people: PendingDeliveryPerson[]): DeliveryRow[] {
-  return people.flatMap((person) =>
-    person.deliveries.map((delivery) => ({ person, delivery })),
-  )
-}
-
-function toDate(value: string | null): Date | string {
-  return value ? new Date(value) : '—'
-}
-
-function originTone(origin: string): ExportTone | undefined {
-  if (origin === 'assignment') return 'info'
-  if (origin === 'replacement') return 'violet'
-  return undefined
-}
-
-function deliveryFilterSummary(
-  query: PendingDeliveriesQuery,
-  names: {
-    types: Map<string, string>
-    units: Map<string, string>
-    buildings: Map<string, string>
-    floors: Map<string, string>
-  },
-): string[] {
-  return filterList([
-    describeSearch(query.search),
-    describeMappedFilter('Origen', query.origin, ORIGIN_LABELS),
-    describeMappedFilter('Siguiente paso', query.step, STEP_LABELS),
-    describeFilter('Tipo de medio', query.mediaTypeId, names.types),
-    describeFilter('Unidad', query.organizationalUnitId, names.units),
-    describeFilter('Edificio', query.buildingId, names.buildings),
-    describeFilter('Piso base', query.baseFloorId, names.floors),
-  ])
-}
-
-function personColumns(): ExportColumn<DeliveryRow>[] {
-  return [
-    {
-      group: 'Persona',
-      header: 'Persona',
-      value: (r) => r.person.personName,
-      width: 30,
-    },
-    {
-      group: 'Persona',
-      header: 'No. empleado',
-      value: (r) => r.person.employeeNumber ?? '—',
-      align: 'center',
-    },
-    {
-      group: 'Persona',
-      header: 'Correo',
-      value: (r) => r.person.email ?? '—',
-      width: 26,
-    },
-    {
-      group: 'Persona',
-      header: 'Puesto',
-      value: (r) => r.person.position,
-      width: 22,
-    },
-    {
-      group: 'Persona',
-      header: 'Área o equipo',
-      value: (r) => r.person.areaTeam,
-      width: 20,
-    },
-  ]
-}
-
-function locationColumns(): ExportColumn<DeliveryRow>[] {
-  return [
-    {
-      group: 'Ubicación',
-      header: 'Unidad organizacional',
-      value: (r) => r.person.unitName ?? '—',
-      width: 26,
-    },
-    {
-      group: 'Ubicación',
-      header: 'Edificio',
-      value: (r) => r.person.buildingName ?? '—',
-      width: 20,
-    },
-    {
-      group: 'Ubicación',
-      header: 'Piso base',
-      value: (r) => r.person.floorName ?? '—',
-      width: 18,
-    },
-    {
-      group: 'Jornada',
-      header: 'Horario',
-      value: (r) => `${r.person.scheduleStartTime}–${r.person.scheduleEndTime}`,
-      align: 'center',
-    },
-  ]
-}
-
-function mediaColumns(): ExportColumn<DeliveryRow>[] {
-  return [
-    {
-      group: 'Medio',
-      header: 'Tipo de medio',
-      value: (r) => r.delivery.mediaTypeName,
-      width: 20,
-    },
-    {
-      group: 'Medio',
-      header: 'Folio',
-      value: (r) => r.delivery.identifier ?? '—',
-    },
-    {
-      group: 'Medio',
-      header: 'Origen',
-      value: (r) => ORIGIN_LABELS[r.delivery.origin] ?? r.delivery.origin,
-      align: 'center',
-      tone: (r) => originTone(r.delivery.origin),
-    },
-  ]
-}
-
-function deliveryColumns(): ExportColumn<DeliveryRow>[] {
-  return [
-    ...personColumns(),
-    ...locationColumns(),
-    ...mediaColumns(),
-    {
-      group: 'Entrega',
-      header: 'Asignado el',
-      value: (r) => new Date(r.delivery.assignedAt),
-      numFmt: 'dd/mm/yyyy hh:mm',
-      width: 18,
-      align: 'center',
-    },
-    {
-      group: 'Entrega',
-      header: 'Programado el',
-      value: (r) => toDate(r.delivery.programmedAt),
-      numFmt: 'dd/mm/yyyy hh:mm',
-      width: 18,
-      align: 'center',
-    },
-    {
-      group: 'Entrega',
-      header: 'Requiere programación',
-      value: (r) => (r.delivery.requiresProgramming ? 'Sí' : 'No'),
-      width: 18,
-      align: 'center',
-      tone: (r) => (r.delivery.requiresProgramming ? 'info' : undefined),
-    },
-    {
-      group: 'Entrega',
-      header: 'Requiere responsiva',
-      value: (r) => (r.delivery.requiresResponsiva ? 'Sí' : 'No'),
-      width: 18,
-      align: 'center',
-      tone: (r) => (r.delivery.requiresResponsiva ? 'info' : undefined),
-    },
-    {
-      group: 'Entrega',
-      header: 'Siguiente acción',
-      value: (r) => nextAction(r),
-      width: 16,
-      align: 'center',
-      tone: (r) => actionTone(r),
-    },
-  ]
-}
-
-export async function buildPendingDeliveriesExport(
+async function loadDeliveryExportData(
   db: Database,
   actor: Actor,
   query: PendingDeliveriesQuery,
-): Promise<Buffer> {
+): Promise<DeliveryExportData> {
   const [people, settings, types, units, buildings, floors] = await Promise.all(
     [
       loadFilteredPendingDeliveries(db, actor, query),
@@ -239,25 +55,140 @@ export async function buildPendingDeliveriesExport(
       loadNameMap(db, 'floors'),
     ],
   )
-  const rows = toRows(people)
-  return buildExportWorkbook({
-    name: 'Por entregar',
-    title: 'Medios pendientes de entrega',
+  return {
+    people,
+    settings,
+    names: { types, units, buildings, floors },
+  }
+}
+
+function deliverySheet(
+  data: DeliveryExportData,
+  rows: DeliveryRow[],
+  input: { name: string; title: string; filters: string[] },
+): ExportSheet<DeliveryRow> {
+  return {
+    name: input.name,
+    title: input.title,
     subtitle: exportSubtitle({
-      organizationName: settings.organizationName,
-      timezone: settings.timezone,
+      organizationName: data.settings.organizationName,
+      timezone: data.settings.timezone,
       count: rows.length,
       noun: 'medios pendientes',
-      filters: deliveryFilterSummary(query, {
-        types,
-        units,
-        buildings,
-        floors,
-      }),
+      filters: input.filters,
     }),
     theme: EXPORT_THEMES.deliveries,
     freezeColumns: 1,
     columns: deliveryColumns(),
     rows,
-  })
+  }
+}
+
+export async function buildPendingDeliveriesExport(
+  db: Database,
+  actor: Actor,
+  query: PendingDeliveriesQuery,
+): Promise<Buffer> {
+  const data = await loadDeliveryExportData(db, actor, query)
+  const rows = toRows(data.people)
+  return buildExportWorkbook(
+    deliverySheet(data, rows, {
+      name: 'Por entregar',
+      title: 'Medios pendientes de entrega',
+      filters: deliveryFilterSummary(query, data.names),
+    }),
+  )
+}
+
+function groupPeopleByUnit(
+  people: PendingDeliveryPerson[],
+  unitPaths: Map<string, string>,
+  names: DeliveryFilterNames,
+): UnitGroup[] {
+  const grouped = new Map<
+    string,
+    { label: string; people: PendingDeliveryPerson[] }
+  >()
+  for (const person of people) {
+    const id = person.organizationalUnitId ?? '__none__'
+    const label = person.organizationalUnitId
+      ? (unitPaths.get(person.organizationalUnitId) ??
+        person.unitName ??
+        names.units.get(person.organizationalUnitId) ??
+        'Sin unidad')
+      : 'Sin unidad'
+    const group = grouped.get(id) ?? { label, people: [] }
+    group.people.push(person)
+    grouped.set(id, group)
+  }
+  const order = new Map([...unitPaths.keys()].map((id, index) => [id, index]))
+  return [...grouped.entries()]
+    .map(([id, group]) => ({ id, label: group.label, people: group.people }))
+    .sort((left, right) => {
+      const a = order.get(left.id) ?? Number.MAX_SAFE_INTEGER
+      const b = order.get(right.id) ?? Number.MAX_SAFE_INTEGER
+      return a === b ? left.label.localeCompare(right.label, 'es') : a - b
+    })
+}
+
+export async function buildPendingDeliveriesExportByUnit(
+  db: Database,
+  actor: Actor,
+  query: PendingDeliveriesQuery,
+): Promise<Buffer> {
+  const [data, unitPaths] = await Promise.all([
+    loadDeliveryExportData(db, actor, query),
+    loadUnitPathMap(db),
+  ])
+  const groups = groupPeopleByUnit(data.people, unitPaths, data.names)
+  const baseFilters = deliveryFilterSummary(query, data.names)
+  const used = new Set<string>()
+  const sheets =
+    groups.length > 0
+      ? groups.map((group) =>
+          deliverySheet(data, toRows(group.people), {
+            name: uniqueSheetName(group.label, used),
+            title: `Medios pendientes de entrega · ${group.label}`,
+            filters: [...baseFilters, `Unidad: ${group.label}`],
+          }),
+        )
+      : [
+          deliverySheet(data, [], {
+            name: 'Por entregar',
+            title: 'Medios pendientes de entrega',
+            filters: baseFilters,
+          }),
+        ]
+  return buildExportWorkbookMany(
+    'Por entregar por unidad',
+    sheets as unknown as Array<ExportSheet<unknown>>,
+  )
+}
+
+export async function buildPendingDeliveriesExportZip(
+  db: Database,
+  actor: Actor,
+  query: PendingDeliveriesQuery,
+): Promise<Buffer> {
+  const [data, unitPaths] = await Promise.all([
+    loadDeliveryExportData(db, actor, query),
+    loadUnitPathMap(db),
+  ])
+  const groups = groupPeopleByUnit(data.people, unitPaths, data.names)
+  const baseFilters = deliveryFilterSummary(query, data.names)
+  const usedSlugs = new Set<string>()
+  const files = await Promise.all(
+    groups.map(async (group) => {
+      const slug = uniqueFilePart(group.label, usedSlugs)
+      const buffer = await buildExportWorkbook(
+        deliverySheet(data, toRows(group.people), {
+          name: 'Por entregar',
+          title: 'Medios pendientes de entrega',
+          filters: [...baseFilters, `Unidad: ${group.label}`],
+        }),
+      )
+      return { name: `Por_Entregar_${slug}.xlsx`, buffer }
+    }),
+  )
+  return zipBuffers(files)
 }

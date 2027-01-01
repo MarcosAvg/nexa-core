@@ -5,8 +5,14 @@ import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
 import { AppError } from '../http/errors.js'
+import { resolveExportOptions } from '../exports/options.js'
+import { ZIP_MIME } from '../exports/units.js'
 import { exportFileName, XLSX_MIME } from '../exports/workbook.js'
-import { buildPendingDeliveriesExport } from './export.js'
+import {
+  buildPendingDeliveriesExport,
+  buildPendingDeliveriesExportByUnit,
+  buildPendingDeliveriesExportZip,
+} from './export.js'
 import { listPendingDeliveries } from './pending-deliveries.js'
 import { pendingDeliveriesQuerySchema } from './schemas.js'
 
@@ -47,8 +53,21 @@ export async function registerDeliveryRoutes(
 
   app.get('/api/pending-deliveries/export', async (request, reply) => {
     const actor = await pendingActor(request)
+    const options = resolveExportOptions(request.query)
     const query = pendingDeliveriesQuerySchema.parse(request.query)
-    const buffer = await buildPendingDeliveriesExport(db, actor, query)
+    if (options.zip) {
+      const buffer = await buildPendingDeliveriesExportZip(db, actor, query)
+      return reply
+        .header('content-type', ZIP_MIME)
+        .header(
+          'content-disposition',
+          `attachment; filename="${exportFileName('Por_Entregar_Por_Unidad', 'zip')}"`,
+        )
+        .send(buffer)
+    }
+    const buffer = options.grouped
+      ? await buildPendingDeliveriesExportByUnit(db, actor, query)
+      : await buildPendingDeliveriesExport(db, actor, query)
     return reply
       .header('content-type', XLSX_MIME)
       .header(

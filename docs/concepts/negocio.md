@@ -387,7 +387,10 @@ correo.
 - Las exportaciones XLSX de personal, medios y por entregar se generan en el servidor con los
   mismos filtros, capacidad y alcance que sus listados. Personal y medios exportan una fila por
   registro; Por entregar, una fila por medio pendiente. La exportación de acceso provisional
-  usa sus propias hojas (Evidencia, Reincidencia y Detalle).
+  usa sus propias hojas (Evidencia, Reincidencia y Detalle). Personal, directorio y por
+  entregar pueden exportarse como libro con una hoja por unidad organizacional o como ZIP con
+  un archivo por unidad; acceso provisional ofrece además un ZIP con un libro de tres hojas por
+  unidad. Los ZIP solo incluyen unidades con datos y respetan filtros y alcance.
 - Los listados de catálogos respetan el orden manual configurado; los folios de medios se
   ordenan en orden natural (por ejemplo `MED-2` antes de `MED-10`); la búsqueda de listados usa
   similitud difusa sobre el texto capturado. Los tipos de medio tienen un color de

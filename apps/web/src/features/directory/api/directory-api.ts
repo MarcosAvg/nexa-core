@@ -48,10 +48,12 @@ export async function fetchDirectoryEmails(
 
 export function downloadDirectoryExport(
   query: DirectoryFilters,
+  options: { group?: 'unit'; format?: 'zip' } = {},
 ): Promise<Blob> {
-  return apiFetchBlob(
-    `/api/directory-contacts/export?${directoryFilterParams(query).toString()}`,
-  )
+  const params = directoryFilterParams(query)
+  if (options.group) params.set('group', options.group)
+  if (options.format) params.set('format', options.format)
+  return apiFetchBlob(`/api/directory-contacts/export?${params.toString()}`)
 }
 
 export async function addDirectoryContact(

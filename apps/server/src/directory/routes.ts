@@ -4,7 +4,13 @@ import { requireActor } from '../authorization/guards.js'
 import type { AuthService } from '../auth/service.js'
 import type { AppConfig } from '../config.js'
 import type { Database } from '../db/client.js'
-import { buildDirectoryContactsExport } from './export.js'
+import {
+  buildDirectoryContactsExport,
+  buildDirectoryContactsExportByUnit,
+  buildDirectoryContactsExportZip,
+} from './export.js'
+import { resolveExportOptions } from '../exports/options.js'
+import { ZIP_MIME } from '../exports/units.js'
 import {
   directoryContactCreateSchema,
   directoryContactExportQuerySchema,
@@ -43,8 +49,21 @@ export async function registerDirectoryRoutes(
 
   app.get('/api/directory-contacts/export', async (request, reply) => {
     const actor = await requireActor(auth, request, config, 'personnel.view')
+    const options = resolveExportOptions(request.query)
     const query = directoryContactExportQuerySchema.parse(request.query)
-    const buffer = await buildDirectoryContactsExport(db, actor, query)
+    if (options.zip) {
+      const buffer = await buildDirectoryContactsExportZip(db, actor, query)
+      return reply
+        .header('content-type', ZIP_MIME)
+        .header(
+          'content-disposition',
+          `attachment; filename="${exportFileName('Directorio_Contactos_Por_Unidad', 'zip')}"`,
+        )
+        .send(buffer)
+    }
+    const buffer = options.grouped
+      ? await buildDirectoryContactsExportByUnit(db, actor, query)
+      : await buildDirectoryContactsExport(db, actor, query)
     return reply
       .header('content-type', XLSX_MIME)
       .header(
