@@ -13,6 +13,7 @@ async function main() {
   await client.connect()
   try {
     await client.query('drop schema if exists public cascade')
+    await client.query('drop schema if exists legacy_import cascade')
     await client.query('create schema public')
     await client.query('drop schema if exists nexa_migrations cascade')
     await ensureAppRole(client)
