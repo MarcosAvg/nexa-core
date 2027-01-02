@@ -9,9 +9,10 @@ describe('SettingsTabs', () => {
       <SettingsTabs tab="usage" onChange={() => {}} />,
     )
     expect(markup).toContain('Instancia')
-    expect(markup).toContain('Correo')
+    expect(markup).toContain('Correo de pase')
+    expect(markup).toContain('Correo de responsiva')
     expect(markup).toContain('Conteo de uso')
     expect(markup).toContain('aria-selected="true"')
-    expect(markup.match(/role="tab"/g)).toHaveLength(3)
+    expect(markup.match(/role="tab"/g)).toHaveLength(4)
   })
 })

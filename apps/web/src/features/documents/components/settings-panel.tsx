@@ -25,8 +25,14 @@ function ActiveSettingsForm({
   if (tab === 'instance') {
     return <InstanceSettingsForm settings={settings} canManage={canManage} />
   }
-  if (tab === 'email') {
-    return <EmailSettingsForm settings={settings} canManage={canManage} />
+  if (tab === 'qr-email' || tab === 'responsiva-email') {
+    return (
+      <EmailSettingsForm
+        kind={tab === 'qr-email' ? 'qr' : 'responsiva'}
+        settings={settings}
+        canManage={canManage}
+      />
+    )
   }
   return <UsageSettingsForm settings={settings} canManage={canManage} />
 }

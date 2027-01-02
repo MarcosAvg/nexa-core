@@ -1,10 +1,12 @@
 import { Button } from '@/components/ui/button'
 
-export type SettingsTabId = 'instance' | 'email' | 'usage'
+export type SettingsTabId =
+  'instance' | 'qr-email' | 'responsiva-email' | 'usage'
 
 const SETTINGS_TABS: Array<{ id: SettingsTabId; label: string }> = [
   { id: 'instance', label: 'Instancia' },
-  { id: 'email', label: 'Correo' },
+  { id: 'qr-email', label: 'Correo de pase' },
+  { id: 'responsiva-email', label: 'Correo de responsiva' },
   { id: 'usage', label: 'Conteo de uso' },
 ]
 

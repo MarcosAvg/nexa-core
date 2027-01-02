@@ -54,9 +54,9 @@ especiales, y las unidades organizacionales incluyen su subárbol.
    agrega un fondo PNG/JPG.
 4. **Ajustes de instancia:** en **Estructura → Ajustes** se editan en pestañas separadas los
    datos generales (organización, ciudad o lugar, monto de reposición y zona horaria, usados
-   para autollenar responsivas y fechas), las plantillas de correo de pase y responsiva
-   (asunto y cuerpo con marcadores; el enlace del pase solo aplica a la plantilla de pase) y el
-   conteo de uso (tipo de medio activo y umbral de bajo uso).
+   para autollenar responsivas y fechas), **Correo de pase** (asunto y cuerpo con marcadores;
+   el enlace solo aplica a esta plantilla), **Correo de responsiva** (asunto y cuerpo con sus
+   marcadores) y **Conteo de uso** (tipo de medio activo y umbral de bajo uso).
 5. **Acceso provisional:** configura los medios de referencia en cada edificio y administra el
    catálogo de motivos.
 
