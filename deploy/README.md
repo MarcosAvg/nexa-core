@@ -28,15 +28,9 @@ openssl rand -hex 32   # úsalo como NEXA_APP_PASSWORD
 Edita `.env` y guarda los dos valores. `NEXA_APP_PASSWORD` se usa para crear el rol limitado
 `nexa_app` en la primera migración. No reutilices la contraseña del dueño.
 
-La imagen se publica en GHCR como paquete privado. Genera un token de GitHub con permiso
-`read:packages` y autentícate en el servidor:
-
-```bash
-echo '<TOKEN>' | docker login ghcr.io -u <usuario-github> --password-stdin
-```
-
-En `.env`, fija `NEXA_IMAGE=ghcr.io/marcosavg/nexa-core:<tag>` para desplegar una versión
-concreta; si lo omites se usa `latest`.
+La imagen se publica en GHCR como paquete público, así que el servidor no necesita iniciar
+sesión. En `.env`, fija `NEXA_IMAGE=ghcr.io/marcosavg/nexa-core:<tag>` para desplegar una
+versión concreta; si lo omites se usa `latest`.
 
 ---
 

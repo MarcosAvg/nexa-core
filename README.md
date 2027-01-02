@@ -71,7 +71,6 @@ la app y `openssl` para generar secretos.
 cp .env.example .env
 openssl rand -hex 32   # úsalo como POSTGRES_OWNER_PASSWORD
 openssl rand -hex 32   # úsalo como NEXA_APP_PASSWORD
-docker login ghcr.io   # la imagen es privada; usa un token con read:packages
 docker compose pull
 docker compose up -d
 ```
