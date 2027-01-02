@@ -78,7 +78,9 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   preparar correo, enviar a todos con CCO y exportar XLSX por hoja única, libro por unidad o
   ZIP por unidad respetando filtros y alcance. Agregar y quitar requiere `personnel.manage`.
 - **Medios:** inventario, asignación directa o creación con folio, programación, entrega con
-  responsiva, devolución, baja reversible y reposición. La vista **Por entregar** agrupa los
+  responsiva, devolución, baja reversible y reposición. El historial de responsivas muestra
+  tipo de medio, folio y fecha; la vista previa de una responsiva firmada permite descargarla y
+  enviarla por correo. La vista **Por entregar** agrupa los
   medios asignados pendientes de entrega y permite exportar el filtro actual o un ZIP por
   unidad. La importación XLSX de inventario requiere `media.manage`, usa las columnas Tipo y
   Folio, crea medios disponibles y marca los conflictos sin importar esas filas.

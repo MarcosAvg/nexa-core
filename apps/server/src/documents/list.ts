@@ -34,7 +34,7 @@ export type SignedDocumentSummaryDto = {
   createdAt: string
 }
 
-type DocumentRow = {
+export type SignedDocumentRow = {
   id: string
   person_id: string
   access_media_id: string
@@ -55,7 +55,9 @@ type DocumentRow = {
   media_type_name: string
 }
 
-function toDto(row: DocumentRow): SignedDocumentSummaryDto {
+export function toSignedDocumentDto(
+  row: SignedDocumentRow,
+): SignedDocumentSummaryDto {
   return {
     id: row.id,
     personId: row.person_id,
@@ -138,5 +140,9 @@ export async function listSignedDocuments(
     select count(*)::int as total ${FROM} where ${where}
   `)
   const total = (count.rows[0] as { total: number } | undefined)?.total ?? 0
-  return pageResult((rows.rows as DocumentRow[]).map(toDto), total, query)
+  return pageResult(
+    (rows.rows as SignedDocumentRow[]).map(toSignedDocumentDto),
+    total,
+    query,
+  )
 }

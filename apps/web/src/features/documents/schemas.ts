@@ -43,17 +43,6 @@ export const mailTemplateSettingsSchema = z.object({
 })
 export type MailTemplateSettings = z.infer<typeof mailTemplateSettingsSchema>
 
-export const responsivaResultSchema = z.object({
-  id: z.string(),
-  personId: z.string(),
-  accessMediaId: z.string(),
-  assignmentId: z.string(),
-  kind: z.string(),
-  fileName: z.string(),
-  signedAt: z.string(),
-  createdAt: z.string(),
-})
-
 const signedDocumentSchema = z.object({
   id: z.string(),
   personId: z.string(),
@@ -82,7 +71,9 @@ export const signedDocumentsPageSchema = z.object({
   pageSize: z.number(),
 })
 
+export const responsivaResultSchema = signedDocumentSchema
+
 export type Template = z.infer<typeof templateSchema>
 export type InstanceSettings = z.infer<typeof instanceSettingsSchema>
 export type SignedDocument = z.infer<typeof signedDocumentSchema>
-export type ResponsivaResult = z.infer<typeof responsivaResultSchema>
+export type ResponsivaResult = SignedDocument

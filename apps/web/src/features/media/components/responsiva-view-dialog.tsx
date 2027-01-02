@@ -23,10 +23,7 @@ export function ResponsivaViewDialog({
       fullScreenOnMobile
     >
       <div className="flex flex-col gap-3">
-        <SignedDocumentFileView
-          id={signedDocument.id}
-          fileName={signedDocument.fileName}
-        />
+        <SignedDocumentFileView document={signedDocument} />
       </div>
     </Modal>
   )

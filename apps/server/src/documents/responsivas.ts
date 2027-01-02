@@ -9,47 +9,19 @@ import {
 } from '../authorization/scope.js'
 import type { Database, Executor } from '../db/client.js'
 import type { FileStore, StoredFile } from '../files/store.js'
-import { toIsoTimestamp } from '../http/time.js'
 import { notifyScopeManagers } from '../notifications/emit.js'
 import { requireDeliverable, type AssignmentRow } from './assignment-access.js'
 import { decodePdf, decodeSignature } from './encoding.js'
-import { buildResponsivaFileName } from './filename.js'
 import { buildResponsivaPdf, prepareResponsiva } from './generated.js'
+import {
+  toSignedDocumentDto,
+  type SignedDocumentRow,
+  type SignedDocumentSummaryDto,
+} from './list.js'
 import type {
   GeneratedResponsivaInput,
   UploadedResponsivaInput,
 } from './schemas.js'
-
-type SignedDocumentRow = {
-  id: string
-  person_id: string
-  access_media_id: string
-  assignment_id: string
-  kind: string
-  file_path: string
-  signed_at: Date
-  created_at: Date
-  building_id: string
-  base_floor_id: string
-  organizational_unit_id: string
-  type_buildings: string[] | null
-  first_name: string
-  last_name: string
-  organizational_unit_name: string
-  media_identifier: string | null
-  media_type_name: string
-}
-
-export type SignedDocumentDto = {
-  id: string
-  personId: string
-  accessMediaId: string
-  assignmentId: string
-  kind: string
-  fileName: string
-  signedAt: string
-  createdAt: string
-}
 
 type DocumentData = {
   kind: 'generated' | 'uploaded'
@@ -155,37 +127,31 @@ async function notifyResponsiva(
 async function loadDocumentDto(
   tx: Executor,
   documentId: string,
-  assignment: AssignmentRow,
-): Promise<SignedDocumentDto> {
+): Promise<SignedDocumentSummaryDto> {
   const loaded = await tx.execute(sql`
-    select id, person_id, access_media_id, assignment_id, kind, signed_at, created_at
-    from public.signed_documents where id = ${documentId}
+    select sd.id, sd.person_id, sd.access_media_id, sd.assignment_id,
+      sd.kind, sd.template_id, sd.template_version, sd.content,
+      sd.signed_at, sd.recorded_by, sd.created_at,
+      p.first_name, p.last_name, p.email, p.employee_number,
+      ou.name as organizational_unit_name,
+      am.identifier as media_identifier, mt.name as media_type_name
+    from public.signed_documents sd
+    join public.personnel p on p.id = sd.person_id
+    join public.access_media am on am.id = sd.access_media_id
+    join public.media_types mt on mt.id = am.media_type_id
+    join public.organizational_units ou on ou.id = p.organizational_unit_id
+    where sd.id = ${documentId}
   `)
   const row = loaded.rows[0] as SignedDocumentRow | undefined
   if (!row) throw new Error('Signed document could not be loaded')
-  return {
-    id: row.id,
-    personId: row.person_id,
-    accessMediaId: row.access_media_id,
-    assignmentId: row.assignment_id,
-    kind: row.kind,
-    fileName: buildResponsivaFileName({
-      mediaTypeName: assignment.media_type_name,
-      lastName: assignment.last_name,
-      firstName: assignment.first_name,
-      organizationalUnitName: assignment.organizational_unit_name,
-      mediaIdentifier: assignment.media_identifier,
-    }),
-    signedAt: toIsoTimestamp(row.signed_at),
-    createdAt: toIsoTimestamp(row.created_at),
-  }
+  return toSignedDocumentDto(row)
 }
 
 async function deliverDocument(
   db: Database,
   files: FileStore,
   input: DeliverInput,
-): Promise<SignedDocumentDto> {
+): Promise<SignedDocumentSummaryDto> {
   try {
     return await db.transaction(async (tx) => {
       const documentId = await createDocumentRecord(tx, input)
@@ -194,7 +160,7 @@ async function deliverDocument(
         assignment: input.assignment,
         documentId,
       })
-      return loadDocumentDto(tx, documentId, input.assignment)
+      return loadDocumentDto(tx, documentId)
     })
   } catch (error) {
     await files.remove(input.stored.path)
@@ -216,7 +182,7 @@ export async function createGeneratedResponsiva({
   actor,
   assignmentId,
   input,
-}: GeneratedContext): Promise<SignedDocumentDto> {
+}: GeneratedContext): Promise<SignedDocumentSummaryDto> {
   const scope = await loadScope(db, actor)
   const assignment = await requireDeliverable(db, scope, assignmentId)
   const prepared = await prepareResponsiva(db, files, assignment, input)
@@ -252,7 +218,7 @@ export async function createUploadedResponsiva({
   actor,
   assignmentId,
   input,
-}: UploadedContext): Promise<SignedDocumentDto> {
+}: UploadedContext): Promise<SignedDocumentSummaryDto> {
   const scope = await loadScope(db, actor)
   const assignment = await requireDeliverable(db, scope, assignmentId)
   const pdf = decodePdf(input.contentBase64)

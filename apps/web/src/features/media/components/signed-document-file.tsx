@@ -3,23 +3,33 @@ import { useEffect, useState } from 'react'
 
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { Button } from '@/components/ui/button'
-import { downloadSignedDocument } from '@/features/documents'
+import {
+  downloadSignedDocument,
+  SignedDocumentEmailButton,
+  type SignedDocument,
+} from '@/features/documents'
 
-function SignedPdfFrame({ url, fileName }: { url: string; fileName: string }) {
+function SignedPdfFrame({
+  url,
+  document,
+}: {
+  url: string
+  document: SignedDocument
+}) {
   const download = () => {
     const anchor = window.document.createElement('a')
     anchor.href = url
-    anchor.download = fileName
+    anchor.download = document.fileName
     anchor.click()
   }
   return (
     <>
       <iframe
-        title={fileName}
+        title={document.fileName}
         src={`${url}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
         className="h-[65svh] w-full rounded-lg border bg-card"
       />
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button
           type="button"
           variant="outline"
@@ -29,24 +39,23 @@ function SignedPdfFrame({ url, fileName }: { url: string; fileName: string }) {
           <Download aria-hidden="true" />
           Descargar PDF
         </Button>
+        <SignedDocumentEmailButton document={document} />
       </div>
     </>
   )
 }
 
 export function SignedDocumentFileView({
-  id,
-  fileName,
+  document,
 }: {
-  id: string
-  fileName: string
+  document: SignedDocument
 }) {
   const [url, setUrl] = useState<string | null>(null)
   const [error, setError] = useState<unknown>(null)
   useEffect(() => {
     let active = true
     let objectUrl: string | null = null
-    void downloadSignedDocument(id)
+    void downloadSignedDocument(document.id)
       .then((blob) => {
         if (!active) return
         objectUrl = URL.createObjectURL(blob)
@@ -59,7 +68,7 @@ export function SignedDocumentFileView({
       active = false
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [id])
+  }, [document.id])
   if (error) return <ErrorAlert error={error} />
   if (!url) {
     return (
@@ -68,5 +77,5 @@ export function SignedDocumentFileView({
       </p>
     )
   }
-  return <SignedPdfFrame url={url} fileName={fileName} />
+  return <SignedPdfFrame url={url} document={document} />
 }

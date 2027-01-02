@@ -68,3 +68,28 @@ it('incluye datos de contacto, medio y unidad en el listado de responsivas', asy
     mediaIdentifier: 'MED-9',
   })
 })
+
+it('devuelve medio, folio y contacto al registrar la responsiva', async () => {
+  const mediaId = await createMedia(ctx, adminCookie, base, {
+    identifier: 'MED-10',
+  })
+  const assignmentId = await assignMedia(ctx, adminCookie, mediaId, personId)
+  const response = await ctx.app.inject({
+    method: 'POST',
+    url: `/api/assignments/${assignmentId}/responsivas/uploaded`,
+    headers: cookieHeaders(adminCookie),
+    payload: {
+      fileName: 'responsiva.pdf',
+      contentBase64: Buffer.from('%PDF-1.4\n%%EOF\n').toString('base64'),
+    },
+  })
+  assertStatus(response, 201, 'upload responsiva')
+  expect(response.json()).toMatchObject({
+    personName: 'Ana Pérez',
+    personEmail: 'ana@example.com',
+    employeeNumber: 'EMP-9',
+    organizationalUnitName: 'Dirección General',
+    mediaTypeName: 'Tarjeta RFID',
+    mediaIdentifier: 'MED-10',
+  })
+})

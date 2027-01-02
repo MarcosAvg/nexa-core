@@ -11,7 +11,7 @@ export function ResponsivaSignedResult({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <SignedDocumentFileView id={document.id} fileName={document.fileName} />
+      <SignedDocumentFileView document={document} />
       <div className="flex justify-end">
         <Button
           type="button"

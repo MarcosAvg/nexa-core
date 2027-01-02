@@ -221,7 +221,9 @@ distinto de activo.
   responsiva (asunto y cuerpo con marcadores `{nombre}`, `{tipo}`, `{folio}`, `{empleado}`,
   `{unidad}`, `{fecha}` y `{organizacion}`): descarga el PDF y abre el correo con destinatario,
   asunto y cuerpo; el adjunto se agrega manualmente. Si la persona no tiene correo registrado,
-  se captura y guarda antes de abrir el correo.
+  se captura y guarda antes de abrir el correo. El historial de responsivas muestra tipo de
+  medio, folio y fecha; el envío por correo está disponible desde el historial y desde la vista
+  previa de una responsiva firmada, incluida la que aparece al firmar.
 
 ---
 
