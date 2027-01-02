@@ -367,10 +367,14 @@ correo.
   entregado o bloqueado; el snapshot se calcula en el servidor a partir de las asignaciones
   activas del tipo de medio y no se recalcula. Una persona externa no tiene medio de
   inventario y registra el estado **Sin medio**.
-- El modal de registro permite buscar una persona del inventario —precargando su edificio y
-  piso base, que pueden ajustarse— o capturar una persona externa con su unidad organizacional,
-  edificio y piso. El piso debe pertenecer al edificio seleccionado. Corregir un registro
-  permite ajustar la ubicación y, si es externo, sus datos y unidad.
+- El modal de registro muestra un solo formulario con los datos de la persona (nombres,
+  apellidos, # empleado opcional y unidad organizacional) y busca coincidencias en el
+  inventario al escribir. Si se elige una coincidencia, el registro queda vinculado, los campos
+  de identidad se deshabilitan, se precargan edificio y piso base ajustables y se puede
+  desvincular; si no se elige ninguna, se registra directamente como persona externa con los
+  datos capturados y la unidad organizacional del alcance. El piso debe pertenecer al edificio
+  seleccionado. Corregir un registro permite ajustar la ubicación y, si es externo, sus datos y
+  unidad.
 - El catálogo de motivos se administra con `catalogs.manage`; los motivos inactivos no se
   aceptan en registros ni pases nuevos. Un motivo en uso no se elimina.
 - Un **pase temporal** es único por persona y tipo de medio, con token opaco aleatorio sin

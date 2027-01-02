@@ -80,6 +80,9 @@ it('expone pisos y unidades en opciones y precarga la ubicación', async () => {
   )
   expect(persons.items).toEqual([
     expect.objectContaining({
+      firstName: 'Precarga',
+      lastName: 'Persona',
+      organizationalUnitId: base.orgUnitId,
       buildingId: base.buildingId,
       baseFloorId: base.floorId,
     }),

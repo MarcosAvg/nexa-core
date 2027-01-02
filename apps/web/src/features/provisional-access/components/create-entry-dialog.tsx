@@ -22,14 +22,13 @@ function CreateEntryForm({
       }}
     >
       <CreateEntryFields
-        mode={form.mode}
-        onModeChange={form.setMode}
         options={options}
         buildings={form.buildings}
         location={form.location}
         onLocationChange={form.setSelectedLocation}
         person={form.person}
         onPersonSelect={form.selectPerson}
+        onUnlinkPerson={form.unlinkPerson}
         external={form.external}
         onExternalChange={form.setExternal}
         reasonId={form.reasonId}
@@ -62,7 +61,7 @@ export function CreateEntryDialog({
       open={open}
       onClose={onClose}
       title="Registro de acceso provisional"
-      description="Registra una persona del inventario o una persona externa sin su medio de acceso."
+      description="Busca una persona del inventario o registra directamente una persona externa sin su medio de acceso."
     >
       <CreateEntryForm options={options} onClose={onClose} />
     </Modal>

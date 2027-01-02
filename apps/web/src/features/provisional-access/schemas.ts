@@ -180,7 +180,10 @@ export type TemporaryPass = z.infer<typeof temporaryPassSchema>
 export const lookupPersonSchema = z.object({
   id: z.string(),
   fullName: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
   employeeNumber: z.string().nullable(),
+  organizationalUnitId: z.string(),
   organizationalUnitName: z.string(),
   buildingId: z.string(),
   baseFloorId: z.string(),

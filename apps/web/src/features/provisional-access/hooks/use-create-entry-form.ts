@@ -7,10 +7,10 @@ import {
   activeBuildings,
   buildingFloors,
   createEntryPayload,
+  personDetails,
   personLocation,
   resolveBuildingId,
   resolveFloorId,
-  type EntryMode,
   type ExternalDetails,
   type LocationValue,
 } from '../domain/entry-form'
@@ -26,7 +26,6 @@ function initialExternal(options: ProvisionalOptions): ExternalDetails {
 }
 
 function isSubmitEnabled(input: {
-  mode: EntryMode
   person: LookupPerson | null
   external: ExternalDetails
   location: LocationValue
@@ -34,7 +33,7 @@ function isSubmitEnabled(input: {
 }) {
   if (!input.location.buildingId || !input.location.floorId) return false
   if (!input.reasonId) return false
-  if (input.mode === 'internal') return Boolean(input.person)
+  if (input.person) return true
   return Boolean(
     input.external.firstName.trim() &&
     input.external.lastName.trim() &&
@@ -43,7 +42,6 @@ function isSubmitEnabled(input: {
 }
 
 function useEntryState(options: ProvisionalOptions) {
-  const [mode, setMode] = useState<EntryMode>('internal')
   const [person, setPerson] = useState<LookupPerson | null>(null)
   const [external, setExternal] = useState<ExternalDetails>(() =>
     initialExternal(options),
@@ -63,24 +61,25 @@ function useEntryState(options: ProvisionalOptions) {
   )
   const location = { buildingId, floorId }
   const reason = reasonId || options.reasons[0]?.id || ''
-  function selectPerson(next: LookupPerson | null) {
+  function selectPerson(next: LookupPerson) {
     setPerson(next)
-    if (!next) return
+    setExternal(personDetails(next))
     const located = personLocation(next, options)
     if (located) setSelectedLocation(located)
   }
+  function unlinkPerson() {
+    setPerson(null)
+  }
   const disabled = !isSubmitEnabled({
-    mode,
     person,
     external,
     location,
     reasonId: reason,
   })
   return {
-    mode,
-    setMode,
     person,
     selectPerson,
+    unlinkPerson,
     external,
     setExternal,
     buildings,
@@ -104,7 +103,6 @@ export function useCreateEntryForm(
     mutationFn: () =>
       createProvisionalEntry(
         createEntryPayload({
-          mode: state.mode,
           person: state.person,
           external: state.external,
           buildingId: state.location.buildingId,

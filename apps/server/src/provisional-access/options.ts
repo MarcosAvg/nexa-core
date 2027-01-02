@@ -135,7 +135,10 @@ export async function getProvisionalOptions(
 export type RegistrationPersonOption = {
   id: string
   fullName: string
+  firstName: string
+  lastName: string
   employeeNumber: string | null
+  organizationalUnitId: string
   organizationalUnitName: string
   buildingId: string
   baseFloorId: string
@@ -164,7 +167,8 @@ export async function lookupRegistrationPersons(
     conditions.push(sql`p.building_id = ${query.buildingId}`)
   const result = await db.execute(sql`
     select p.id, p.first_name || ' ' || p.last_name as full_name,
-      p.employee_number, ou.name as organizational_unit_name,
+      p.first_name, p.last_name, p.employee_number,
+      p.organizational_unit_id, ou.name as organizational_unit_name,
       p.building_id, p.base_floor_id
     from public.personnel p
     join public.organizational_units ou on ou.id = p.organizational_unit_id
@@ -176,7 +180,10 @@ export async function lookupRegistrationPersons(
     result.rows as Array<{
       id: string
       full_name: string
+      first_name: string
+      last_name: string
       employee_number: string | null
+      organizational_unit_id: string
       organizational_unit_name: string
       building_id: string
       base_floor_id: string
@@ -184,7 +191,10 @@ export async function lookupRegistrationPersons(
   ).map((row) => ({
     id: row.id,
     fullName: row.full_name,
+    firstName: row.first_name,
+    lastName: row.last_name,
     employeeNumber: row.employee_number,
+    organizationalUnitId: row.organizational_unit_id,
     organizationalUnitName: row.organizational_unit_name,
     buildingId: row.building_id,
     baseFloorId: row.base_floor_id,

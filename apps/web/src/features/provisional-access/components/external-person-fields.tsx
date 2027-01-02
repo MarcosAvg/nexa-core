@@ -8,10 +8,12 @@ export function ExternalPersonFields({
   external,
   units,
   onChange,
+  disabled = false,
 }: {
   external: ExternalDetails
   units: ProvisionalOptions['organizationalUnits']
   onChange: (value: ExternalDetails) => void
+  disabled?: boolean
 }) {
   const field = (key: keyof ExternalDetails, label: string) => (
     <div className="flex flex-col gap-1 text-sm">
@@ -22,6 +24,7 @@ export function ExternalPersonFields({
         id={`external-${key}`}
         className="min-h-11"
         value={external[key]}
+        disabled={disabled}
         onChange={(event) =>
           onChange({ ...external, [key]: event.target.value })
         }
@@ -42,6 +45,7 @@ export function ExternalPersonFields({
           id="external-unit"
           className="min-h-11"
           value={external.organizationalUnitId}
+          disabled={disabled}
           onChange={(event) =>
             onChange({ ...external, organizationalUnitId: event.target.value })
           }

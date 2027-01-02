@@ -6,7 +6,9 @@ import {
   buildingFloors,
   createEntryPayload,
   editableBuildings,
+  personDetails,
   personLocation,
+  personSearchTerm,
   updateEntryPayload,
   unitOptions,
 } from './entry-form'
@@ -43,6 +45,18 @@ const options: ProvisionalOptions = {
   organizationalUnits: [{ id: 'u1', name: 'Unidad 1' }],
 }
 
+const person = {
+  id: 'p1',
+  fullName: 'Ana Pérez',
+  firstName: 'Ana',
+  lastName: 'Pérez',
+  employeeNumber: null,
+  organizationalUnitId: 'u1',
+  organizationalUnitName: 'Unidad 1',
+  buildingId: 'b1',
+  baseFloorId: 'f2',
+}
+
 const entry: ProvisionalEntry = {
   id: 'e1',
   personId: null,
@@ -68,7 +82,21 @@ const entry: ProvisionalEntry = {
   recordedAt: '2026-12-01T15:00:00.000Z',
 }
 
-describe('entry-form', () => {
+const external = {
+  firstName: ' Ana ',
+  lastName: ' Externo ',
+  employeeNumber: ' ',
+  organizationalUnitId: 'u1',
+}
+
+const basePayload = {
+  buildingId: 'b1',
+  floorId: 'f1',
+  reasonId: 'r1',
+  comments: ' ',
+}
+
+describe('entry-form · edificios y persona', () => {
   it('filtra edificios activos con referencia y conserva el piso actual', () => {
     expect(activeBuildings(options).map((b) => b.id)).toEqual(['b1'])
     expect(editableBuildings(options, 'b3').map((b) => b.id)).toEqual([
@@ -83,34 +111,61 @@ describe('entry-form', () => {
     ])
   })
 
-  it('precarga la ubicación de la persona y arma el payload', () => {
+  it('precarga ubicación y datos de la persona', () => {
+    expect(personLocation(person, options)).toEqual({
+      buildingId: 'b1',
+      floorId: 'f1',
+    })
+    expect(personDetails(person)).toEqual({
+      firstName: 'Ana',
+      lastName: 'Pérez',
+      employeeNumber: '',
+      organizationalUnitId: 'u1',
+    })
+  })
+
+  it('arma el término de búsqueda por nombre o empleado', () => {
     expect(
-      personLocation(
-        {
-          id: 'p1',
-          fullName: 'Ana',
-          employeeNumber: null,
-          organizationalUnitName: 'Unidad 1',
-          buildingId: 'b1',
-          baseFloorId: 'f2',
-        },
-        options,
-      ),
-    ).toEqual({ buildingId: 'b1', floorId: 'f1' })
+      personSearchTerm({
+        firstName: ' Ana ',
+        lastName: '',
+        employeeNumber: '',
+      }),
+    ).toBe('Ana')
+    expect(personSearchTerm(person)).toBe('Ana Pérez')
+    expect(
+      personSearchTerm({
+        firstName: '',
+        lastName: '',
+        employeeNumber: ' EMP-1 ',
+      }),
+    ).toBe('EMP-1')
+  })
+})
+
+describe('entry-form · payloads de alta', () => {
+  it('vincula a la persona sin enviar datos externos', () => {
     expect(
       createEntryPayload({
-        mode: 'external',
+        person,
+        external: { ...external, firstName: ' Ignorado ' },
+        ...basePayload,
+      }),
+    ).toEqual({
+      buildingId: 'b1',
+      floorId: 'f1',
+      reasonId: 'r1',
+      comments: null,
+      personId: 'p1',
+    })
+  })
+
+  it('envía datos externos cuando no hay persona vinculada', () => {
+    expect(
+      createEntryPayload({
         person: null,
-        external: {
-          firstName: ' Ana ',
-          lastName: ' Externo ',
-          employeeNumber: ' ',
-          organizationalUnitId: 'u1',
-        },
-        buildingId: 'b1',
-        floorId: 'f1',
-        reasonId: 'r1',
-        comments: ' ',
+        external,
+        ...basePayload,
       }),
     ).toEqual({
       buildingId: 'b1',
@@ -127,7 +182,7 @@ describe('entry-form', () => {
   })
 })
 
-describe('entry-form · payloads', () => {
+describe('entry-form · payloads de edición', () => {
   it('conserva la unidad actual y actualiza solo datos externos', () => {
     expect(
       unitOptions(options, { id: 'u2', name: 'Unidad 2' }).map((u) => u.id),
@@ -139,12 +194,7 @@ describe('entry-form · payloads', () => {
         floorId: 'f1',
         reasonId: 'r1',
         comments: 'Corregido',
-        external: {
-          firstName: 'Ignorado',
-          lastName: 'Ignorado',
-          employeeNumber: '',
-          organizationalUnitId: 'u2',
-        },
+        external: { ...external, firstName: 'Ignorado' },
       }),
     ).toEqual({
       buildingId: 'b1',

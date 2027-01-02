@@ -8,8 +8,6 @@ import type {
   ProvisionalOptions,
 } from '../schemas'
 
-export type EntryMode = 'internal' | 'external'
-
 export type LocationValue = { buildingId: string; floorId: string }
 
 export type BuildingOption = ProvisionalOptions['buildings'][number]
@@ -90,8 +88,27 @@ export function personLocation(
   }
 }
 
+export function personDetails(person: LookupPerson): ExternalDetails {
+  return {
+    firstName: person.firstName,
+    lastName: person.lastName,
+    employeeNumber: person.employeeNumber ?? '',
+    organizationalUnitId: person.organizationalUnitId,
+  }
+}
+
+export function personSearchTerm(input: {
+  firstName: string
+  lastName: string
+  employeeNumber?: string | null
+}): string {
+  const name = [input.firstName.trim(), input.lastName.trim()]
+    .filter(Boolean)
+    .join(' ')
+  return name || (input.employeeNumber ?? '').trim()
+}
+
 export function createEntryPayload(input: {
-  mode: EntryMode
   person: LookupPerson | null
   external: ExternalDetails
   buildingId: string
@@ -105,9 +122,7 @@ export function createEntryPayload(input: {
     reasonId: input.reasonId,
     comments: input.comments.trim() || null,
   }
-  if (input.mode === 'internal') {
-    return { ...base, personId: input.person?.id ?? '' }
-  }
+  if (input.person) return { ...base, personId: input.person.id }
   const employee = input.external.employeeNumber.trim()
   return {
     ...base,

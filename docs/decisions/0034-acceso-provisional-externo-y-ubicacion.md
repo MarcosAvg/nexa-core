@@ -53,9 +53,11 @@ personal del inventario como para personas externas.
   inventario o la unidad externa capturada; el detalle exportado incluye edificio y piso. En
   métricas, cada registro externo se cuenta como una persona propia porque no hay vínculo con
   el inventario.
-- El modal de registro permite alternar entre personal del inventario y persona externa; el
-  panel de escaneo pide edificio y piso; la corrección permite ajustar ubicación y, en
-  registros externos, sus datos. Las capacidades no cambian.
+- El modal de registro usa un solo formulario con datos de la persona y busca coincidencias al
+  escribir; si se elige una se vincula y se deshabilitan los campos de identidad, y si no se
+  elige ninguna se registra directamente como persona externa. El panel de escaneo pide
+  edificio y piso; la corrección permite ajustar ubicación y, en registros externos, sus datos.
+  Las capacidades no cambian.
 
 ---
 
