@@ -69,8 +69,15 @@ export async function createEntry(
   ctx: TestContext,
   cookie: string,
   payload: {
-    personId: string
+    personId?: string
+    external?: {
+      firstName: string
+      lastName: string
+      employeeNumber?: string | null
+      organizationalUnitId: string
+    }
     buildingId: string
+    floorId: string
     reasonId: string
     comments?: string | null
   },
@@ -80,6 +87,32 @@ export async function createEntry(
     url: '/api/provisional-access/entries',
     headers: cookieHeaders(cookie),
     payload,
+  })
+}
+
+export async function createExternalEntry(
+  ctx: TestContext,
+  cookie: string,
+  payload: {
+    buildingId: string
+    floorId: string
+    reasonId: string
+    organizationalUnitId: string
+    firstName?: string
+    lastName?: string
+    employeeNumber?: string | null
+  },
+) {
+  return createEntry(ctx, cookie, {
+    external: {
+      firstName: payload.firstName ?? 'Visitante',
+      lastName: payload.lastName ?? 'Externo',
+      employeeNumber: payload.employeeNumber ?? 'EXT-1',
+      organizationalUnitId: payload.organizationalUnitId,
+    },
+    buildingId: payload.buildingId,
+    floorId: payload.floorId,
+    reasonId: payload.reasonId,
   })
 }
 
@@ -96,10 +129,24 @@ export async function createPass(
   })
 }
 
+export async function listPersonPasses(
+  ctx: TestContext,
+  cookie: string,
+  personId: string,
+): Promise<Array<{ id: string; token: string }>> {
+  const response = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/provisional-access/passes/person/${personId}`,
+    headers: cookieHeaders(cookie),
+  })
+  assertStatus(response, 200, 'list person passes')
+  return response.json<{ items: Array<{ id: string; token: string }> }>().items
+}
+
 export async function scanPass(
   ctx: TestContext,
   cookie: string,
-  payload: { token: string; buildingId: string },
+  payload: { token: string; buildingId: string; floorId: string },
 ) {
   return ctx.app.inject({
     method: 'POST',

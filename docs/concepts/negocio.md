@@ -356,11 +356,21 @@ correo.
 - Un edificio tiene uno o más **medios de referencia**: tipos de medio que ya aplican al
   edificio (`media_type_buildings`) y que administración elige al editarlo con
   `structure.manage`. El personal de recepción no elige el medio.
-- Un **registro de acceso provisional** vincula obligatoriamente a una persona activa del
-  inventario, el edificio de ingreso, un motivo activo del catálogo y, opcionalmente,
-  comentarios. Guarda un snapshot del estado del medio de referencia al momento del registro:
-  sin medio, en proceso, pendiente de entrega, entregado o bloqueado. El snapshot se calcula
-  en el servidor a partir de las asignaciones activas del tipo de medio y no se recalcula.
+- Un **registro de acceso provisional** vincula a una persona activa del inventario **o** a
+  una persona externa que no forma parte de la plantilla general. La persona externa se captura
+  en el propio registro con nombres, apellidos, número de empleado opcional y una unidad
+  organizacional del alcance del actor; no crea ni modifica un expediente de personal. Todo
+  registro guarda la ubicación completa de ingreso (edificio y piso del edificio), un motivo
+  activo del catálogo y, opcionalmente, comentarios. En los registros históricos sin piso se
+  conserva el dato vacío. Para una persona del inventario guarda un snapshot del estado del
+  medio de referencia al momento del registro: sin medio, en proceso, pendiente de entrega,
+  entregado o bloqueado; el snapshot se calcula en el servidor a partir de las asignaciones
+  activas del tipo de medio y no se recalcula. Una persona externa no tiene medio de
+  inventario y registra el estado **Sin medio**.
+- El modal de registro permite buscar una persona del inventario —precargando su edificio y
+  piso base, que pueden ajustarse— o capturar una persona externa con su unidad organizacional,
+  edificio y piso. El piso debe pertenecer al edificio seleccionado. Corregir un registro
+  permite ajustar la ubicación y, si es externo, sus datos y unidad.
 - El catálogo de motivos se administra con `catalogs.manage`; los motivos inactivos no se
   aceptan en registros ni pases nuevos. Un motivo en uso no se elimina.
 - Un **pase temporal** es único por persona y tipo de medio, con token opaco aleatorio sin
@@ -369,13 +379,17 @@ correo.
   El pase no caduca por fecha; se revoca manualmente o se elimina automáticamente al asignar o
   reemplazar un medio del mismo tipo a la persona, o al bloquearla o darla de baja.
 - Escanear un pase con `provisional_access.register` registra el ingreso con el motivo y medio
-  del pase en el edificio elegido, siempre que el edificio tenga ese medio como referencia, la
-  persona esté activa y no exista un registro de esa persona en los últimos 60 segundos. El
-  pase se conserva tras el escaneo hasta su revocación.
+  del pase en el edificio y piso elegidos, siempre que el edificio tenga ese medio como
+  referencia, el piso pertenezca al edificio, la persona esté activa y no exista un registro de
+  esa persona en los últimos 60 segundos. El pase se conserva tras el escaneo hasta su
+  revocación. Los pases temporales siguen siendo solo para personas del inventario.
 - Listado, métricas y exportación XLSX (Evidencia, Reincidencia y Detalle) requieren
   `provisional_access.view`, respetan los filtros de fecha, edificio, motivo, estado, unidad y
-  búsqueda, y aplican el alcance sobre el edificio del registro y la unidad de la persona.
-  Corregir o eliminar registros requiere `provisional_access.manage`.
+  búsqueda, y aplican el alcance sobre el edificio del registro y la unidad organizacional
+  (de la persona del inventario o de la capturada en el registro externo). La exportación de
+  detalle incluye edificio y piso. Los registros externos se cuentan de forma individual en las
+  métricas al no tener vínculo con el inventario. Corregir o eliminar registros requiere
+  `provisional_access.manage`.
 - Todo registro, pase, corrección y revocación deja evento de auditoría en la misma
   transacción. El pase se comparte como PNG, enlace o correo preparado con `mailto:` usando la
   plantilla configurable de pase (marcadores `{nombre}`, `{motivo}`, `{medio}`, `{empleado}`,

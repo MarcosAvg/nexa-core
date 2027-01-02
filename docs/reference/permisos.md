@@ -166,14 +166,17 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
   `provisional_access.view`; registrar ingresos y escanear pases exige
   `provisional_access.register`; generar y revocar pases, corregir o eliminar registros exige
   `provisional_access.manage`. El listado, las métricas y la exportación aplican el alcance
-  sobre el edificio del registro y la unidad organizacional de la persona; un registro fuera
-  de alcance responde 404. Registrar exige alcance sobre el edificio y la unidad de la persona,
-  y la persona debe estar activa. Los medios de referencia del edificio se configuran con
-  `structure.manage`; el catálogo de motivos se administra con `catalogs.manage`. Un usuario
-  con solo `provisional_access.register` puede consultar edificios y unidades de su alcance
-  para operar el módulo, sin acceso a las escrituras de estructura. La verificación de un QR
-  externo de Mi Oficina exige `provisional_access.register`; es de solo lectura, no crea
-  registros ni exige alcance sobre un edificio.
+  sobre el edificio del registro y la unidad organizacional efectiva (de la persona del
+  inventario o de la capturada en el registro externo); un registro fuera de alcance responde 404. Registrar una persona del inventario exige alcance sobre el edificio, el piso y la unidad
+  de la persona, y que la persona esté activa. Registrar una persona externa exige alcance
+  sobre el edificio, el piso y la unidad organizacional elegida (la unidad debe estar en el
+  alcance del actor) y no requiere vínculo con personal. Los medios de referencia del edificio
+  se configuran con `structure.manage`; el catálogo de motivos se administra con
+  `catalogs.manage`. Un usuario con solo `provisional_access.register` puede consultar
+  edificios, pisos y unidades de su alcance para operar el módulo, sin acceso a las escrituras
+  de estructura. La verificación de un QR externo de Mi Oficina exige
+  `provisional_access.register`; es de solo lectura, no crea registros ni exige alcance sobre
+  un edificio.
 
 ---
 

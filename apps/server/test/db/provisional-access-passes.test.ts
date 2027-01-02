@@ -24,6 +24,7 @@ import {
   createMediaTypeForBuilding,
   createPass,
   defaultReasonId,
+  listPersonPasses,
   scanPass,
 } from './provisional-access-fixtures.js'
 
@@ -64,16 +65,6 @@ afterAll(async () => {
   await ctx.close()
   await rm(filesDir, { recursive: true, force: true })
 })
-
-async function listPersonPasses(cookie = adminCookie) {
-  const response = await ctx.app.inject({
-    method: 'GET',
-    url: `/api/provisional-access/passes/person/${personId}`,
-    headers: cookieHeaders(cookie),
-  })
-  assertStatus(response, 200, 'list person passes')
-  return response.json<{ items: Array<{ id: string; token: string }> }>().items
-}
 
 it('crea, valida y revoca pases con manage y alcance', async () => {
   const forbidden = await createPass(ctx, registerCookie, {
@@ -135,7 +126,7 @@ it('crea, valida y revoca pases con manage y alcance', async () => {
     headers: cookieHeaders(adminCookie),
   })
   assertStatus(revoked, 204, 'revoke pass')
-  expect(await listPersonPasses()).toHaveLength(0)
+  expect(await listPersonPasses(ctx, adminCookie, personId)).toHaveLength(0)
 })
 
 it('expone el correo de la persona en los pases listados', async () => {
@@ -175,6 +166,7 @@ it('escanea el pase, crea el registro y aplica cooldown y validaciones', async (
   const scanned = await scanPass(ctx, registerCookie, {
     token,
     buildingId: base.buildingId,
+    floorId: base.floorId,
   })
   assertStatus(scanned, 201, 'scan pass')
   expect(scanned.json()).toMatchObject({
@@ -187,6 +179,7 @@ it('escanea el pase, crea el registro y aplica cooldown y validaciones', async (
   const cooldown = await scanPass(ctx, registerCookie, {
     token,
     buildingId: base.buildingId,
+    floorId: base.floorId,
   })
   expect(cooldown.statusCode).toBe(409)
   expect(cooldown.json()).toMatchObject({ error: { code: 'cooldown' } })
@@ -195,12 +188,14 @@ it('escanea el pase, crea el registro y aplica cooldown y validaciones', async (
   const badToken = await scanPass(ctx, registerCookie, {
     token: 'not-a-token',
     buildingId: base.buildingId,
+    floorId: base.floorId,
   })
   expect(badToken.statusCode).toBe(422)
 
   const missing = await scanPass(ctx, registerCookie, {
     token: 'b'.repeat(43),
     buildingId: base.buildingId,
+    floorId: base.floorId,
   })
   expect(missing.statusCode).toBe(404)
 })
@@ -227,6 +222,7 @@ it('rechaza el pase en un edificio sin su medio de referencia y acepta URL', asy
   const notApplicable = await scanPass(ctx, adminCookie, {
     token,
     buildingId: other.buildingId,
+    floorId: other.floorId,
   })
   expect(notApplicable.statusCode).toBe(422)
   expect(notApplicable.json()).toMatchObject({
@@ -236,6 +232,7 @@ it('rechaza el pase en un edificio sin su medio de referencia y acepta URL', asy
   const viaUrl = await scanPass(ctx, registerCookie, {
     token: `https://nexa.local/acceso-provisional?token=${token}`,
     buildingId: base.buildingId,
+    floorId: base.floorId,
   })
   assertStatus(viaUrl, 201, 'scan pass via app URL')
 })

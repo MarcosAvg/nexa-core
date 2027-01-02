@@ -57,12 +57,14 @@ async function seedExportData() {
   const anaEntry = await createEntry(ctx, adminCookie, {
     personId: f.anaId,
     buildingId: f.base.buildingId,
+    floorId: f.base.floorId,
     reasonId,
   })
   assertStatus(anaEntry, 201, 'create base provisional entry')
   const betoEntry = await createEntry(ctx, adminCookie, {
     personId: f.betoId,
     buildingId: f.second.buildingId,
+    floorId: f.second.floorId,
     reasonId,
   })
   assertStatus(betoEntry, 201, 'create north provisional entry')

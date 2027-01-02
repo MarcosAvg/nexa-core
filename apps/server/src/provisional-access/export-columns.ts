@@ -160,6 +160,12 @@ function detailPersonColumns(): ExportColumn<ProvisionalEntryDto>[] {
     },
     {
       group: 'Ubicación',
+      header: 'Piso',
+      value: (e) => e.floorName ?? '—',
+      width: 16,
+    },
+    {
+      group: 'Ubicación',
       header: 'Medio',
       value: (e) => e.mediaTypeName ?? '—',
       width: 18,

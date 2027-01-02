@@ -61,6 +61,14 @@ export function missingBuildingFeedback(): ScanFeedback {
   }
 }
 
+export function missingFloorFeedback(): ScanFeedback {
+  return {
+    tone: 'danger',
+    title: 'Sin piso de ingreso',
+    message: 'Selecciona el piso del edificio para registrar pases internos.',
+  }
+}
+
 export function visitFeedback(result: VisitVerificationResult): ScanFeedback {
   if (result.status === 'accepted') {
     return {

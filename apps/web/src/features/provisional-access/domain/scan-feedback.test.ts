@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { errorFeedback, unknownErrorFeedback } from './scan-feedback'
+import {
+  errorFeedback,
+  missingFloorFeedback,
+  unknownErrorFeedback,
+} from './scan-feedback'
 
 describe('errorFeedback', () => {
   it('marca el cooldown como advertencia con el mensaje del servidor', () => {
@@ -24,6 +28,13 @@ describe('errorFeedback', () => {
     expect(
       errorFeedback({ code: 'invalid_state', message: 'No activa' }).title,
     ).toBe('Persona no activa')
+  })
+
+  it('avisa cuando falta el piso del edificio', () => {
+    expect(missingFloorFeedback()).toMatchObject({
+      tone: 'danger',
+      title: 'Sin piso de ingreso',
+    })
   })
 
   it('usa mensajes genéricos para errores desconocidos', () => {

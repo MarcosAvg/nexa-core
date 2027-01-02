@@ -81,12 +81,25 @@ export function downloadProvisionalExport(
   )
 }
 
-export async function createProvisionalEntry(input: {
-  personId: string
+type ExternalPersonInput = {
+  firstName: string
+  lastName: string
+  employeeNumber: string | null
+  organizationalUnitId: string
+}
+
+export type CreateProvisionalEntryInput = {
+  personId?: string
+  external?: ExternalPersonInput
   buildingId: string
+  floorId: string
   reasonId: string
   comments: string | null
-}): Promise<ProvisionalEntry> {
+}
+
+export async function createProvisionalEntry(
+  input: CreateProvisionalEntryInput,
+): Promise<ProvisionalEntry> {
   const data = await apiFetch<unknown>('/api/provisional-access/entries', {
     method: 'POST',
     body: JSON.stringify(input),
@@ -94,9 +107,17 @@ export async function createProvisionalEntry(input: {
   return provisionalEntrySchema.parse(data)
 }
 
+export type UpdateProvisionalEntryInput = {
+  reasonId?: string
+  comments?: string | null
+  buildingId?: string
+  floorId?: string
+  external?: ExternalPersonInput
+}
+
 export async function updateProvisionalEntry(
   id: string,
-  input: { reasonId?: string; comments?: string | null },
+  input: UpdateProvisionalEntryInput,
 ): Promise<ProvisionalEntry> {
   const data = await apiFetch<unknown>(
     `/api/provisional-access/entries/${id}`,
@@ -201,6 +222,7 @@ export async function savePersonEmail(
 export async function scanTemporaryPass(input: {
   token: string
   buildingId: string
+  floorId: string
 }): Promise<ProvisionalEntry> {
   const data = await apiFetch<unknown>('/api/provisional-access/passes/scan', {
     method: 'POST',

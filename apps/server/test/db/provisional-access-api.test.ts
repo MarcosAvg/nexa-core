@@ -60,10 +60,15 @@ async function getBuildings(cookie = adminCookie) {
   }>().items
 }
 
-async function entryStatus(personId: string, buildingId: string) {
+async function entryStatus(
+  personId: string,
+  buildingId: string,
+  floorId: string,
+) {
   const response = await createEntry(ctx, adminCookie, {
     personId,
     buildingId,
+    floorId,
     reasonId,
   })
   assertStatus(response, 201, 'create entry')
@@ -130,16 +135,22 @@ it('calcula el estado al registrar con el ciclo de vida del medio', async () => 
     lastName: 'Soto',
     email: 'luis@example.com',
   })
-  expect(await entryStatus(person, location.buildingId)).toBe('without_media')
+  expect(await entryStatus(person, location.buildingId, location.floorId)).toBe(
+    'without_media',
+  )
   const mediaId = await createMediaForType(ctx, adminCookie, typeId, 'KONE-1')
   const assignmentId = await assignMedia(ctx, adminCookie, mediaId, person)
-  expect(await entryStatus(person, location.buildingId)).toBe('in_process')
+  expect(await entryStatus(person, location.buildingId, location.floorId)).toBe(
+    'in_process',
+  )
   await postNoBody(ctx, adminCookie, `/api/assignments/${assignmentId}/program`)
-  expect(await entryStatus(person, location.buildingId)).toBe(
+  expect(await entryStatus(person, location.buildingId, location.floorId)).toBe(
     'pending_delivery',
   )
   await postNoBody(ctx, adminCookie, `/api/assignments/${assignmentId}/deliver`)
-  expect(await entryStatus(person, location.buildingId)).toBe('delivered')
+  expect(await entryStatus(person, location.buildingId, location.floorId)).toBe(
+    'delivered',
+  )
 })
 
 it('rechaza edificios sin medio de referencia', async () => {
@@ -152,6 +163,7 @@ it('rechaza edificios sin medio de referencia', async () => {
   const response = await createEntry(ctx, adminCookie, {
     personId: person,
     buildingId: location.buildingId,
+    floorId: location.floorId,
     reasonId,
   })
   expect(response.statusCode).toBe(422)
@@ -188,6 +200,7 @@ async function createScopedScenario() {
   const otherEntry = await createEntry(ctx, adminCookie, {
     personId: otherPerson,
     buildingId: other.buildingId,
+    floorId: other.floorId,
     reasonId,
   })
   assertStatus(otherEntry, 201, 'other building entry')
@@ -214,6 +227,7 @@ it('filtra registros y escrituras por alcance de edificio', async () => {
   const own = await createEntry(ctx, scoped.cookie, {
     personId: ownPerson,
     buildingId: base.buildingId,
+    floorId: base.floorId,
     reasonId,
   })
   assertStatus(own, 201, 'own building entry')
@@ -231,6 +245,7 @@ it('filtra registros y escrituras por alcance de edificio', async () => {
   const out = await createEntry(ctx, scoped.cookie, {
     personId: ownPerson,
     buildingId: other.buildingId,
+    floorId: other.floorId,
     reasonId,
   })
   expect(out.statusCode).toBe(404)
@@ -252,6 +267,7 @@ it('exige capacidades específicas para cada operación', async () => {
   const own = await createEntry(ctx, scoped.cookie, {
     personId: person,
     buildingId: base.buildingId,
+    floorId: base.floorId,
     reasonId,
   })
   assertStatus(own, 201, 'entry with register')

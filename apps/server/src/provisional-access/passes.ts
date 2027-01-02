@@ -18,7 +18,8 @@ import {
   statusForPersonInBuilding,
 } from './access.js'
 import { getEntryDto, type ProvisionalEntryDto } from './entry-read.js'
-import { insertEntryRecord, requireEntryBuilding } from './entry-write.js'
+import { requireEntryBuilding, requireEntryFloor } from './entry-location.js'
+import { insertEntryRecord } from './entry-write.js'
 import { extractPassToken } from './pass-token.js'
 import {
   getPassDto,
@@ -172,6 +173,7 @@ async function insertScannedEntry(
   }
   const scope = await loadScope(tx, actor)
   await requireEntryBuilding(tx, scope, input.buildingId)
+  await requireEntryFloor(tx, input.buildingId, input.floorId)
   if (!entryInScope(scope, input.buildingId, pass.organizational_unit_id)) {
     throw new AppError(404, 'not_found', 'Edificio no encontrado')
   }
@@ -191,7 +193,9 @@ async function insertScannedEntry(
   )
   return insertEntryRecord(tx, actor, {
     personId: pass.person_id,
+    external: null,
     buildingId: input.buildingId,
+    floorId: input.floorId,
     mediaTypeId: pass.media_type_id,
     reasonId: pass.reason_id,
     comments: null,

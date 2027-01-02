@@ -50,17 +50,20 @@ beforeAll(async () => {
   await createEntry(ctx, adminCookie, {
     personId: first,
     buildingId: base.buildingId,
+    floorId: base.floorId,
     reasonId,
   })
   await createEntry(ctx, adminCookie, {
     personId: first,
     buildingId: base.buildingId,
+    floorId: base.floorId,
     reasonId: secondReasonId,
     comments: 'Segunda vez',
   })
   await createEntry(ctx, adminCookie, {
     personId: second,
     buildingId: base.buildingId,
+    floorId: base.floorId,
     reasonId,
   })
 })

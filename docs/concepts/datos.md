@@ -147,10 +147,14 @@
 - `provisional_access_reasons`: catálogo de motivos con nombre único, `is_active` y orden.
 - `temporary_access_passes`: pase temporal con `token` único opaco, persona, tipo de medio,
   motivo y creador; único por persona y tipo de medio. Solo se elimina.
-- `provisional_access_entries`: registro con persona obligatoria, edificio, tipo de medio
-  opcional (en pases), motivo, comentarios, `status_at_registration` inmutable en la práctica
-  (`without_media` | `in_process` | `pending_delivery` | `delivered` | `blocked`), pase de
-  origen opcional, cuenta que registra y fecha. Las métricas se calculan sobre estas filas.
+- `provisional_access_entries`: registro con persona del inventario **o** datos externos
+  (`external_first_name`, `external_last_name`, `external_employee_number` opcional,
+  `external_organizational_unit_id`), edificio y `floor_id` con FK compuesta al edificio
+  (opcional solo en registros históricos), tipo de medio opcional (en pases), motivo,
+  comentarios, `status_at_registration` inmutable en la práctica (`without_media` |
+  `in_process` | `pending_delivery` | `delivered` | `blocked`), pase de origen opcional, cuenta
+  que registra y fecha. Un check exige exactamente una modalidad: personal del inventario o
+  persona externa con nombres, apellidos y unidad. Las métricas se calculan sobre estas filas.
 
 ### Tiquets (`0009_create_tickets.sql`)
 
@@ -239,6 +243,8 @@
 - `0040`: tabla `directory_contacts` para la pertenencia al directorio de contactos.
 - `0041`: columnas de plantillas de correo de pase y responsiva en `instance_settings`.
 - `0042`: tipo de medio y umbral de bajo uso para el conteo de uso en `instance_settings`.
+- `0043`: acceso provisional con persona externa opcional (`personnel` nulo y datos externos) y
+  ubicación completa (`floor_id` con FK compuesta a `floors` del edificio).
 
 ---
 

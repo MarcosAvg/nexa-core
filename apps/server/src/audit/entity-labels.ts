@@ -89,10 +89,12 @@ const LABEL_QUERIES: Record<string, LabelQuery> = {
   `,
   provisional_access_entry: (ids) => sql`
     select e.id::text as id,
-      nullif(btrim(coalesce(p.first_name, '') || ' ' || coalesce(p.last_name, '')), '')
-        as label
+      nullif(btrim(
+        coalesce(p.first_name, e.external_first_name, '') || ' ' ||
+        coalesce(p.last_name, e.external_last_name, '')
+      ), '') as label
     from public.provisional_access_entries e
-    join public.personnel p on p.id = e.person_id
+    left join public.personnel p on p.id = e.person_id
     where e.id in (${ids})
   `,
   temporary_access_pass: (ids) => sql`

@@ -10,6 +10,7 @@ import {
 import {
   errorFeedback,
   missingBuildingFeedback,
+  missingFloorFeedback,
   successFeedback,
   unknownErrorFeedback,
   visitFeedback,
@@ -63,6 +64,7 @@ function useTimedFeedback() {
 type InitialTokenInput = {
   token?: string
   building: string
+  floor: string
   scanRef: RefObject<(raw: string) => void>
   onHandled?: () => void
 }
@@ -70,6 +72,7 @@ type InitialTokenInput = {
 function useInitialTokenScan({
   token,
   building,
+  floor,
   scanRef,
   onHandled,
 }: InitialTokenInput) {
@@ -79,7 +82,7 @@ function useInitialTokenScan({
       handled.current = null
       return
     }
-    if (!building || handled.current === token) return
+    if (!building || !floor || handled.current === token) return
     const id = setTimeout(() => {
       if (handled.current === token) return
       handled.current = token
@@ -87,7 +90,7 @@ function useInitialTokenScan({
       onHandled?.()
     }, 0)
     return () => clearTimeout(id)
-  }, [token, building, scanRef, onHandled])
+  }, [token, building, floor, scanRef, onHandled])
 }
 
 function useVisitMutation(feedback: ReturnType<typeof useTimedFeedback>) {
@@ -102,29 +105,36 @@ function useVisitMutation(feedback: ReturnType<typeof useTimedFeedback>) {
   })
 }
 
+function useScanMutation(feedback: ReturnType<typeof useTimedFeedback>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: {
+      token: string
+      buildingId: string
+      floorId: string
+    }) => scanTemporaryPass(input),
+    onSuccess: async (entry) => {
+      feedback.show(successFeedback(entry), 5000)
+      await queryClient.invalidateQueries({ queryKey: ['provisional-access'] })
+    },
+    onError: (error) => feedback.show(feedbackForError(error), 4000),
+  })
+}
+
 export function useScanPassController({
   building,
+  floor,
   initialToken,
   onTokenHandled,
 }: {
   building: string
+  floor: string
   initialToken?: string
   onTokenHandled?: () => void
 }) {
-  const queryClient = useQueryClient()
   const feedbackState = useTimedFeedback()
   const scanRef = useRef<(raw: string) => void>(() => undefined)
-  const scanMutation = useMutation({
-    mutationFn: (input: { token: string; buildingId: string }) =>
-      scanTemporaryPass(input),
-    onSuccess: async (entry) => {
-      feedbackState.show(successFeedback(entry), 5000)
-      await queryClient.invalidateQueries({
-        queryKey: ['provisional-access'],
-      })
-    },
-    onError: (error) => feedbackState.show(feedbackForError(error), 4000),
-  })
+  const scanMutation = useScanMutation(feedbackState)
   const visitMutation = useVisitMutation(feedbackState)
   const busy = scanMutation.isPending || visitMutation.isPending
 
@@ -141,8 +151,12 @@ export function useScanPassController({
       feedbackState.show(missingBuildingFeedback(), 4000)
       return
     }
+    if (!floor) {
+      feedbackState.show(missingFloorFeedback(), 4000)
+      return
+    }
     feedbackState.clear()
-    scanMutation.mutate({ token, buildingId: building })
+    scanMutation.mutate({ token, buildingId: building, floorId: floor })
   }
 
   useEffect(() => {
@@ -152,6 +166,7 @@ export function useScanPassController({
   useInitialTokenScan({
     token: initialToken,
     building,
+    floor,
     scanRef,
     onHandled: onTokenHandled,
   })

@@ -10,73 +10,31 @@ import {
   requireReferenceMediaTypes,
   statusForPersonInBuilding,
 } from './access.js'
+import {
+  requireEntryBuilding,
+  requireEntryFloor,
+  requireEntryPerson,
+  requireExternalUnit,
+} from './entry-location.js'
 import { getEntryDto, type ProvisionalEntryDto } from './entry-read.js'
+import {
+  applyEntryLocationUpdate,
+  externalUpdateValues,
+  type ExistingEntryRow,
+} from './entry-update.js'
 import { requireActiveReason } from './reasons.js'
 import type {
   ProvisionalAccessStatus,
   ProvisionalEntryCreateInput,
+  ProvisionalEntryExternalInput,
   ProvisionalEntryUpdateInput,
 } from './schemas.js'
 
-type EntryPersonRow = {
-  id: string
-  organizational_unit_id: string
-  administrative_status: string
-}
-
-type ExistingEntryRow = {
-  id: string
-  person_id: string
-  building_id: string
-  organizational_unit_id: string
-}
-
-export async function requireEntryBuilding(
-  db: Executor,
-  scope: Scope,
-  buildingId: string,
-): Promise<void> {
-  const result = await db.execute(
-    sql`select id from public.buildings where id = ${buildingId} limit 1`,
-  )
-  if ((result.rowCount ?? 0) === 0) {
-    throw new AppError(404, 'not_found', 'Edificio no encontrado')
-  }
-  const hasLocation = scope.locationNodeIds.size > 0
-  if (
-    !scope.hasGlobalScope &&
-    hasLocation &&
-    !scope.locationNodeIds.has(buildingId)
-  ) {
-    throw new AppError(404, 'not_found', 'Edificio no encontrado')
-  }
-}
-
-async function requireEntryPerson(
-  db: Executor,
-  scope: Scope,
-  personId: string,
-): Promise<EntryPersonRow> {
-  const result = await db.execute(sql`
-    select id, organizational_unit_id, administrative_status
-    from public.personnel where id = ${personId} limit 1
-  `)
-  const person = result.rows[0] as EntryPersonRow | undefined
-  if (!person) throw new AppError(404, 'not_found', 'Persona no encontrada')
-  const hasOrg = scope.organizationalUnitIds.size > 0
-  if (
-    !scope.hasGlobalScope &&
-    hasOrg &&
-    !scope.organizationalUnitIds.has(person.organizational_unit_id)
-  ) {
-    throw new AppError(404, 'not_found', 'Persona no encontrada')
-  }
-  return person
-}
-
 export type InsertEntryInput = {
-  personId: string
+  personId: string | null
+  external: ProvisionalEntryExternalInput | null
   buildingId: string
+  floorId: string | null
   mediaTypeId: string | null
   reasonId: string
   comments: string | null
@@ -91,11 +49,18 @@ export async function insertEntryRecord(
 ): Promise<string> {
   const result = await tx.execute(sql`
     insert into public.provisional_access_entries (
-      person_id, building_id, media_type_id, reason_id, comments,
+      person_id, external_first_name, external_last_name,
+      external_employee_number, external_organizational_unit_id,
+      building_id, floor_id, media_type_id, reason_id, comments,
       status_at_registration, temporary_access_pass_id, recorded_by
     ) values (
       ${input.personId},
+      ${input.external?.firstName ?? null},
+      ${input.external?.lastName ?? null},
+      ${input.external?.employeeNumber ?? null},
+      ${input.external?.organizationalUnitId ?? null},
       ${input.buildingId},
+      ${input.floorId},
       ${input.mediaTypeId},
       ${input.reasonId},
       ${input.comments},
@@ -112,7 +77,9 @@ export async function insertEntryRecord(
     action: 'created',
     data: {
       personId: input.personId,
+      external: input.external,
       buildingId: input.buildingId,
+      floorId: input.floorId,
       mediaTypeId: input.mediaTypeId,
       reasonId: input.reasonId,
       statusAtRegistration: input.status,
@@ -130,20 +97,29 @@ export async function createEntry(
   return db.transaction(async (tx) => {
     const scope = await loadScope(tx, actor)
     await requireEntryBuilding(tx, scope, input.buildingId)
-    const person = await requireEntryPerson(tx, scope, input.personId)
-    if (person.administrative_status !== 'active') {
-      throw new AppError(409, 'invalid_state', 'La persona no está activa')
-    }
+    await requireEntryFloor(tx, input.buildingId, input.floorId)
     await requireActiveReason(tx, input.reasonId)
     await requireReferenceMediaTypes(tx, input.buildingId)
-    const status = await statusForPersonInBuilding(
-      tx,
-      input.personId,
-      input.buildingId,
-    )
+    const external = input.external ?? null
+    let status: ProvisionalAccessStatus = 'without_media'
+    if (external) {
+      await requireExternalUnit(tx, scope, external.organizationalUnitId)
+    } else {
+      const person = await requireEntryPerson(tx, scope, input.personId ?? '')
+      if (person.administrative_status !== 'active') {
+        throw new AppError(409, 'invalid_state', 'La persona no está activa')
+      }
+      status = await statusForPersonInBuilding(
+        tx,
+        input.personId ?? '',
+        input.buildingId,
+      )
+    }
     const id = await insertEntryRecord(tx, actor, {
-      personId: input.personId,
+      personId: input.personId ?? null,
+      external,
       buildingId: input.buildingId,
+      floorId: input.floorId,
       mediaTypeId: null,
       reasonId: input.reasonId,
       comments: input.comments ?? null,
@@ -160,9 +136,12 @@ async function requireExistingEntry(
   id: string,
 ): Promise<ExistingEntryRow> {
   const result = await tx.execute(sql`
-    select e.id, e.person_id, e.building_id, p.organizational_unit_id
+    select e.id, e.person_id, e.building_id, e.floor_id,
+      coalesce(p.organizational_unit_id, e.external_organizational_unit_id)
+        as organizational_unit_id,
+      e.external_organizational_unit_id
     from public.provisional_access_entries e
-    join public.personnel p on p.id = e.person_id
+    left join public.personnel p on p.id = e.person_id
     where e.id = ${id} limit 1
   `)
   const row = result.rows[0] as ExistingEntryRow | undefined
@@ -181,15 +160,26 @@ export async function updateEntry(
 ): Promise<ProvisionalEntryDto> {
   return db.transaction(async (tx) => {
     const scope = await loadScope(tx, actor)
-    await requireExistingEntry(tx, scope, id)
+    const entry = await requireExistingEntry(tx, scope, id)
     if (input.reasonId !== undefined) {
       await requireActiveReason(tx, input.reasonId)
     }
+    const external = externalUpdateValues(entry, input.external)
+    if (input.external) {
+      await requireExternalUnit(tx, scope, input.external.organizationalUnitId)
+    }
+    const location = await applyEntryLocationUpdate(tx, scope, entry, input)
     await tx.execute(sql`
       update public.provisional_access_entries
       set
         reason_id = coalesce(${input.reasonId ?? null}, reason_id),
-        comments = case when ${input.comments === undefined} then comments else ${input.comments ?? null} end
+        comments = case when ${input.comments === undefined} then comments else ${input.comments ?? null} end,
+        building_id = ${location.buildingId},
+        floor_id = ${location.floorId},
+        external_first_name = case when ${input.external === undefined} then external_first_name else ${external.firstName} end,
+        external_last_name = case when ${input.external === undefined} then external_last_name else ${external.lastName} end,
+        external_employee_number = case when ${input.external === undefined} then external_employee_number else ${external.employeeNumber} end,
+        external_organizational_unit_id = case when ${input.external === undefined} then external_organizational_unit_id else ${external.organizationalUnitId} end
       where id = ${id}
     `)
     await recordAudit(tx, {

@@ -62,13 +62,20 @@ function personCandidates(term: string): SQL[] {
       join public.personnel p on p.id = sd.person_id
       where ${condition}`,
   )
+  const entryCondition = fuzzySearchCondition(
+    [
+      sql`coalesce(p.first_name || ' ' || p.last_name, e.external_first_name || ' ' || e.external_last_name)`,
+      sql`coalesce(p.employee_number, e.external_employee_number)`,
+    ],
+    term,
+  )
   pushCandidate(
     candidates,
     'provisional_access_entry',
-    condition,
+    entryCondition,
     sql`select e.id from public.provisional_access_entries e
-      join public.personnel p on p.id = e.person_id
-      where ${condition}`,
+      left join public.personnel p on p.id = e.person_id
+      where ${entryCondition}`,
   )
   pushCandidate(
     candidates,

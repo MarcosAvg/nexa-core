@@ -15,13 +15,17 @@ export type ProvisionalStatus = z.infer<typeof provisionalStatusSchema>
 
 export const provisionalEntrySchema = z.object({
   id: z.string(),
-  personId: z.string(),
+  personId: z.string().nullable(),
   personName: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
   employeeNumber: z.string().nullable(),
   organizationalUnitId: z.string(),
   organizationalUnitName: z.string(),
   buildingId: z.string(),
   buildingName: z.string(),
+  floorId: z.string().nullable(),
+  floorName: z.string().nullable(),
   mediaTypeId: z.string().nullable(),
   mediaTypeName: z.string().nullable(),
   reasonId: z.string(),
@@ -135,6 +139,9 @@ export const provisionalOptionsSchema = z.object({
       name: z.string(),
       isActive: z.boolean(),
       referenceMediaTypeIds: z.array(z.string()),
+      floors: z.array(
+        z.object({ id: z.string(), name: z.string(), isActive: z.boolean() }),
+      ),
     }),
   ),
   mediaTypes: z.array(
@@ -147,6 +154,7 @@ export const provisionalOptionsSchema = z.object({
       sortOrder: z.number().nullable(),
     }),
   ),
+  organizationalUnits: z.array(z.object({ id: z.string(), name: z.string() })),
 })
 export type ProvisionalOptions = z.infer<typeof provisionalOptionsSchema>
 
@@ -174,6 +182,8 @@ export const lookupPersonSchema = z.object({
   fullName: z.string(),
   employeeNumber: z.string().nullable(),
   organizationalUnitName: z.string(),
+  buildingId: z.string(),
+  baseFloorId: z.string(),
 })
 export type LookupPerson = z.infer<typeof lookupPersonSchema>
 

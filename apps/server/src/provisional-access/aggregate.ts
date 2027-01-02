@@ -105,7 +105,7 @@ function reasonMetrics(
       peopleSet: new Set<string>(),
     }
     item.count += 1
-    item.peopleSet.add(entry.personId)
+    item.peopleSet.add(entry.personId ?? `external:${entry.id}`)
     map.set(entry.reasonId, item)
   }
   return sortedByCount([...map.values()], (item) => item.reasonName).map(
@@ -135,7 +135,7 @@ function groupMetrics(
       peopleSet: new Set<string>(),
     }
     item.count += 1
-    item.peopleSet.add(entry.personId)
+    item.peopleSet.add(entry.personId ?? `external:${entry.id}`)
     map.set(id, item)
   }
   return sortedByCount([...map.values()], (item) => item.name).map(
@@ -210,10 +210,11 @@ function accumulatePerson(
   map: Map<string, PersonAccumulator>,
 ): void {
   const at = new Date(entry.recordedAt).getTime()
-  const current = map.get(entry.personId)
+  const key = entry.personId ?? `external:${entry.id}`
+  const current = map.get(key)
   if (!current) {
-    map.set(entry.personId, {
-      personId: entry.personId,
+    map.set(key, {
+      personId: key,
       personName: entry.personName,
       employeeNumber: entry.employeeNumber,
       organizationalUnitName: entry.organizationalUnitName,

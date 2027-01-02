@@ -97,10 +97,13 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   rechazar o resolver según el estado y las capacidades. Los comentarios solo los agregan el
   solicitante y quien puede atender. La plantilla XLSX permite crear tiquets en lote; en la
   revisión se puede descargar el reporte XLSX de conflictos sin crear tiquets.
-- **Acceso provisional:** registra ingresos sin medio por edificio y motivo, genera pases
-  temporales con QR y escanea pases o verificaciones de Mi Oficina. La exportación XLSX genera
-  las hojas Evidencia, Reincidencia y Detalle; también puede generar un ZIP con un libro de tres
-  hojas por unidad.
+- **Acceso provisional:** registra ingresos sin medio por edificio y piso, motivo y persona. En
+  el modal se puede buscar una persona del inventario (se precargan su edificio y piso base,
+  ajustables) o capturar una persona externa con nombres, apellidos, # empleado opcional y una
+  unidad organizacional del alcance. Genera pases temporales con QR y escanea pases (eligiendo
+  edificio y piso) o verificaciones de Mi Oficina. La exportación XLSX genera las hojas
+  Evidencia, Reincidencia y Detalle (con edificio y piso); también puede generar un ZIP con un
+  libro de tres hojas por unidad.
 - **Notificaciones:** internas, con leído/no leído; cada cuenta ve y elimina solo las suyas. El
   contador de no leídas se actualiza periódicamente (sin SSE).
 - **Auditoría:** bitácora de solo agregar visible con `audit.view`. Muestra cada evento con

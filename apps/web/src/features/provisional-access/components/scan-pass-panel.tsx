@@ -2,29 +2,35 @@ import { RefreshCw, ScanLine } from 'lucide-react'
 import { useState, type RefObject } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 
+import {
+  buildingFloors,
+  resolveFloorId,
+  type LocationValue,
+} from '../domain/entry-form'
 import type { ScanFeedback } from '../domain/scan-feedback'
 import { useQrCamera } from '../hooks/use-qr-camera'
 import { useScanPassController } from '../hooks/use-scan-pass'
 import type { ProvisionalOptions } from '../schemas'
+import { EntryLocationFields } from './entry-location-fields'
 import { ScanCameraView } from './scan-camera-view'
 import { ScanSidePanel } from './scan-side-panel'
 
 const BUILDING_STORAGE_KEY = 'nexa:provisional-access:building'
+const FLOOR_STORAGE_KEY = 'nexa:provisional-access:floor'
 
-function readStoredBuilding(): string {
+function readStored(key: string): string {
   try {
-    return window.localStorage.getItem(BUILDING_STORAGE_KEY) ?? ''
+    return window.localStorage.getItem(key) ?? ''
   } catch {
     return ''
   }
 }
 
-function writeStoredBuilding(id: string): void {
+function writeStored(key: string, value: string): void {
   try {
-    window.localStorage.setItem(BUILDING_STORAGE_KEY, id)
+    window.localStorage.setItem(key, value)
   } catch {
     // sin almacenamiento local: la selección vive solo en la sesión
   }
@@ -64,8 +70,8 @@ function statusText(input: {
 
 type PanelHeaderProps = {
   buildings: ProvisionalOptions['buildings']
-  building: string
-  onSelectBuilding: (id: string) => void
+  location: LocationValue
+  onLocationChange: (value: LocationValue) => void
   cameraError: string
   onRetry: () => void
   status: string
@@ -87,25 +93,13 @@ function PanelHeader(props: PanelHeaderProps) {
       </div>
       <div className="flex flex-wrap items-end gap-2">
         {props.buildings.length > 0 ? (
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="scan-building"
-              className="text-xs font-medium text-muted-foreground"
-            >
-              Edificio de ingreso
-            </label>
-            <Select
-              id="scan-building"
-              className="min-h-11 min-w-48"
-              value={props.building}
-              onChange={(event) => props.onSelectBuilding(event.target.value)}
-            >
-              {props.buildings.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </Select>
+          <div className="min-w-64">
+            <EntryLocationFields
+              buildings={props.buildings}
+              value={props.location}
+              onChange={props.onLocationChange}
+              idPrefix="scan"
+            />
           </div>
         ) : null}
         {props.cameraError ? (
@@ -134,14 +128,29 @@ function resolveBuilding(
   return buildings[0]?.id ?? ''
 }
 
-function useBuildingSelection(buildings: ProvisionalOptions['buildings']) {
-  const [storedId, setStoredId] = useState(readStoredBuilding)
-  const building = resolveBuilding(buildings, storedId)
-  function selectBuilding(id: string) {
-    setStoredId(id)
-    writeStoredBuilding(id)
+function useLocationSelection(buildings: ProvisionalOptions['buildings']) {
+  const [storedBuilding, setStoredBuilding] = useState(() =>
+    readStored(BUILDING_STORAGE_KEY),
+  )
+  const [storedFloor, setStoredFloor] = useState(() =>
+    readStored(FLOOR_STORAGE_KEY),
+  )
+  const building = resolveBuilding(buildings, storedBuilding)
+  const selected = buildings.find((item) => item.id === building)
+  const floors = buildingFloors(selected)
+  const floor = resolveFloorId(floors, storedFloor)
+  function changeLocation(value: LocationValue) {
+    setStoredBuilding(value.buildingId)
+    writeStored(BUILDING_STORAGE_KEY, value.buildingId)
+    setStoredFloor(value.floorId)
+    writeStored(FLOOR_STORAGE_KEY, value.floorId)
   }
-  return { building, selectBuilding }
+  return {
+    building,
+    floor,
+    location: { buildingId: building, floorId: floor },
+    changeLocation,
+  }
 }
 
 function isScanningPaused(
@@ -155,8 +164,8 @@ function isScanningPaused(
 
 type ContentProps = {
   buildings: ProvisionalOptions['buildings']
-  building: string
-  selectBuilding: (id: string) => void
+  location: LocationValue
+  onLocationChange: (value: LocationValue) => void
   status: string
   feedback: ScanFeedback | null
   processing: boolean
@@ -179,8 +188,8 @@ function ScanPanelContent(props: ContentProps) {
     >
       <PanelHeader
         buildings={props.buildings}
-        building={props.building}
-        onSelectBuilding={props.selectBuilding}
+        location={props.location}
+        onLocationChange={props.onLocationChange}
         cameraError={props.cameraError}
         onRetry={props.retry}
         status={props.status}
@@ -212,6 +221,17 @@ function ScanPanelContent(props: ContentProps) {
   )
 }
 
+function useManualToken(scanToken: (raw: string) => void) {
+  const [manualToken, setManualToken] = useState('')
+  function submitManual() {
+    const token = manualToken.trim()
+    if (!token) return
+    setManualToken('')
+    scanToken(token)
+  }
+  return { manualToken, setManualToken, submitManual }
+}
+
 export function ScanPassPanel({
   options,
   initialToken,
@@ -224,10 +244,11 @@ export function ScanPassPanel({
   onTokenHandled?: () => void
 }) {
   const buildings = activeBuildings(options)
-  const { building, selectBuilding } = useBuildingSelection(buildings)
-  const [manualToken, setManualToken] = useState('')
+  const { building, floor, location, changeLocation } =
+    useLocationSelection(buildings)
   const controller = useScanPassController({
     building,
+    floor,
     initialToken,
     onTokenHandled,
   })
@@ -241,19 +262,15 @@ export function ScanPassPanel({
     paused: isScanningPaused(paused, processing, feedback),
     onCode: controller.scanToken,
   })
-
-  function submitManual() {
-    const token = manualToken.trim()
-    if (!token) return
-    setManualToken('')
-    controller.scanToken(token)
-  }
+  const { manualToken, setManualToken, submitManual } = useManualToken(
+    controller.scanToken,
+  )
 
   return (
     <ScanPanelContent
       buildings={buildings}
-      building={building}
-      selectBuilding={selectBuilding}
+      location={location}
+      onLocationChange={changeLocation}
       status={statusText({
         feedback,
         processing,

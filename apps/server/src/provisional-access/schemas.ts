@@ -31,16 +31,39 @@ export const provisionalEntryListQuerySchema = paginationSchema.extend({
   search: z.string().trim().max(120).optional(),
 })
 
-export const provisionalEntryCreateSchema = z.object({
-  personId: z.string().uuid(),
-  buildingId: z.string().uuid(),
-  reasonId: z.string().uuid(),
-  comments: z.string().trim().max(1000).nullable().optional(),
+const externalPersonSchema = z.object({
+  firstName: z.string().trim().min(1).max(120),
+  lastName: z.string().trim().min(1).max(120),
+  employeeNumber: z
+    .string()
+    .trim()
+    .max(80)
+    .nullable()
+    .optional()
+    .transform((value) => (value ? value : null)),
+  organizationalUnitId: z.string().uuid(),
 })
+
+export const provisionalEntryCreateSchema = z
+  .object({
+    personId: z.string().uuid().optional(),
+    external: externalPersonSchema.optional(),
+    buildingId: z.string().uuid(),
+    floorId: z.string().uuid(),
+    reasonId: z.string().uuid(),
+    comments: z.string().trim().max(1000).nullable().optional(),
+  })
+  .refine(
+    (value) => Boolean(value.personId) !== Boolean(value.external),
+    'Indica una persona del inventario o una persona externa, no ambas',
+  )
 
 export const provisionalEntryUpdateSchema = z.object({
   reasonId: z.string().uuid().optional(),
   comments: z.string().trim().max(1000).nullable().optional(),
+  buildingId: z.string().uuid().optional(),
+  floorId: z.string().uuid().optional(),
+  external: externalPersonSchema.optional(),
 })
 
 export const temporaryPassCreateSchema = z.object({
@@ -52,6 +75,7 @@ export const temporaryPassCreateSchema = z.object({
 export const temporaryPassScanSchema = z.object({
   token: z.string().trim().min(1).max(512),
   buildingId: z.string().uuid(),
+  floorId: z.string().uuid(),
 })
 
 export const provisionalReasonCreateSchema = z.object({
@@ -81,6 +105,7 @@ export type ProvisionalEntryCreateInput = z.infer<
 export type ProvisionalEntryUpdateInput = z.infer<
   typeof provisionalEntryUpdateSchema
 >
+export type ProvisionalEntryExternalInput = z.infer<typeof externalPersonSchema>
 export type TemporaryPassCreateInput = z.infer<typeof temporaryPassCreateSchema>
 export type TemporaryPassScanInput = z.infer<typeof temporaryPassScanSchema>
 export type ProvisionalReasonCreateInput = z.infer<

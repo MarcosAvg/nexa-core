@@ -39,6 +39,7 @@ Las referencias actuales explican cómo funciona Nexa Core:
 | [0031](0031-exportaciones-por-unidad-y-zip.md)                  | Exportaciones por unidad/ZIP y crecimiento de plantilla        |
 | [0032](0032-importacion-directa-personal-y-medios.md)           | Importación directa de personal y medios por XLSX              |
 | [0033](0033-conteo-uso-medios.md)                               | Conteo de uso de medios sin persistencia                       |
+| [0034](0034-acceso-provisional-externo-y-ubicacion.md)          | Acceso provisional con persona externa y ubicación completa    |
 
 Un ADR nuevo contiene contexto, alternativas, decisión, consecuencias y forma de revertir; no se
 crea para cada cambio de pantalla. Al reemplazar un ADR se agrega una nota en el documento

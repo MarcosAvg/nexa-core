@@ -59,6 +59,7 @@ it('corrige y elimina registros con manage y administra motivos', async () => {
   const created = await createEntry(ctx, adminCookie, {
     personId: person,
     buildingId: base.buildingId,
+    floorId: base.floorId,
     reasonId,
   })
   assertStatus(created, 201, 'create entry')
