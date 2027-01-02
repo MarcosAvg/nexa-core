@@ -4,6 +4,7 @@ export const dashboardKeys = {
     ['dashboard', 'personnel-growth', key] as const,
   media: ['dashboard', 'media'] as const,
   tickets: ['dashboard', 'tickets'] as const,
+  provisional: ['dashboard', 'provisional'] as const,
 }
 
 export const authKeys = {

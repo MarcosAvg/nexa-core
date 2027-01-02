@@ -9,6 +9,7 @@ import { getPersonnelGrowth } from './growth.js'
 import { buildPersonnelGrowthExport } from './growth-export.js'
 import { getMediaDashboard } from './media-metrics.js'
 import { getPersonnelDashboard } from './personnel-metrics.js'
+import { getProvisionalDashboard } from './provisional-metrics.js'
 import { personnelGrowthQuerySchema } from './schemas.js'
 import { getTicketDashboard } from './ticket-metrics.js'
 
@@ -54,5 +55,15 @@ export async function registerDashboardRoutes(
   app.get('/api/dashboard/tickets', async (request) => {
     const actor = await requireActor(auth, request, config, 'tickets.view')
     return getTicketDashboard(db, actor)
+  })
+
+  app.get('/api/dashboard/provisional', async (request) => {
+    const actor = await requireActor(
+      auth,
+      request,
+      config,
+      'provisional_access.view',
+    )
+    return getProvisionalDashboard(db, actor)
   })
 }

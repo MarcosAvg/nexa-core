@@ -31,6 +31,7 @@ export const ticketListQuerySchema = paginationSchema.extend({
   ),
   type: csvList(ticketTypeSchema),
   attending: z.enum(['me']).optional(),
+  requested: z.enum(['me']).optional(),
   search: z.string().trim().max(120).optional(),
   organizationalUnitId: csvList(z.string().uuid()),
   buildingId: csvList(z.string().uuid()),

@@ -6,6 +6,7 @@ import {
   fetchMediaDashboard,
   fetchPersonnelDashboard,
   fetchPersonnelGrowth,
+  fetchProvisionalDashboard,
   fetchTicketDashboard,
 } from '../api/dashboard-api'
 import type {
@@ -13,6 +14,7 @@ import type {
   PersonnelDashboard,
   PersonnelGrowth,
   PersonnelGrowthQuery,
+  ProvisionalDashboard,
   TicketDashboard,
 } from '../schemas'
 
@@ -63,5 +65,13 @@ export function useTicketDashboard(): DashboardResult<TicketDashboard> {
     'tickets.view',
     dashboardKeys.tickets,
     fetchTicketDashboard,
+  )
+}
+
+export function useProvisionalDashboard(): DashboardResult<ProvisionalDashboard> {
+  return useDashboardQuery(
+    'provisional_access.view',
+    dashboardKeys.provisional,
+    fetchProvisionalDashboard,
   )
 }

@@ -16,6 +16,7 @@ export const emptyTicketFilters: Partial<TicketSearch> = {
   status: [],
   type: [],
   attending: '',
+  requested: '',
   search: '',
   organizationalUnitId: [],
   buildingId: [],
@@ -47,6 +48,20 @@ function floorOptions(
     }
   }
   return [...floors].map(([value, label]) => ({ value, label }))
+}
+
+function requestedChip(
+  search: TicketSearch,
+  onUpdate: (patch: Partial<TicketSearch>) => void,
+): FilterChip[] {
+  if (!search.requested) return []
+  return [
+    {
+      key: 'requested',
+      label: 'Solicitados por mí',
+      onRemove: () => onUpdate({ requested: '', page: 1 }),
+    },
+  ]
 }
 
 function ticketChips(
@@ -86,6 +101,7 @@ function ticketChips(
           },
         ]
       : []),
+    ...requestedChip(search, onUpdate),
     ...valueChips(
       'organizationalUnitId',
       search.organizationalUnitId,
@@ -150,6 +166,19 @@ function TicketCoreFields({
       >
         <option value="">Cualquiera</option>
         <option value="me">En atención por mí</option>
+      </Select>
+      <Select
+        aria-label="Solicitante"
+        value={query.requested}
+        onChange={(event) =>
+          onUpdate({
+            requested: event.target.value as TicketSearch['requested'],
+            page: 1,
+          })
+        }
+      >
+        <option value="">Cualquier solicitante</option>
+        <option value="me">Solicitados por mí</option>
       </Select>
     </>
   )

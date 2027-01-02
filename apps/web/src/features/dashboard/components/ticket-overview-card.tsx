@@ -17,6 +17,7 @@ import {
 import { useAuth } from '@/features/auth'
 import { formatDuration, ticketSearchSchema } from '@/features/tickets'
 import { useTicketDashboard } from '../hooks/use-dashboard-metrics'
+import type { TicketDashboard } from '../schemas'
 import { StatTile } from './dashboard-parts'
 
 const openSearch = ticketSearchSchema.parse({ status: 'open' })
@@ -74,9 +75,36 @@ function AgingChart({ aging }: { aging: Record<string, number> }) {
   )
 }
 
+function ActiveTiles({
+  data,
+  canAttend,
+}: {
+  data: TicketDashboard
+  canAttend: boolean
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <Link to="/tiquets" search={openSearch}>
+        <StatTile label="Abiertos" value={data.active.open} />
+      </Link>
+      <Link to="/tiquets" search={inProgressSearch}>
+        <StatTile label="En atención" value={data.active.inProgress} />
+      </Link>
+      <Link to="/tiquets" search={pausedSearch}>
+        <StatTile label="Pausados" value={data.active.paused} />
+      </Link>
+      {canAttend ? (
+        <Link to="/tiquets" search={mineSearch}>
+          <StatTile label="Atendiendo" value={data.mine.attending.active} />
+        </Link>
+      ) : null}
+    </div>
+  )
+}
+
 export function TicketOverviewCard() {
   const query = useTicketDashboard()
-  const { can } = useAuth()
+  const { can, user } = useAuth()
   if (!query.enabled) return null
   const data = query.data
 
@@ -85,7 +113,9 @@ export function TicketOverviewCard() {
       <CardHeader>
         <CardTitle>Cola y antigüedad de tiquets</CardTitle>
         <CardDescription>
-          Tiquets activos según tu alcance y tiempo promedio.
+          Tiquets activos en{' '}
+          {user?.hasGlobalScope ? 'toda la instancia' : 'tu alcance'} y tiempo
+          promedio de atención.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
@@ -99,22 +129,7 @@ export function TicketOverviewCard() {
         ) : null}
         {data ? (
           <>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Link to="/tiquets" search={openSearch}>
-                <StatTile label="Abiertos" value={data.active.open} />
-              </Link>
-              <Link to="/tiquets" search={inProgressSearch}>
-                <StatTile label="En atención" value={data.active.inProgress} />
-              </Link>
-              <Link to="/tiquets" search={pausedSearch}>
-                <StatTile label="Pausados" value={data.active.paused} />
-              </Link>
-              {can('tickets.attend') ? (
-                <Link to="/tiquets" search={mineSearch}>
-                  <StatTile label="Por mí" value={data.active.mine} />
-                </Link>
-              ) : null}
-            </div>
+            <ActiveTiles data={data} canAttend={can('tickets.attend')} />
             <AgingChart aging={data.active.aging} />
             <div className="grid grid-cols-2 gap-2">
               <StatTile

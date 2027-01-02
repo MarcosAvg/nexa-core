@@ -30,6 +30,7 @@ export async function fetchTickets(query: TicketSearch): Promise<TicketPage> {
   appendList(params, 'status', query.status)
   appendList(params, 'type', query.type)
   if (query.attending) params.set('attending', query.attending)
+  if (query.requested) params.set('requested', query.requested)
   if (query.search) params.set('search', query.search)
   appendList(params, 'organizationalUnitId', query.organizationalUnitId)
   appendList(params, 'buildingId', query.buildingId)

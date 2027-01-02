@@ -264,6 +264,9 @@ export async function listTickets(
   if (query.attending === 'me') {
     conditions.push(sql`t.attending_by = ${actor.id}`)
   }
+  if (query.requested === 'me') {
+    conditions.push(sql`t.requester_id = ${actor.id}`)
+  }
   const search = ticketSearchCondition(query.search)
   if (search) conditions.push(search)
   pushTicketTargetFilters(conditions, query)

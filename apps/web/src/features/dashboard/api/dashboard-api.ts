@@ -3,10 +3,12 @@ import {
   mediaDashboardSchema,
   personnelDashboardSchema,
   personnelGrowthSchema,
+  provisionalDashboardSchema,
   ticketDashboardSchema,
   type MediaDashboard,
   type PersonnelDashboard,
   type PersonnelGrowth,
+  type ProvisionalDashboard,
   type PersonnelGrowthQuery,
   type TicketDashboard,
 } from '../schemas'
@@ -54,4 +56,9 @@ export async function fetchMediaDashboard(): Promise<MediaDashboard> {
 export async function fetchTicketDashboard(): Promise<TicketDashboard> {
   const data = await apiFetch<unknown>('/api/dashboard/tickets')
   return ticketDashboardSchema.parse(data)
+}
+
+export async function fetchProvisionalDashboard(): Promise<ProvisionalDashboard> {
+  const data = await apiFetch<unknown>('/api/dashboard/provisional')
+  return provisionalDashboardSchema.parse(data)
 }

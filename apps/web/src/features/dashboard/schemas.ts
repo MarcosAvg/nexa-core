@@ -80,6 +80,24 @@ export const mediaDashboardSchema = z.object({
   }),
 })
 
+const requestedTicketsSchema = z.object({
+  total: z.number(),
+  active: z.number(),
+  byStatus: z.record(z.string(), z.number()),
+  byType: z.record(z.string(), z.number()),
+  byOutcome: z.record(z.string(), z.number()),
+  avgResolutionSeconds: z.number().nullable(),
+  recent: z.array(
+    z.object({
+      id: z.string(),
+      type: z.string(),
+      status: z.string(),
+      createdAt: z.string(),
+      updatedAt: z.string(),
+    }),
+  ),
+})
+
 export const ticketDashboardSchema = z.object({
   total: z.number(),
   byStatus: z.record(z.string(), z.number()),
@@ -91,12 +109,19 @@ export const ticketDashboardSchema = z.object({
     open: z.number(),
     inProgress: z.number(),
     paused: z.number(),
-    mine: z.number(),
     aging: z.object({
       underOneDay: z.number(),
       oneToThreeDays: z.number(),
       threeToSevenDays: z.number(),
       overSevenDays: z.number(),
+    }),
+  }),
+  mine: z.object({
+    requested: requestedTicketsSchema,
+    attending: z.object({
+      active: z.number(),
+      inProgress: z.number(),
+      paused: z.number(),
     }),
   }),
 })
@@ -106,6 +131,22 @@ const growthDeltaSchema = z.object({
   final: z.number(),
   increment: z.number(),
   percent: z.number().nullable(),
+})
+
+export const provisionalDashboardSchema = z.object({
+  date: z.string(),
+  total: z.number(),
+  uniquePeople: z.number(),
+  recent: z.array(
+    z.object({
+      id: z.string(),
+      personName: z.string(),
+      buildingName: z.string(),
+      reasonName: z.string(),
+      recordedAt: z.string(),
+      statusAtRegistration: z.string(),
+    }),
+  ),
 })
 
 export const personnelGrowthSchema = z.object({
@@ -140,6 +181,7 @@ export type PersonnelDashboard = z.infer<typeof personnelDashboardSchema>
 export type MediaDashboard = z.infer<typeof mediaDashboardSchema>
 export type TicketDashboard = z.infer<typeof ticketDashboardSchema>
 export type PersonnelGrowth = z.infer<typeof personnelGrowthSchema>
+export type ProvisionalDashboard = z.infer<typeof provisionalDashboardSchema>
 export type PersonnelGrowthQuery = {
   from?: string
   to?: string

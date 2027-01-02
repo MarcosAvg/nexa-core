@@ -396,6 +396,16 @@ correo.
 - El tablero de inicio resume conteos de personal, medios y tiquets calculados por el servidor
   a partir de los datos existentes. Cada bloque exige la capacidad de vista de su módulo y
   aplica el alcance del usuario; no hay cifras almacenadas ni tablas de agregados.
+- El tablero compone perfiles según las capacidades reales (no por el nombre del rol):
+  operación de tiquets, acceso provisional, gestión de personal y medios, solicitante y
+  resumen general. El perfil ordena los bloques y decide cuáles son principales; los bloques
+  generales siempre muestran el alcance del usuario (la instancia completa si es global).
+- El tablero separa las métricas generales de la actividad de la cuenta: tiquets solicitados
+  por la cuenta (`requested=me` en el listado) y tiquets en atención asignados a la cuenta.
+  El solicitante ve primero sus tiquets, los conteos de personal y la cobertura de medios; el
+  administrador conserva el resumen general y ve su actividad como bloque secundario.
+- El resumen de acceso provisional del día exige `provisional_access.view`, aplica alcance y
+  calcula la fecha con la zona horaria configurada.
 - El tablero incluye el crecimiento de plantilla por rango de fechas y filtro opcional de tipo
   de medio: totales y desglose por unidad, edificio y piso según altas por `created_at` en la
   zona horaria configurada, con exportación XLSX que reproduce los mismos datos y respeta

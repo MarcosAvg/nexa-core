@@ -150,9 +150,13 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
   los ajustes de instancia y exige `catalogs.manage` (consultarlos, `catalogs.view`). La interfaz
   muestra el botón solo con ambas capacidades de vista. No hay capacidades nuevas.
 - **Tablero:** cada bloque de métricas exige la capacidad de vista de su módulo
-  (`personnel.view`, `media.view`, `tickets.view`) y calcula sus agregados dentro del alcance
-  del usuario. El crecimiento de plantilla y su exportación XLSX exigen `personnel.view` y
-  aplican el alcance de personal.
+  (`personnel.view`, `media.view`, `tickets.view`, `provisional_access.view`) y calcula sus
+  agregados dentro del alcance del usuario. El perfil del tablero se deriva de las
+  capacidades y no del nombre del rol. El resumen de acceso provisional del día usa la zona
+  horaria configurada y exige `provisional_access.view`. Las métricas propias de tiquets
+  (solicitados y en atención por la cuenta) se calculan por identidad de la cuenta; el
+  listado acepta `requested=me` además de `attending=me`. El crecimiento de plantilla y su
+  exportación XLSX exigen `personnel.view` y aplican el alcance de personal.
 - **Cuentas:** crear, modificar, cambiar rol o alcance y eliminar cuentas exige
   `users.manage`; consultar exige `users.view`. No se puede eliminar la propia cuenta ni dejar
   la instancia sin una cuenta administradora. Una cuenta con historial se conserva como cuenta

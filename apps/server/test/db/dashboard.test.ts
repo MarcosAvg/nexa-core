@@ -172,9 +172,14 @@ it('resume tiquets por estado, tipo, resultado, antigüedad y responsable', asyn
   })
   assertStatus(started, 200, 'start ticket B')
   const inProgress = await dashboard<{
-    active: { open: number; inProgress: number; mine: number }
+    active: { open: number; inProgress: number }
+    mine: { attending: { active: number; inProgress: number; paused: number } }
   }>('/api/dashboard/tickets')
-  expect(inProgress.active).toMatchObject({ open: 0, inProgress: 1, mine: 1 })
+  expect(inProgress.active).toMatchObject({ open: 0, inProgress: 1 })
+  expect(inProgress.mine.attending).toMatchObject({
+    active: 1,
+    inProgress: 1,
+  })
 })
 
 it('aplica alcance a personal, medios y tiquets', async () => {

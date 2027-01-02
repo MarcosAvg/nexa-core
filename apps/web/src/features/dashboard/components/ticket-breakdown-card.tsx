@@ -18,6 +18,7 @@ import {
   ticketStatusLabels,
   ticketTypeLabels,
 } from '@/features/tickets'
+import { useAuth } from '@/features/auth'
 import { useTicketDashboard } from '../hooks/use-dashboard-metrics'
 import type { TicketDashboard } from '../schemas'
 import { DonutChart, type DonutDatum } from './dashboard-charts'
@@ -142,15 +143,17 @@ function outcomeData(counts: TicketDashboard['byOutcome']): DonutDatum[] {
 
 export function TicketBreakdownCard() {
   const query = useTicketDashboard()
+  const { user } = useAuth()
   if (!query.enabled) return null
   const data = query.data
+  const scopeLabel = user?.hasGlobalScope ? 'toda la instancia' : 'tu alcance'
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Distribución de tiquets</CardTitle>
         <CardDescription>
-          Tiquets por estado, tipo y resultado en tu alcance.
+          Tiquets por estado, tipo y resultado en {scopeLabel}.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">

@@ -65,6 +65,7 @@ export const ticketSearchSchema = z.object({
   status: csvListParam(z.enum(TICKET_STATUSES)),
   type: csvListParam(z.enum(TICKET_TYPES)),
   attending: z.enum(['', 'me']).catch('').default(''),
+  requested: z.enum(['', 'me']).catch('').default(''),
   search: z.string().max(120).catch('').default(''),
   organizationalUnitId: csvListParam(z.string()),
   buildingId: csvListParam(z.string()),

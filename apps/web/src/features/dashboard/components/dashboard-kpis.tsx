@@ -4,12 +4,15 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { deliverySearchSchema } from '@/features/deliveries'
 import { personnelSearchSchema } from '@/features/personnel'
+import { provisionalSearchSchema } from '@/features/provisional-access'
 import { formatDuration, ticketSearchSchema } from '@/features/tickets'
 import {
   useMediaDashboard,
   usePersonnelDashboard,
+  useProvisionalDashboard,
   useTicketDashboard,
 } from '../hooks/use-dashboard-metrics'
+import type { DashboardProfile } from '../domain/profiles'
 
 const emptyPersonnel = personnelSearchSchema.parse({})
 const inProcessPersonnel = personnelSearchSchema.parse({ inProcess: 'true' })
@@ -19,6 +22,12 @@ const withoutAccessPersonnel = personnelSearchSchema.parse({
 const pendingDeliveries = deliverySearchSchema.parse({})
 const emptyTickets = ticketSearchSchema.parse({})
 const resolvedTickets = ticketSearchSchema.parse({ status: 'resolved' })
+const myTickets = ticketSearchSchema.parse({ requested: 'me' })
+const myResolvedTickets = ticketSearchSchema.parse({
+  requested: 'me',
+  status: 'resolved',
+})
+const emptyProvisional = provisionalSearchSchema.parse({})
 const linkClass =
   'block h-full rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring'
 
@@ -111,7 +120,7 @@ function MediaKpi() {
   )
 }
 
-function TicketKpis() {
+function GeneralTicketKpis() {
   const query = useTicketDashboard()
   if (!query.enabled) return null
   const data = query.data
@@ -149,12 +158,89 @@ function TicketKpis() {
   )
 }
 
-export function DashboardKpis() {
+function RequestedTicketKpis() {
+  const query = useTicketDashboard()
+  if (!query.enabled) return null
+  const requested = query.data?.mine.requested
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <>
+      <Link to="/tiquets" search={myTickets} className={linkClass}>
+        <KpiCard
+          label="Mis tiquets activos"
+          value={requested?.active ?? null}
+          loading={query.isLoading}
+          hint={requested ? `${requested.total} creados en total` : undefined}
+        />
+      </Link>
+      <Link to="/tiquets" search={myResolvedTickets} className={linkClass}>
+        <KpiCard
+          label="Mis tiquets resueltos"
+          value={requested?.byStatus.resolved ?? null}
+          loading={query.isLoading}
+          hint="Creados por ti"
+        />
+      </Link>
+    </>
+  )
+}
+
+function ProvisionalKpis() {
+  const query = useProvisionalDashboard()
+  if (!query.enabled) return null
+  return (
+    <>
+      <Link
+        to="/acceso-provisional"
+        search={emptyProvisional}
+        className={linkClass}
+      >
+        <KpiCard
+          label="Accesos provisionales hoy"
+          value={query.data?.total ?? null}
+          loading={query.isLoading}
+          hint="Registros del día en tu alcance"
+        />
+      </Link>
+      <Link
+        to="/acceso-provisional"
+        search={emptyProvisional}
+        className={linkClass}
+      >
+        <KpiCard
+          label="Personas únicas hoy"
+          value={query.data?.uniquePeople ?? null}
+          loading={query.isLoading}
+          hint="Acceso provisional"
+        />
+      </Link>
+    </>
+  )
+}
+
+function KpiSections({ profile }: { profile: DashboardProfile }) {
+  if (profile === 'requester') {
+    return (
+      <>
+        <RequestedTicketKpis />
+        <PersonnelKpis />
+        <MediaKpi />
+      </>
+    )
+  }
+  return (
+    <>
+      {profile === 'provisional' ? <ProvisionalKpis /> : null}
       <PersonnelKpis />
       <MediaKpi />
-      <TicketKpis />
+      <GeneralTicketKpis />
+    </>
+  )
+}
+
+export function DashboardKpis({ profile }: { profile: DashboardProfile }) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <KpiSections profile={profile} />
     </div>
   )
 }

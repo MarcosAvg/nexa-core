@@ -25,6 +25,7 @@ function hasTicketFilters(query: TicketSearch): boolean {
     query.status.length ||
     query.type.length ||
     query.attending ||
+    query.requested ||
     query.search ||
     query.organizationalUnitId.length ||
     query.buildingId.length ||
