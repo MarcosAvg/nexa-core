@@ -18,7 +18,6 @@ import {
   reorderTemplates,
 } from '../api/documents-api'
 import type { Template } from '../schemas'
-import { SettingsPanel } from './settings-panel'
 import { TemplateForm } from './template-form'
 import { TemplateRows } from './template-rows'
 
@@ -160,40 +159,37 @@ export function TemplatesPanel({
     },
   )
   return (
-    <>
-      <SettingsPanel />
-      <section className="flex flex-col gap-4">
-        <TemplatesHeader
-          canManage={canManage}
-          onNew={() => setForm({ item: null })}
-        />
-        <TemplatesContent
-          data={query.isLoading ? undefined : ordered}
+    <section className="flex flex-col gap-4">
+      <TemplatesHeader
+        canManage={canManage}
+        onNew={() => setForm({ item: null })}
+      />
+      <TemplatesContent
+        data={query.isLoading ? undefined : ordered}
+        mediaTypes={mediaTypes}
+        isLoading={query.isLoading}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+        canManage={canManage}
+        reorder={reorder}
+        onEdit={(item) => setForm({ item })}
+        onDelete={setDeleting}
+      />
+      {form ? (
+        <TemplateForm
+          key={form.item?.id ?? 'new'}
+          item={form.item}
           mediaTypes={mediaTypes}
-          isLoading={query.isLoading}
-          error={query.error}
-          onRetry={() => void query.refetch()}
-          canManage={canManage}
-          reorder={reorder}
-          onEdit={(item) => setForm({ item })}
-          onDelete={setDeleting}
+          onClose={() => setForm(null)}
         />
-        {form ? (
-          <TemplateForm
-            key={form.item?.id ?? 'new'}
-            item={form.item}
-            mediaTypes={mediaTypes}
-            onClose={() => setForm(null)}
-          />
-        ) : null}
-        {deleting ? (
-          <TemplateDeleteDialog
-            key={deleting.id}
-            item={deleting}
-            onClose={() => setDeleting(null)}
-          />
-        ) : null}
-      </section>
-    </>
+      ) : null}
+      {deleting ? (
+        <TemplateDeleteDialog
+          key={deleting.id}
+          item={deleting}
+          onClose={() => setDeleting(null)}
+        />
+      ) : null}
+    </section>
   )
 }

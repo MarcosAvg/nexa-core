@@ -106,6 +106,11 @@ export const terminateSchema = z.object({
   mediaAction: z.enum(['return', 'retire']),
 })
 
+export const personnelExportQuerySchema = personnelListQuerySchema.extend({
+  exportMediaTypeId: csvList(z.string().uuid()),
+})
+
 export type PersonnelCreateInput = z.infer<typeof personnelCreateSchema>
 export type PersonnelUpdateInput = z.infer<typeof personnelUpdateSchema>
 export type PersonnelListQuery = z.infer<typeof personnelListQuerySchema>
+export type PersonnelExportQuery = z.infer<typeof personnelExportQuerySchema>

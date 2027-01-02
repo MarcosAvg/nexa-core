@@ -6,6 +6,7 @@ import type { AppConfig } from '../../config.js'
 import type { Database } from '../../db/client.js'
 import { exportFileName, XLSX_MIME } from '../../exports/workbook.js'
 import { commitTicketImport } from './commit.js'
+import { loadImportCatalog } from './catalog.js'
 import { IMPORT_ROUTE_BODY_LIMIT } from './contract.js'
 import { previewTicketImport } from './preview.js'
 import { buildTicketImportConflictReport } from './report.js'
@@ -13,6 +14,7 @@ import {
   importCommitSchema,
   importPreviewSchema,
   importReportSchema,
+  importTemplateQuerySchema,
 } from './schemas.js'
 import { buildTicketImportTemplate } from './template.js'
 
@@ -30,7 +32,12 @@ function registerTemplateRoute(app: FastifyInstance, deps: RouteDeps): void {
       deps.config,
       'tickets.create',
     )
-    const buffer = await buildTicketImportTemplate(deps.db, actor)
+    const query = importTemplateQuerySchema.parse(request.query)
+    const buffer = await buildTicketImportTemplate(
+      deps.db,
+      actor,
+      query.mediaTypeId,
+    )
     return reply
       .header('content-type', XLSX_MIME)
       .header(
@@ -38,6 +45,21 @@ function registerTemplateRoute(app: FastifyInstance, deps: RouteDeps): void {
         'attachment; filename="Plantilla_Solicitudes_Nexa.xlsx"',
       )
       .send(buffer)
+  })
+  app.get('/api/tickets/import/options', async (request) => {
+    const actor = await requireActor(
+      deps.auth,
+      request,
+      deps.config,
+      'tickets.create',
+    )
+    const catalog = await loadImportCatalog(deps.db, actor)
+    return {
+      mediaTypes: catalog.mediaTypes.map((type) => ({
+        id: type.id,
+        name: type.name,
+      })),
+    }
   })
 }
 

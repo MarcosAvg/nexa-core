@@ -37,6 +37,7 @@ import {
   personnelCreateSchema,
   personnelDuplicateQuerySchema,
   personnelEmailUpdateSchema,
+  personnelExportQuerySchema,
   personnelListQuerySchema,
   personnelUpdateSchema,
   terminateSchema,
@@ -56,7 +57,7 @@ function registerPersonnelExportRoute(
   app.get('/api/personnel/export', async (request, reply) => {
     const actor = await requireActor(auth, request, config, 'personnel.view')
     const options = resolveExportOptions(request.query)
-    const query = personnelListQuerySchema.parse(request.query)
+    const query = personnelExportQuerySchema.parse(request.query)
     if (options.zip) {
       const buffer = await buildPersonnelExportZip(db, actor, query)
       return reply

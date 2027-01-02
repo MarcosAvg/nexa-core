@@ -30,6 +30,12 @@ implementarse.
 - La exportación de acceso provisional es un libro XLSX de tres hojas; no incluye el ZIP por
   dependencia de la aplicación anterior.
 - Las métricas se calculan al consultar los registros, sin tablas de agregados.
+- La persona externa no crea un expediente ni un catálogo reutilizable de visitantes: sus
+  datos se guardan en cada registro y las métricas cuentan cada registro externo como una
+  persona propia.
+- El piso es obligatorio en registros nuevos (manuales y escaneo de pase); los registros
+  históricos anteriores a la migración `0043` pueden conservarse sin piso y se muestran con
+  «—».
 
 ---
 

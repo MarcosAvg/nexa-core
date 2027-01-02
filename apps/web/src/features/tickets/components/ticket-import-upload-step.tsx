@@ -4,6 +4,10 @@ import { Download, FileSpreadsheet, Upload } from 'lucide-react'
 import { ErrorAlert } from '@/components/shared/error-alert'
 import { ModalFooter } from '@/components/shared/modal-footer'
 import { Button } from '@/components/ui/button'
+import {
+  TicketImportMediaSelector,
+  type TicketImportMediaType,
+} from './ticket-import-media-selector'
 
 function UploadIntro() {
   return (
@@ -26,11 +30,13 @@ function UploadIntro() {
 function UploadDropzone({
   isDownloading,
   isReading,
+  canDownload,
   onDownload,
   onFileSelected,
 }: {
   isDownloading: boolean
   isReading: boolean
+  canDownload: boolean
   onDownload: () => void
   onFileSelected: (file: File) => void
 }) {
@@ -42,7 +48,7 @@ function UploadDropzone({
         <Button
           type="button"
           variant="outline"
-          disabled={isDownloading}
+          disabled={isDownloading || !canDownload}
           onClick={onDownload}
         >
           <Download aria-hidden="true" />
@@ -80,6 +86,12 @@ function UploadDropzone({
 export function TicketImportUploadStep({
   isDownloading,
   isReading,
+  canDownload = true,
+  mediaTypes = [],
+  selectedMediaTypeIds = [],
+  mediaOptionsLoading = false,
+  mediaOptionsError = null,
+  onToggleMediaType = () => {},
   error,
   onDownload,
   onFileSelected,
@@ -87,6 +99,12 @@ export function TicketImportUploadStep({
 }: {
   isDownloading: boolean
   isReading: boolean
+  canDownload?: boolean
+  mediaTypes?: TicketImportMediaType[]
+  selectedMediaTypeIds?: string[]
+  mediaOptionsLoading?: boolean
+  mediaOptionsError?: Error | null
+  onToggleMediaType?: (id: string) => void
   error?: Error | null
   onDownload: () => void
   onFileSelected: (file: File) => void
@@ -97,8 +115,17 @@ export function TicketImportUploadStep({
       <UploadDropzone
         isDownloading={isDownloading}
         isReading={isReading}
+        canDownload={canDownload}
         onDownload={onDownload}
         onFileSelected={onFileSelected}
+      />
+      <TicketImportMediaSelector
+        mediaTypes={mediaTypes}
+        selectedIds={selectedMediaTypeIds}
+        isLoading={mediaOptionsLoading}
+        error={mediaOptionsError}
+        disabled={isDownloading}
+        onToggle={onToggleMediaType}
       />
       {error ? <ErrorAlert error={error} fallback={error.message} /> : null}
       <ModalFooter>

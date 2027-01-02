@@ -62,12 +62,18 @@ function situationTone(situation: string): ExportTone | undefined {
   return undefined
 }
 
-function mediaSummary(person: PersonnelDto): string {
-  if (person.media.length === 0) return 'Sin medios'
-  return person.media
+function mediaSummary(
+  person: PersonnelDto,
+  selectedMediaTypeIds?: Set<string>,
+): string {
+  const media = selectedMediaTypeIds
+    ? person.media.filter((item) => selectedMediaTypeIds.has(item.mediaTypeId))
+    : person.media
+  if (media.length === 0) return 'Sin medios'
+  return media
     .map(
-      (media) =>
-        `${media.mediaTypeName} (${MEDIA_STATUS_LABELS[media.status] ?? media.status})`,
+      (item) =>
+        `${item.mediaTypeName} (${MEDIA_STATUS_LABELS[item.status] ?? item.status})`,
     )
     .join(', ')
 }
@@ -183,7 +189,9 @@ function personnelLocationColumns(
   ]
 }
 
-function personnelStateColumns(): ExportColumn<PersonnelDto>[] {
+function personnelStateColumns(
+  selectedMediaTypeIds?: Set<string>,
+): ExportColumn<PersonnelDto>[] {
   return [
     {
       group: 'Estado',
@@ -211,23 +219,36 @@ function personnelStateColumns(): ExportColumn<PersonnelDto>[] {
     {
       group: 'Medios',
       header: 'Medios asignados',
-      value: (p) => mediaSummary(p),
+      value: (p) => mediaSummary(p, selectedMediaTypeIds),
       width: 34,
-      tone: (p) => (p.media.length === 0 ? 'neutral' : undefined),
+      tone: (p) =>
+        mediaSummary(p, selectedMediaTypeIds) === 'Sin medios'
+          ? 'neutral'
+          : undefined,
     },
   ]
 }
 
-export function personnelColumns(
-  maps: NameMaps,
-  mediaTypeCatalog: MediaTypeColumn[],
-  identifiers: MediaIdentifiers,
-  people: PersonnelDto[],
-): ExportColumn<PersonnelDto>[] {
+export function personnelColumns(input: {
+  maps: NameMaps
+  mediaTypeCatalog: MediaTypeColumn[]
+  identifiers: MediaIdentifiers
+  people: PersonnelDto[]
+  selectedMediaTypeIds?: string[]
+}): ExportColumn<PersonnelDto>[] {
+  const selected =
+    input.selectedMediaTypeIds && input.selectedMediaTypeIds.length > 0
+      ? new Set(input.selectedMediaTypeIds)
+      : undefined
   return [
-    ...personnelPersonalColumns(maps),
-    ...personnelLocationColumns(maps),
-    ...personnelStateColumns(),
-    ...mediaTypeColumns(mediaTypeCatalog, identifiers, people),
+    ...personnelPersonalColumns(input.maps),
+    ...personnelLocationColumns(input.maps),
+    ...personnelStateColumns(selected),
+    ...mediaTypeColumns(
+      input.mediaTypeCatalog,
+      input.identifiers,
+      input.people,
+      input.selectedMediaTypeIds,
+    ),
   ]
 }

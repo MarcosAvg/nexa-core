@@ -44,7 +44,9 @@ function identityColumns(): Array<DataTableColumn<ProvisionalEntry>> {
         <div>
           <p className="font-medium">{entry.personName}</p>
           <p className="text-xs text-muted-foreground">
-            {entry.employeeNumber ?? 'Sin # empleado'}
+            {entry.personId === null
+              ? 'Persona externa'
+              : (entry.employeeNumber ?? 'Sin # empleado')}
           </p>
         </div>
       ),
@@ -57,9 +59,16 @@ function identityColumns(): Array<DataTableColumn<ProvisionalEntry>> {
     },
     {
       id: 'building',
-      header: 'Edificio',
+      header: 'Edificio / piso',
       hideBelow: 'md',
-      cell: (entry) => entry.buildingName,
+      cell: (entry) => (
+        <div>
+          <p>{entry.buildingName}</p>
+          <p className="text-xs text-muted-foreground">
+            {entry.floorName ?? '—'}
+          </p>
+        </div>
+      ),
     },
   ]
 }

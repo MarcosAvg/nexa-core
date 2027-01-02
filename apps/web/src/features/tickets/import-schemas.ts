@@ -85,6 +85,10 @@ export const importPreviewSchema = z.object({
   requesters: z.array(importRequesterSchema),
 })
 
+export const importTemplateOptionsSchema = z.object({
+  mediaTypes: z.array(z.object({ id: z.string(), name: z.string() })),
+})
+
 type ImportDecision = { targetPersonId?: string }
 
 const importCommitRowResultSchema = z.object({
@@ -104,6 +108,7 @@ export const importCommitResultSchema = z.object({
 })
 
 export type ImportRequester = z.infer<typeof importRequesterSchema>
+export type ImportTemplateOptions = z.infer<typeof importTemplateOptionsSchema>
 export type ImportSheet = z.infer<typeof importSheetSchema>
 export type ImportRowStatus = z.infer<typeof importRowStatusSchema>
 export type ImportRowDto = z.infer<typeof importRowSchema>

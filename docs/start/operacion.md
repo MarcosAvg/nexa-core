@@ -49,12 +49,14 @@ especiales, y las unidades organizacionales incluyen su subárbol.
    organizacionales y horarios. El orden de los catálogos se ajusta manualmente.
 2. **Tipos de medio:** define edificios aplicables, pisos y accesos especiales que cubre cada
    tipo, si requiere programación, responsiva e identificador, su color y su orden.
-3. **Plantillas de responsiva:** redacta el texto legal con párrafos y marcadores, vincula como
-   máximo una plantilla por tipo de medio y, si se necesita, agrega un fondo PNG/JPG.
-4. **Ajustes de instancia:** organización, ciudad o lugar, monto de reposición y zona horaria se
-   usan para autollenar responsivas y fechas. En el mismo panel se editan las plantillas de
-   correo de pase y responsiva (asunto y cuerpo con marcadores; el enlace del pase solo aplica a
-   la plantilla de pase).
+3. **Plantillas de responsiva:** en **Estructura → Plantillas** redacta el texto legal con
+   párrafos y marcadores, vincula como máximo una plantilla por tipo de medio y, si se necesita,
+   agrega un fondo PNG/JPG.
+4. **Ajustes de instancia:** en **Estructura → Ajustes** se editan en pestañas separadas los
+   datos generales (organización, ciudad o lugar, monto de reposición y zona horaria, usados
+   para autollenar responsivas y fechas), **Correo de pase** (asunto y cuerpo con marcadores;
+   el enlace solo aplica a esta plantilla), **Correo de responsiva** (asunto y cuerpo con sus
+   marcadores) y **Conteo de uso** (tipo de medio activo y umbral de bajo uso).
 5. **Acceso provisional:** configura los medios de referencia en cada edificio y administra el
    catálogo de motivos.
 
@@ -66,7 +68,9 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   autorizados por tipo de medio. Bloquear, desbloquear, dar de baja y reactivar siguen las
   reglas de [negocio](../concepts/negocio.md#4-personal). La situación de acceso y el indicador
   «En proceso» son derivados. La exportación XLSX respeta filtros y alcance y permite hoja
-  única, libro separado por unidad o ZIP por unidad. La importación directa desde la hoja
+  única, libro separado por unidad o ZIP por unidad; en el menú **Exportar** se eligen los
+  tipos de medio cuyas columnas de acceso y resumen se incluyen (por defecto todos los activos,
+  al menos uno). La importación directa desde la hoja
   Altas requiere `personnel.manage`, crea personas y accesos sin tiquets, marca los conflictos
   sin importar esas filas y permite descargar el reporte de conflictos.
 - **Directorio de contactos:** agrega personas existentes para consultar su unidad
@@ -79,7 +83,7 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   unidad. La importación XLSX de inventario requiere `media.manage`, usa las columnas Tipo y
   Folio, crea medios disponibles y marca los conflictos sin importar esas filas.
 - **Conteo de uso de medios:** configura primero el tipo de medio activo y el umbral de bajo uso
-  (0–10000, predeterminado 10) en **Estructura → Plantillas → Ajustes de la instancia** con
+  (0–10000, predeterminado 10) en **Estructura → Ajustes → Conteo de uso** con
   `catalogs.manage`. En **Medios**, el botón **Conteo de uso** (solo con `media.view` y
   `personnel.view`) abre un modal para descargar la plantilla (`Folio`, `Conteo` y fechas
   opcionales), seleccionar un archivo `.xlsx` de hasta 2 MiB y 5000 filas y revisar
@@ -95,12 +99,19 @@ especiales, y las unidades organizacionales incluyen su subárbol.
 - **Tiquets:** nacen de las acciones de personal y medios según la capacidad de la cuenta, no
   de una creación manual genérica. Quien atiende inicia la atención, puede pausar, reanudar,
   rechazar o resolver según el estado y las capacidades. Los comentarios solo los agregan el
-  solicitante y quien puede atender. La plantilla XLSX permite crear tiquets en lote; en la
-  revisión se puede descargar el reporte XLSX de conflictos sin crear tiquets.
-- **Acceso provisional:** registra ingresos sin medio por edificio y motivo, genera pases
-  temporales con QR y escanea pases o verificaciones de Mi Oficina. La exportación XLSX genera
-  las hojas Evidencia, Reincidencia y Detalle; también puede generar un ZIP con un libro de tres
-  hojas por unidad.
+  solicitante y quien puede atender. La plantilla XLSX permite crear tiquets en lote; antes de
+  descargarla se eligen los tipos de medio activos a incluir (por defecto todos, al menos uno)
+  y solo se generan sus columnas de acceso y catálogos. En la revisión se puede descargar el
+  reporte XLSX de conflictos sin crear tiquets.
+- **Acceso provisional:** registra ingresos sin medio por edificio y piso, motivo y persona. En
+  el modal se capturan nombres, apellidos, # empleado opcional y una unidad organizacional del
+  alcance; al escribir se muestran coincidencias del personal del inventario para vincular la
+  persona (precargando su edificio y piso base, ajustables, y deshabilitando los datos de
+  identidad, con opción **Desvincular**). Si no se selecciona una coincidencia, el registro se
+  guarda directamente como persona externa. Genera pases temporales con QR y escanea pases
+  (eligiendo edificio y piso) o verificaciones de Mi Oficina. La exportación XLSX genera las
+  hojas Evidencia, Reincidencia y Detalle (con edificio y piso); también puede generar un ZIP
+  con un libro de tres hojas por unidad.
 - **Notificaciones:** internas, con leído/no leído; cada cuenta ve y elimina solo las suyas. El
   contador de no leídas se actualiza periódicamente (sin SSE).
 - **Auditoría:** bitácora de solo agregar visible con `audit.view`. Muestra cada evento con

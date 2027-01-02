@@ -119,7 +119,7 @@ export async function fetchMailTemplates(): Promise<MailTemplateSettings> {
 }
 
 export async function updateInstanceSettings(
-  input: InstanceSettings,
+  input: Partial<InstanceSettings>,
 ): Promise<InstanceSettings> {
   const data = await apiFetch<unknown>('/api/instance-settings', {
     method: 'PUT',

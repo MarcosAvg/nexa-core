@@ -15,6 +15,7 @@ export type ImportCatalog = {
 export async function loadImportCatalog(
   db: Database,
   actor: Actor,
+  mediaTypeIds?: string[],
 ): Promise<ImportCatalog> {
   const [units, buildings, schedules, mediaTypes] = await Promise.all([
     listOrgUnits(db, actor),
@@ -22,6 +23,8 @@ export async function loadImportCatalog(
     listSchedules(db),
     listMediaTypes(db, actor),
   ])
+  const selected =
+    mediaTypeIds && mediaTypeIds.length > 0 ? new Set(mediaTypeIds) : null
   return {
     units: units.filter((unit) => unit.isActive),
     buildings: buildings
@@ -34,6 +37,8 @@ export async function loadImportCatalog(
         ),
       })),
     schedules,
-    mediaTypes: mediaTypes.filter((type) => type.isActive),
+    mediaTypes: mediaTypes.filter(
+      (type) => type.isActive && (!selected || selected.has(type.id)),
+    ),
   }
 }

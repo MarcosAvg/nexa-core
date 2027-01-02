@@ -15,8 +15,9 @@ import { addDataSheet } from './template-sheets.js'
 export async function buildTicketImportTemplate(
   db: Database,
   actor: Actor,
+  mediaTypeIds?: string[],
 ): Promise<Buffer> {
-  const catalog = await loadImportCatalog(db, actor)
+  const catalog = await loadImportCatalog(db, actor, mediaTypeIds)
   const lists = buildCatalogLists(catalog)
   const ranges = catalogRanges(lists)
   const workbook = new ExcelJS.Workbook()

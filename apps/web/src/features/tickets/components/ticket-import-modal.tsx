@@ -46,6 +46,12 @@ function ModalBody({
       <TicketImportUploadStep
         isDownloading={state.templateDownloading}
         isReading={state.previewPending}
+        canDownload={state.canDownload}
+        mediaTypes={state.mediaTypes}
+        selectedMediaTypeIds={state.selectedIds}
+        mediaOptionsLoading={state.isLoading}
+        mediaOptionsError={state.error}
+        onToggleMediaType={state.toggle}
         error={state.previewError}
         onDownload={() => void state.downloadTemplate()}
         onFileSelected={(file) => void state.selectFile(file)}

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { csvList } from '../../http/query.js'
 import { IMPORT_MAX_ROWS, IMPORT_SHEETS } from './contract.js'
 
 const sheetKeys = IMPORT_SHEETS.map((item) => item.key) as [string, ...string[]]
@@ -32,6 +33,10 @@ const importFileSchema = z.object({
     ),
   fileBase64: z.string().min(1),
   decisions: importDecisionsSchema,
+})
+
+export const importTemplateQuerySchema = z.object({
+  mediaTypeId: csvList(z.string().uuid()),
 })
 
 export const importPreviewSchema = importFileSchema

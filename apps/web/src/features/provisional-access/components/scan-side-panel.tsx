@@ -86,6 +86,7 @@ function EntryFields({ entry }: { entry: ProvisionalEntry }) {
       </DataField>
       <DataField label="Unidad">{entry.organizationalUnitName}</DataField>
       <DataField label="Edificio">{entry.buildingName}</DataField>
+      <DataField label="Piso">{entry.floorName ?? '—'}</DataField>
       <DataField label="Motivo">{entry.reasonName}</DataField>
       <DataField label="Medio de acceso">
         {entry.mediaTypeName ?? '—'}

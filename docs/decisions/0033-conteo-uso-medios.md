@@ -45,8 +45,8 @@ la asignación activa de la persona y el alcance del actor, y debe permitir expo
   opcional a `media_types`, `on delete set null`) y `usage_threshold` (entero no nulo,
   predeterminado 10, check entre 0 y 10000).
 - La configuración del tipo de medio activo y el umbral de bajo uso se edita con
-  `catalogs.manage` en **Estructura → Plantillas** y se consulta con `catalogs.view`; los
-  cambios se auditan como el resto de ajustes de instancia.
+  `catalogs.manage` en **Estructura → Ajustes → Conteo de uso** y se consulta con
+  `catalogs.view`; los cambios se auditan como el resto de ajustes de instancia.
 - El cruce exige `media.view` y `personnel.view`, aplica ambos alcances y solo considera medios
   del tipo configurado con asignación activa. Los folios se comparan sin distinguir mayúsculas;
   los desconocidos o fuera de alcance quedan como no encontrados sin revelar datos. Los folios

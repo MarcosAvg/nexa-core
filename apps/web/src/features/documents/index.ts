@@ -6,6 +6,7 @@ export {
   fetchSignedDocuments,
   fetchTemplates,
 } from './api/documents-api'
+export { SettingsPanel } from './components/settings-panel'
 export { SignedDocumentsPanel } from './components/signed-documents-panel'
 export { TemplatesPanel } from './components/templates-panel'
 export { useMailTemplates } from './hooks/use-mail-templates'

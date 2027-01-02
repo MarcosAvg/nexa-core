@@ -144,7 +144,7 @@ describe('paso de carga del conteo de uso', () => {
       options: { mediaType: null, defaultThreshold: 10 },
     })
     expect(markup).toContain(
-      'Configura el tipo de medio en Estructura → Plantillas',
+      'Configura el tipo de medio en Estructura → Ajustes → Conteo de uso',
     )
   })
 })

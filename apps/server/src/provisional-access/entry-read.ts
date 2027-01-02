@@ -14,13 +14,17 @@ import type {
 
 export type ProvisionalEntryDto = {
   id: string
-  personId: string
+  personId: string | null
   personName: string
+  firstName: string
+  lastName: string
   employeeNumber: string | null
   organizationalUnitId: string
   organizationalUnitName: string
   buildingId: string
   buildingName: string
+  floorId: string | null
+  floorName: string | null
   mediaTypeId: string | null
   mediaTypeName: string | null
   reasonId: string
@@ -35,13 +39,17 @@ export type ProvisionalEntryDto = {
 
 type EntryRow = {
   id: string
-  person_id: string
+  person_id: string | null
   person_name: string
+  first_name: string
+  last_name: string
   employee_number: string | null
   organizational_unit_id: string
   organizational_unit_name: string
   building_id: string
   building_name: string
+  floor_id: string | null
+  floor_name: string | null
   media_type_id: string | null
   media_type_name: string | null
   reason_id: string
@@ -58,12 +66,20 @@ const ENTRY_SELECT = sql`
   select
     e.id,
     e.person_id,
-    p.first_name || ' ' || p.last_name as person_name,
-    p.employee_number,
-    p.organizational_unit_id,
+    btrim(
+      coalesce(p.first_name, e.external_first_name) || ' ' ||
+      coalesce(p.last_name, e.external_last_name)
+    ) as person_name,
+    coalesce(p.first_name, e.external_first_name) as first_name,
+    coalesce(p.last_name, e.external_last_name) as last_name,
+    coalesce(p.employee_number, e.external_employee_number) as employee_number,
+    coalesce(p.organizational_unit_id, e.external_organizational_unit_id)
+      as organizational_unit_id,
     ou.name as organizational_unit_name,
     e.building_id,
     b.name as building_name,
+    e.floor_id,
+    f.name as floor_name,
     e.media_type_id,
     mt.name as media_type_name,
     e.reason_id,
@@ -75,9 +91,11 @@ const ENTRY_SELECT = sql`
     u.full_name as recorded_by_name,
     e.recorded_at
   from public.provisional_access_entries e
-  join public.personnel p on p.id = e.person_id
-  join public.organizational_units ou on ou.id = p.organizational_unit_id
+  left join public.personnel p on p.id = e.person_id
+  join public.organizational_units ou
+    on ou.id = coalesce(p.organizational_unit_id, e.external_organizational_unit_id)
   join public.buildings b on b.id = e.building_id
+  left join public.floors f on f.id = e.floor_id
   join public.provisional_access_reasons r on r.id = e.reason_id
   left join public.media_types mt on mt.id = e.media_type_id
   join public.users u on u.id = e.recorded_by
@@ -88,11 +106,15 @@ function toEntryDto(row: EntryRow): ProvisionalEntryDto {
     id: row.id,
     personId: row.person_id,
     personName: row.person_name,
+    firstName: row.first_name,
+    lastName: row.last_name,
     employeeNumber: row.employee_number,
     organizationalUnitId: row.organizational_unit_id,
     organizationalUnitName: row.organizational_unit_name,
     buildingId: row.building_id,
     buildingName: row.building_name,
+    floorId: row.floor_id,
+    floorName: row.floor_name,
     mediaTypeId: row.media_type_id,
     mediaTypeName: row.media_type_name,
     reasonId: row.reason_id,
@@ -124,7 +146,7 @@ function scopeConditions(
     personnelScopeCondition(
       scope,
       sql`e.building_id`,
-      sql`p.organizational_unit_id`,
+      sql`coalesce(p.organizational_unit_id, e.external_organizational_unit_id)`,
     ),
   ]
   if (query.from) {
@@ -149,7 +171,10 @@ function dimensionConditions(query: ProvisionalEntryListQuery): SQL[] {
   }
   if (query.organizationalUnitId?.length) {
     conditions.push(
-      valueIn(sql`p.organizational_unit_id`, query.organizationalUnitId),
+      valueIn(
+        sql`coalesce(p.organizational_unit_id, e.external_organizational_unit_id)`,
+        query.organizationalUnitId,
+      ),
     )
   }
   if (query.personId) {
@@ -160,7 +185,10 @@ function dimensionConditions(query: ProvisionalEntryListQuery): SQL[] {
 
 function searchCondition(search: string): SQL | null {
   return fuzzySearchCondition(
-    [sql`p.first_name || ' ' || p.last_name`, sql`p.employee_number`],
+    [
+      sql`coalesce(p.first_name || ' ' || p.last_name, e.external_first_name || ' ' || e.external_last_name)`,
+      sql`coalesce(p.employee_number, e.external_employee_number)`,
+    ],
     search,
   )
 }
@@ -209,7 +237,7 @@ export async function listEntries(
   const countResult = await db.execute(sql`
     select count(*)::int as total
     from public.provisional_access_entries e
-    join public.personnel p on p.id = e.person_id
+    left join public.personnel p on p.id = e.person_id
     ${where}
   `)
   const total = (countResult.rows[0] as { total: number }).total
