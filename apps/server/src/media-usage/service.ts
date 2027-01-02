@@ -21,8 +21,6 @@ import {
 } from './usage-rules.js'
 import type { UsageInput } from './schemas.js'
 
-export type { UsageDuplicate, UsageEntry, UsageLevel } from './usage-rules.js'
-
 export type MatchedUsageRow = {
   personId: string
   firstName: string

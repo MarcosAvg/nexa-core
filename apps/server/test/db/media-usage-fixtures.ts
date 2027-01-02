@@ -11,7 +11,7 @@ import {
 } from './api-domain-helpers.js'
 import { prepareTestDatabase, type TestContext } from './helpers.js'
 
-export type PreviewRow = {
+type PreviewRow = {
   personId: string
   firstName: string
   lastName: string
@@ -57,7 +57,7 @@ export type PreviewDto = {
   units: Array<{ unitId: string; unitName: string; matchedCount: number }>
 }
 
-export type NorthStructure = {
+type NorthStructure = {
   buildingId: string
   floorId: string
   orgUnitId: string

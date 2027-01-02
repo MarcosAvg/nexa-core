@@ -1,10 +1,9 @@
 import { BarChart3 } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
 import { ExportButton } from '@/components/shared/export-button'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
-import { MediaUsageModal } from '@/features/media-usage'
 import { downloadMediaExport } from '../api/media-api'
 import type { MediaSearch } from '../schemas'
 import { MediaImportModal } from './media-import-modal'
@@ -13,6 +12,12 @@ import {
   MediaHeader,
   useMediaPageActions,
 } from './media-inventory-view'
+
+const MediaUsageModal = lazy(() =>
+  import('@/features/media-usage').then((module) => ({
+    default: module.MediaUsageModal,
+  })),
+)
 
 export function MediaPage({
   query,
@@ -65,7 +70,11 @@ export function MediaPage({
       {importOpen ? (
         <MediaImportModal open onClose={() => setImportOpen(false)} />
       ) : null}
-      <MediaUsageModal open={usageOpen} onClose={() => setUsageOpen(false)} />
+      {usageOpen ? (
+        <Suspense fallback={null}>
+          <MediaUsageModal open onClose={() => setUsageOpen(false)} />
+        </Suspense>
+      ) : null}
     </>
   )
 }

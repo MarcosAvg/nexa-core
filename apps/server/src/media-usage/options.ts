@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm'
 import type { Database } from '../db/client.js'
 import { getInstanceSettings } from '../documents/settings.js'
 
-export type UsageMediaTypeOption = {
+type UsageMediaTypeOption = {
   id: string
   name: string
 }

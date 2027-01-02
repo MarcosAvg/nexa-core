@@ -18,8 +18,7 @@ import { getMediaUsageOptions } from './options.js'
 import {
   USAGE_ROUTE_BODY_LIMIT,
   usageExportSchema,
-  usagePreviewSchema,
-  usageZipSchema,
+  usageInputSchema,
 } from './schemas.js'
 import { previewMediaUsage } from './service.js'
 import { buildMediaUsageTemplate } from './template.js'
@@ -89,7 +88,7 @@ function registerUsagePreviewRoute(
     { bodyLimit: USAGE_ROUTE_BODY_LIMIT },
     async (request) => {
       const actor = await requireUsageView(auth, request, config)
-      const input = usagePreviewSchema.parse(request.body)
+      const input = usageInputSchema.parse(request.body)
       return previewMediaUsage({ db, actor, input })
     },
   )
@@ -126,7 +125,7 @@ function registerUsageZipRoute(
     { bodyLimit: USAGE_ROUTE_BODY_LIMIT },
     async (request, reply) => {
       const actor = await requireUsageView(auth, request, config)
-      const input = usageZipSchema.parse(request.body)
+      const input = usageInputSchema.parse(request.body)
       const buffer = await buildMediaUsageZip(db, actor, input)
       return reply
         .header('content-type', ZIP_MIME)

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const usageLevelSchema = z.enum(['sin_uso', 'bajo', 'moderado', 'alto'])
+const usageLevelSchema = z.enum(['sin_uso', 'bajo', 'moderado', 'alto'])
 
 export const mediaUsageOptionsSchema = z.object({
   mediaType: z.object({ id: z.string(), name: z.string() }).nullable(),

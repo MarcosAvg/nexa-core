@@ -28,8 +28,5 @@ export const usageExportSchema = usageInputSchema.extend({
   organizationalUnitId: z.string().uuid().optional(),
 })
 
-export const usagePreviewSchema = usageInputSchema
-export const usageZipSchema = usageInputSchema
-
 export type UsageInput = z.infer<typeof usageInputSchema>
 export type UsageExportInput = z.infer<typeof usageExportSchema>

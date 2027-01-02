@@ -9,11 +9,7 @@ import type {
   UsageRawEntry,
 } from './usage-rules.js'
 
-export type {
-  UsageDuplicate,
-  UsageEntry,
-  UsageRawEntry,
-} from './usage-rules.js'
+export type { UsageRawEntry } from './usage-rules.js'
 
 export const USAGE_MAX_FILE_BYTES = 2 * 1024 * 1024
 export const USAGE_MAX_ROWS = 5000
