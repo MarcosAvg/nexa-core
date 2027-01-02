@@ -78,6 +78,13 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   medios asignados pendientes de entrega y permite exportar el filtro actual o un ZIP por
   unidad. La importación XLSX de inventario requiere `media.manage`, usa las columnas Tipo y
   Folio, crea medios disponibles y marca los conflictos sin importar esas filas.
+- **Conteo de uso de medios:** configura primero el tipo de medio activo y el umbral de bajo uso
+  en **Estructura → Plantillas**. En **Medios**, el botón **Conteo de uso** (requiere
+  `media.view` y `personnel.view`) permite descargar la plantilla, seleccionar el archivo
+  `.xlsx` con fechas límite opcionales de creación/modificación e inactividad, revisar
+  coincidencias, duplicados y folios no encontrados, ajustar umbral o unidad organizacional y
+  exportar un XLSX del filtro actual o un ZIP con un libro por unidad. El archivo no se guarda
+  en el servidor.
 - **Responsivas:** se generan al firmar en pantalla o se adjuntan como PDF firmado; quedan
   inmutables en el volumen privado. La descarga y el envío preparado con `mailto:` requieren
   sesión, capacidad y alcance.

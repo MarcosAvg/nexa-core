@@ -71,11 +71,13 @@ export function MediaHeader({
   onNew,
   onImport,
   exportAction,
+  usageAction,
 }: {
   canManage: boolean
   onNew: () => void
   onImport: () => void
   exportAction: React.ReactNode
+  usageAction?: React.ReactNode
 }) {
   return (
     <PageHeader
@@ -83,6 +85,7 @@ export function MediaHeader({
       description="Inventario, asignaciones, programación, entrega y responsivas."
       actions={
         <div className="flex flex-wrap gap-2">
+          {usageAction}
           {exportAction}
           {canManage ? (
             <>

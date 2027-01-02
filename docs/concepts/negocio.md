@@ -414,6 +414,17 @@ correo.
   identificación visual sin efecto en permisos ni reglas.
 - Los reportes XLSX de conflictos de importación de tiquets, personal y medios usan las hojas
   Resumen y Detalle, respetan capacidades y alcance, y no crean ni modifican registros.
+- El **Conteo de uso de medios** cruza un archivo XLSX de folios y conteos con los medios del
+  tipo configurado en los ajustes de instancia, dentro del alcance de personal y medios del
+  actor. Requiere `media.view` y `personnel.view`; el tipo de medio y el umbral de bajo uso se
+  administran con `catalogs.manage`. No persiste archivos, resultados ni historial: la
+  previsualización, el ajuste de umbral, los límites opcionales de fecha, la detección de
+  duplicados y las exportaciones XLSX/ZIP se calculan al momento. Los folios repetidos suman su
+  conteo y se avisan; los folios desconocidos o fuera de alcance quedan como no encontrados sin
+  revelar datos. Los conteos mayores a cero y menores al umbral se clasifican como bajo uso; el
+  umbral puede cambiarse en resultados y aplica al conteo mostrado y a las exportaciones. El
+  XLSX puede filtrarse por unidad organizacional y el ZIP agrupa un libro por unidad con
+  coincidencias.
 - La migración temporal de datos desde la instancia anterior no es un flujo de negocio
   permanente: se ejecuta con el módulo `legacy_import` descrito en la
   [guía de migración](../start/migracion-legado.md) y se retira al cerrar el corte.
