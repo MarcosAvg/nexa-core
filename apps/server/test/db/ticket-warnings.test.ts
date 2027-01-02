@@ -231,3 +231,41 @@ it('avisa medio dado de baja en reporte de falla', async () => {
       .warnings.includes('El medio ya está dado de baja.'),
   ).toBe(true)
 })
+
+it('avisa alta con nombre similar a una persona existente', async () => {
+  const { ctx, adminCookie, base, requester } = fixture
+  await createPerson(ctx, adminCookie, base, {
+    firstName: 'Ramiro',
+    lastName: 'Solís',
+    email: 'ramiro.solis@example.com',
+  })
+  const ticket = await createTicketFromAction(
+    fixture,
+    requester.cookie,
+    'creation',
+    {
+      data: {
+        firstName: 'Ramiri',
+        lastName: 'Solís',
+        email: 'ramiri.solis@example.com',
+        organizationalUnitId: base.orgUnitId,
+        areaTeam: 'Seguridad',
+        position: 'Guardia',
+        buildingId: base.buildingId,
+        baseFloorId: base.floorId,
+        scheduleStartTime: '08:00',
+        scheduleEndTime: '17:00',
+        scheduleId: base.scheduleId,
+      },
+    },
+  )
+  const detail = await ctx.app.inject({
+    method: 'GET',
+    url: `/api/tickets/${ticket.id}`,
+    headers: cookieHeaders(requester.cookie),
+  })
+  assertStatus(detail, 200, 'ticket detail')
+  expect(detail.json<{ warnings: string[] }>().warnings).toContain(
+    'Ya existe una persona con datos similares; revisa si el alta ya fue aplicada.',
+  )
+})

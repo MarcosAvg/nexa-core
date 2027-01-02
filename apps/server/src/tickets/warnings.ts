@@ -1,8 +1,13 @@
 import { sql } from 'drizzle-orm'
 
 import type { Executor } from '../db/client.js'
+import { looseSearchCondition } from '../db/search.js'
 import { activeAssignmentForMedia } from '../media/replacement.js'
 import { loadMediaRow } from '../media/inventory.js'
+import {
+  normalizePersonName,
+  similarPersonNames,
+} from '../personnel/name-match.js'
 import { loadPersonnelRow, type PersonnelRow } from '../personnel/repository.js'
 import type { TicketRow } from './repository.js'
 import { parseAccessPayload } from './schemas.js'
@@ -104,27 +109,55 @@ async function accessAlreadyApplied(
   )
 }
 
+const SIMILAR_PERSON_WARNING =
+  'Ya existe una persona con datos similares; revisa si el alta ya fue aplicada.'
+
+async function similarNameExists(
+  db: Executor,
+  firstName: string,
+  lastName: string,
+): Promise<boolean> {
+  if (!normalizePersonName(firstName) || !normalizePersonName(lastName)) {
+    return false
+  }
+  const conditions = [
+    looseSearchCondition([sql`p.first_name`], firstName),
+    looseSearchCondition([sql`p.last_name`], lastName),
+  ].filter((condition): condition is NonNullable<typeof condition> =>
+    Boolean(condition),
+  )
+  const result = await db.execute(sql`
+    select p.first_name, p.last_name from public.personnel p
+    where ${sql.join(conditions, sql` and `)}
+    limit 100
+  `)
+  const rows = result.rows as { first_name: string; last_name: string }[]
+  return rows.some((row) =>
+    similarPersonNames(
+      { firstName, lastName },
+      { firstName: row.first_name, lastName: row.last_name },
+    ),
+  )
+}
+
 async function creationWarning(
   db: Executor,
   data: Record<string, unknown>,
 ): Promise<string | null> {
   const email = normalizeText(data.email)?.toLowerCase() ?? null
-  const firstName = String(data.firstName ?? '')
-  const lastName = String(data.lastName ?? '')
-  const result = email
-    ? await db.execute(sql`
-        select 1 from public.personnel
-        where lower(email) = ${email} limit 1
-      `)
-    : await db.execute(sql`
-        select 1 from public.personnel
-        where lower(first_name) = lower(${firstName})
-          and lower(last_name) = lower(${lastName})
-        limit 1
-      `)
-  return result.rowCount && result.rowCount > 0
-    ? 'Ya existe una persona con datos similares; revisa si el alta ya fue aplicada.'
-    : null
+  if (email) {
+    const result = await db.execute(sql`
+      select 1 from public.personnel
+      where lower(email) = ${email} limit 1
+    `)
+    if (result.rowCount && result.rowCount > 0) return SIMILAR_PERSON_WARNING
+  }
+  const matches = await similarNameExists(
+    db,
+    String(data.firstName ?? ''),
+    String(data.lastName ?? ''),
+  )
+  return matches ? SIMILAR_PERSON_WARNING : null
 }
 
 async function replacementWarning(

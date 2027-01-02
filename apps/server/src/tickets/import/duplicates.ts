@@ -1,21 +1,37 @@
+import { similarPersonNames } from '../../personnel/name-match.js'
 import type { TicketCreateInput } from '../schemas.js'
 import type { AnalyzedImportRow } from './analyze-shared.js'
 import { issue } from './analyze-shared.js'
-import { normalizeLookup } from './resolve.js'
+
+type CreationName = {
+  rowNumber: number
+  firstName: string
+  lastName: string
+}
 
 function creationKeys(input: TicketCreateInput): string[] {
   const data = input.requestData ?? {}
   const keys: string[] = []
   const email = typeof data.email === 'string' ? data.email.trim() : ''
   if (email) keys.push(`creation:email:${email.toLowerCase()}`)
-  const first = typeof data.firstName === 'string' ? data.firstName : ''
-  const last = typeof data.lastName === 'string' ? data.lastName : ''
-  if (first.trim() && last.trim()) {
-    keys.push(
-      `creation:name:${normalizeLookup(first)}|${normalizeLookup(last)}`,
-    )
-  }
   return keys
+}
+
+function creationName(input: TicketCreateInput): CreationName | null {
+  if (input.type !== 'creation') return null
+  const data = input.requestData ?? {}
+  const firstName = typeof data.firstName === 'string' ? data.firstName : ''
+  const lastName = typeof data.lastName === 'string' ? data.lastName : ''
+  if (!firstName.trim() || !lastName.trim()) return null
+  return { rowNumber: 0, firstName, lastName }
+}
+
+function similarNameRow(
+  rows: CreationName[],
+  input: CreationName | null,
+): number | undefined {
+  if (!input) return undefined
+  return rows.find((row) => similarPersonNames(row, input))?.rowNumber
 }
 
 function targetKey(input: TicketCreateInput): string | null {
@@ -42,17 +58,47 @@ function keysFor(input: TicketCreateInput): string[] {
   return key ? [key] : []
 }
 
+function isCandidate(
+  row: AnalyzedImportRow,
+): row is AnalyzedImportRow & { input: TicketCreateInput } {
+  return (
+    Boolean(row.input) &&
+    row.dto.status !== 'error' &&
+    row.dto.status !== 'needs_resolution'
+  )
+}
+
+function firstDuplicateRow(
+  input: TicketCreateInput,
+  firstByKey: Map<string, number>,
+  nameRows: CreationName[],
+): number | undefined {
+  const keys = keysFor(input)
+  const keyRow = keys
+    .map((key) => firstByKey.get(key))
+    .find((value) => value !== undefined)
+  return keyRow ?? similarNameRow(nameRows, creationName(input))
+}
+
+function registerRow(
+  input: TicketCreateInput,
+  rowNumber: number,
+  firstByKey: Map<string, number>,
+  nameRows: CreationName[],
+): void {
+  for (const key of keysFor(input)) {
+    if (!firstByKey.has(key)) firstByKey.set(key, rowNumber)
+  }
+  const name = creationName(input)
+  if (name) nameRows.push({ ...name, rowNumber })
+}
+
 export function markFileDuplicates(rows: AnalyzedImportRow[]): void {
   const firstByKey = new Map<string, number>()
+  const nameRows: CreationName[] = []
   for (const row of rows) {
-    if (!row.input) continue
-    if (row.dto.status === 'error' || row.dto.status === 'needs_resolution') {
-      continue
-    }
-    const keys = keysFor(row.input)
-    const firstRow = keys
-      .map((key) => firstByKey.get(key))
-      .find((value) => value !== undefined)
+    if (!isCandidate(row)) continue
+    const firstRow = firstDuplicateRow(row.input, firstByKey, nameRows)
     if (firstRow !== undefined) {
       row.dto.issues.push(
         issue(
@@ -64,8 +110,6 @@ export function markFileDuplicates(rows: AnalyzedImportRow[]): void {
       if (row.dto.status === 'ready') row.dto.status = 'warning'
       continue
     }
-    for (const key of keys) {
-      if (!firstByKey.has(key)) firstByKey.set(key, row.dto.rowNumber)
-    }
+    registerRow(row.input, row.dto.rowNumber, firstByKey, nameRows)
   }
 }

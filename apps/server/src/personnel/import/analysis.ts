@@ -13,6 +13,7 @@ import type {
 } from '../../tickets/import/dto.js'
 import type { ParsedImportRow } from '../../tickets/import/parser.js'
 import { normalizeLookup } from '../../tickets/import/resolve.js'
+import { similarPersonNames } from '../name-match.js'
 import { personnelCreateSchema, type PersonnelCreateInput } from '../schemas.js'
 
 type PersonnelImportIssue = ImportIssue
@@ -67,33 +68,36 @@ function mapIssues(source: PersonnelImportIssue[]): PersonnelImportIssue[] {
   return mapped
 }
 
-function nameKey(fields: Record<string, string>): string | null {
-  const first = normalizeLookup(fields.firstName ?? '')
-  const last = normalizeLookup(fields.lastName ?? '')
-  return first && last ? `${last}|${first}` : null
-}
-
-function countFileNames(rows: ParsedImportRow[]): Map<string, number> {
-  const counts = new Map<string, number>()
-  for (const row of rows) {
-    const key = nameKey(row.fields)
-    if (!key) continue
-    counts.set(key, (counts.get(key) ?? 0) + 1)
-  }
-  return counts
-}
-
 function hasError(issues: PersonnelImportIssue[]): boolean {
   return issues.some((item) => item.severity === 'error')
+}
+
+function hasSimilarName(
+  source: ParsedImportRow,
+  rows: ParsedImportRow[],
+): boolean {
+  const firstName = source.fields.firstName ?? ''
+  const lastName = source.fields.lastName ?? ''
+  if (!normalizeLookup(firstName) || !normalizeLookup(lastName)) return false
+  return rows.some(
+    (other) =>
+      other !== source &&
+      similarPersonNames(
+        { firstName, lastName },
+        {
+          firstName: other.fields.firstName ?? '',
+          lastName: other.fields.lastName ?? '',
+        },
+      ),
+  )
 }
 
 function addDuplicateIssue(
   issues: PersonnelImportIssue[],
   source: ParsedImportRow,
-  nameCounts: Map<string, number>,
+  rows: ParsedImportRow[],
 ): void {
-  const key = nameKey(source.fields)
-  if (key && (nameCounts.get(key) ?? 0) > 1) {
+  if (hasSimilarName(source, rows)) {
     issues.push(
       issue(
         'duplicate_in_file',
@@ -124,10 +128,10 @@ function parseRowInput(
 function buildPreviewRow(input: {
   analyzed: AnalyzedImportRow
   source: ParsedImportRow
-  nameCounts: Map<string, number>
+  sourceRows: ParsedImportRow[]
 }): { row: PersonnelImportRowDto; input: PersonnelCreateInput | null } {
   const issues = mapIssues(input.analyzed.dto.issues)
-  addDuplicateIssue(issues, input.source, input.nameCounts)
+  addDuplicateIssue(issues, input.source, input.sourceRows)
   const parsedInput = parseRowInput(input.analyzed, issues)
   if (!hasError(issues) && !parsedInput) {
     issues.push(issue('invalid_row', 'error', 'La fila no se pudo preparar'))
@@ -164,7 +168,6 @@ export async function analyzePersonnelRows(
   for (const row of parsedCreationRows) {
     analyzed.push(await analyzeCreationRow(ctx, row))
   }
-  const nameCounts = countFileNames(parsedCreationRows)
   const previewRows: PersonnelImportRowDto[] = []
   const inputs = new Map<string, PersonnelImportRowInput>()
   analyzed.forEach((item, index) => {
@@ -173,7 +176,7 @@ export async function analyzePersonnelRows(
     const { row, input } = buildPreviewRow({
       analyzed: item,
       source,
-      nameCounts,
+      sourceRows: parsedCreationRows,
     })
     previewRows.push(row)
     if (input) inputs.set(row.key, { key: row.key, input })

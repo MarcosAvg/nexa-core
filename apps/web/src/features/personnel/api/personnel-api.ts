@@ -5,6 +5,7 @@ import { appendList } from '@/lib/search-params'
 import {
   personAccessOptionsSchema,
   personMediaResponseSchema,
+  personnelCandidatesSchema,
   personnelPageSchema,
   personnelSchema,
   type PersonAccessPayload,
@@ -49,15 +50,17 @@ export function downloadPersonnelExport(
 }
 
 export async function fetchDuplicateCandidates(
+  firstName: string,
   lastName: string,
 ): Promise<Personnel[]> {
   const params = new URLSearchParams({
-    page: '1',
-    pageSize: '20',
-    search: lastName.trim(),
+    firstName: firstName.trim(),
+    lastName: lastName.trim(),
   })
-  const data = await apiFetch<unknown>(`/api/personnel?${params.toString()}`)
-  return personnelPageSchema.parse(data).items
+  const data = await apiFetch<unknown>(
+    `/api/personnel/duplicate-candidates?${params.toString()}`,
+  )
+  return personnelCandidatesSchema.parse(data).items
 }
 
 export async function fetchPerson(id: string): Promise<Personnel> {

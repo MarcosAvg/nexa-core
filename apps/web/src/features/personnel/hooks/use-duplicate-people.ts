@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { fetchDuplicateCandidates } from '../api/personnel-api'
-import { findPossibleDuplicates } from '../domain/duplicates'
 
 export function useDuplicatePeople(
   firstName: string,
@@ -16,16 +15,12 @@ export function useDuplicatePeople(
   const enabled =
     canView && debouncedFirst.length > 0 && debouncedLast.length > 0
   const query = useQuery({
-    queryKey: ['personnel', 'duplicates', debouncedLast],
-    queryFn: () => fetchDuplicateCandidates(debouncedLast),
+    queryKey: ['personnel', 'duplicates', debouncedFirst, debouncedLast],
+    queryFn: () => fetchDuplicateCandidates(debouncedFirst, debouncedLast),
     enabled,
   })
   const duplicates = enabled
-    ? findPossibleDuplicates(query.data ?? [], {
-        firstName: debouncedFirst,
-        lastName: debouncedLast,
-        excludeId,
-      })
+    ? (query.data ?? []).filter((person) => person.id !== excludeId)
     : []
   return {
     duplicates,

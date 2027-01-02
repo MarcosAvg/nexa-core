@@ -264,3 +264,50 @@ it('reimportar la misma fila y claves inválidas no duplica personas', async () 
 
 // Keep unused helper import referenced for the unused-file guard test in the report suite.
 void workbookBase64
+
+it('avisa personas candidatas y duplicados del archivo con una diferencia de caracter', async () => {
+  const candidateRows = await previewPersonnelRows(ctx, adminCookie, [
+    personImportValues({
+      Apellidos: 'Previo',
+      Nombres: 'Existenti',
+      Correo: 'existente.typo@example.com',
+      'No. empleado': 'EX-TYPO',
+    }),
+  ])
+  expect(candidateRows[0]?.status).toBe('error')
+  expect(
+    candidateRows[0]?.issues.some(
+      (item) =>
+        item.code === 'person_already_exists' &&
+        item.message === 'Ya existe una persona con datos similares',
+    ),
+  ).toBe(true)
+  expect(candidateRows[0]?.candidates.map((item) => item.id)).toContain(
+    fixture.existingId,
+  )
+
+  const duplicateRows = await previewPersonnelRows(ctx, adminCookie, [
+    personImportValues({
+      Apellidos: 'Tolerante',
+      Nombres: 'Fila',
+      'No. empleado': 'DUP-TOL-1',
+      Correo: 'dup.tol1@example.com',
+    }),
+    personImportValues({
+      Apellidos: 'Tolerante',
+      Nombres: 'Filo',
+      'No. empleado': 'DUP-TOL-2',
+      Correo: 'dup.tol2@example.com',
+    }),
+  ])
+  for (const row of duplicateRows) {
+    expect(row.status).toBe('error')
+    expect(
+      row.issues.some(
+        (item) =>
+          item.code === 'duplicate_in_file' &&
+          item.message === 'La persona está duplicada en el archivo',
+      ),
+    ).toBe(true)
+  }
+})

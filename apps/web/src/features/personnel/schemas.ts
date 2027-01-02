@@ -83,6 +83,10 @@ export const personnelPageSchema = z.object({
   pageSize: z.number(),
 })
 
+export const personnelCandidatesSchema = z.object({
+  items: z.array(personnelSchema),
+})
+
 export const personMediaSchema = z.object({
   id: z.string(),
   assignmentId: z.string(),

@@ -11,6 +11,7 @@ import { listBuildings } from '../structure/buildings.js'
 import { createTicket } from '../tickets/tickets.js'
 import { actionModeFor, directResult, ticketResult } from '../tickets/shared.js'
 import { replacePersonAccess } from './access-actions.js'
+import { findPersonnelDuplicates } from './duplicates.js'
 import {
   blockPersonnel,
   createPersonnel,
@@ -34,6 +35,7 @@ import { exportFileName, XLSX_MIME } from '../exports/workbook.js'
 import {
   personAccessUpdateSchema,
   personnelCreateSchema,
+  personnelDuplicateQuerySchema,
   personnelEmailUpdateSchema,
   personnelListQuerySchema,
   personnelUpdateSchema,
@@ -88,6 +90,12 @@ async function registerPersonnelReads(app: FastifyInstance, deps: RouteDeps) {
       actor,
       personnelListQuerySchema.parse(request.query),
     )
+  })
+
+  app.get('/api/personnel/duplicate-candidates', async (request) => {
+    const actor = await requireActor(auth, request, config, 'personnel.view')
+    const query = personnelDuplicateQuerySchema.parse(request.query)
+    return { items: await findPersonnelDuplicates(db, actor, query) }
   })
 
   app.get('/api/personnel/access-options', async (request) => {

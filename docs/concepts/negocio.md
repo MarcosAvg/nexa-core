@@ -141,6 +141,8 @@ distinto de activo.
   accesos en una transacción por fila y no crea tiquets ni actualiza personas existentes.
 - Una persona candidata existente, un duplicado dentro del archivo, un catálogo o acceso
   inválido o una fila fuera de alcance bloquean esa fila; las demás filas válidas continúan.
+  La comparación de nombres normaliza mayúsculas, acentos y espacios y tolera una diferencia
+  de un carácter por campo; los nombres de una o dos letras exigen igualdad exacta.
 
 ---
 

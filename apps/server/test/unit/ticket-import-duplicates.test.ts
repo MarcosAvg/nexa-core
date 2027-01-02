@@ -58,6 +58,24 @@ it('marca duplicados de creación por correo o nombre normalizado', () => {
   expect(rows[2]?.dto.issues[0]?.message).toContain('5')
 })
 
+it('marca duplicados de creación con una diferencia de un carácter', () => {
+  const rows = [
+    row('creation', 5, {
+      type: 'creation',
+      requestData: { firstName: 'Ana', lastName: 'Pérez' },
+    }),
+    row('creation', 6, {
+      type: 'creation',
+      requestData: { firstName: 'Ani', lastName: 'Pérez' },
+    }),
+  ]
+  markFileDuplicates(rows)
+  const duplicate = rows[1]?.dto.issues[0]
+  expect(rows[1]?.dto.status).toBe('warning')
+  expect(duplicate?.code).toBe('duplicate_in_file')
+  expect(duplicate?.message).toContain('5')
+})
+
 it('marca asignaciones duplicadas solo con misma persona y tipo de medio', () => {
   const rows = [
     row('assignment', 5, {

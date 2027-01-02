@@ -97,6 +97,11 @@ export const personnelListQuerySchema = paginationSchema.extend({
   mediaTypeId: csvList(z.string().uuid()),
 })
 
+export const personnelDuplicateQuerySchema = z.object({
+  firstName: text,
+  lastName: text,
+})
+
 export const terminateSchema = z.object({
   mediaAction: z.enum(['return', 'retire']),
 })

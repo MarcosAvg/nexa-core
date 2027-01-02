@@ -6,16 +6,15 @@ import {
   personnelScopeCondition,
 } from '../../authorization/scope.js'
 import type { Executor } from '../../db/client.js'
-import { fuzzySearchCondition } from '../../db/search.js'
+import { fuzzySearchCondition, looseSearchCondition } from '../../db/search.js'
+import {
+  normalizePersonName,
+  similarPersonNames,
+} from '../../personnel/name-match.js'
 import type { ImportPersonCandidate } from './dto.js'
 
 export function normalizeLookup(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, ' ')
+  return normalizePersonName(value)
 }
 
 export function resolveByName<T extends { id: string; name: string }>(
@@ -110,6 +109,7 @@ async function queryPeople(
   db: Executor,
   actor: Actor,
   searchTerm: string,
+  loose = false,
 ): Promise<PersonRow[]> {
   const scope = await loadScope(db, actor)
   const expressions = [
@@ -118,7 +118,9 @@ async function queryPeople(
     sql`p.employee_number`,
     sql`p.email`,
   ]
-  const search = fuzzySearchCondition(expressions, searchTerm)
+  const search = loose
+    ? looseSearchCondition(expressions, searchTerm)
+    : fuzzySearchCondition(expressions, searchTerm)
   const conditions: SQL[] = [
     personnelScopeCondition(
       scope,
@@ -138,6 +140,7 @@ async function queryPeople(
 
 type Criterion = {
   term: string
+  loose?: boolean
   matches: (row: PersonRow) => boolean
 }
 
@@ -161,13 +164,14 @@ function criteriaFor(input: PersonLookup): Criterion[] {
     })
   }
   if (input.firstName.trim() && input.lastName.trim()) {
-    const firstName = normalizeLookup(input.firstName)
-    const lastName = normalizeLookup(input.lastName)
     criteria.push({
       term: `${input.firstName} ${input.lastName}`,
+      loose: true,
       matches: (row) =>
-        normalizeLookup(row.first_name) === firstName &&
-        normalizeLookup(row.last_name) === lastName,
+        similarPersonNames(
+          { firstName: input.firstName, lastName: input.lastName },
+          { firstName: row.first_name, lastName: row.last_name },
+        ),
     })
   }
   return criteria
@@ -179,7 +183,7 @@ export async function findPersonCandidates(
   input: PersonLookup,
 ): Promise<ImportPersonCandidate[]> {
   for (const criterion of criteriaFor(input)) {
-    const rows = await queryPeople(db, actor, criterion.term)
+    const rows = await queryPeople(db, actor, criterion.term, criterion.loose)
     const matches = rows.filter(criterion.matches)
     if (matches.length > 0) return matches.map(toCandidate)
   }
