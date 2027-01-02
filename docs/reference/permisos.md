@@ -13,6 +13,11 @@
   los repositorios aplican el alcance en SQL antes de devolver resultados.
 - **Un recurso fuera de alcance no se revela.** Si un actor no puede ver un recurso, la
   respuesta es 404; si lo ve pero no puede modificarlo, 403.
+- **Excepción de detección de duplicados:** el aviso de alta y los candidatos de creación
+  buscan en todo el personal para detectar posibles duplicados; los candidatos fuera de
+  alcance solo exponen identificación y contexto, no habilitan el detalle ni medios, y en
+  importación bloquean la fila sin mostrar sus datos. El resto de búsquedas, listados y
+  resoluciones de personas aplican el alcance.
 - Toda capacidad nueva lleva pruebas positivas y negativas de autorización.
 - La propia cuenta y el último administrador están protegidos frente a cambios que dejen la
   instancia sin acceso.

@@ -8,6 +8,7 @@ import {
   personnelCandidatesSchema,
   personnelPageSchema,
   personnelSchema,
+  type DuplicateCandidate,
   type PersonAccessPayload,
   type PersonMedia,
   type Personnel,
@@ -52,7 +53,7 @@ export function downloadPersonnelExport(
 export async function fetchDuplicateCandidates(
   firstName: string,
   lastName: string,
-): Promise<Personnel[]> {
+): Promise<DuplicateCandidate[]> {
   const params = new URLSearchParams({
     firstName: firstName.trim(),
     lastName: lastName.trim(),

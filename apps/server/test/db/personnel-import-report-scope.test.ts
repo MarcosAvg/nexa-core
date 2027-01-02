@@ -13,6 +13,7 @@ import {
   personnelWorkbookWith,
   postImportJson,
   previewPersonnelFile,
+  previewPersonnelRows,
   setPersonnelRow,
   setupPersonnelImportFixture,
   workbookBase64,
@@ -183,4 +184,20 @@ it('genera reporte de conflictos sin crear personas y valida archivos', async ()
     await workbookBase64(many),
   )
   expect(tooMany.statusCode).toBe(422)
+})
+
+it('bloquea candidato fuera de alcance sin mostrar sus datos', async () => {
+  const rows = await previewPersonnelRows(ctx, managerCookie, [
+    personImportValues({
+      Apellidos: 'Ajeno',
+      Nombres: 'Norte',
+      Correo: 'norte.ajeno@example.com',
+      'No. empleado': 'NOR-1',
+    }),
+  ])
+  expect(rows[0]?.status).toBe('error')
+  expect(
+    rows[0]?.issues.some((item) => item.code === 'person_already_exists'),
+  ).toBe(true)
+  expect(rows[0]?.candidates).toEqual([])
 })

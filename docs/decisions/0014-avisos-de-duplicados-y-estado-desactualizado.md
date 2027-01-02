@@ -21,6 +21,11 @@ podía dejar un tiquet obsoleto sin que quien lo abriera o resolviera lo supiera
 - La detección de personas con datos similares (aviso de alta, tiquets y candidatos de
   importación) compara nombre y apellido normalizados y tolera una diferencia de un carácter
   en cada campo; los nombres de una o dos letras exigen igualdad exacta.
+- La detección de duplicados en altas busca en todo el personal sin aplicar el alcance del
+  actor para evitar duplicados en cualquier ubicación. Los candidatos fuera de alcance se
+  muestran solo como identificación y contexto, sin habilitar el detalle ni exponer medios; en
+  importación bloquean la fila sin mostrar los datos del candidato. La resolución de personas
+  existentes en tiquets e importaciones sigue aplicando el alcance.
 - La resolución de bloqueo y baja es idempotente cuando el estado final ya se alcanzó y
   guarda `alreadyApplied` en `resolution_data`; los demás tipos conservan sus validaciones.
 - Los tipos distintos de reporte de falla también aceptan `no_change` explícito para resolver

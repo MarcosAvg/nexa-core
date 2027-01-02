@@ -33,7 +33,13 @@ async function candidates(cookie: string, firstName: string, lastName: string) {
     headers: cookieHeaders(cookie),
   })
   assertStatus(response, 200, 'duplicate candidates')
-  return response.json<{ items: Array<{ id: string }> }>().items
+  return response.json<{
+    items: Array<{
+      id: string
+      inScope: boolean
+      mediaTypeNames: string[]
+    }>
+  }>().items
 }
 
 beforeAll(async () => {
@@ -83,7 +89,7 @@ it('no devuelve nombres lejanos ni nombres cortos con diferencia', async () => {
   expect(shortExact.map((item) => item.id)).toContain(boId)
 })
 
-it('aplica alcance y capacidad de consulta de personal', async () => {
+it('busca duplicados fuera de alcance sin habilitar detalle', async () => {
   const postUnit = async (name: string, parentId?: string) => {
     const response = await ctx.app.inject({
       method: 'POST',
@@ -117,7 +123,11 @@ it('aplica alcance y capacidad de consulta de personal', async () => {
   const visible = await candidates(viewer.cookie, 'Rosa', 'Luni')
   const visibleIds = visible.map((item) => item.id)
   expect(visibleIds).toContain(inScopeId)
-  expect(visibleIds).not.toContain(outOfScopeId)
+  expect(visibleIds).toContain(outOfScopeId)
+  expect(visible.find((item) => item.id === inScopeId)?.inScope).toBe(true)
+  const hidden = visible.find((item) => item.id === outOfScopeId)
+  expect(hidden?.inScope).toBe(false)
+  expect(hidden?.mediaTypeNames).toEqual([])
 
   const forbidden = await createScopedUser(ctx, adminCookie, {
     email: 'duplicates-forbidden@example.com',

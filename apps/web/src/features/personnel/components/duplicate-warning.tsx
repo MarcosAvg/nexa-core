@@ -2,12 +2,12 @@ import { Link } from '@tanstack/react-router'
 import { TriangleAlert } from 'lucide-react'
 
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
-import { personnelSearchSchema, type Personnel } from '../schemas'
+import { personnelSearchSchema, type DuplicateCandidate } from '../schemas'
 
 const emptySearch = personnelSearchSchema.parse({})
 
 function contextLabel(
-  person: Personnel,
+  person: DuplicateCandidate,
   units: OrganizationalUnit[],
   nodes: LocationNode[],
 ) {
@@ -15,7 +15,14 @@ function contextLabel(
     (item) => item.id === person.organizationalUnitId,
   )?.name
   const building = nodes.find((item) => item.id === person.buildingId)?.name
-  return [unit, building, person.employeeNumber].filter(Boolean).join(' · ')
+  return [
+    person.employeeNumber,
+    unit,
+    building,
+    person.inScope ? null : 'Fuera de tu alcance',
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 export function DuplicateWarning({
@@ -23,7 +30,7 @@ export function DuplicateWarning({
   units,
   nodes,
 }: {
-  duplicates: Personnel[]
+  duplicates: DuplicateCandidate[]
   units: OrganizationalUnit[]
   nodes: LocationNode[]
 }) {
@@ -45,15 +52,21 @@ export function DuplicateWarning({
                 key={person.id}
                 className="flex flex-wrap items-center gap-x-1.5"
               >
-                <Link
-                  to="/personal"
-                  search={{ ...emptySearch, detailId: person.id }}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-medium underline underline-offset-2"
-                >
-                  {person.firstName} {person.lastName}
-                </Link>
+                {person.inScope ? (
+                  <Link
+                    to="/personal"
+                    search={{ ...emptySearch, detailId: person.id }}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium underline underline-offset-2"
+                  >
+                    {person.firstName} {person.lastName}
+                  </Link>
+                ) : (
+                  <span className="font-medium">
+                    {person.firstName} {person.lastName}
+                  </span>
+                )}
                 {context ? <span className="opacity-80">{context}</span> : null}
               </li>
             )

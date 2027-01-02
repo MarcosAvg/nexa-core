@@ -16,7 +16,7 @@ import {
   type AnalyzedImportRow,
 } from './analyze-shared.js'
 import type { ImportIssue, ImportPersonCandidate } from './dto.js'
-import { findPersonCandidates, resolveByName } from './resolve.js'
+import { findCreationDuplicateCandidates, resolveByName } from './resolve.js'
 import type { ParsedImportRow } from './parser.js'
 
 type CreationCatalog = {
@@ -136,13 +136,13 @@ async function creationCandidates(
   fields: Record<string, string>,
   issues: ImportIssue[],
 ): Promise<ImportPersonCandidate[]> {
-  const candidates = await findPersonCandidates(ctx.db, ctx.actor, {
+  const result = await findCreationDuplicateCandidates(ctx.db, ctx.actor, {
     firstName: text(fields, 'firstName'),
     lastName: text(fields, 'lastName'),
     employeeNumber: text(fields, 'employeeNumber') || undefined,
     email: text(fields, 'email') || undefined,
   })
-  if (candidates.length > 0) {
+  if (result.candidates.length > 0 || result.hasOutOfScope) {
     issues.push(
       issue(
         'duplicate_person',
@@ -151,7 +151,7 @@ async function creationCandidates(
       ),
     )
   }
-  return candidates
+  return result.candidates
 }
 
 function creationFailure(

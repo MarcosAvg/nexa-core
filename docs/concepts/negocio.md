@@ -142,7 +142,9 @@ distinto de activo.
 - Una persona candidata existente, un duplicado dentro del archivo, un catálogo o acceso
   inválido o una fila fuera de alcance bloquean esa fila; las demás filas válidas continúan.
   La comparación de nombres normaliza mayúsculas, acentos y espacios y tolera una diferencia
-  de un carácter por campo; los nombres de una o dos letras exigen igualdad exacta.
+  de un carácter por campo; los nombres de una o dos letras exigen igualdad exacta. La
+  detección de duplicados en altas busca en todo el personal aunque esté fuera del alcance
+  del actor; una coincidencia fuera de alcance bloquea la fila sin mostrar sus datos.
 
 ---
 
