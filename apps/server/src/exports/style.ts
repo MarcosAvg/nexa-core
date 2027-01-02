@@ -27,6 +27,7 @@ export const EXPORT_THEMES = {
   deliveries: { strong: 'FF075985', fill: 'FFE0F2FE' },
   provisionalAccess: { strong: 'FF5B21B6', fill: 'FFEDE9FE' },
   imports: { strong: 'FF9D174D', fill: 'FFFFF1F2' },
+  usage: { strong: 'FF0F766E', fill: 'FFCCFBF1' },
 } satisfies Record<string, ExportTheme>
 
 export type GroupTheme = { head: string; sub: string; fill: string }
