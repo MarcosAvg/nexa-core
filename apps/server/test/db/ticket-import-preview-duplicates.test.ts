@@ -3,6 +3,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { createScopedUser } from './api-helpers.js'
 import { createPerson } from './api-domain-helpers.js'
 import {
+  creationValues,
   getTemplateWorkbook,
   previewWorkbook,
   setTemplateRow,
@@ -61,4 +62,52 @@ it('marca filas duplicadas dentro del archivo', async () => {
       (item) => item.code === 'duplicate_in_file' && item.message.includes('5'),
     ),
   ).toBe(true)
+})
+
+it('oculta candidato fuera de alcance en alta', async () => {
+  const created = await fixture.ctx.app.inject({
+    method: 'POST',
+    url: '/api/personnel',
+    headers: { cookie: fixture.adminCookie },
+    payload: {
+      firstName: 'Ajeno',
+      lastName: 'Exterior',
+      email: 'ajeno.creacion@example.com',
+      employeeNumber: 'E-803',
+      organizationalUnitId: fixture.base.orgUnitId,
+      areaTeam: 'Seguridad',
+      position: 'Guardia',
+      buildingId: fixture.secondBuildingId,
+      baseFloorId: fixture.secondBuildingFloorId,
+      scheduleStartTime: '08:00',
+      scheduleEndTime: '17:00',
+      scheduleId: fixture.base.scheduleId,
+    },
+  })
+  expect(created.statusCode).toBe(201)
+  const workbook = await getTemplateWorkbook(
+    fixture.ctx,
+    fixture.requesterCookie,
+  )
+  setTemplateRow(
+    workbook,
+    'creation',
+    creationValues({
+      Apellidos: 'Exterior',
+      Nombres: 'Ajeno',
+      Correo: 'ajeno.nuevo@example.com',
+      'No. empleado': 'E-804',
+    }),
+    5,
+  )
+  const preview = await previewWorkbook(
+    fixture.ctx,
+    fixture.requesterCookie,
+    workbook,
+  )
+  const row = preview.rows.find((item) => item.key === 'creation:5')
+  expect(row?.issues.some((item) => item.code === 'duplicate_person')).toBe(
+    true,
+  )
+  expect(row?.candidates).toHaveLength(0)
 })

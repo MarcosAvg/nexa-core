@@ -83,8 +83,19 @@ export const personnelPageSchema = z.object({
   pageSize: z.number(),
 })
 
+const duplicateCandidateSchema = z.object({
+  id: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  employeeNumber: z.string().nullable(),
+  organizationalUnitId: z.string(),
+  buildingId: z.string(),
+  inScope: z.boolean(),
+  mediaTypeNames: z.array(z.string()),
+})
+
 export const personnelCandidatesSchema = z.object({
-  items: z.array(personnelSchema),
+  items: z.array(duplicateCandidateSchema),
 })
 
 export const personMediaSchema = z.object({
@@ -185,6 +196,7 @@ export const personAccessOptionsSchema = z.object({
 export type Personnel = z.infer<typeof personnelSchema>
 export type PersonAccessOptions = z.infer<typeof personAccessOptionsSchema>
 export type PersonnelPage = z.infer<typeof personnelPageSchema>
+export type DuplicateCandidate = z.infer<typeof duplicateCandidateSchema>
 export type PersonMedia = z.infer<typeof personMediaSchema>
 export type PersonnelSearch = z.infer<typeof personnelSearchSchema>
 export type PersonnelFormValues = z.infer<typeof personnelFormSchema>

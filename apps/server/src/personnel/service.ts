@@ -86,10 +86,7 @@ function summaryFields(summary: AccessSummary = EMPTY_SUMMARY) {
   }
 }
 
-export function toDto(
-  row: PersonnelRow,
-  summary?: AccessSummary,
-): PersonnelDto {
+function toDto(row: PersonnelRow, summary?: AccessSummary): PersonnelDto {
   return {
     ...summaryFields(summary),
     id: row.id,

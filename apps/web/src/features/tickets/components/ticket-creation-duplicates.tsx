@@ -6,12 +6,15 @@ import {
   User,
 } from 'lucide-react'
 
-import { useDuplicatePeople, type Personnel } from '@/features/personnel'
+import {
+  useDuplicatePeople,
+  type DuplicateCandidate,
+} from '@/features/personnel'
 import type { LocationNode, OrganizationalUnit } from '@/features/structure'
 import { useDetailPanel } from '@/lib/detail-panel'
 
 function personContext(
-  person: Personnel,
+  person: DuplicateCandidate,
   units: OrganizationalUnit[],
   nodes: LocationNode[],
 ) {
@@ -22,8 +25,42 @@ function personContext(
   return [person.employeeNumber, unit, building].filter(Boolean).join(' · ')
 }
 
-function mediaTypesFor(person: Personnel): string[] {
-  return [...new Set(person.media.map((item) => item.mediaTypeName))]
+function CandidateContent({
+  person,
+  context,
+}: {
+  person: DuplicateCandidate
+  context: string
+}) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <User aria-hidden="true" className="size-4" />
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-sm font-semibold">
+          {person.firstName} {person.lastName}
+        </span>
+        {context ? (
+          <span className="truncate text-xs text-muted-foreground">
+            {context}
+          </span>
+        ) : null}
+        {person.mediaTypeNames.length > 0 ? (
+          <span className="mt-1 flex flex-wrap gap-1">
+            {person.mediaTypeNames.map((name) => (
+              <span
+                key={name}
+                className="rounded border bg-muted/60 px-1.5 py-0.5 text-[10px] font-medium"
+              >
+                {name}
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </span>
+    </span>
+  )
 }
 
 function CandidateCard({
@@ -31,46 +68,29 @@ function CandidateCard({
   units,
   nodes,
 }: {
-  person: Personnel
+  person: DuplicateCandidate
   units: OrganizationalUnit[]
   nodes: LocationNode[]
 }) {
   const { openPerson } = useDetailPanel()
   const context = personContext(person, units, nodes)
-  const mediaTypes = mediaTypesFor(person)
+  if (!person.inScope) {
+    return (
+      <div className="flex w-full items-center justify-between gap-3 rounded-lg border border-warning/30 bg-card p-2.5">
+        <CandidateContent person={person} context={context} />
+        <span className="shrink-0 text-xs font-semibold text-warning-foreground">
+          Fuera de tu alcance
+        </span>
+      </div>
+    )
+  }
   return (
     <button
       type="button"
       className="group flex w-full items-center justify-between gap-3 rounded-lg border border-warning/30 bg-card p-2.5 text-left transition-colors hover:border-warning/60 hover:bg-warning/10"
       onClick={() => openPerson(person.id)}
     >
-      <span className="flex min-w-0 items-center gap-2.5">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <User aria-hidden="true" className="size-4" />
-        </span>
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-semibold">
-            {person.firstName} {person.lastName}
-          </span>
-          {context ? (
-            <span className="truncate text-xs text-muted-foreground">
-              {context}
-            </span>
-          ) : null}
-          {mediaTypes.length > 0 ? (
-            <span className="mt-1 flex flex-wrap gap-1">
-              {mediaTypes.map((name) => (
-                <span
-                  key={name}
-                  className="rounded border bg-muted/60 px-1.5 py-0.5 text-[10px] font-medium"
-                >
-                  {name}
-                </span>
-              ))}
-            </span>
-          ) : null}
-        </span>
-      </span>
+      <CandidateContent person={person} context={context} />
       <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-warning-foreground">
         Ver persona
         <ArrowRight
@@ -100,7 +120,7 @@ function DuplicatesFound({
   units,
   nodes,
 }: {
-  duplicates: Personnel[]
+  duplicates: DuplicateCandidate[]
   units: OrganizationalUnit[]
   nodes: LocationNode[]
 }) {
@@ -157,7 +177,7 @@ function TicketCreationDuplicates({
 }: {
   firstName: string
   lastName: string
-  duplicates: Personnel[]
+  duplicates: DuplicateCandidate[]
   isChecking: boolean
   canCheck: boolean
   checked: boolean

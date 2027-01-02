@@ -35,6 +35,7 @@ export {
   personnelSearchSchema,
 } from './schemas'
 export type {
+  DuplicateCandidate,
   PersonAccessOptions,
   PersonAccessPayload,
   PersonMedia,

@@ -3,6 +3,7 @@ import { sql, type SQL } from 'drizzle-orm'
 import type { Actor } from '../../auth/authorization.js'
 import {
   loadScope,
+  personnelInScope,
   personnelScopeCondition,
 } from '../../authorization/scope.js'
 import type { Executor } from '../../db/client.js'
@@ -73,8 +74,16 @@ type PersonRow = {
   employee_number: string | null
   email: string | null
   administrative_status: string
+  building_id: string
+  base_floor_id: string
+  organizational_unit_id: string
   unit_name: string | null
   building_name: string | null
+}
+
+type ScopedPersonRow = {
+  row: PersonRow
+  inScope: boolean
 }
 
 type PersonLookup = {
@@ -98,7 +107,8 @@ function toCandidate(row: PersonRow): ImportPersonCandidate {
 
 const PERSON_SELECT = sql`
   select p.id, p.first_name, p.last_name, p.employee_number, p.email,
-    p.administrative_status,
+    p.administrative_status, p.building_id, p.base_floor_id,
+    p.organizational_unit_id,
     ou.name as unit_name, b.name as building_name
   from public.personnel p
   left join public.organizational_units ou on ou.id = p.organizational_unit_id
@@ -109,8 +119,8 @@ async function queryPeople(
   db: Executor,
   actor: Actor,
   searchTerm: string,
-  loose = false,
-): Promise<PersonRow[]> {
+  options: { loose?: boolean; includeOutOfScope?: boolean } = {},
+): Promise<ScopedPersonRow[]> {
   const scope = await loadScope(db, actor)
   const expressions = [
     sql`p.first_name || ' ' || p.last_name`,
@@ -118,16 +128,19 @@ async function queryPeople(
     sql`p.employee_number`,
     sql`p.email`,
   ]
-  const search = loose
+  const search = options.loose
     ? looseSearchCondition(expressions, searchTerm)
     : fuzzySearchCondition(expressions, searchTerm)
-  const conditions: SQL[] = [
-    personnelScopeCondition(
-      scope,
-      sql`p.building_id`,
-      sql`p.organizational_unit_id`,
-    ),
-  ]
+  const conditions: SQL[] = []
+  if (!options.includeOutOfScope) {
+    conditions.push(
+      personnelScopeCondition(
+        scope,
+        sql`p.building_id`,
+        sql`p.organizational_unit_id`,
+      ),
+    )
+  }
   if (search) conditions.push(search)
   const result = await db.execute(sql`
     ${PERSON_SELECT}
@@ -135,7 +148,15 @@ async function queryPeople(
     order by p.first_name, p.last_name, p.id
     limit 100
   `)
-  return result.rows as PersonRow[]
+  const rows = result.rows as PersonRow[]
+  return rows.map((row) => ({
+    row,
+    inScope: personnelInScope(scope, {
+      buildingId: row.building_id,
+      baseFloorId: row.base_floor_id,
+      organizationalUnitId: row.organizational_unit_id,
+    }),
+  }))
 }
 
 type Criterion = {
@@ -177,15 +198,46 @@ function criteriaFor(input: PersonLookup): Criterion[] {
   return criteria
 }
 
+export type PersonCandidateSearch = {
+  candidates: ImportPersonCandidate[]
+  hasOutOfScope: boolean
+}
+
+async function searchCandidates(
+  db: Executor,
+  actor: Actor,
+  input: PersonLookup,
+  includeOutOfScope: boolean,
+): Promise<PersonCandidateSearch> {
+  for (const criterion of criteriaFor(input)) {
+    const rows = await queryPeople(db, actor, criterion.term, {
+      loose: criterion.loose,
+      includeOutOfScope,
+    })
+    const matches = rows.filter((item) => criterion.matches(item.row))
+    if (matches.length === 0) continue
+    const visible = matches.filter((item) => item.inScope)
+    return {
+      candidates: visible.map((item) => toCandidate(item.row)),
+      hasOutOfScope: matches.some((item) => !item.inScope),
+    }
+  }
+  return { candidates: [], hasOutOfScope: false }
+}
+
 export async function findPersonCandidates(
   db: Executor,
   actor: Actor,
   input: PersonLookup,
 ): Promise<ImportPersonCandidate[]> {
-  for (const criterion of criteriaFor(input)) {
-    const rows = await queryPeople(db, actor, criterion.term, criterion.loose)
-    const matches = rows.filter(criterion.matches)
-    if (matches.length > 0) return matches.map(toCandidate)
-  }
-  return []
+  const result = await searchCandidates(db, actor, input, false)
+  return result.candidates
+}
+
+export function findCreationDuplicateCandidates(
+  db: Executor,
+  actor: Actor,
+  input: PersonLookup,
+): Promise<PersonCandidateSearch> {
+  return searchCandidates(db, actor, input, true)
 }
