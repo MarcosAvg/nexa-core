@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
-import { TemplatesPanel } from '@/features/documents'
+import { SettingsPanel, TemplatesPanel } from '@/features/documents'
 import { useAuth } from '@/features/auth'
 import { fetchMediaTypes, MediaTypesPanel } from '@/features/media'
 import { mediaKeys } from '@/lib/query-keys'
@@ -17,6 +17,7 @@ const TABS = [
   { id: 'schedules', label: 'Horarios', catalog: true },
   { id: 'media-types', label: 'Tipos de medio', catalog: true },
   { id: 'templates', label: 'Plantillas', catalog: true },
+  { id: 'settings', label: 'Ajustes', catalog: true },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
@@ -69,6 +70,7 @@ export function StructurePage() {
             }))}
           />
         ) : null}
+        {tab === 'settings' ? <SettingsPanel /> : null}
       </div>
     </>
   )

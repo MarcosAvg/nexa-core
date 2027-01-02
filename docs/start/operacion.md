@@ -49,12 +49,14 @@ especiales, y las unidades organizacionales incluyen su subárbol.
    organizacionales y horarios. El orden de los catálogos se ajusta manualmente.
 2. **Tipos de medio:** define edificios aplicables, pisos y accesos especiales que cubre cada
    tipo, si requiere programación, responsiva e identificador, su color y su orden.
-3. **Plantillas de responsiva:** redacta el texto legal con párrafos y marcadores, vincula como
-   máximo una plantilla por tipo de medio y, si se necesita, agrega un fondo PNG/JPG.
-4. **Ajustes de instancia:** organización, ciudad o lugar, monto de reposición y zona horaria se
-   usan para autollenar responsivas y fechas. En el mismo panel se editan las plantillas de
-   correo de pase y responsiva (asunto y cuerpo con marcadores; el enlace del pase solo aplica a
-   la plantilla de pase).
+3. **Plantillas de responsiva:** en **Estructura → Plantillas** redacta el texto legal con
+   párrafos y marcadores, vincula como máximo una plantilla por tipo de medio y, si se necesita,
+   agrega un fondo PNG/JPG.
+4. **Ajustes de instancia:** en **Estructura → Ajustes** se editan en pestañas separadas los
+   datos generales (organización, ciudad o lugar, monto de reposición y zona horaria, usados
+   para autollenar responsivas y fechas), las plantillas de correo de pase y responsiva
+   (asunto y cuerpo con marcadores; el enlace del pase solo aplica a la plantilla de pase) y el
+   conteo de uso (tipo de medio activo y umbral de bajo uso).
 5. **Acceso provisional:** configura los medios de referencia en cada edificio y administra el
    catálogo de motivos.
 
@@ -79,7 +81,7 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   unidad. La importación XLSX de inventario requiere `media.manage`, usa las columnas Tipo y
   Folio, crea medios disponibles y marca los conflictos sin importar esas filas.
 - **Conteo de uso de medios:** configura primero el tipo de medio activo y el umbral de bajo uso
-  (0–10000, predeterminado 10) en **Estructura → Plantillas → Ajustes de la instancia** con
+  (0–10000, predeterminado 10) en **Estructura → Ajustes → Conteo de uso** con
   `catalogs.manage`. En **Medios**, el botón **Conteo de uso** (solo con `media.view` y
   `personnel.view`) abre un modal para descargar la plantilla (`Folio`, `Conteo` y fechas
   opcionales), seleccionar un archivo `.xlsx` de hasta 2 MiB y 5000 filas y revisar

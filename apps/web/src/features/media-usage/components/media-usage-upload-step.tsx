@@ -42,7 +42,7 @@ function UsageIntro({ options }: { options: MediaUsageOptions | null }) {
         <Alert>
           <div className="flex flex-col gap-0.5">
             <AlertTitle>
-              Configura el tipo de medio en Estructura → Plantillas
+              Configura el tipo de medio en Estructura → Ajustes → Conteo de uso
             </AlertTitle>
             <AlertDescription>
               El conteo necesita un tipo de medio activo para cruzar los folios.
