@@ -13,3 +13,6 @@ apps/web/e2e
 docs
 prompts
 .backups
+.superpowers
+backups
+coverage

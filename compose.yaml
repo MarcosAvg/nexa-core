@@ -43,10 +43,7 @@ services:
       start_period: 5s
 
   app:
-    build:
-      context: .
-      dockerfile: apps/server/Dockerfile
-    image: ${NEXA_IMAGE:-nexa-app:latest}
+    image: ${NEXA_IMAGE:-ghcr.io/marcosavg/nexa-core:latest}
     restart: unless-stopped
     logging: *default-logging
     security_opt:

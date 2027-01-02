@@ -16,7 +16,8 @@ en un solo contenedor, detrás de un proxy HTTPS.
 
 ## 1. Configurar el entorno
 
-Desde el repositorio:
+Copia `compose.yaml` y `.env.example` a un directorio del servidor (no necesitas el código
+fuente si vas a usar la imagen publicada):
 
 ```bash
 cp .env.example .env
@@ -27,12 +28,23 @@ openssl rand -hex 32   # úsalo como NEXA_APP_PASSWORD
 Edita `.env` y guarda los dos valores. `NEXA_APP_PASSWORD` se usa para crear el rol limitado
 `nexa_app` en la primera migración. No reutilices la contraseña del dueño.
 
----
-
-## 2. Construir y arrancar
+La imagen se publica en GHCR como paquete privado. Genera un token de GitHub con permiso
+`read:packages` y autentícate en el servidor:
 
 ```bash
-docker compose up -d --build
+echo '<TOKEN>' | docker login ghcr.io -u <usuario-github> --password-stdin
+```
+
+En `.env`, fija `NEXA_IMAGE=ghcr.io/marcosavg/nexa-core:<tag>` para desplegar una versión
+concreta; si lo omites se usa `latest`.
+
+---
+
+## 2. Descargar la imagen y arrancar
+
+```bash
+docker compose pull
+docker compose up -d
 ```
 
 El contenedor de la app aplica las migraciones pendientes con el rol dueño antes de arrancar el
@@ -44,6 +56,17 @@ acceso a Docker a personal de confianza. Verifica el estado:
 docker compose ps
 curl http://127.0.0.1:3100/api/health/ready
 ```
+
+### Construir desde el código fuente
+
+Si trabajas desde el repositorio y quieres construir la imagen localmente:
+
+```bash
+docker compose -f compose.yaml -f compose.build.yaml up -d --build
+```
+
+Las imágenes se publican solo al crear un tag `v*` o al ejecutar manualmente el workflow
+**Docker** de GitHub Actions; cada publicación incluye tags de versión y el SHA corto.
 
 ---
 
@@ -95,15 +118,18 @@ volumen no se borran al reconstruir la base; restaura ambos respaldos de la mism
 
 ## Actualizar y revertir
 
+Cambia `NEXA_IMAGE` al tag nuevo y ejecuta:
+
 ```bash
-git pull
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
 La app aplica las migraciones pendientes al arrancar. Las migraciones son incrementales y no se
 revierten automáticamente: respalda base y archivos antes de actualizar y, si una versión falla,
-vuelve a la imagen anterior y restaura el respaldo previo. Revisa las variables nuevas o
-eliminadas en [configuración](../docs/reference/configuracion.md).
+vuelve `NEXA_IMAGE` al tag anterior, descarga y arranca de nuevo; si hace falta, restaura el
+respaldo previo. Revisa las variables nuevas o eliminadas en
+[configuración](../docs/reference/configuracion.md).
 
 ---
 

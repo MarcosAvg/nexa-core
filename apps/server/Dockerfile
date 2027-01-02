@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-bookworm-slim AS base
+FROM node:24-bookworm-slim AS tooling
 
 RUN npm install --global pnpm@12.8.1
 
@@ -12,34 +12,40 @@ COPY --chown=node:node apps/server/package.json ./apps/server/package.json
 COPY --chown=node:node apps/web/package.json ./apps/web/package.json
 
 USER node
+
+FROM tooling AS deps
 RUN HUSKY=0 pnpm install --frozen-lockfile
 
-FROM base AS build
+FROM deps AS build
 COPY --chown=node:node apps/server ./apps/server
 COPY --chown=node:node apps/web ./apps/web
 RUN pnpm --filter @nexa/server build && pnpm --filter @nexa/web build
+
+FROM tooling AS prod-deps
+RUN HUSKY=0 pnpm install --frozen-lockfile --prod --filter @nexa/server... --ignore-scripts
 
 FROM node:24-bookworm-slim AS runtime
 
 ARG NEXA_VERSION=development
 ARG NEXA_REVISION=unknown
 LABEL org.opencontainers.image.title="Nexa" \
+      org.opencontainers.image.description="Plataforma self-hosted de gestión de accesos, personal y solicitudes" \
       org.opencontainers.image.version=$NEXA_VERSION \
-      org.opencontainers.image.revision=$NEXA_REVISION
-
-RUN npm install --global pnpm@12.8.1
+      org.opencontainers.image.revision=$NEXA_REVISION \
+      org.opencontainers.image.source="https://github.com/MarcosAvg/nexa-core" \
+      org.opencontainers.image.licenses="MIT"
 
 WORKDIR /app
-RUN chown node:node /app
-RUN mkdir -p /app/data/files && chown -R node:node /app/data
+RUN chown node:node /app \
+  && mkdir -p /app/data/files \
+  && chown -R node:node /app/data
 
-COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY --chown=node:node package.json ./package.json
 COPY --chown=node:node apps/server/package.json ./apps/server/package.json
-COPY --chown=node:node apps/web/package.json ./apps/web/package.json
 
 USER node
-RUN HUSKY=0 pnpm install --frozen-lockfile --prod --filter @nexa/server... --ignore-scripts
-
+COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
+COPY --from=prod-deps --chown=node:node /app/apps/server/node_modules ./apps/server/node_modules
 COPY --from=build --chown=node:node /app/apps/server/dist ./apps/server/dist
 COPY --from=build --chown=node:node /app/apps/server/db ./apps/server/db
 COPY --from=build --chown=node:node /app/apps/server/assets ./apps/server/assets

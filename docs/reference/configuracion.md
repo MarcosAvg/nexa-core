@@ -55,7 +55,9 @@ pasan explícitamente.
 
 ## Variables de Compose
 
-`compose.yaml` y `compose.dev.yaml` leen variables adicionales del archivo `.env`:
+`compose.yaml` y `compose.dev.yaml` leen variables adicionales del archivo `.env`. La imagen
+publicada se descarga de GHCR; para construir desde el código fuente se usa el override
+`compose.build.yaml` (`docker compose -f compose.yaml -f compose.build.yaml up -d --build`).
 
 | Variable                                                                                                                                     | Uso                                                                                     |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -63,7 +65,8 @@ pasan explícitamente.
 | `POSTGRES_OWNER_PASSWORD`                                                                                                                    | Contraseña del rol dueño; obligatoria en producción.                                    |
 | `NEXA_APP_PASSWORD`                                                                                                                          | Contraseña del rol limitado `nexa_app`; la usa el runner de migraciones la primera vez. |
 | `APP_PORT`                                                                                                                                   | Puerto publicado en `127.0.0.1` para el proxy inverso (3100 por defecto).               |
-| `NEXA_IMAGE`                                                                                                                                 | Nombre e imagen de la aplicación en Compose.                                            |
+| `NEXA_IMAGE`                                                                                                                                 | Imagen de la aplicación en Compose (por defecto `ghcr.io/marcosavg/nexa-core:latest`).  |
+| `NEXA_VERSION` / `NEXA_REVISION`                                                                                                             | Solo al construir localmente con `compose.build.yaml`; se guardan como labels OCI.      |
 | `POSTGRES_SHARED_BUFFERS`, `POSTGRES_EFFECTIVE_CACHE_SIZE`, `POSTGRES_WORK_MEM`, `POSTGRES_MAINTENANCE_WORK_MEM`, `POSTGRES_MAX_CONNECTIONS` | Ajustes opcionales de PostgreSQL.                                                       |
 | `SESSION_COOKIE_NAME`, `BODY_LIMIT_BYTES`, `LOG_LEVEL`                                                                                       | Los reenvía el servicio `app` al contenedor.                                            |
 

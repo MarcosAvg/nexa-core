@@ -1,0 +1,9 @@
+services:
+  app:
+    image: ${NEXA_IMAGE:-nexa-app:local}
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      args:
+        NEXA_VERSION: ${NEXA_VERSION:-development}
+        NEXA_REVISION: ${NEXA_REVISION:-unknown}

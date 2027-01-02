@@ -71,12 +71,16 @@ la app y `openssl` para generar secretos.
 cp .env.example .env
 openssl rand -hex 32   # úsalo como POSTGRES_OWNER_PASSWORD
 openssl rand -hex 32   # úsalo como NEXA_APP_PASSWORD
-docker compose up -d --build
+docker login ghcr.io   # la imagen es privada; usa un token con read:packages
+docker compose pull
+docker compose up -d
 ```
 
-Edita `.env` con los dos secretos generados y abre la URL pública para crear la cuenta
-administradora inicial. El procedimiento completo, respaldos, restauración y actualización están
-en [`deploy/README.md`](deploy/README.md).
+Edita `.env` con los dos secretos generados y, si quieres fijar una versión, `NEXA_IMAGE` con
+el tag publicado. Abre la URL pública para crear la cuenta administradora inicial. Para construir
+la imagen localmente usa `docker compose -f compose.yaml -f compose.build.yaml up -d --build`. El
+procedimiento completo, respaldos, restauración y actualización están en
+[`deploy/README.md`](deploy/README.md).
 
 ---
 
