@@ -10,8 +10,9 @@ implementarse.
 
 - Operación offline: la aplicación requiere conexión; solo la PWA base es instalable.
 - Reportes analíticos y exportaciones de otros módulos (Excel/PDF); las exportaciones XLSX de
-  personal, medios, por entregar y acceso provisional, y las importaciones XLSX de tiquets,
-  personal y medios sí están disponibles.
+  personal, medios, por entregar y acceso provisional, las exportaciones del conteo de uso de
+  medios (XLSX y ZIP), y las importaciones XLSX de tiquets, personal y medios sí están
+  disponibles.
 - Delegación para actuar en nombre de otra cuenta.
 
 ---
@@ -32,6 +33,21 @@ implementarse.
 
 ---
 
+## Límites del conteo de uso de medios
+
+- No hay historial persistido: no se guarda el archivo ni los resultados, y no se pueden comparar
+  cargas entre sí.
+- El archivo debe ser `.xlsx` de hasta 2 MiB y 5000 filas; las cargas viajan en JSON base64
+  sujetas al `BODY_LIMIT_BYTES` global.
+- Se cruza un solo tipo de medio configurado a la vez; no hay análisis de varios tipos
+  simultáneos.
+- Las exportaciones repetidas y los cambios de umbral reparsean el archivo y recalculan al
+  momento.
+- El cruce solo considera medios del tipo configurado con asignación activa; no incluye medios
+  disponibles sin asignar ni otros tipos.
+
+---
+
 ## Detalles de diseño por definir
 
 - Horarios con varios rangos o turnos partidos por persona; el esquema actual considera un
@@ -43,8 +59,9 @@ implementarse.
 - Las responsivas generadas usan el formato carta con encabezado de lugar y fecha, título,
   párrafos, firma y un fondo PNG/JPG opcional por plantilla (puede incluir logos); no hay
   editor visual por coordenadas ni múltiples capas de imagen. Los ajustes de instancia se
-  limitan a organización, ciudad, monto de reposición, zona horaria y plantillas de correo de
-  pase y responsiva (asunto y cuerpo en texto plano con marcadores).
+  limitan a organización, ciudad, monto de reposición, zona horaria, plantillas de correo de
+  pase y responsiva (asunto y cuerpo en texto plano con marcadores), y tipo de medio y umbral de
+  bajo uso del conteo de uso.
 - La migración temporal desde la instancia anterior vive en el módulo `legacy_import`, se
   opera según la [guía de migración](../start/migracion-legado.md) y se retirará después del
   corte; el origen se configura con `LEGACY_DATABASE_URL` de solo lectura. El snapshot temporal
@@ -70,9 +87,9 @@ implementarse.
   contador de no leídas se refresca cada 60 segundos.
 - Sin reportes analíticos generales ni QR externo; el acceso provisional incluye QR temporal
   interno y exportación XLSX de evidencia, reincidencia y detalle. Las exportaciones XLSX de
-  personal, medios y por entregar y las importaciones XLSX de tiquets, personal y medios están
-  disponibles; las exportaciones generan el archivo en el servidor y respetan los filtros y el
-  alcance del actor.
+  personal, medios y por entregar, las exportaciones del conteo de uso de medios y las
+  importaciones XLSX de tiquets, personal y medios están disponibles; las exportaciones generan
+  el archivo en el servidor y respetan los filtros y el alcance del actor.
 - Sin sincronización offline; solo shell PWA.
 - Sin recuperación de contraseña por correo ni envío automático desde el servidor: los correos
   de responsivas y pases se preparan con `mailto:` en el cliente del usuario usando las

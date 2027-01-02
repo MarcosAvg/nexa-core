@@ -143,6 +143,12 @@ El catálogo es fijo y se siembra por migración; cada módulo nuevo agrega las 
   capacidad de vista y alcance que la exportación plana de cada módulo; una combinación
   inválida (`format=zip` sin `group=unit`) responde 400 y un recurso fuera de alcance no se
   incluye.
+- **Conteo de uso de medios:** descargar la plantilla, consultar opciones, previsualizar y
+  exportar XLSX o ZIP exige `media.view` y `personnel.view`; todas las operaciones aplican el
+  alcance de personal y de medios del actor, y los folios fuera de alcance se reportan como no
+  encontrados sin revelar datos. Configurar el tipo de medio y el umbral de bajo uso se guarda en
+  los ajustes de instancia y exige `catalogs.manage` (consultarlos, `catalogs.view`). La interfaz
+  muestra el botón solo con ambas capacidades de vista. No hay capacidades nuevas.
 - **Tablero:** cada bloque de métricas exige la capacidad de vista de su módulo
   (`personnel.view`, `media.view`, `tickets.view`) y calcula sus agregados dentro del alcance
   del usuario. El crecimiento de plantilla y su exportación XLSX exigen `personnel.view` y

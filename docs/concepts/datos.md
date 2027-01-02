@@ -1,6 +1,6 @@
 # Datos
 
-> **Estado:** esquema de dominio (`0003`–`0041`), capa de servidor (servicios y rutas de
+> **Estado:** esquema de dominio (`0003`–`0042`), capa de servidor (servicios y rutas de
 > dominio) y pantallas de dominio implementados. La migración desde la aplicación anterior
 > existe solo como módulo temporal `legacy_import` (`0037`).
 
@@ -18,9 +18,10 @@
 - Los estados del dominio no se editan por SQL ad hoc: se cambian mediante acciones del servidor.
 - Los estados derivados (situación de acceso, indicador de proceso) se calculan; no se copian a
   columnas.
-- Las exportaciones y el crecimiento de plantilla se calculan al consultar; no agregan tablas
-  ni columnas de agregados. Las importaciones directas de personal y medios tampoco agregan
-  tablas: usan los servicios de alta existentes y sus transacciones.
+- Las exportaciones, el crecimiento de plantilla y el conteo de uso de medios se calculan al
+  consultar; no agregan tablas ni columnas de agregados. Las importaciones directas de personal y
+  medios tampoco agregan tablas: usan los servicios de alta existentes y sus transacciones. El
+  conteo de uso solo guarda su configuración (tipo de medio y umbral) en `instance_settings`.
 - Valores desconocidos se guardan como `NULL`; nunca se inventan datos.
 - Rutas de archivos relativas en base; los archivos viven fuera de la base en un volumen privado.
 
@@ -132,10 +133,12 @@
   legal; los `legacy` no tienen archivo (`0036`).
 - Un trigger impide marcar un medio como `delivered` sin una responsiva de su asignación
   activa. Los PDF viven en el volumen privado; el servidor calcula el SHA-256 al guardarlos.
-- `instance_settings` (`0027`, `0041`): fila única con organización, ciudad o lugar, monto de
-  reposición, zona horaria y plantillas de correo de pase y responsiva (asunto y cuerpo con
-  texto no vacío); el rol de aplicación solo puede leerla y actualizarla. Se usa para
-  autollenar responsivas, fechas y mensajes de correo.
+- `instance_settings` (`0027`, `0041`, `0042`): fila única con organización, ciudad o lugar,
+  monto de reposición, zona horaria, plantillas de correo de pase y responsiva (asunto y cuerpo
+  con texto no vacío), y configuración de conteo de uso: `usage_media_type_id` opcional (FK a
+  `media_types`, `on delete set null`) y `usage_threshold` entero no nulo con predeterminado 10
+  y check entre 0 y 10000. El rol de aplicación solo puede leerla y actualizarla. Se usa para
+  autollenar responsivas, fechas, mensajes de correo y conteo de uso.
 
 ### Acceso provisional (`0032_provisional_access.sql`)
 
@@ -235,6 +238,7 @@
   correo.
 - `0040`: tabla `directory_contacts` para la pertenencia al directorio de contactos.
 - `0041`: columnas de plantillas de correo de pase y responsiva en `instance_settings`.
+- `0042`: tipo de medio y umbral de bajo uso para el conteo de uso en `instance_settings`.
 
 ---
 

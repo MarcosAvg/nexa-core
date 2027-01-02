@@ -414,20 +414,35 @@ correo.
   identificación visual sin efecto en permisos ni reglas.
 - Los reportes XLSX de conflictos de importación de tiquets, personal y medios usan las hojas
   Resumen y Detalle, respetan capacidades y alcance, y no crean ni modifican registros.
-- El **Conteo de uso de medios** cruza un archivo XLSX de folios y conteos con los medios del
-  tipo configurado en los ajustes de instancia, dentro del alcance de personal y medios del
-  actor. Requiere `media.view` y `personnel.view`; el tipo de medio y el umbral de bajo uso se
-  administran con `catalogs.manage`. No persiste archivos, resultados ni historial: la
-  previsualización, el ajuste de umbral, los límites opcionales de fecha, la detección de
-  duplicados y las exportaciones XLSX/ZIP se calculan al momento. Los folios repetidos suman su
-  conteo y se avisan; los folios desconocidos o fuera de alcance quedan como no encontrados sin
-  revelar datos. Los conteos mayores a cero y menores al umbral se clasifican como bajo uso; el
-  umbral puede cambiarse en resultados y aplica al conteo mostrado y a las exportaciones. El
-  XLSX puede filtrarse por unidad organizacional y el ZIP agrupa un libro por unidad con
-  coincidencias.
 - La migración temporal de datos desde la instancia anterior no es un flujo de negocio
   permanente: se ejecuta con el módulo `legacy_import` descrito en la
   [guía de migración](../start/migracion-legado.md) y se retira al cerrar el corte.
+
+### Conteo de uso de medios
+
+- La configuración vive en los ajustes de instancia: un tipo de medio de referencia (debe estar
+  activo para operar) y un umbral de bajo uso entero entre 0 y 10000, con predeterminado 10. Se
+  administran con `catalogs.manage` y se auditan como el resto de ajustes; consultarlos requiere
+  `catalogs.view`.
+- El conteo cruza un archivo XLSX de columnas `Folio` y `Conteo`, con columnas de fecha
+  opcionales, contra los medios del tipo configurado que tienen asignación activa, aplicando el
+  alcance de personal (edificio y unidad de la persona) y el de medios del actor. El archivo debe
+  ser `.xlsx` de hasta 2 MiB y 5000 filas. No persiste archivos, resultados ni historial: la
+  vista previa, el ajuste de umbral, los límites opcionales de fecha, la detección de duplicados
+  y las exportaciones se calculan al momento.
+- Los folios repetidos en el archivo suman su conteo y se informan como duplicados; los folios
+  desconocidos o fuera de alcance quedan como no encontrados sin revelar datos. El nivel de uso
+  se clasifica como sin uso (conteo 0), bajo (mayor a 0 y menor al umbral), moderado (menor a 50)
+  o alto (50 o más); el umbral puede cambiarse en resultados y aplica al conteo mostrado y a las
+  exportaciones. Los límites opcionales de fecha excluyen filas modificadas después de la fecha
+  de creación/modificación y calculan los días de inactividad desde el último registro hasta la
+  fecha de inactividad.
+- Requiere `media.view` y `personnel.view`: opciones, plantilla, vista previa, exportación XLSX
+  y ZIP exigen ambas capacidades. La exportación XLSX incluye las hojas Resumen, Directorio con
+  conteo, Bajo uso y No encontrados, y puede filtrarse por unidad organizacional; el ZIP agrupa
+  un libro por unidad con coincidencias y se rechaza si no hay coincidencias. El conteo no crea
+  ni modifica personas, medios, asignaciones, tiquets ni eventos de auditoría. En la interfaz, el
+  botón **Conteo de uso** de Medios solo se muestra con ambas capacidades de vista.
 
 ---
 
