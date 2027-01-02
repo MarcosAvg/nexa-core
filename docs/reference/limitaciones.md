@@ -37,8 +37,8 @@ implementarse.
 
 - No hay historial persistido: no se guarda el archivo ni los resultados, y no se pueden comparar
   cargas entre sí.
-- El archivo debe ser `.xlsx` de hasta 2 MiB y 5000 filas; las cargas viajan en JSON base64
-  sujetas al `BODY_LIMIT_BYTES` global.
+- El archivo debe ser `.xlsx` de hasta 2 MiB y 5000 filas; las peticiones aceptan hasta 4 MiB
+  de cuerpo JSON base64 con un límite por ruta.
 - Se cruza un solo tipo de medio configurado a la vez; no hay análisis de varios tipos
   simultáneos.
 - Las exportaciones repetidas y los cambios de umbral reparsean el archivo y recalculan al

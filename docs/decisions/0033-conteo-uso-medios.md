@@ -58,9 +58,10 @@ la asignación activa de la persona y el alcance del actor, y debe permitir expo
   petición y no se escribe archivo, fila ni historial. Los límites opcionales de fecha excluyen
   filas modificadas después del límite de creación/modificación y calculan los días de
   inactividad desde el último registro hasta el límite de inactividad.
-- Las exportaciones reutilizan los helpers comunes: XLSX con hojas `Resumen`, `Directorio con
-conteo`, `Bajo uso` y `No encontrados`, con filtro opcional por unidad organizacional; ZIP con
-  un libro por unidad con coincidencias y error 422 si no hay coincidencias.
+- Las exportaciones reutilizan los helpers comunes: XLSX con hojas `Resumen`,
+  `Directorio con conteo`, `Bajo uso` y `No encontrados`, con filtro opcional por unidad
+  organizacional; ZIP con un libro por unidad con coincidencias y error 422 si no hay
+  coincidencias.
 - La web agrega el botón **Conteo de uso** en **Medios** solo con `media.view` +
   `personnel.view` y un modal de carga y resultados con plantilla, duplicados, no encontrados,
   ajuste de umbral, filtro de unidad y exportaciones, con estados de carga, vacío y error.

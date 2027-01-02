@@ -432,11 +432,11 @@ correo.
   y las exportaciones se calculan al momento.
 - Los folios repetidos en el archivo suman su conteo y se informan como duplicados; los folios
   desconocidos o fuera de alcance quedan como no encontrados sin revelar datos. El nivel de uso
-  se clasifica como sin uso (conteo 0), bajo (mayor a 0 y menor al umbral), moderado (menor a 50)
-  o alto (50 o más); el umbral puede cambiarse en resultados y aplica al conteo mostrado y a las
-  exportaciones. Los límites opcionales de fecha excluyen filas modificadas después de la fecha
-  de creación/modificación y calculan los días de inactividad desde el último registro hasta la
-  fecha de inactividad.
+  se clasifica como sin uso (conteo 0), bajo (mayor a 0 y menor al umbral), moderado (mayor o
+  igual al umbral y menor a 50) o alto (50 o más); el umbral puede cambiarse en resultados y
+  aplica al conteo mostrado y a las exportaciones. Los límites opcionales de fecha excluyen
+  filas modificadas después de la fecha de creación/modificación y calculan los días de
+  inactividad desde el último registro hasta la fecha de inactividad.
 - Requiere `media.view` y `personnel.view`: opciones, plantilla, vista previa, exportación XLSX
   y ZIP exigen ambas capacidades. La exportación XLSX incluye las hojas Resumen, Directorio con
   conteo, Bajo uso y No encontrados, y puede filtrarse por unidad organizacional; el ZIP agrupa
