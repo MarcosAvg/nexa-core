@@ -1,9 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Plus, Upload, Users } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
 import { EmptyState } from '@/components/shared/empty-state'
-import { ExportMenu } from '@/components/shared/export-menu'
 import { LoadingList } from '@/components/shared/loading-list'
 import { RetryAlert } from '@/components/shared/retry-alert'
 import { PageHeader } from '@/components/shared/page-header'
@@ -17,11 +16,7 @@ import {
   type OrganizationalUnit,
 } from '@/features/structure'
 import { personnelKeys, structureKeys } from '@/lib/query-keys'
-import {
-  downloadPersonnelExport,
-  fetchPersonAccessOptions,
-  fetchPersonnel,
-} from '../api/personnel-api'
+import { fetchPersonAccessOptions, fetchPersonnel } from '../api/personnel-api'
 import { emptyPersonnelFilters, hasPersonnelFilters } from '../domain/filters'
 import type {
   Personnel,
@@ -32,6 +27,32 @@ import { PersonnelImportModal } from './personnel-import-modal'
 import { PersonnelFilters } from './personnel-filters'
 import { PersonnelForm } from './personnel-form'
 import { PersonnelTable } from './personnel-table'
+
+const PersonnelExportMenu = lazy(() =>
+  import('./personnel-export-menu').then((module) => ({
+    default: module.PersonnelExportMenu,
+  })),
+)
+
+function PersonnelExportAction({
+  query,
+  mediaTypes,
+}: {
+  query: PersonnelSearch
+  mediaTypes: Array<{ id: string; name: string }>
+}) {
+  return (
+    <Suspense
+      fallback={
+        <Button type="button" variant="outline" className="min-h-11" disabled>
+          Exportar
+        </Button>
+      }
+    >
+      <PersonnelExportMenu query={query} mediaTypes={mediaTypes} />
+    </Suspense>
+  )
+}
 
 function usePersonnelData(query: PersonnelSearch) {
   const auth = useAuth()
@@ -170,33 +191,6 @@ function PersonnelResults({
   )
 }
 
-function PersonnelExportMenu({ query }: { query: PersonnelSearch }) {
-  return (
-    <ExportMenu
-      filenamePrefix="Personal_Nexa"
-      options={[
-        {
-          label: 'Hoja única',
-          loadFile: () => downloadPersonnelExport(query),
-        },
-        {
-          label: 'Separado por unidad',
-          loadFile: () => downloadPersonnelExport(query, { group: 'unit' }),
-        },
-        {
-          label: 'Todas las unidades (ZIP)',
-          loadFile: () =>
-            downloadPersonnelExport(query, {
-              group: 'unit',
-              format: 'zip',
-            }),
-          extension: 'zip',
-        },
-      ]}
-    />
-  )
-}
-
 export function PersonnelPage({
   query,
   onUpdate,
@@ -225,7 +219,9 @@ export function PersonnelPage({
         canImport={canImport}
         onNew={() => setForm({ item: null })}
         onImport={() => setImportOpen(true)}
-        exportAction={<PersonnelExportMenu query={query} />}
+        exportAction={
+          <PersonnelExportAction query={query} mediaTypes={mediaTypes} />
+        }
       />
       <PersonnelFilters
         query={query}

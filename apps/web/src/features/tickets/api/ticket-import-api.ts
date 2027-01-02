@@ -2,13 +2,25 @@ import { apiFetch, apiFetchBlob } from '@/lib/api-client'
 import {
   importCommitResultSchema,
   importPreviewSchema,
+  importTemplateOptionsSchema,
   type ImportCommitResult,
   type ImportDecisions,
   type ImportPreviewDto,
+  type ImportTemplateOptions,
 } from '../import-schemas'
 
-export function downloadImportTemplate(): Promise<Blob> {
-  return apiFetchBlob('/api/tickets/import/template')
+export async function fetchTicketImportOptions(): Promise<ImportTemplateOptions> {
+  const data = await apiFetch<unknown>('/api/tickets/import/options')
+  return importTemplateOptionsSchema.parse(data)
+}
+
+export function downloadImportTemplate(
+  mediaTypeIds: string[] = [],
+): Promise<Blob> {
+  const params = new URLSearchParams()
+  for (const id of mediaTypeIds) params.append('mediaTypeId', id)
+  const query = params.size > 0 ? `?${params.toString()}` : ''
+  return apiFetchBlob(`/api/tickets/import/template${query}`)
 }
 
 export function downloadImportConflictReport(input: {

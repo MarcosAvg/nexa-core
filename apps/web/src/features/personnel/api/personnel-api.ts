@@ -40,11 +40,16 @@ export async function fetchPersonnel(
 
 export function downloadPersonnelExport(
   query: PersonnelSearch,
-  options: { group?: 'unit'; format?: 'zip' } = {},
+  options: {
+    group?: 'unit'
+    format?: 'zip'
+    mediaTypeIds?: string[]
+  } = {},
 ): Promise<Blob> {
   const params = filterParams(query)
   if (options.group) params.set('group', options.group)
   if (options.format) params.set('format', options.format)
+  appendList(params, 'exportMediaTypeId', options.mediaTypeIds ?? [])
   return apiFetchBlob(`/api/personnel/export?${params.toString()}`)
 }
 

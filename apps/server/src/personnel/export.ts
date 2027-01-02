@@ -26,7 +26,7 @@ import {
   type NameMaps,
 } from './export-columns.js'
 import { loadFilteredPersonnel, type PersonnelDto } from './service.js'
-import type { PersonnelListQuery } from './schemas.js'
+import type { PersonnelExportQuery } from './schemas.js'
 import { loadNameMap } from '../exports/filters.js'
 
 type PersonnelExportData = {
@@ -35,6 +35,7 @@ type PersonnelExportData = {
   maps: NameMaps
   mediaTypeCatalog: MediaTypeColumn[]
   identifiers: MediaIdentifiers
+  selectedMediaTypeIds?: string[]
 }
 
 type UnitGroup = {
@@ -46,7 +47,7 @@ type UnitGroup = {
 async function loadPersonnelExportData(
   db: Database,
   actor: Actor,
-  query: PersonnelListQuery,
+  query: PersonnelExportQuery,
 ): Promise<PersonnelExportData> {
   const [people, settings, units, buildings, floors, mediaTypeCatalog] =
     await Promise.all([
@@ -64,12 +65,17 @@ async function loadPersonnelExportData(
   const mediaTypes = new Map(
     mediaTypeCatalog.map((type) => [type.id, type.name]),
   )
+  const selectedMediaTypeIds =
+    query.exportMediaTypeId && query.exportMediaTypeId.length > 0
+      ? query.exportMediaTypeId
+      : undefined
   return {
     people,
     settings,
     maps: { units, buildings, floors, mediaTypes },
     mediaTypeCatalog,
     identifiers,
+    selectedMediaTypeIds,
   }
 }
 
@@ -90,12 +96,13 @@ function personnelSheet(
     }),
     theme: EXPORT_THEMES.personnel,
     freezeColumns: 2,
-    columns: personnelColumns(
-      data.maps,
-      data.mediaTypeCatalog,
-      data.identifiers,
-      data.people,
-    ),
+    columns: personnelColumns({
+      maps: data.maps,
+      mediaTypeCatalog: data.mediaTypeCatalog,
+      identifiers: data.identifiers,
+      people: data.people,
+      selectedMediaTypeIds: data.selectedMediaTypeIds,
+    }),
     rows,
   }
 }
@@ -103,7 +110,7 @@ function personnelSheet(
 export async function buildPersonnelExport(
   db: Database,
   actor: Actor,
-  query: PersonnelListQuery,
+  query: PersonnelExportQuery,
 ): Promise<Buffer> {
   const data = await loadPersonnelExportData(db, actor, query)
   return buildExportWorkbook(
@@ -151,7 +158,7 @@ function groupPeopleByUnit(
 export async function buildPersonnelExportByUnit(
   db: Database,
   actor: Actor,
-  query: PersonnelListQuery,
+  query: PersonnelExportQuery,
 ): Promise<Buffer> {
   const [data, unitPaths] = await Promise.all([
     loadPersonnelExportData(db, actor, query),
@@ -185,7 +192,7 @@ export async function buildPersonnelExportByUnit(
 export async function buildPersonnelExportZip(
   db: Database,
   actor: Actor,
-  query: PersonnelListQuery,
+  query: PersonnelExportQuery,
 ): Promise<Buffer> {
   const [data, unitPaths] = await Promise.all([
     loadPersonnelExportData(db, actor, query),

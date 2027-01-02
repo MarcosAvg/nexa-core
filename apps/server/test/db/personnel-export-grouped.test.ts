@@ -32,6 +32,10 @@ async function exportResponse(url: string, cookie = adminCookie) {
   return response
 }
 
+async function exportResponseStatus(url: string): Promise<number> {
+  return (await get(ctx, url, adminCookie)).statusCode
+}
+
 function dataNames(sheet: ExcelJS.Worksheet): string[] {
   return sheetValues(sheet)
     .slice(4)
@@ -158,4 +162,36 @@ it('conserva filtros combinados en el zip por unidad', async () => {
   expect(entries).toHaveLength(1)
   expect(entries[0]?.name).toContain('Direccion_General')
   expect(entries[0]?.names).toEqual(['Ana'])
+})
+
+it('filtra columnas y resumen de medios seleccionados para exportar', async () => {
+  const response = await exportResponse(
+    `/api/personnel/export?exportMediaTypeId=${f.base.mediaTypeId}`,
+  )
+  const book = await loadWorkbook(response.rawPayload)
+  const sheet = book.getWorksheet('Personal')
+  if (!sheet) throw new Error('Missing Personal sheet')
+  const values = sheetValues(sheet)
+  const groups = values[2] ?? []
+  const headers = values[3] ?? []
+  expect(groups).toContain('ACCESO TARJETA RFID')
+  expect(groups).not.toContain('ACCESO CREDENCIAL NORTE')
+  const summaryColumn = headers.indexOf('Medios asignados')
+  expect(summaryColumn).toBeGreaterThanOrEqual(0)
+  const beto = values.findIndex((row) => row[0] === 'Beto')
+  expect(beto).toBeGreaterThan(3)
+  expect(values[beto]?.[summaryColumn]).toBe('Sin medios')
+
+  const grouped = await exportResponse(
+    `/api/personnel/export?group=unit&exportMediaTypeId=${f.base.mediaTypeId}`,
+  )
+  const groupBook = await loadWorkbook(grouped.rawPayload)
+  const direct = groupBook.getWorksheet('Dirección General')
+  if (!direct) throw new Error('Missing unit sheet')
+  expect(sheetValues(direct)[2] ?? []).not.toContain('ACCESO CREDENCIAL NORTE')
+
+  const invalid = await exportResponseStatus(
+    `/api/personnel/export?exportMediaTypeId=no-es-uuid`,
+  )
+  expect(invalid).toBe(400)
 })

@@ -112,8 +112,16 @@ export function mediaTypeColumns(
   types: MediaTypeColumn[],
   identifiers: MediaIdentifiers,
   people: PersonnelDto[],
+  selectedMediaTypeIds?: string[],
 ): ExportColumn<PersonnelDto>[] {
-  return visibleMediaTypes(types, people).flatMap((type) => {
+  const selected =
+    selectedMediaTypeIds && selectedMediaTypeIds.length > 0
+      ? new Set(selectedMediaTypeIds)
+      : null
+  const visible = visibleMediaTypes(types, people).filter(
+    (type) => !selected || selected.has(type.id),
+  )
+  return visible.flatMap((type) => {
     const group = `Acceso ${type.name}`
     const columns: ExportColumn<PersonnelDto>[] = [
       {

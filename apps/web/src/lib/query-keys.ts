@@ -72,6 +72,7 @@ export const globalSearchKeys = {
 
 export const ticketsKeys = {
   options: ['tickets', 'options'] as const,
+  importOptions: ['tickets', 'import-options'] as const,
   list: (key: string) => ['tickets', 'list', key] as const,
   detail: (id: string) => ['tickets', 'detail', id] as const,
   resolveContext: (id: string) => ['tickets', 'resolve-context', id] as const,

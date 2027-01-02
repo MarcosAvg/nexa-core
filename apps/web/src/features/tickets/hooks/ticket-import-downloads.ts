@@ -21,12 +21,13 @@ function triggerDownload(blob: Blob, fileName: string): void {
 
 export async function downloadTemplateAction(input: {
   setState: SetState
+  mediaTypeIds?: string[]
 }): Promise<void> {
-  const { setState } = input
+  const { setState, mediaTypeIds } = input
   setState((prev) => ({ ...prev, templateDownloading: true }))
   try {
     triggerDownload(
-      await downloadImportTemplate(),
+      await downloadImportTemplate(mediaTypeIds),
       'Plantilla_Solicitudes_Nexa.xlsx',
     )
   } catch (error) {

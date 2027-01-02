@@ -19,6 +19,11 @@ import {
   downloadReportAction,
   downloadTemplateAction,
 } from './ticket-import-downloads'
+import { useImportTemplateMedia } from './use-import-template-media'
+
+function goToReviewState(prev: TicketImportState): TicketImportState {
+  return prev.selected.size > 0 ? { ...prev, step: 'review' } : prev
+}
 
 export function useTicketImport() {
   const [state, setState] = useState<TicketImportState>(() => initialState())
@@ -27,19 +32,33 @@ export function useTicketImport() {
   const queryClient = useQueryClient()
   const previewMutation = useMutation({ mutationFn: previewTicketImport })
   const commitMutation = useMutation({ mutationFn: commitTicketImport })
+  const templateMedia = useImportTemplateMedia()
+  const previewPending = previewMutation.isPending
+  const commitPending = commitMutation.isPending
   const mutations = { previewMutation, commitMutation }
   const reset = () => resetImport({ setState, requestId, ...mutations })
+  const mediaTypeIds = templateMedia.canDownload
+    ? templateMedia.selectedIds
+    : undefined
+  const commit = () =>
+    commitAction({
+      state,
+      setState,
+      previewPending,
+      commitPending,
+      commitMutation,
+      queryClient,
+      commitLock,
+      requestId,
+    })
   return {
     ...state,
-    previewPending: previewMutation.isPending,
-    commitPending: commitMutation.isPending,
-    downloadTemplate: () => downloadTemplateAction({ setState }),
+    ...templateMedia,
+    previewPending,
+    commitPending,
+    downloadTemplate: () => downloadTemplateAction({ setState, mediaTypeIds }),
     downloadReport: () =>
-      downloadReportAction({
-        state,
-        setState,
-        previewPending: previewMutation.isPending,
-      }),
+      downloadReportAction({ state, setState, previewPending }),
     selectFile: (file: File) =>
       selectFileAction({ file, setState, requestId, previewMutation }),
     changeFile: reset,
@@ -57,22 +76,9 @@ export function useTicketImport() {
       }),
     setRequester: (requesterId: string) =>
       setState((prev) => ({ ...prev, requesterId, commitError: null })),
-    goToReview: () =>
-      setState((prev) =>
-        prev.selected.size > 0 ? { ...prev, step: 'review' } : prev,
-      ),
+    goToReview: () => setState(goToReviewState),
     goToSelect: () => setState((prev) => ({ ...prev, step: 'select' })),
-    commit: () =>
-      commitAction({
-        state,
-        setState,
-        previewPending: previewMutation.isPending,
-        commitPending: commitMutation.isPending,
-        commitMutation,
-        queryClient,
-        commitLock,
-        requestId,
-      }),
+    commit,
     importAnother: reset,
     reset,
   }

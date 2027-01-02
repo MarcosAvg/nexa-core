@@ -68,7 +68,9 @@ especiales, y las unidades organizacionales incluyen su subárbol.
   autorizados por tipo de medio. Bloquear, desbloquear, dar de baja y reactivar siguen las
   reglas de [negocio](../concepts/negocio.md#4-personal). La situación de acceso y el indicador
   «En proceso» son derivados. La exportación XLSX respeta filtros y alcance y permite hoja
-  única, libro separado por unidad o ZIP por unidad. La importación directa desde la hoja
+  única, libro separado por unidad o ZIP por unidad; en el menú **Exportar** se eligen los
+  tipos de medio cuyas columnas de acceso y resumen se incluyen (por defecto todos los activos,
+  al menos uno). La importación directa desde la hoja
   Altas requiere `personnel.manage`, crea personas y accesos sin tiquets, marca los conflictos
   sin importar esas filas y permite descargar el reporte de conflictos.
 - **Directorio de contactos:** agrega personas existentes para consultar su unidad
@@ -97,8 +99,10 @@ especiales, y las unidades organizacionales incluyen su subárbol.
 - **Tiquets:** nacen de las acciones de personal y medios según la capacidad de la cuenta, no
   de una creación manual genérica. Quien atiende inicia la atención, puede pausar, reanudar,
   rechazar o resolver según el estado y las capacidades. Los comentarios solo los agregan el
-  solicitante y quien puede atender. La plantilla XLSX permite crear tiquets en lote; en la
-  revisión se puede descargar el reporte XLSX de conflictos sin crear tiquets.
+  solicitante y quien puede atender. La plantilla XLSX permite crear tiquets en lote; antes de
+  descargarla se eligen los tipos de medio activos a incluir (por defecto todos, al menos uno)
+  y solo se generan sus columnas de acceso y catálogos. En la revisión se puede descargar el
+  reporte XLSX de conflictos sin crear tiquets.
 - **Acceso provisional:** registra ingresos sin medio por edificio y piso, motivo y persona. En
   el modal se capturan nombres, apellidos, # empleado opcional y una unidad organizacional del
   alcance; al escribir se muestran coincidencias del personal del inventario para vincular la

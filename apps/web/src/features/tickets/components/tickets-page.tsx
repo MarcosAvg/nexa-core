@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Ticket, Upload } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorAlert } from '@/components/shared/error-alert'
@@ -17,8 +17,13 @@ import { structureKeys, ticketsKeys } from '@/lib/query-keys'
 import { fetchTickets } from '../api/tickets-api'
 import type { TicketPage, TicketSearch } from '../schemas'
 import { emptyTicketFilters, TicketsFilters } from './tickets-filters'
-import { TicketImportModal } from './ticket-import-modal'
 import { TicketsTable } from './tickets-table'
+
+const TicketImportModal = lazy(() =>
+  import('./ticket-import-modal').then((module) => ({
+    default: module.TicketImportModal,
+  })),
+)
 
 function hasTicketFilters(query: TicketSearch): boolean {
   return Boolean(
@@ -166,10 +171,11 @@ export function TicketsPage({
       {data ? (
         <TicketResults data={data} query={query} onUpdate={onUpdate} />
       ) : null}
-      <TicketImportModal
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-      />
+      {importOpen ? (
+        <Suspense fallback={null}>
+          <TicketImportModal open onClose={() => setImportOpen(false)} />
+        </Suspense>
+      ) : null}
     </>
   )
 }

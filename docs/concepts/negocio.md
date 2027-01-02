@@ -243,7 +243,9 @@ distinto de activo.
   validaciones que las acciones originales, siempre exige `tickets.create` y nunca ejecuta
   cambios directos de inventario aunque la cuenta gestione módulos. Cada fila se procesa por
   separado: un error no revierte los tiquets ya creados; la plantilla nueva no admite la
-  plantilla anterior y no importa medios de inventario. La importación directa de personal y
+  plantilla anterior y no importa medios de inventario. La plantilla de importación permite
+  elegir los tipos de medio activos a incluir; las columnas de acceso, los catálogos y los
+  desplegables se generan solo para los tipos seleccionados (por defecto todos y al menos uno). La importación directa de personal y
   la importación de inventario de medios son flujos separados que no crean tiquets. En la
   revisión se puede descargar un reporte XLSX de conflictos (hojas Resumen y Detalle) con
   `tickets.create`, sin crear tiquets. Un
@@ -421,7 +423,9 @@ correo.
   programar, registrar responsiva y entregar siguen exigiendo `media.manage`.
 - Las exportaciones XLSX de personal, medios y por entregar se generan en el servidor con los
   mismos filtros, capacidad y alcance que sus listados. Personal y medios exportan una fila por
-  registro; Por entregar, una fila por medio pendiente. La exportación de acceso provisional
+  registro; Por entregar, una fila por medio pendiente. En la exportación de personal se pueden
+  elegir los tipos de medio cuyas columnas de acceso y resumen «Medios asignados» se incluyen;
+  por defecto se incluyen todos los tipos activos y se requiere al menos uno. La exportación de acceso provisional
   usa sus propias hojas (Evidencia, Reincidencia y Detalle). Personal, directorio y por
   entregar pueden exportarse como libro con una hoja por unidad organizacional o como ZIP con
   un archivo por unidad; acceso provisional ofrece además un ZIP con un libro de tres hojas por
