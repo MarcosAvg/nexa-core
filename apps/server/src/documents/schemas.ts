@@ -44,6 +44,8 @@ export const instanceSettingsUpdateSchema = z.object({
   qrEmailBody: z.string().trim().min(1).max(10_000).optional(),
   responsivaEmailSubject: z.string().trim().min(1).max(300).optional(),
   responsivaEmailBody: z.string().trim().min(1).max(10_000).optional(),
+  usageMediaTypeId: z.string().uuid().nullable().optional(),
+  usageThreshold: z.number().int().min(0).max(10000).optional(),
 })
 
 export const generatedResponsivaSchema = z.object({

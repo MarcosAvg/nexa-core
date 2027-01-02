@@ -26,6 +26,8 @@ export const instanceSettingsSchema = z.object({
   qrEmailBody: z.string(),
   responsivaEmailSubject: z.string(),
   responsivaEmailBody: z.string(),
+  usageMediaTypeId: z.string().nullable(),
+  usageThreshold: z.number(),
 })
 
 const emailTemplateSchema = z.object({

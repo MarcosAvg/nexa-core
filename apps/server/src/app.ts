@@ -23,6 +23,7 @@ import { registerOriginGuard } from './http/origin.js'
 import { registerSecurity } from './http/security.js'
 import { registerStatic } from './http/static.js'
 import { registerMediaRoutes } from './media/routes.js'
+import { registerMediaUsageRoutes } from './media-usage/routes.js'
 import { registerNotificationRoutes } from './notifications/routes.js'
 import { registerPersonnelRoutes } from './personnel/routes.js'
 import { registerProvisionalAccessRoutes } from './provisional-access/routes.js'
@@ -84,6 +85,7 @@ export async function buildApp({
   await registerPersonnelRoutes(app, routeDeps)
   await registerDirectoryRoutes(app, routeDeps)
   await registerMediaRoutes(app, routeDeps)
+  await registerMediaUsageRoutes(app, routeDeps)
   await registerDeliveryRoutes(app, routeDeps)
   await registerDocumentRoutes(app, { ...routeDeps, files })
   await registerTicketRoutes(app, routeDeps)

@@ -15,13 +15,15 @@ import { LoadingList } from '@/components/shared/loading-list'
 import { SectionHeader } from '@/components/shared/section-header'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth'
-import { documentKeys } from '@/lib/query-keys'
+import { fetchMediaTypes } from '@/features/media'
+import { documentKeys, mediaKeys } from '@/lib/query-keys'
 import {
   fetchInstanceSettings,
   updateInstanceSettings,
 } from '../api/documents-api'
 import type { InstanceSettings } from '../schemas'
 import { EmailTemplatesFields } from './email-templates-fields'
+import { UsageSettingsFields } from './usage-settings-fields'
 
 const settingsSchema = z.object({
   organizationName: z.string().trim().max(200),
@@ -32,6 +34,12 @@ const settingsSchema = z.object({
   qrEmailBody: z.string().trim().min(1, 'Requerido').max(10_000),
   responsivaEmailSubject: z.string().trim().min(1, 'Requerido').max(300),
   responsivaEmailBody: z.string().trim().min(1, 'Requerido').max(10_000),
+  usageMediaTypeId: z.string(),
+  usageThreshold: z
+    .number()
+    .int('Usa un número entero')
+    .min(0, 'Mínimo 0')
+    .max(10000, 'Máximo 10000'),
 })
 
 type SettingsValues = z.infer<typeof settingsSchema>
@@ -99,6 +107,8 @@ function useUpdateSettings() {
         qrEmailBody: values.qrEmailBody.trim(),
         responsivaEmailSubject: values.responsivaEmailSubject.trim(),
         responsivaEmailBody: values.responsivaEmailBody.trim(),
+        usageMediaTypeId: values.usageMediaTypeId || null,
+        usageThreshold: values.usageThreshold,
       }),
     onSuccess: async (updated) => {
       queryClient.setQueryData(documentKeys.settings, updated)
@@ -108,11 +118,57 @@ function useUpdateSettings() {
   })
 }
 
+type FormFieldsProps = {
+  register: UseFormRegister<SettingsValues>
+  errors: FieldErrors<SettingsValues>
+  disabled: boolean
+}
+
+function UsageSettingsSection({
+  register,
+  errors,
+  disabled,
+  mediaTypes,
+}: FormFieldsProps & { mediaTypes: Array<{ id: string; name: string }> }) {
+  return (
+    <FormSection
+      title="Conteo de uso de medios"
+      description="Tipo de medio y umbral para la plantilla y las vistas de conteo de uso."
+    >
+      <UsageSettingsFields
+        register={register}
+        errors={errors}
+        disabled={disabled}
+        mediaTypes={mediaTypes}
+      />
+    </FormSection>
+  )
+}
+
+function SettingsActions({
+  canManage,
+  isPending,
+}: {
+  canManage: boolean
+  isPending: boolean
+}) {
+  if (!canManage) return null
+  return (
+    <div className="flex justify-end">
+      <Button type="submit" className="min-h-11" disabled={isPending}>
+        {isPending ? 'Guardando…' : 'Guardar ajustes'}
+      </Button>
+    </div>
+  )
+}
+
 function SettingsForm({
   settings,
+  mediaTypes,
   canManage,
 }: {
   settings: InstanceSettings
+  mediaTypes: Array<{ id: string; name: string }>
   canManage: boolean
 }) {
   const {
@@ -121,7 +177,10 @@ function SettingsForm({
     formState: { errors },
   } = useForm<SettingsValues>({
     resolver: zodResolver(settingsSchema),
-    defaultValues: settings,
+    defaultValues: {
+      ...settings,
+      usageMediaTypeId: settings.usageMediaTypeId ?? '',
+    },
   })
   const mutation = useUpdateSettings()
   return (
@@ -141,6 +200,12 @@ function SettingsForm({
         />
         {mutation.error ? <ErrorAlert error={mutation.error} /> : null}
       </FormSection>
+      <UsageSettingsSection
+        register={register}
+        errors={errors}
+        disabled={!canManage}
+        mediaTypes={mediaTypes}
+      />
       <FormSection
         title="Plantillas de correo"
         description="Se usan para preparar el mensaje con mailto: al enviar responsivas y pases temporales; puedes ajustar asunto y cuerpo con marcadores."
@@ -151,17 +216,7 @@ function SettingsForm({
           disabled={!canManage}
         />
       </FormSection>
-      {canManage ? (
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            className="min-h-11"
-            disabled={mutation.isPending}
-          >
-            {mutation.isPending ? 'Guardando…' : 'Guardar ajustes'}
-          </Button>
-        </div>
-      ) : null}
+      <SettingsActions canManage={canManage} isPending={mutation.isPending} />
     </form>
   )
 }
@@ -172,6 +227,13 @@ export function SettingsPanel() {
     queryKey: documentKeys.settings,
     queryFn: fetchInstanceSettings,
   })
+  const typesQuery = useQuery({
+    queryKey: mediaKeys.types,
+    queryFn: fetchMediaTypes,
+  })
+  const mediaTypes = (typesQuery.data ?? [])
+    .filter((type) => type.isActive)
+    .map((type) => ({ id: type.id, name: type.name }))
   return (
     <section className="flex flex-col gap-4">
       <SectionHeader
@@ -181,7 +243,11 @@ export function SettingsPanel() {
       {query.error ? <ErrorAlert error={query.error} /> : null}
       {query.isLoading ? <LoadingList /> : null}
       {query.data ? (
-        <SettingsForm settings={query.data} canManage={canManage} />
+        <SettingsForm
+          settings={query.data}
+          mediaTypes={mediaTypes}
+          canManage={canManage}
+        />
       ) : null}
     </section>
   )
