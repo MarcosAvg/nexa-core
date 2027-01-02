@@ -39,7 +39,7 @@ describe('usageLevel', () => {
 })
 
 describe('aggregateUsageEntries', () => {
-  it('agrupa por folio con trim, distingue mayúsculas y toma la menor inactividad', () => {
+  it('agrupa por folio con trim, sin distinguir mayúsculas y toma la menor inactividad', () => {
     const result = aggregateUsageEntries([
       raw('00123', 2, 10),
       raw('00123', 3, 5),
@@ -49,8 +49,7 @@ describe('aggregateUsageEntries', () => {
     ])
     expect(result.entries).toEqual([
       { folio: '00123', count: 5, daysInactive: 5 },
-      { folio: 'ABC', count: 1, daysInactive: null },
-      { folio: 'abc', count: 4, daysInactive: 7 },
+      { folio: 'ABC', count: 5, daysInactive: 7 },
     ])
     expect(result.duplicates).toEqual([
       {
@@ -61,6 +60,15 @@ describe('aggregateUsageEntries', () => {
           { count: 2, daysInactive: 10 },
           { count: 3, daysInactive: 5 },
           { count: 0, daysInactive: null },
+        ],
+      },
+      {
+        folio: 'ABC',
+        occurrences: 2,
+        totalCount: 5,
+        rows: [
+          { count: 1, daysInactive: null },
+          { count: 4, daysInactive: 7 },
         ],
       },
     ])
@@ -77,6 +85,29 @@ describe('aggregateUsageEntries', () => {
     ])
     expect(result.duplicates.map((item) => item.folio)).toEqual(['C', 'B'])
     expect(result.duplicates.map((item) => item.occurrences)).toEqual([3, 2])
+  })
+})
+
+describe('aggregateUsageEntries con variantes de mayúsculas', () => {
+  it('suma variantes de mayúsculas como un solo folio y reporta duplicado', () => {
+    const result = aggregateUsageEntries([
+      raw('use-001', 2, 4),
+      raw('USE-001', 3, 2),
+    ])
+    expect(result.entries).toEqual([
+      { folio: 'use-001', count: 5, daysInactive: 2 },
+    ])
+    expect(result.duplicates).toEqual([
+      {
+        folio: 'use-001',
+        occurrences: 2,
+        totalCount: 5,
+        rows: [
+          { count: 2, daysInactive: 4 },
+          { count: 3, daysInactive: 2 },
+        ],
+      },
+    ])
   })
 })
 

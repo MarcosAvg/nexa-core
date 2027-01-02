@@ -10,6 +10,30 @@ export type UsageSettingsValues = {
 
 type MediaTypeOption = { id: string; name: string }
 
+export type UsageMediaType = MediaTypeOption & { isActive: boolean }
+
+export function buildUsageMediaTypeOptions(
+  types: UsageMediaType[],
+  configuredId: string | null,
+): MediaTypeOption[] {
+  const active = types
+    .filter((type) => type.isActive)
+    .map((type) => ({ id: type.id, name: type.name }))
+  if (!configuredId || active.some((option) => option.id === configuredId)) {
+    return active
+  }
+  const configured = types.find((type) => type.id === configuredId)
+  return [
+    ...active,
+    {
+      id: configuredId,
+      name: configured
+        ? `${configured.name} (inactivo)`
+        : 'Tipo configurado (no disponible)',
+    },
+  ]
+}
+
 export function UsageSettingsFields({
   register,
   errors,

@@ -53,8 +53,9 @@ export function aggregateUsageEntries(rawEntries: UsageRawEntry[]): {
   for (const raw of rawEntries) {
     const folio = raw.folio.trim()
     if (!folio) continue
+    const key = folio.toLowerCase()
     const row = { count: raw.count, daysInactive: raw.daysInactive }
-    const current = byFolio.get(folio)
+    const current = byFolio.get(key)
     if (current) {
       current.count += raw.count
       current.daysInactive = minDaysInactive(
@@ -63,7 +64,7 @@ export function aggregateUsageEntries(rawEntries: UsageRawEntry[]): {
       )
       current.rows.push(row)
     } else {
-      byFolio.set(folio, {
+      byFolio.set(key, {
         folio,
         count: raw.count,
         daysInactive: raw.daysInactive,

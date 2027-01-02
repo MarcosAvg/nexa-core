@@ -180,6 +180,29 @@ it('agrega duplicados al parsear el libro', async () => {
   ])
 })
 
+it('agrega variantes de mayúsculas en un solo folio', async () => {
+  const { workbook, sheet } = sheetWithHeaders(['Folio', 'Conteo'])
+  writeRows(sheet, [
+    ['use-001', 2],
+    ['USE-001', 3],
+  ])
+  const result = await parse(workbook)
+  expect(result.entries).toEqual([
+    { folio: 'use-001', count: 5, daysInactive: null },
+  ])
+  expect(result.duplicates).toEqual([
+    {
+      folio: 'use-001',
+      occurrences: 2,
+      totalCount: 5,
+      rows: [
+        { count: 2, daysInactive: null },
+        { count: 3, daysInactive: null },
+      ],
+    },
+  ])
+})
+
 it('rechaza extensión inválida, base64 vacío, corrupto y hoja sin columnas', async () => {
   await expect(
     parseUsageWorkbook({ fileName: 'uso.xls', fileBase64: 'abc' }),

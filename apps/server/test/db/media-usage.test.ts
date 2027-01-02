@@ -143,6 +143,23 @@ it('aplica filtro de fechas y umbral override en la vista previa', async () => {
   expect(high.lowUseCount).toBe(2)
 })
 
+it('agrupa variantes de mayúsculas y cruza un solo medio', async () => {
+  const fileBase64 = await workbook([
+    ['use-001', 2],
+    ['USE-001', 3],
+  ])
+  const result = await preview(f, { fileName: 'variantes.xlsx', fileBase64 })
+  expect(result).toMatchObject({
+    uniqueFolios: 1,
+    matchedCount: 1,
+    unmatched: [],
+    duplicates: [{ folio: 'use-001', occurrences: 2, totalCount: 5 }],
+  })
+  expect(result.matched).toMatchObject([
+    { mediaIdentifier: 'USE-001', count: 5 },
+  ])
+})
+
 it('aplica alcance de edificio y deja fuera de alcance como no encontrados', async () => {
   const scoped = await createScopedUser(f.ctx, f.adminCookie, {
     email: 'scoped.usage@example.com',

@@ -233,3 +233,40 @@ it('descarga la plantilla XLSX de conteo de uso', async () => {
   })
   assertStatus(forbidden, 403, 'usage template requires both capabilities')
 })
+
+it('sanea el nombre de la hoja con caracteres prohibidos y longitud mayor a 31', async () => {
+  const longName = 'Tarjeta / Control: Edificio Norte [Especial] Muy Larga'
+  const created = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/media-types',
+    headers: cookieHeaders(adminCookie),
+    payload: { name: longName, buildingIds: [base.buildingId] },
+  })
+  assertStatus(created, 201, 'create special media type')
+  const typeId = created.json<{ id: string }>().id
+  try {
+    assertStatus(
+      await putSettings({ usageMediaTypeId: typeId }),
+      200,
+      'configure special media type',
+    )
+    const response = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/media-usage/template',
+      headers: cookieHeaders(adminCookie),
+    })
+    assertStatus(response, 200, 'usage template special name')
+    const sheet = await loadFirstSheet(response.rawPayload)
+    expect(sheet.name).toMatch(/^Uso Tarjeta/)
+    expect(sheet.name.length).toBeLessThanOrEqual(31)
+    for (const forbidden of ['/', ':', '[', ']', '*', '?', '\\']) {
+      expect(sheet.name).not.toContain(forbidden)
+    }
+  } finally {
+    assertStatus(
+      await putSettings({ usageMediaTypeId: base.mediaTypeId }),
+      200,
+      'restore usage media type',
+    )
+  }
+})

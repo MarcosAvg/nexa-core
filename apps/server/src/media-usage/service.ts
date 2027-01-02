@@ -199,7 +199,7 @@ function partitionEntries(
   threshold: number,
 ): { matched: MatchedUsageRow[]; unmatched: UnmatchedUsageRow[] } {
   const rowByFolio = new Map(
-    rows.map((row) => [(row.media_identifier ?? '').toLowerCase(), row]),
+    rows.map((row) => [(row.media_identifier ?? '').trim().toLowerCase(), row]),
   )
   const matched: MatchedUsageRow[] = []
   const unmatched: UnmatchedUsageRow[] = []

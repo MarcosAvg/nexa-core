@@ -1,6 +1,7 @@
 import ExcelJS from 'exceljs'
 
 import type { Database } from '../db/client.js'
+import { uniqueSheetName } from '../exports/units.js'
 import { getMediaUsageOptions } from './options.js'
 
 const HEADER_ROW = 3
@@ -65,7 +66,9 @@ export async function buildMediaUsageTemplate(db: Database): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook()
   workbook.creator = 'Nexa'
   workbook.title = 'Conteo de uso de medios'
-  const sheet = workbook.addWorksheet(`Uso ${mediaTypeName}`.slice(0, 31))
+  const sheet = workbook.addWorksheet(
+    uniqueSheetName(`Uso ${mediaTypeName}`, new Set()),
+  )
   styleBanner(sheet, 1, `Conteo de uso de medios · ${mediaTypeName}`, {
     size: 16,
     bold: true,

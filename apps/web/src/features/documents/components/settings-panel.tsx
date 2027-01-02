@@ -23,7 +23,10 @@ import {
 } from '../api/documents-api'
 import type { InstanceSettings } from '../schemas'
 import { EmailTemplatesFields } from './email-templates-fields'
-import { UsageSettingsFields } from './usage-settings-fields'
+import {
+  buildUsageMediaTypeOptions,
+  UsageSettingsFields,
+} from './usage-settings-fields'
 
 const settingsSchema = z.object({
   organizationName: z.string().trim().max(200),
@@ -231,9 +234,10 @@ export function SettingsPanel() {
     queryKey: mediaKeys.types,
     queryFn: fetchMediaTypes,
   })
-  const mediaTypes = (typesQuery.data ?? [])
-    .filter((type) => type.isActive)
-    .map((type) => ({ id: type.id, name: type.name }))
+  const mediaTypes = buildUsageMediaTypeOptions(
+    typesQuery.data ?? [],
+    query.data?.usageMediaTypeId ?? null,
+  )
   return (
     <section className="flex flex-col gap-4">
       <SectionHeader
@@ -241,6 +245,7 @@ export function SettingsPanel() {
         description="Datos generales para autollenar responsivas."
       />
       {query.error ? <ErrorAlert error={query.error} /> : null}
+      {typesQuery.error ? <ErrorAlert error={typesQuery.error} /> : null}
       {query.isLoading ? <LoadingList /> : null}
       {query.data ? (
         <SettingsForm

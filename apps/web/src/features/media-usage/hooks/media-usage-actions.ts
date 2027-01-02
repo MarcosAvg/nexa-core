@@ -143,6 +143,18 @@ export async function selectUsageFileAction(input: {
   }
 }
 
+function normalizeThreshold(threshold: number | null): number | null {
+  if (threshold === null) return null
+  if (
+    !Number.isInteger(threshold) ||
+    threshold < 0 ||
+    threshold > MAX_THRESHOLD
+  ) {
+    return null
+  }
+  return threshold
+}
+
 export function changeThresholdAction(input: {
   state: MediaUsageState
   setState: SetMediaUsageState
@@ -150,21 +162,34 @@ export function changeThresholdAction(input: {
   threshold: number | null
 }): void {
   const { state, setState, requestId, threshold } = input
-  setState((prev) => ({ ...prev, threshold }))
-  if (!state.file || threshold === null) return
-  if (
-    !Number.isInteger(threshold) ||
-    threshold < 0 ||
-    threshold > MAX_THRESHOLD
-  )
+  const normalized = normalizeThreshold(threshold)
+  if (!state.file) {
+    requestId.current += 1
+    setState((prev) => ({
+      ...prev,
+      threshold: normalized,
+      loading: false,
+      error: null,
+    }))
     return
-  if (threshold === state.preview?.threshold) return
+  }
+  if (normalized !== null && normalized === state.preview?.threshold) {
+    requestId.current += 1
+    setState((prev) => ({
+      ...prev,
+      threshold: normalized,
+      loading: false,
+      error: null,
+    }))
+    return
+  }
+  setState((prev) => ({ ...prev, threshold: normalized }))
   void runPreviewAction({
     state,
     setState,
     requestId,
     file: state.file,
-    threshold,
+    threshold: normalized,
   })
 }
 

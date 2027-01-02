@@ -430,8 +430,9 @@ correo.
   ser `.xlsx` de hasta 2 MiB y 5000 filas. No persiste archivos, resultados ni historial: la
   vista previa, el ajuste de umbral, los límites opcionales de fecha, la detección de duplicados
   y las exportaciones se calculan al momento.
-- Los folios repetidos en el archivo suman su conteo y se informan como duplicados; los folios
-  desconocidos o fuera de alcance quedan como no encontrados sin revelar datos. El nivel de uso
+- Los folios repetidos en el archivo (sin distinguir mayúsculas) suman su conteo y se
+  informan como duplicados; los folios desconocidos o fuera de alcance quedan como no
+  encontrados sin revelar datos. El nivel de uso
   se clasifica como sin uso (conteo 0), bajo (mayor a 0 y menor al umbral), moderado (mayor o
   igual al umbral y menor a 50) o alto (50 o más); el umbral puede cambiarse en resultados y
   aplica al conteo mostrado y a las exportaciones. Los límites opcionales de fecha excluyen

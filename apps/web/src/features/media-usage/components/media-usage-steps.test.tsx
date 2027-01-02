@@ -177,6 +177,20 @@ describe('paso de resultados del conteo de uso', () => {
     )
   })
 
+  it('mantiene habilitados los controles mientras carga y deshabilita exportaciones', () => {
+    const markup = renderResults({ loading: true })
+    expect(markup).not.toMatch(
+      /<input[^>]*id="media-usage-threshold"[^>]*disabled/,
+    )
+    expect(markup).not.toMatch(/<select[^>]*id="media-usage-unit"[^>]*disabled/)
+    expect(markup).toMatch(
+      /<button[^>]*disabled[^>]*>[\s\S]*?Exportar XLSX<\/button>/,
+    )
+    expect(markup).toMatch(
+      /<button[^>]*disabled[^>]*>[\s\S]*?Todas las unidades \(ZIP\)<\/button>/,
+    )
+  })
+
   it('muestra aviso sin coincidencias y oculta exportaciones', () => {
     const markup = renderResults({
       preview: { ...preview, matched: [], unmatched: [], units: [] },

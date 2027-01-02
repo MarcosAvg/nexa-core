@@ -67,14 +67,12 @@ function UsageControls({
   preview,
   threshold,
   selectedUnitId,
-  disabled,
   onThresholdChange,
   onUnitChange,
 }: {
   preview: MediaUsagePreview
   threshold: number | null
   selectedUnitId: string
-  disabled: boolean
   onThresholdChange: (value: number | null) => void
   onUnitChange: (unitId: string) => void
 }) {
@@ -89,7 +87,6 @@ function UsageControls({
           max={10000}
           step={1}
           value={threshold ?? ''}
-          disabled={disabled}
           onChange={(event) =>
             onThresholdChange(parseThreshold(event.target.value))
           }
@@ -104,7 +101,6 @@ function UsageControls({
         <Select
           id="media-usage-unit"
           value={selectedUnitId}
-          disabled={disabled}
           onChange={(event) => onUnitChange(event.target.value)}
         >
           {usageUnitOptions(preview).map((option) => (
@@ -211,7 +207,6 @@ export function MediaUsageResultsStep({
         preview={preview}
         threshold={threshold}
         selectedUnitId={selectedUnitId}
-        disabled={isBusy}
         onThresholdChange={onThresholdChange}
         onUnitChange={onUnitChange}
       />
